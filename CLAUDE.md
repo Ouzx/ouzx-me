@@ -1,13 +1,13 @@
-# Orkide
+# ouzx.me
 
-Orkide is a blog/portfolio that doubles as a production-grade template for future products. Technical excellence is the product: every change must be typed end-to-end and tested. Accessibility and speed are analysed when the user asks.
+ouzx.me is Oğuzhan Kandakoğlu's personal site: a blog, a portfolio, and the work built on Orkide. It will live at https://ouzx.me (the zone is on the same Cloudflare account as the Workers).
 
-This repository is **public**. The shared stack, rules and commands are in the workspace root's `CLAUDE.md` (`orkide-solutions`); this file covers what is specific to Orkide.
+The repository is **private** and derived from **Orkide** on 2026-10-20 at Orkide `ad9a8f1` (remote `upstream`, push disabled). The shared stack, rules and commands in the workspace root's `CLAUDE.md` apply here too; this file covers what is specific to ouzx.me. Keep the monorepo layout and the `@orkide/*` package names so upstream fixes keep merging (`git fetch upstream` → merge into an integration branch → merge commit, never squash or rebase).
 
-- **Template first.** Products derive from Orkide and merge its `main` (`upstream`). Keep changes generic and backwards compatible for them: no product names, client content or product resource ids here, and keep the layout and `@orkide/*` package names stable.
+- **Not deployed yet.** `wrangler.jsonc` still names Orkide's Workers and resources until the Cloudflare phase of the `derive-project` skill: never deploy from here before that. Open items are in `docs/todo.md`.
+- **Design:** ouzx.me keeps the Instrument skin (ADR-031): the site is a hand-built device. Orkide itself moves to a blueprint skin that ouzx.me does not take. Tokens, kit classes, motion and effects live in `packages/ui` (`DESIGN_SYSTEM.md`, `components.md`); edit `src/tokens/tokens.json` and run `pnpm --filter @orkide/ui tokens`, never the generated `tokens.css`/`tokens.ts`. Imagery is drawn in code; brand files come from `pnpm --filter @orkide/web brand` then `media` (`add-media-asset`). Light and dark themes; sound is off until switched on.
 - **Content:** blog posts, portfolio projects and taxonomies, each translated per locale; RSS, Atom and JSON feeds; a live visitor count (Durable Object).
 - **Site content:** the home page's words are sections the admin edits (**Site content**, ADR-030): a schema in `@orkide/validators/site`, its shipped text in `site-defaults.ts`, labels in `modules/admin/site/labels.ts`, read through `loadSite` (`modules/home/site.server.ts`) on pages tagged `site`. Interface chrome stays in Paraglide.
 - **Motion:** the footer's switch sets `html.calm` (ADR-029); new motion checks `motionAllowed()` (`shared/motion/motion.ts`).
 - **Admin:** `/admin`, signing in with GitHub OAuth (`GITHUB_CLIENT_*` in `apps/api/.dev.vars`) or a passkey.
 - **Languages:** English is the base locale (`baseLocale: en`), Turkish under `/tr` with translated slugs.
-- **Design:** the Instrument skin (ADR-031): the site is a hand-built device. Tokens, kit classes, motion and effects live in `packages/ui` (`DESIGN_SYSTEM.md`, `components.md`); edit `src/tokens/tokens.json` and run `pnpm --filter @orkide/ui tokens`, never the generated `tokens.css`/`tokens.ts`. Imagery is drawn in code; brand files come from `pnpm --filter @orkide/web brand` then `media` (`add-media-asset`). Light and dark themes; sound is off until switched on.
