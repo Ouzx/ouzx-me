@@ -1,5 +1,6 @@
 ---
 import type { PostDetail, ProjectDetail } from "@orkide/validators/content";
+import { isVideo } from "@orkide/validators/media";
 import type { Graph } from "schema-dts";
 
 import TagList from "@/modules/blog/TagList.astro";
@@ -39,6 +40,9 @@ const {
 } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
+/** The cover as a link-preview image: only when it is an image (a cover can be a video). */
+const cover =
+  document.cover && !isVideo(document.cover) ? document.cover : undefined;
 ---
 
 <BaseLayout
@@ -47,8 +51,8 @@ const options = { locale };
   description={document.seoDescription ?? document.summary}
   alternates={documentAlternates(`/${section}`, document.alternates)}
   type="article"
-  image={document.cover ? `${document.cover.url}?w=1280` : undefined}
-  imageAlt={document.cover?.alt}
+  image={cover ? `${cover.url}?w=1280` : undefined}
+  imageAlt={cover?.alt}
   publishedTime={document.publishedAt}
   modifiedTime={document.updatedAt}
   markdown={`${path}.md`}
