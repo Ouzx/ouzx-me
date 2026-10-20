@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "orkide-web",
+  "name": "ouzx-me-web",
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-30",
   "compatibility_flags": ["nodejs_compat"],
@@ -17,11 +17,13 @@
   // Lets the cache provider tag responses with the deployed version.
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "assets": { "binding": "ASSETS" },
+  // The public origin: the apex domain of the ouzx.me zone (www redirects to it with a zone rule).
+  "routes": [{ "pattern": "ouzx.me", "custom_domain": true }],
 
   "vars": {
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAFLfPVF6jH6xMnSu",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFcR159voIXVsu4c",
   },
 
   // `/api/*` is forwarded to the API Worker in-process: same origin, no CORS, no network hop.
-  "services": [{ "binding": "API", "service": "orkide-api" }],
+  "services": [{ "binding": "API", "service": "ouzx-me-api" }],
 }
