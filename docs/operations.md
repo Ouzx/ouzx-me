@@ -1,6 +1,8 @@
 # Operations
 
-Production runs on workers.dev: web `https://orkide-web.ouzx.workers.dev`, api `https://orkide-api.ouzx.workers.dev` (the browser only talks to web; `/api/*` is forwarded over the Service Binding). Decisions behind this setup: ADR-019 to ADR-021.
+Production is `https://ouzx.me`: the web Worker `ouzx-me-web` serves the apex as its custom domain, and `www.ouzx.me` redirects to it (a zone Single Redirect rule). The API Worker `ouzx-me-api` (`https://ouzx-me-api.ouzx.workers.dev`) is reached only through the web Worker's Service Binding. Decisions behind this setup: ADR-019 to ADR-021.
+
+Own resources, all on the account that holds the `ouzx.me` zone: D1 `ouzx-me`, R2 `ouzx-me-media`, queues `ouzx-me-jobs` and `ouzx-me-jobs-dlq`, the Analytics Engine dataset `ouzx_me_events`, the Flagship app `ouzx-me` (`contact-form`, `live-visitors`), rate-limit namespaces 3001/3002, the Turnstile widget `ouzx-me-web` (hostname `ouzx.me`) and one cron trigger.
 
 ## Local setup
 
@@ -14,16 +16,15 @@ Cloud sessions start from the `orkide-solutions` workspace; see its `docs/agent-
 
 ## Pending production setup
 
-1. **Analytics Engine**: enabled (done); `/api/track` returns 204.
-2. **GitHub OAuth app** (done; needed to sign in): GitHub -> Settings -> Developer settings -> OAuth Apps -> New. Homepage `https://orkide-web.ouzx.workers.dev`, callback `https://orkide-web.ouzx.workers.dev/api/auth/callback/github`. Then:
+1. **GitHub OAuth app** (needed to sign in): GitHub -> Settings -> Developer settings -> OAuth Apps -> New. Homepage `https://ouzx.me`, callback `https://ouzx.me/api/auth/callback/github`. Then:
    ```bash
    cd apps/api
    pnpm exec wrangler secret put GITHUB_CLIENT_ID
    pnpm exec wrangler secret put GITHUB_CLIENT_SECRET
    ```
-   The first sign-in with an `ADMIN_EMAILS` address creates the `owner` account (sign-up is otherwise closed); add a passkey afterwards.
-3. **`ANALYTICS_API_TOKEN`**: create an API token with _Account Analytics: Read_, then `pnpm exec wrangler secret put ANALYTICS_API_TOKEN` (stats and vitals are empty until then).
-4. **Email**: nothing to do. Only the owner notification is sent, from `onboarding@resend.dev` to the Resend account owner (ADR-027). Verify a sending domain and change `EMAIL_FROM` only if visitor-facing mail is ever added back.
+   Both are placeholders until then, so nobody can sign in yet. The first sign-in with an `ADMIN_EMAILS` address creates the `owner` account (sign-up is otherwise closed); add a passkey afterwards.
+2. **`RESEND_API_KEY`** is a placeholder: contact messages are stored, but the owner notification is not sent. `pnpm exec wrangler secret put RESEND_API_KEY` with a key from the Resend account (ADR-027).
+3. **`ANALYTICS_API_TOKEN`** is a placeholder: create an API token with _Account Analytics: Read_, then `pnpm exec wrangler secret put ANALYTICS_API_TOKEN` (stats and vitals are empty until then).
 
 ## Day to day
 
