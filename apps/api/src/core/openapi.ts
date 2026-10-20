@@ -27,7 +27,7 @@ export const registerOpenApi = <S extends Schema>(
     document ??= app.getOpenAPI31Document({
       info: {
         description: "Content, media and analytics API for Orkide.",
-        title: "Orkide API",
+        title: "ouzx.me API",
         version: "1.0.0",
       },
       openapi: "3.1.0",
@@ -43,7 +43,7 @@ export const registerOpenApi = <S extends Schema>(
   app.get(
     "/docs",
     Scalar({
-      pageTitle: "Orkide API",
+      pageTitle: "ouzx.me API",
       theme: "deepSpace",
       url: "/api/openapi.json",
     })

@@ -23,7 +23,7 @@ export interface LayoutProps {
 }
 
 /**
- * Shared shell for every Orkide email: a single centered column, pixel-based Tailwind (email
+ * Shared shell for every ouzx.me email: a single centered column, pixel-based Tailwind (email
  * clients do not support `rem`), WCAG AA contrast and the locale on `<html lang>`.
  */
 export const Layout = ({ locale, preview, siteUrl, children }: LayoutProps) => (

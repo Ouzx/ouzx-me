@@ -11,7 +11,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     derive: {
       cta: "Read the source",
       kicker: "Build on it",
-      lead: "Every product keeps Orkide as its upstream, so a fix or a feature made here merges into all of them.",
+      lead: "This site is built on Orkide, my open-source template for Cloudflare Workers. Start your own product from it and keep merging its fixes.",
       steps: [
         {
           command: "git clone https://github.com/Ouzx/orkide",
@@ -73,7 +73,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
         },
       ],
       kicker: "What this site is made of",
-      lead: "Orkide is this site and the template every product I build starts from: a production-grade Cloudflare monorepo, typed end to end and open source.",
+      lead: "ouzx.me runs on Orkide, the template every product I build starts from: a production-grade Cloudflare monorepo, typed end to end and open source.",
       meters: [
         {
           label: "Workers, one origin",
@@ -96,7 +96,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
           value: "0",
         },
       ],
-      title: "Inside Orkide",
+      title: "Inside ouzx.me",
     },
     stack: {
       kicker: "How this page reached you",
@@ -140,7 +140,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     derive: {
       cta: "Kaynağı oku",
       kicker: "Üzerine kur",
-      lead: "Her ürün Orkide’yi upstream olarak tutar; burada yapılan bir düzeltme ya da özellik hepsine birleşir.",
+      lead: "Bu site, Cloudflare Workers için açık kaynak şablonum Orkide üzerine kurulu. Kendi ürününü ondan başlat ve düzeltmelerini birleştirmeye devam et.",
       steps: [
         {
           command: "git clone https://github.com/Ouzx/orkide",
@@ -202,7 +202,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
         },
       ],
       kicker: "Bu site neyden yapıldı",
-      lead: "Orkide hem bu site hem de geliştirdiğim her ürünün başladığı şablon: üretim kalitesinde, uçtan uca tipli ve açık kaynak bir Cloudflare monoreposu.",
+      lead: "ouzx.me, geliştirdiğim her ürünün başladığı şablon Orkide üzerinde çalışıyor: üretim kalitesinde, uçtan uca tipli ve açık kaynak bir Cloudflare monoreposu.",
       meters: [
         {
           label: "Worker, tek köken",
@@ -225,7 +225,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
           value: "0",
         },
       ],
-      title: "Orkide’nin içi",
+      title: "ouzx.me’nin içi",
     },
     stack: {
       kicker: "Bu sayfa sana nasıl ulaştı",
