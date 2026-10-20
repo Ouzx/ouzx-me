@@ -22,6 +22,8 @@
 
   "vars": {
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFcR159voIXVsu4c",
+    // This Worker's workers.dev address: its pages redirect to the public origin (src/worker.ts).
+    "WORKERS_DEV_HOST": "ouzx-me-web.ouzx.workers.dev",
   },
 
   // `/api/*` is forwarded to the API Worker in-process: same origin, no CORS, no network hop.
