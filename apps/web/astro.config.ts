@@ -29,7 +29,7 @@ const build = (() => {
 })();
 
 /** Public origin. Canonical URLs, sitemaps, feeds and OpenGraph tags are built from it. */
-const site = "https://orkide-web.ouzx.workers.dev";
+const site = "https://ouzx.me";
 
 export default defineConfig({
   adapter: cloudflare({

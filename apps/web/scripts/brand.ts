@@ -76,8 +76,8 @@ const preview = (line: string, sub: string) =>
       <div style="position:absolute; top:34px; left:44px; display:flex; gap:12px; align-items:center"><span class="lamp"></span><span class="eng" style="font-size:18px">PWR</span></div>
       <div style="position:absolute; top:30px; right:46px" class="eng" ><span style="font-size:18px">${sub}</span></div>
       <div class="screen" style="position:absolute; left:44px; top:84px; width:720px; height:400px; padding:40px 44px">
-        <div style="font-size:30px; opacity:.8">ORKIDE · MODEL 26</div>
-        <div style="font-size:104px; line-height:1.05; margin-top:34px">${line}</div>
+        <div style="font-size:30px; opacity:.8">OUZX.ME · MODEL 26</div>
+        <div style="font-size:84px; line-height:1.05; margin-top:34px">${line}</div>
       </div>
       <div style="position:absolute; right:58px; top:150px">${knob(250, true)}</div>
     </div>`
@@ -147,7 +147,7 @@ await shoot(
     1200,
     300,
     `<div class="panel" style="inset: 30px 40px">
-      <div style="position:absolute; left:46px; top:50%; transform:translateY(-50%); display:flex; align-items:baseline; gap:18px"><span class="brand" style="font-size:64px">ORKIDE</span><span class="eng" style="font-size:20px">MODEL 26</span></div>
+      <div style="position:absolute; left:46px; top:50%; transform:translateY(-50%); display:flex; align-items:baseline; gap:18px"><span class="brand" style="font-size:64px">OUZX.ME</span><span class="eng" style="font-size:20px">MODEL 26</span></div>
       <div style="position:absolute; right:150px; top:50%; transform:translateY(-50%); display:flex; gap:12px; align-items:center"><span class="lamp"></span><span class="eng" style="font-size:18px">PWR</span></div>
       <div style="position:absolute; right:30px; top:50%; transform:translateY(-50%)">${knob(110, false)}</div>
     </div>`
