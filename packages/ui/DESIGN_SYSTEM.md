@@ -3,7 +3,7 @@
 The site is a hand-built device. The home page's hero is its front panel (display, knobs, keycaps), content pages are pages of its manual, the footer is the back panel and the admin is its service mode. The look is a **skin**: tokens, four fonts, one motion and effects layer and the brand assets. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the Instrument artifact, https://claude.ai/artifact/Vk8cYMSJqsdMz3BnxPgJ3R (October 2026). It is the visual and motion reference for every page.
-- **Catalog entries (Web Experiment Atlas):** SP-04 tilt and holographic glare, MO-05 micro-interactions (keycaps, switches, knob detents), SN-01 synthesized sound, on an industrial-panel look.
+- **Techniques:** tilt and holographic glare, micro-interactions (keycaps, switches, knob detents) and synthesized sound, on an industrial-panel look.
 
 ## Files
 
