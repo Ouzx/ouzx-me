@@ -1,8 +1,10 @@
 # Deslop: what makes a design read as AI-made
 
-Research and review from 2026-11-12. Use it when designing or reviewing a page: it lists what visitors notice, not a style to follow. Deslop checklists applied wholesale flatten a design; the test here is narrower.
+> [!IMPORTANT] **Never use this doc on a design that isn't finished.** Design every page and component first. Deslopping comes after, it is optional, and it runs only when the user asks for it specifically. Don't apply these recommendations while designing, and don't start a deslop pass on your own.
 
-**The test:** does this element carry information on this page? A grid, a label, a lamp or a number that tells the visitor something stays, even if it appears on a list below. One that only decorates, repeats or pretends goes.
+Research and review from 2026-11-12: what visitors notice, not a style to follow. Deslop checklists applied wholesale flatten a design; the test here is narrow.
+
+**The test:** does this element carry information on this page, or the design's soul? Not everything has to be functional. A lamp that never changes, a grille, an engraved label or an accent colour can carry the theme itself, and that is a reason to keep it. What goes is what only repeats, pretends or fills: the same label twice in one view, a second copy of a title block, a value that pretends to be data and changes on every load, filler copy.
 
 ## The tells (2025–2026)
 
@@ -23,16 +25,16 @@ Mostly agency and tool blogs: signals that add up when several appear together, 
 | 11 | Motion with no purpose | The same fade on every block; effects that answer nothing the visitor did | [Canatselis](https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c), [Utsubo](https://www.utsubo.com/blog/built-with-ai-trust-signals-2026), [925Studios](https://www.925studios.co/blog/ai-slop-web-design-guide) |
 | 12 | Copy tells | Em dashes as filler, "not X, it's Y" contrasts, buzzwords ("seamless", "crafted"), headlines that would fit any product | [Utsubo](https://www.utsubo.com/blog/built-with-ai-trust-signals-2026), [Impeccable](https://impeccable.style/slop), [Wikipedia](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), [Canatselis](https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c) |
 
-The same lists also flag grid backgrounds, hard offset shadows, tracked-caps mono labels and a blinking cursor. In a skin with a reason for them (Blueprint's paper, slips, drafting lettering and derive command) they are identity, not slop: apply the test above.
+The same lists also flag grid backgrounds, hard offset shadows, tracked-caps mono labels and a blinking cursor. In a skin with a reason for them (Blueprint's paper, slips, drafting lettering and derive command) they are identity, not slop: apply the test above. Tells 4 and 9 (lamps, glows) in particular are often a skin's soul.
 
 ## Review of the Instrument skin (2026-11-12)
 
-Instrument has none of tells 1, 2, 8 or 10. Its incidents come from 4, 5, 6 and 12: lamps with no state and repeated labels. Paths are under `apps/web/src/` unless they start with `packages/`.
+Instrument has none of tells 1, 2, 8 or 10. Its incidents come from 5, 6 and 12: repeated labels and filler copy. Its lamps (tell 4) are the skin's soul and stay. Paths are under `apps/web/src/` unless they start with `packages/`.
 
 | # | Incident | Where | Decision |
 | --- | --- | --- | --- |
-| 1 | 11 lamps that never change (4 meters, 6 feature names, the contact teaser's "READY") | `modules/home/Inside.astro`, `pages/index.astro` | Fix: lamps only where something is switched on |
-| 2 | "FEATURED" twice side by side on the lead project | `pages/index.astro` | Fix: once, on the cartridge |
+| 1 | 11 lamps that never change (4 meters, 6 feature names, the contact teaser's "READY") | `modules/home/Inside.astro`, `pages/index.astro` | Keep: they carry the instrument's soul (the owner's call) |
+| 2 | "FEATURED" twice side by side on the lead project | `pages/index.astro`, `modules/portfolio/ProjectCard.astro` | Fix: keep the lit one over the title; the decorative cartridge beside it drops its copy |
 | 3 | Em-dash pair in the hero lead | `packages/validators/src/site-defaults.ts` | Fix: commas |
 | 4 | "Send a message — I read every one." | `packages/i18n/messages/*.json` | Fix: a full stop |
 | 5 | The hero lead repeats the next section's title | `packages/validators/src/site-defaults.ts` | Copy: rewrite |

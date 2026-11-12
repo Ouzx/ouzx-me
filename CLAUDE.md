@@ -11,4 +11,4 @@ The repository is **private** and derived from **Orkide** on 2026-10-20 at Orkid
 - **Motion:** the footer's switch sets `html.calm` (ADR-029); new motion checks `motionAllowed()` (`shared/motion/motion.ts`).
 - **Admin:** `/admin`, signing in with GitHub OAuth (`GITHUB_CLIENT_*` in `apps/api/.dev.vars`) or a passkey.
 - **Languages:** English is the base locale (`baseLocale: en`), Turkish under `/tr` with translated slugs.
-- **Deslop:** before designing or reviewing a page, read `docs/deslop.md` (what makes a design read as AI-made, and the test for what stays).
+- **Deslop:** `docs/deslop.md` lists what makes a design read as AI-made and the test for what stays. Use it only on a finished design, and only when the user asks for a deslop pass; details that carry the design's soul stay.
