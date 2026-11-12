@@ -34,9 +34,9 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     },
     hero: {
       contactCta: "Get in touch",
-      eyebrow: "Software engineer · Builder",
-      lead: "I design and build products end to end — from edge infrastructure to the last pixel — and write about what I learn along the way.",
-      title: "Fast, careful software for the open web.",
+      eyebrow: "Full-stack developer · Bielefeld",
+      lead: "I write TypeScript across the stack: Hono APIs, Astro pages, D1 and R2 for data, and the admin each site is run from. Each of my web products starts from Orkide, my open-source template; this site is one of them.",
+      title: "I build web products on Cloudflare.",
       workCta: "See the work",
     },
     inside: {
@@ -73,7 +73,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
         },
       ],
       kicker: "What this site is made of",
-      lead: "ouzx.me runs on Orkide, the template every product I build starts from: a production-grade Cloudflare monorepo, typed end to end and open source.",
+      lead: "ouzx.me runs on Orkide, the template my web products start from: a production-grade Cloudflare monorepo, typed end to end and open source.",
       meters: [
         {
           label: "Workers, one origin",
@@ -163,9 +163,9 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     },
     hero: {
       contactCta: "İletişime geç",
-      eyebrow: "Yazılım mühendisi · Üretici",
-      lead: "Ürünleri uçtan uca tasarlayıp geliştiriyorum — uç altyapıdan son piksele kadar — ve yol boyunca öğrendiklerimi yazıyorum.",
-      title: "Açık web için hızlı ve özenli yazılım.",
+      eyebrow: "Full-stack geliştirici · Bielefeld",
+      lead: "Yığının her katmanında TypeScript yazıyorum: Hono API’leri, Astro sayfaları, veri için D1 ile R2 ve her sitenin yönetildiği panel. Her web ürünüm açık kaynak şablonum Orkide’den başlıyor; bu site de onlardan biri.",
+      title: "Cloudflare’da web ürünleri yapıyorum.",
       workCta: "İşleri gör",
     },
     inside: {
@@ -202,7 +202,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
         },
       ],
       kicker: "Bu site neyden yapıldı",
-      lead: "ouzx.me, geliştirdiğim her ürünün başladığı şablon Orkide üzerinde çalışıyor: üretim kalitesinde, uçtan uca tipli ve açık kaynak bir Cloudflare monoreposu.",
+      lead: "ouzx.me, web ürünlerimin başladığı şablon Orkide üzerinde çalışıyor: üretim kalitesinde, uçtan uca tipli ve açık kaynak bir Cloudflare monoreposu.",
       meters: [
         {
           label: "Worker, tek köken",

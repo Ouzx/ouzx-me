@@ -26,7 +26,7 @@ export const registerOpenApi = <S extends Schema>(
   app.get("/openapi.json", (c) => {
     document ??= app.getOpenAPI31Document({
       info: {
-        description: "Content, media and analytics API for Orkide.",
+        description: "Content, media and analytics API for ouzx.me.",
         title: "ouzx.me API",
         version: "1.0.0",
       },
