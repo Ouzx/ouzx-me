@@ -1,6 +1,6 @@
 # Operations
 
-Production is `https://ouzx.me`: the web Worker `ouzx-me-web` serves the apex as its custom domain, and `www.ouzx.me` redirects to it (a zone Single Redirect rule). Its workers.dev address `https://ouzx-me-web.ouzx.workers.dev` redirects there too (`WORKERS_DEV_HOST`). The API Worker `ouzx-me-api` (`https://ouzx-me-api.ouzx.workers.dev`) is reached only through the web Worker's Service Binding. Decisions behind this setup: ADR-019 to ADR-021.
+Production is `https://ouzx.me`: the web Worker `ouzx-me-web` serves the apex as its custom domain, and `www.ouzx.me` redirects to it (a zone Single Redirect rule). Its workers.dev address `https://ouzx-me-web.ouzx.workers.dev` redirects there too (`WORKERS_DEV_HOST`). The API Worker `ouzx-me-api` has no public address (no workers.dev, no preview URLs, ADR-035) and is reached only through the web Worker's Service Binding. Decisions behind this setup: ADR-019 to ADR-021.
 
 Own resources, all on the account that holds the `ouzx.me` zone: D1 `ouzx-me`, R2 `ouzx-me-media`, queues `ouzx-me-jobs` and `ouzx-me-jobs-dlq`, the Analytics Engine dataset `ouzx_me_events`, the Flagship app `ouzx-me` (`contact-form`, `live-visitors`), rate-limit namespaces 3001/3002, the Turnstile widget `ouzx-me-web` (hostname `ouzx.me`) and one cron trigger.
 
