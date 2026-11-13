@@ -67,6 +67,11 @@
   justify-items: start;
 }
 
+/* Smaller than a page title: the 500's sentence is long, in Turkish especially. */
+.offair-text .o-page-title {
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
+}
+
 /* ── The knob ────────────────────────────────────────────────────────────────────────── */
 .offair-knob {
   display: grid;
