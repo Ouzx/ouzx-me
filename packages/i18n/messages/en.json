@@ -361,5 +361,8 @@
   "daynight_label": "Day or night",
   "daynight_day": "Day",
   "daynight_night": "Night",
-  "admin_field_logo": "Logo"
+  "admin_field_logo": "Logo",
+  "room_tape_static": "Static Hearts",
+  "room_tape_snow": "Snow at Midnight",
+  "room_tape_recorded": "late film"
 }

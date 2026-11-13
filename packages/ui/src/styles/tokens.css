@@ -103,6 +103,7 @@
   --o-paint-paper: #f1ece0;
   --o-paint-saucer: #ece6d8;
   --o-paint-tea: #a8301a;
+  --o-paint-coffee: #3b2116;
   --o-paint-pad: #f9dbe0;
   --o-paint-pad-2: #e5b8c0;
   --o-paint-pad-print: #b8283a;
@@ -122,8 +123,6 @@
   --o-paint-shell-teal-2: #24665f;
   --o-paint-label-ink: #1d1f2a;
   --o-paint-label-red: #b52a2b;
-  --o-paint-glass: rgba(255, 255, 255, 0.3);
-  --o-paint-glass-edge: rgba(255, 255, 255, 0.55);
   --o-paint-glint: rgba(255, 255, 255, 0.8);
   --o-paint-cloud: #ffffff;
   --o-paint-moon: #f5edcf;

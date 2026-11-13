@@ -1,16 +1,20 @@
 ---
 import { city } from "./city.ts";
+import { VP } from "./perspective.ts";
 
 /*
- * The back of the set (1600 × 1000 stage units): starry wallpaper, the floor and rug, the window
- * with the sky and the town across the street, curtains, and the sunburst clock (its hands are set
- * to the visitor's time by the room's script; at rest they show ten past ten).
+ * The back of the set (1600 × 1000 stage units): starry wallpaper and the floor, drawn far past the
+ * stage so the room fills a window of any shape; the rug, the window with the sky and the town
+ * across the street, curtains, and the sunburst clock between the television and the window (its
+ * hands are set to the visitor's time by the room's script; at rest they show ten past ten).
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
-const seams = range(34).map((index) => {
-  const x0 = -240 + index * 64;
-  return { x0, x1: Math.round(906 + (x0 - 906) * 1.58) };
+// Floor seams run from the wall towards the eye, past the stage's bottom edge (y 2400).
+const reach = (2400 - VP[1]) / (792 - VP[1]);
+const seams = range(110).map((index) => {
+  const x0 = -2600 + index * 64;
+  return { x0, x1: Math.round(VP[0] + (x0 - VP[0]) * reach) };
 });
 const rays = range(24).map((index) => ({
   angle: index * 15,
@@ -53,21 +57,26 @@ const ticks = range(12).map((index) => ({
       <stop offset="1" class="room-sky-low"></stop>
     </linearGradient>
   </defs>
-  <rect class="c-wall" width="1600" height="792"></rect>
-  <rect fill="url(#room-wallpaper)" width="1600" height="792"></rect>
-  <rect class="c-wall3" width="1600" height="16"></rect>
-  <rect class="c-wood2" y="772" width="1600" height="20"></rect>
-  <rect class="c-floor" y="792" width="1600" height="208"></rect>
+  <rect class="c-wall" x="-2600" y="-1400" width="6800" height="2192"></rect>
+  <rect
+    fill="url(#room-wallpaper)"
+    x="-2600"
+    y="-1400"
+    width="6800"
+    height="2192"
+  ></rect>
+  <rect class="c-wood2" x="-2600" y="772" width="6800" height="20"></rect>
+  <rect class="c-floor" x="-2600" y="792" width="6800" height="1608"></rect>
   <g class="s-floor2" stroke-width="2">
     {seams.map(({ x0, x1 }) => (
-      <line x1={x0} y1="792" x2={x1} y2="1000" />
+      <line x1={x0} y1="792" x2={x1} y2="2400" />
     ))}
   </g>
-  <ellipse cx="906" cy="918" rx="640" ry="76" class="c-rug2"></ellipse>
-  <ellipse cx="906" cy="918" rx="578" ry="66" class="c-rug1"></ellipse>
-  <ellipse cx="906" cy="918" rx="488" ry="54" class="c-rug3"></ellipse>
-  <ellipse cx="906" cy="918" rx="392" ry="42" class="c-rug1"></ellipse>
-  <ellipse cx="906" cy="918" rx="260" ry="27" class="c-rug2"></ellipse>
+  <ellipse cx="850" cy="930" rx="660" ry="80" class="c-rug2"></ellipse>
+  <ellipse cx="850" cy="930" rx="596" ry="70" class="c-rug1"></ellipse>
+  <ellipse cx="850" cy="930" rx="504" ry="57" class="c-rug3"></ellipse>
+  <ellipse cx="850" cy="930" rx="404" ry="45" class="c-rug1"></ellipse>
+  <ellipse cx="850" cy="930" rx="268" ry="29" class="c-rug2"></ellipse>
   <rect x="1288" y="42" width="324" height="9" rx="4.5" class="c-brass"></rect>
   <rect x="1330" y="60" width="256" height="312" rx="4" class="c-frame"></rect>
   <rect x="1346" y="76" width="224" height="280" fill="url(#room-sky)"></rect>
@@ -106,7 +115,7 @@ const ticks = range(12).map((index) => ({
     class="c-curtain2"
     d="M1586 50c-4 120 4 330-2 512h9c-2-180 0-392 2-512z"
   ></path>
-  <g transform="translate(500 150)">
+  <g transform="translate(1146 168)">
     {rays.map(({ angle, long, radius }) => (
       <g transform={`rotate(${angle})`}>
         <rect

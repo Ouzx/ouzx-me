@@ -361,5 +361,8 @@
   "daynight_label": "Gündüz ya da gece",
   "daynight_day": "Gündüz",
   "daynight_night": "Gece",
-  "admin_field_logo": "Logo"
+  "admin_field_logo": "Logo",
+  "room_tape_static": "Parazitli Kalpler",
+  "room_tape_snow": "Gece Yarısı Karı",
+  "room_tape_recorded": "gece filmi"
 }

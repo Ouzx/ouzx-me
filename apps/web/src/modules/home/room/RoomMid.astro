@@ -3,27 +3,34 @@ import TvBody from "@/shared/set/TvBody.astro";
 import VcrBody from "@/shared/set/VcrBody.astro";
 
 /*
- * The middle of the set: the sideboard with the table lamp, the television on its stand with the
- * rabbit ears and a trailing pothos, the video recorder and a few tapes below.
+ * The middle of the set: the sideboard under the window with a vase of dried stems, a stack of
+ * books and the table lamp on it; the television on its stand with the rabbit ears and a trailing
+ * pothos, the video recorder and a few tapes below.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
 const grain = range(6).map((index) => index * 20);
 const leaves = [
-  [664, 236, -30],
-  [654, 268, 20],
-  [662, 300, -40],
-  [650, 330, 30],
-  [648, 252, -60],
-  [640, 352, 10],
-  [672, 222, 40],
-  [680, 168, -20],
-  [700, 160, 10],
-  [716, 170, 40],
-  [690, 150, -50],
-  [710, 146, 20],
-  [668, 180, -70],
-  [724, 184, 70],
+  [444, 236, -30],
+  [434, 268, 20],
+  [442, 300, -40],
+  [430, 330, 30],
+  [428, 252, -60],
+  [420, 352, 10],
+  [452, 222, 40],
+  [460, 168, -20],
+  [480, 160, 10],
+  [496, 170, 40],
+  [470, 150, -50],
+  [490, 146, 20],
+  [448, 180, -70],
+  [504, 184, 70],
+] as const;
+// Dried stems in the vase: where each ends, and the seed heads along it.
+const stems = [
+  [1318, 404, 1334, 436],
+  [1352, 392, 1346, 430],
+  [1372, 420, 1356, 446],
 ] as const;
 ---
 
@@ -63,6 +70,67 @@ const leaves = [
     class="c-wood2"
     opacity=".6"
   ></rect>
+  <g fill="none" class="s-wood2" stroke-width="2.4" stroke-linecap="round">
+    {stems.map(([x, y, cx, cy]) => (
+      <path d={`M1346 500Q${cx} ${cy} ${x} ${y}`} />
+    ))}
+  </g>
+  {stems.map(([x, y], index) => (
+    <Fragment>
+      <ellipse
+        cx={x}
+        cy={y}
+        rx="5"
+        ry="11"
+        transform={`rotate(${(index - 1) * 24} ${x} ${y})`}
+        class="c-curtain2"
+      />
+      <ellipse
+        cx={x + (index - 1) * 8}
+        cy={y + 22}
+        rx="3.5"
+        ry="8"
+        transform={`rotate(${(index - 1) * 30} ${x} ${y + 22})`}
+        class="c-curtain"
+      />
+    </Fragment>
+  ))}
+  <path
+    class="c-pot"
+    d="M1334 556c-10-14-12-34-2-50 4-6 6-12 6-22h16c0 10 2 16 6 22 10 16 8 36-2 50z"
+  ></path>
+  <path
+    class="c-wall3"
+    d="M1330 520h32c1 6 1 12 0 18h-32c-1-6-1-12 0-18z"
+  ></path>
+  <rect x="1392" y="539" width="96" height="17" rx="2" class="c-tomato"></rect>
+  <rect x="1398" y="524" width="84" height="15" rx="2" class="c-mustard"></rect>
+  <rect x="1388" y="511" width="90" height="13" rx="2" class="c-ivory"></rect>
+  <rect
+    x="1392"
+    y="544"
+    width="96"
+    height="3"
+    class="c-label"
+    opacity=".5"
+  ></rect>
+  <rect
+    x="1398"
+    y="529"
+    width="84"
+    height="3"
+    class="c-wood2"
+    opacity=".35"
+  ></rect>
+  <circle cx="1446" cy="497" r="14" class="c-brass"></circle>
+  <ellipse cx="1446" cy="497" rx="14" ry="4" class="c-brass2"></ellipse>
+  <path
+    d="M1438 486a10 10 0 0 1 9-4"
+    fill="none"
+    class="s-glint"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  ></path>
   <path
     class="c-orange"
     d="M1554 556c-8-34 2-56 8-64 4-6 4-10 4-12h12c0 2 0 6 4 12 6 8 16 30 8 64z"
@@ -77,92 +145,86 @@ const leaves = [
     class="c-lampshade2"
     d="M1536 408h72l1.6 10.5h-75.2zM1527.6 463.5h90.8l1.6 10.5h-94z"
   ></path>
-  <polygon points="752,686 764,686 756,814 750,814" class="c-wood2"></polygon>
-  <polygon
-    points="1136,686 1148,686 1150,814 1144,814"
-    class="c-wood2"
-  ></polygon>
-  <rect x="712" y="760" width="476" height="12" class="c-wood3"></rect>
+  <polygon points="532,686 544,686 536,814 530,814" class="c-wood2"></polygon>
+  <polygon points="916,686 928,686 930,814 924,814" class="c-wood2"></polygon>
+  <rect x="492" y="760" width="476" height="12" class="c-wood3"></rect>
   <rect
-    x="712"
+    x="492"
     y="770"
     width="476"
     height="3"
     class="c-wood2"
     opacity=".6"
   ></rect>
-  <polygon points="706,686 722,686 700,846 692,846" class="c-wood"></polygon>
-  <polygon
-    points="1178,686 1194,686 1208,846 1200,846"
-    class="c-wood"
-  ></polygon>
-  <rect x="660" y="650" width="580" height="18" rx="3" class="c-wood3"></rect>
-  <rect x="676" y="668" width="548" height="18" class="c-wood"></rect>
-  <rect x="692" y="844" width="9" height="3" class="c-brass"></rect>
-  <rect x="1199" y="844" width="9" height="3" class="c-brass"></rect>
-  <g transform="translate(800 712)">
+  <polygon points="486,686 502,686 480,846 472,846" class="c-wood"></polygon>
+  <polygon points="958,686 974,686 988,846 980,846" class="c-wood"></polygon>
+  <rect x="440" y="650" width="580" height="18" rx="3" class="c-wood3"></rect>
+  <rect x="456" y="668" width="548" height="18" class="c-wood"></rect>
+  <rect x="472" y="844" width="9" height="3" class="c-brass"></rect>
+  <rect x="979" y="844" width="9" height="3" class="c-brass"></rect>
+  <g transform="translate(580 712)">
     <VcrBody />
   </g>
-  <rect x="1100" y="746" width="84" height="14" rx="2" class="c-vhs"></rect>
-  <rect x="1110" y="749" width="50" height="8" class="c-label"></rect>
-  <rect x="1096" y="732" width="84" height="14" rx="2" class="c-vhs"></rect>
-  <rect x="1106" y="735" width="50" height="8" class="c-label"></rect>
-  <rect x="1104" y="718" width="84" height="14" rx="2" class="c-vhs"></rect>
-  <rect x="1114" y="721" width="50" height="8" class="c-label2"></rect>
-  <rect x="724" y="738" width="66" height="22" rx="2" class="c-case"></rect>
-  <rect x="728" y="741" width="58" height="16" rx="1" class="c-tomato"></rect>
-  <rect x="730" y="718" width="62" height="20" rx="2" class="c-case"></rect>
-  <rect x="734" y="721" width="54" height="14" rx="1" class="c-mustard"></rect>
+  <rect x="880" y="746" width="84" height="14" rx="2" class="c-vhs"></rect>
+  <rect x="890" y="749" width="50" height="8" class="c-label"></rect>
+  <rect x="876" y="732" width="84" height="14" rx="2" class="c-vhs"></rect>
+  <rect x="886" y="735" width="50" height="8" class="c-label"></rect>
+  <rect x="884" y="718" width="84" height="14" rx="2" class="c-vhs"></rect>
+  <rect x="894" y="721" width="50" height="8" class="c-label2"></rect>
+  <rect x="504" y="738" width="66" height="22" rx="2" class="c-case"></rect>
+  <rect x="508" y="741" width="58" height="16" rx="1" class="c-tomato"></rect>
+  <rect x="510" y="718" width="62" height="20" rx="2" class="c-case"></rect>
+  <rect x="514" y="721" width="54" height="14" rx="1" class="c-mustard"></rect>
   <g stroke-linecap="round">
     <line
-      x1="1040"
+      x1="820"
       y1="204"
-      x2="934"
+      x2="714"
       y2="36"
       class="s-chrome"
       stroke-width="5"
     ></line>
     <line
-      x1="1064"
+      x1="844"
       y1="204"
-      x2="1192"
+      x2="972"
       y2="28"
       class="s-chrome"
       stroke-width="5"
     ></line>
     <line
-      x1="1040"
+      x1="820"
       y1="204"
-      x2="1003"
+      x2="783"
       y2="146"
       class="s-chrome2"
       stroke-width="8"
     ></line>
     <line
-      x1="1064"
+      x1="844"
       y1="204"
-      x2="1108"
+      x2="888"
       y2="144"
       class="s-chrome2"
       stroke-width="8"
     ></line>
   </g>
-  <circle cx="934" cy="36" r="5.5" class="c-brass"></circle>
-  <circle cx="1192" cy="28" r="5.5" class="c-brass"></circle>
-  <path d="M1010 216a42 26 0 0 1 84 0z" class="c-char"></path>
-  <ellipse cx="1052" cy="214" rx="46" ry="9" class="c-ink"></ellipse>
-  <g transform="translate(640 218)" data-tv-body>
+  <circle cx="714" cy="36" r="5.5" class="c-brass"></circle>
+  <circle cx="972" cy="28" r="5.5" class="c-brass"></circle>
+  <path d="M790 216a42 26 0 0 1 84 0z" class="c-char"></path>
+  <ellipse cx="832" cy="214" rx="46" ry="9" class="c-ink"></ellipse>
+  <g transform="translate(420 218)" data-tv-body>
     <TvBody />
   </g>
   <g class="room-leaves">
     <path
-      d="M688 206c-14 22-24 52-26 84-1 22-8 44-16 62"
+      d="M468 206c-14 22-24 52-26 84-1 22-8 44-16 62"
       fill="none"
       class="s-leaf2"
       stroke-width="2.4"
     ></path>
     <path
-      d="M676 208c-10 18-20 30-30 44"
+      d="M456 208c-10 18-20 30-30 44"
       fill="none"
       class="s-leaf2"
       stroke-width="2.2"
@@ -178,6 +240,6 @@ const leaves = [
       />
     ))}
   </g>
-  <path d="M672 180h50l-6 38h-38z" class="c-pot"></path>
-  <rect x="670" y="176" width="54" height="8" rx="3" class="c-pot2"></rect>
+  <path d="M452 180h50l-6 38h-38z" class="c-pot"></path>
+  <rect x="450" y="176" width="54" height="8" rx="3" class="c-pot2"></rect>
 </svg>

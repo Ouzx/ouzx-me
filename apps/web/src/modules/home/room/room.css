@@ -1,11 +1,15 @@
 /*
  * The living room on the home page (ADR-036): the set, its light and its ambient life, then the
- * shelf and the rack. Every value is a token or a share of the 1600 × 1000 stage.
+ * shelf and the rack. Every value is a token or a length in stage units.
  *
- * The stage covers its frame without JavaScript: the frame is a size container, the stage is at
- * least as wide as the frame and as tall as it, and it is placed so the focus (the screen) sits
- * at (`--fx`, `--fy`) of the frame, clamped to its edges. Things on the stage are placed in
- * percentages of it and lettered in `cqw` (the stage is an inline-size container).
+ * The set is drawn on a 1600 × 1000 stage. What must stay in view (the television, the table, the
+ * couch with the cat) is a box on it (`--fx0` … `--fy1`, stage units); the stage is scaled so the
+ * box fits the free part of the frame (`--ax0` … `--ay1`), centred across it and low in it (the
+ * room stands on its floor; spare height goes to the wall above). The wall and the floor are drawn
+ * far past the stage, so the room fills a window of any shape. `--u` is one stage unit in pixels
+ * and (`--ox`, `--oy`) the stage's corner in the frame: everything on the stage is placed with
+ * them (`.room-at` with `--x`, `--y`, `--w`, `--h` in stage units). They hold the frame's container
+ * units, so only descendants of the frame that are not containers themselves may use them.
  */
 .room {
   --shade-on: 0;
@@ -25,42 +29,57 @@
 }
 
 .room-frame {
-  --fx: 0.5;
-  --fy: 0.46;
   position: relative;
-  height: min(68svh, 118vw);
+  height: min(68svh, calc(83vw + 4px));
+  min-height: 280px;
   overflow: hidden;
-  background: var(--o-picture-black);
+  background: var(--o-paint-wall);
   container-type: size;
 }
 
 .room-stage {
-  --ws: max(100cqw, 160cqh);
-  --hs: calc(var(--ws) * 0.625);
+  --pool-x: 1540;
+  --pool-y: 560;
+  --fx0: 404;
+  --fx1: 1614;
+  --fy0: 18;
+  --fy1: 1000;
+  --ax0: 12px;
+  --ax1: calc(100cqw - 12px);
+  --ay0: 12px;
+  --ay1: calc(100cqh - 12px);
+  --u: min(
+    (var(--ax1) - var(--ax0)) / (var(--fx1) - var(--fx0)),
+    (var(--ay1) - var(--ay0)) / (var(--fy1) - var(--fy0))
+  );
+  --ox: calc(
+    (var(--ax0) + var(--ax1) - (var(--fx0) + var(--fx1)) * var(--u)) / 2
+  );
+  --oy: calc(
+    var(--ay0) +
+      (var(--ay1) - var(--ay0) - (var(--fy1) - var(--fy0)) * var(--u)) * 0.7 -
+      var(--fy0) * var(--u)
+  );
   position: absolute;
-  top: clamp(
-    calc(100cqh - var(--hs)),
-    calc(100cqh * var(--fy) - var(--hs) * 0.434),
-    0px
-  );
-  left: clamp(
-    calc(100cqw - var(--ws)),
-    calc(100cqw * var(--fx) - var(--ws) * 0.566),
-    0px
-  );
-  width: var(--ws);
-  aspect-ratio: 16 / 10;
-  background: var(--o-paint-wall);
-  container-type: inline-size;
+  inset: 0;
 }
 
 .room-layer {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: var(--oy);
+  left: var(--ox);
+  width: calc(1600 * var(--u));
+  height: calc(1000 * var(--u));
   overflow: visible;
   pointer-events: none;
+}
+
+.room-at {
+  position: absolute;
+  top: calc(var(--oy) + var(--y) * var(--u));
+  left: calc(var(--ox) + var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
 }
 
 .room-sky-top {
@@ -78,13 +97,86 @@
   transition: fill var(--o-dur-light);
 }
 
+.room-shadow {
+  fill: var(--o-shade);
+  opacity: 0.32;
+}
+
+/* The couch: piped cushions, its tops in the window's light, button tufts; the cat asleep on it. */
+.room-upholstery path {
+  stroke: var(--o-paint-orange-2);
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.room-lit {
+  fill: color-mix(in srgb, var(--o-paint-orange) 86%, var(--o-paint-cloud));
+}
+
+.room-rim {
+  stroke: var(--o-paint-wood-4);
+}
+
+.room-tuft {
+  fill: var(--o-paint-orange-2);
+}
+
+.room-cat-sheen {
+  stroke: var(--o-paint-ink-2);
+}
+
+.room-cat-ear,
+.room-cat-nose {
+  fill: var(--o-paint-pad-2);
+}
+
+.room-cat-lid {
+  stroke: var(--o-paint-ink-2);
+}
+
+.room-tail-sway {
+  stroke: var(--o-paint-ink);
+}
+
+.room-cat-breath {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: room-breathe 4.6s var(--o-ease-breathe) infinite;
+}
+
+.room-tail-sway {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: room-tail 7s var(--o-ease-breathe) infinite;
+}
+
+/* The table's films: titles printed on their spines; the recorded tape's label in felt-tip. */
+.room-spine {
+  fill: var(--o-paint-label);
+  font: var(--font-weight-extrabold) 10.5px var(--o-font-display);
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.room-felt {
+  fill: var(--o-paint-label-ink);
+  font: var(--font-weight-regular) 13px var(--o-font-hand);
+  text-anchor: middle;
+}
+
+.room-cup-handle {
+  stroke: var(--o-paint-shell-teal-2);
+}
+
 /* ── Light ─────────────────────────────────────────────────────────────────────────────── */
-/* The afternoon: daylight falls off toward the corners. */
+/* The afternoon: daylight from the window falls off toward the corners. */
 .room-day {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    68.75% 70% at 68.75% 42%,
+    calc(1150 * var(--u)) calc(760 * var(--u)) at
+      calc(var(--ox) + 1140 * var(--u)) calc(var(--oy) + 420 * var(--u)),
     var(--o-paint-cloud) 40%,
     var(--o-paint-lampshade-2) 100%
   );
@@ -100,13 +192,16 @@
   inset: 0;
   background:
     radial-gradient(
-      18.75% 26% at 98.25% 50%,
+      calc(440 * var(--u)) calc(380 * var(--u)) at
+        calc(var(--ox) + var(--pool-x) * var(--u))
+        calc(var(--oy) + var(--pool-y) * var(--u)),
       var(--o-paint-lamplight) 0%,
       color-mix(in srgb, var(--o-paint-bulb-2) 80%, transparent) 40%,
       transparent 100%
     ),
     radial-gradient(
-      43.75% 52% at 56.625% 43.4%,
+      calc(700 * var(--u)) calc(520 * var(--u)) at
+        calc(var(--ox) + 686 * var(--u)) calc(var(--oy) + 434 * var(--u)),
       color-mix(
           in srgb,
           var(--tv-tint) calc(var(--tv-amount) * 100%),
@@ -137,15 +232,14 @@
 }
 
 .room-light > span {
-  position: absolute;
   transition: opacity var(--o-dur-light);
 }
 
 .room-glow {
-  top: 2.4%;
-  left: 22.25%;
-  width: 68.75%;
-  height: 84%;
+  --x: 136;
+  --y: 14;
+  --w: 1100;
+  --h: 840;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--tv-glow) 55%, transparent),
@@ -156,52 +250,56 @@
 }
 
 .room-lamplight {
-  top: 38%;
-  left: 88.75%;
-  width: 20%;
-  height: 46%;
+  --x: 1335;
+  --y: 210;
+  --w: 480;
+  --h: 480;
   background: radial-gradient(
-    50% 40% at 50% 26%,
-    color-mix(in srgb, var(--o-paint-bulb-2) 55%, transparent),
+    closest-side,
+    color-mix(in srgb, var(--o-paint-bulb-2) 50%, transparent),
     transparent
   );
   opacity: var(--shade-on);
 }
 
+/* The afternoon sun through the blind falls across the couch, where the cat sleeps. */
 .room-beam {
-  top: 80.8%;
-  left: 63.125%;
-  width: 26.25%;
-  height: 15%;
+  --x: 1218;
+  --y: 676;
+  --w: 380;
+  --h: 176;
   background: repeating-linear-gradient(
     180deg,
-    var(--o-paint-sunlight) 0 1cqw,
-    color-mix(in srgb, var(--o-paint-sunlight) 40%, transparent) 1cqw 1.3cqw
+    var(--o-paint-sunlight) 0 calc(12 * var(--u)),
+    transparent calc(12 * var(--u)) calc(18 * var(--u))
   );
-  clip-path: polygon(30% 0, 96% 0, 74% 100%, 0 100%);
-  filter: blur(0.3cqw);
-  opacity: calc(0.85 - 0.85 * var(--shade-on));
+  clip-path: polygon(42% 0, 100% 0, 58% 100%, 0 100%);
+  filter: blur(calc(2.5 * var(--u)));
+  mask-image: radial-gradient(
+    closest-side,
+    var(--o-picture-black) 35%,
+    transparent
+  );
+  opacity: calc(0.9 - 0.9 * var(--shade-on));
 }
 
 /* Things that make their own light sit above the shade. */
 .room-screen {
-  position: absolute;
-  top: 26.2%;
-  left: 42.25%;
-  width: 28.75%;
-  height: 34.5%;
+  --x: 456;
+  --y: 262;
+  --w: 460;
+  --h: 345;
   border-radius: 7.8% / 9.3%;
 }
 
 .room-vfd {
-  position: absolute;
-  top: 72.6%;
-  left: 62%;
+  --x: 772;
+  --y: 726;
+  --w: 80;
+  --h: 20;
   display: grid;
-  width: 5%;
-  height: 2%;
   place-items: center;
-  font-size: 1.1875cqw;
+  font-size: calc(19 * var(--u));
   line-height: 1;
 }
 
@@ -210,30 +308,28 @@
 }
 
 .room-led {
-  position: absolute;
-  top: 61%;
-  left: 74.375%;
-  width: 0.5%;
-  aspect-ratio: 1;
+  --x: 970;
+  --y: 610;
+  --w: 8;
+  --h: 8;
   border-radius: 50%;
   background: var(--o-paint-led-red);
-  box-shadow: 0 0 0.6cqw 0.2cqw
+  box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u))
     color-mix(in srgb, var(--o-paint-led-red) 70%, transparent);
 }
 
 .room-bulb {
-  position: absolute;
-  top: 40.8%;
-  left: 95.375%;
-  width: 5.875%;
-  height: 7.4%;
+  --x: 1526;
+  --y: 408;
+  --w: 94;
+  --h: 74;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--o-paint-bulb) 92%, transparent),
     color-mix(in srgb, var(--o-paint-bulb-2) 95%, transparent)
   );
   clip-path: polygon(10.6% 0, 87.2% 0, 98% 100%, 0 100%);
-  filter: drop-shadow(0 0 1.1cqw var(--o-paint-bulb-2));
+  filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
   opacity: var(--shade-on);
   transition: opacity var(--o-dur-light);
 }
@@ -275,13 +371,6 @@
 
 .room-windows rect:nth-child(5n + 2) {
   animation-delay: -5.1s;
-}
-
-.room-dust {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .room-dust circle {
@@ -367,6 +456,27 @@
   }
 }
 
+@keyframes room-tail {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(-9deg);
+  }
+
+  62% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes room-breathe {
+  50% {
+    transform: scale(1.012, 1.04);
+  }
+}
+
 @keyframes room-twinkle {
   50% {
     opacity: 0.25;
@@ -407,10 +517,9 @@
 
 /* ── Hot spots: the channel knob; shortcuts to the tapes and cassettes ──────────────────── */
 .room-hot {
-  position: absolute;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: calc(6 * var(--u));
   background: transparent;
   cursor: pointer;
 }
@@ -424,26 +533,25 @@
 }
 
 .room-hot-channel {
-  top: 31.7%;
-  left: 72.875%;
-  width: 3.5%;
-  aspect-ratio: 1;
+  --x: 946;
+  --y: 317;
+  --w: 56;
+  --h: 56;
+  border-radius: 50%;
 }
 
 .room-hot-tapes {
-  top: 71.2%;
-  left: 68.125%;
-  width: 6.5%;
-  height: 5.4%;
-  border-radius: 0.4cqw;
+  --x: 734;
+  --y: 744;
+  --w: 200;
+  --h: 92;
 }
 
 .room-hot-cassettes {
-  top: 71.2%;
-  left: 44.875%;
-  width: 5%;
-  height: 5.4%;
-  border-radius: 0.4cqw;
+  --x: 498;
+  --y: 712;
+  --w: 80;
+  --h: 54;
 }
 
 /* ── The programme note: the hero's words ──────────────────────────────────────────────── */
@@ -462,6 +570,7 @@
   font: var(--font-weight-extrabold) var(--text-display) / 0.95
     var(--o-font-display);
   letter-spacing: var(--tracking-display);
+  text-wrap: balance;
 }
 
 .room-lede {
@@ -470,6 +579,7 @@
   color: var(--o-ink-2);
   font-size: var(--text-lead);
   line-height: var(--leading-normal);
+  text-wrap: pretty;
 }
 
 .room-actions {
@@ -504,29 +614,70 @@
   animation: o-blink 1.6s var(--o-ease-blink) infinite;
 }
 
-/* Wide screens: the frame fills the screen and the programme stands on the wall, left of the set. */
+/*
+ * Phones: the couch comes forward to the right of the table, so the set is narrow enough for the
+ * television to stay large; the window and the sideboard may leave the frame.
+ */
+@media (width < 640px) {
+  .room-frame {
+    height: calc(115vw + 2px);
+  }
+
+  .room-stage {
+    --pool-x: 1300;
+    --pool-y: 720;
+    --fx1: 1326;
+    --fy1: 1084;
+  }
+
+  .room-couch {
+    transform: translate(calc(-290 * var(--u)), calc(112 * var(--u)));
+  }
+
+  .room-beam {
+    --x: 928;
+    --y: 788;
+  }
+}
+
+/*
+ * Wide screens: the frame fills the screen, the words stand on the wall on the left, and the set
+ * fits in the rest. Short windows letter the title smaller so the words always fit.
+ */
 @media (width >= 1000px) and (min-aspect-ratio: 5/4) {
   .room {
+    --words-left: clamp(28px, 4.6vw, 96px);
+    --words: min(36vw, 600px);
     height: calc(100svh - var(--o-header));
+    min-height: 30rem;
     overflow: hidden;
   }
 
   .room-frame {
-    --fx: 0.62;
-    --fy: 0.5;
     position: absolute;
     inset: 0;
     height: auto;
   }
 
+  .room-stage {
+    --ax0: calc(var(--words-left) + var(--words) + 2vw);
+    --ax1: calc(100cqw - 2vw);
+    --ay0: 3cqh;
+    --ay1: calc(100cqh - 2cqh);
+  }
+
   .room-programme {
     position: absolute;
-    top: 52%;
-    left: clamp(28px, 4.6vw, 96px);
-    width: min(37vw, 600px);
+    top: 50%;
+    left: var(--words-left);
+    width: var(--words);
     padding: 0;
     text-shadow: 0 2px 24px var(--o-shade);
     transform: translateY(-50%);
+  }
+
+  .room-title {
+    font-size: min(var(--text-display), 10.5svh);
   }
 
   .room-lede {

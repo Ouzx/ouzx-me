@@ -1,6 +1,5 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { localizeHref } from "@orkide/i18n/runtime";
 import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
 import type { SiteContent } from "@orkide/validators/site";
 
@@ -9,6 +8,7 @@ import { owner } from "@/shared/site.ts";
 import type { Station } from "@/shared/tv/station.ts";
 
 import RoomBack from "./room/RoomBack.astro";
+import RoomCouch from "./room/RoomCouch.astro";
 import RoomFront from "./room/RoomFront.astro";
 import RoomMid from "./room/RoomMid.astro";
 import RoomNight from "./room/RoomNight.astro";
@@ -23,7 +23,7 @@ interface Props {
 }
 
 /*
- * The living room: the set drawn on a 1600 × 1000 stage that covers the hero, the television in it
+ * The living room: the set drawn on a 1600 × 1000 stage that fits the hero, the television in it
  * (its still frame at rest; `room.ts` warms it up after first paint when motion is allowed), and
  * the programme note with the hero's words (site content, ADR-030).
  */
@@ -61,6 +61,22 @@ const station: Station = {
 };
 // A JSON island: `<` is escaped so no title can close the script element.
 const island = JSON.stringify(station).replaceAll("<", "\\u003c");
+const motes = [
+  [1226, 412],
+  [1262, 640],
+  [1290, 512],
+  [1318, 708],
+  [1344, 430],
+  [1371, 590],
+  [1398, 660],
+  [1420, 470],
+  [1452, 655],
+  [1477, 540],
+  [1502, 620],
+  [1530, 400],
+  [1556, 610],
+  [1574, 560],
+] as const;
 ---
 
 <section class="room" aria-labelledby="room-title" data-room>
@@ -69,56 +85,42 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
       <RoomBack />
       <RoomMid />
       <RoomFront />
+      <RoomCouch />
       <div class="room-day" aria-hidden="true"></div>
       <div class="room-dusk" aria-hidden="true"></div>
-      <TvScreen class="room-screen" />
-      <span class="room-vfd o-vfd" aria-hidden="true">
+      <TvScreen class="room-at room-screen" />
+      <span class="room-at room-vfd o-vfd" aria-hidden="true">
         <span>12:00</span>
       </span>
-      <span class="room-led" aria-hidden="true"></span>
-      <span class="room-bulb" aria-hidden="true"></span>
+      <span class="room-at room-led" aria-hidden="true"></span>
+      <span class="room-at room-bulb" aria-hidden="true"></span>
       <RoomNight />
       <div class="room-light" aria-hidden="true">
-        <span class="room-beam"></span>
-        <span class="room-glow"></span>
-        <span class="room-lamplight"></span>
-        <svg class="room-dust" viewBox="0 0 1600 1000">
-          {[
-            [1226, 412],
-            [1262, 640],
-            [1290, 512],
-            [1318, 708],
-            [1344, 430],
-            [1371, 590],
-            [1398, 760],
-            [1420, 470],
-            [1452, 655],
-            [1477, 540],
-            [1502, 735],
-            [1530, 400],
-            [1556, 610],
-            [1574, 690],
-          ].map(([x, y]) => (
+        <span class="room-at room-beam"></span>
+        <span class="room-at room-glow"></span>
+        <span class="room-at room-lamplight"></span>
+        <svg class="room-layer room-dust" viewBox="0 0 1600 1000">
+          {motes.map(([x, y]) => (
             <circle cx={x} cy={y} r="1.6" />
           ))}
         </svg>
       </div>
       <button
         type="button"
-        class="room-hot room-hot-channel"
+        class="room-at room-hot room-hot-channel"
         aria-label={m.room_channel({}, options)}
         hidden
         data-channel
       ></button>
       <a
-        class="room-hot room-hot-tapes"
-        href={localizeHref("/portfolio", options)}
+        class="room-at room-hot room-hot-tapes"
+        href="#projects"
         tabindex="-1"
         aria-hidden="true"
       ></a>
       <a
-        class="room-hot room-hot-cassettes"
-        href={localizeHref("/blog", options)}
+        class="room-at room-hot room-hot-cassettes"
+        href="#writing"
         tabindex="-1"
         aria-hidden="true"
       ></a>
@@ -136,11 +138,11 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
     </h1>
     <p class="room-lede">{hero.lead}</p>
     <div class="room-actions">
-      <a class="o-key o-key-lg o-key-signal" href="#tapes">
+      <a class="o-key o-key-lg o-key-signal" href="#projects">
         <span aria-hidden="true">▶</span>
         {hero.workCta}
       </a>
-      <a class="o-key o-key-lg" href={localizeHref("/contact", options)}>
+      <a class="o-key o-key-lg" href="#contact">
         {hero.contactCta}
       </a>
     </div>

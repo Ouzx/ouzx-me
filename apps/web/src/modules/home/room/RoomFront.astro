@@ -1,18 +1,95 @@
 ---
+import { m } from "@orkide/i18n/messages";
+
+import { at, points, VP } from "./perspective.ts";
+
 /*
- * The front of the set: the coffee table with a glass of tea (its steam rises), a magazine and a
- * cassette, and the armchair seen from behind: this is where the visitor sits.
+ * The front of the set: the teak coffee table in the room's perspective (its top, its edge and four
+ * splayed legs), with a cup of coffee (its steam rises), two films on tape and a tape recorded off
+ * the television.
  */
-const buttons = [
-  [60, 762],
-  [150, 748],
-  [240, 752],
-  [104, 846],
-  [200, 838],
-  [296, 846],
-  [150, 930],
-  [250, 926],
-] as const;
+const { locale } = Astro.locals;
+const options = { locale };
+
+const [x0, x1, k0, k1] = [660, 1040, 1.32, 1.56];
+const top = points([
+  at(x0, 100, k0),
+  at(x1, 100, k0),
+  at(x1, 100, k1),
+  at(x0, 100, k1),
+]);
+const [edgeLeft, edgeTop] = at(x0, 100, k1);
+const [edgeRight, edgeBottom] = at(x1, 86, k1);
+const grain = [712, 768, 836, 902, 964, 1004].map(
+  (x) => [at(x, 100, k0 + 0.02), at(x, 100, k1 - 0.02)] as const
+);
+/** A tapered leg from under the top (at depth `k`) to the floor, splayed by `dx` and `dk`. */
+const leg = (x: number, k: number, dx: number, dk: number, width: number) => {
+  const [tx, ty] = at(x, 86, k);
+  const [fx, fy] = at(x + dx, 0, k + dk);
+  return {
+    foot: [fx, fy] as const,
+    shape: points([
+      [tx - width / 2, ty],
+      [tx + width / 2, ty],
+      [fx + width / 4, fy],
+      [fx - width / 4, fy],
+    ]),
+  };
+};
+const backLegs = [
+  leg(694, 1.36, -16, -0.03, 14),
+  leg(1006, 1.36, 16, -0.03, 14),
+];
+const frontLegs = [
+  leg(694, 1.52, -18, 0.02, 20),
+  leg(1006, 1.52, 18, 0.02, 20),
+];
+const [shadowX, shadowY] = at(850, 0, 1.44);
+
+/** A box lying on the table: its top, the spine facing the room and the side the eye can see. */
+const lying = (
+  [left, right]: readonly [number, number],
+  [back, front]: readonly [number, number],
+  [low, high]: readonly [number, number]
+) => {
+  const [sx0, sy0] = at(left, high, front);
+  const [sx1, sy1] = at(right, low, front);
+  const edge = left > VP[0] ? left : right;
+  return {
+    side:
+      left > VP[0] || right < VP[0]
+        ? points([
+            at(edge, low, back),
+            at(edge, low, front),
+            at(edge, high, front),
+            at(edge, high, back),
+          ])
+        : undefined,
+    spine: { height: sy1 - sy0, width: sx1 - sx0, x: sx0, y: sy0 },
+    top: points([
+      at(left, high, back),
+      at(right, high, back),
+      at(right, high, front),
+      at(left, high, front),
+    ]),
+  };
+};
+// Two films on tape and, on top, one recorded off the television, at the middle of the table.
+const films = [
+  {
+    band: "c-tomato",
+    box: lying([782, 900], [1.4, 1.53], [100, 113]),
+    title: m.room_tape_static({}, options),
+  },
+  {
+    band: "c-mustard",
+    box: lying([790, 904], [1.41, 1.52], [113, 126]),
+    title: m.room_tape_snow({}, options),
+  },
+];
+const recorded = lying([796, 892], [1.42, 1.51], [126, 136]);
+const [cupX, cupY] = at(712, 100, 1.47);
 ---
 
 <svg
@@ -21,83 +98,150 @@ const buttons = [
   aria-hidden="true"
   focusable="false"
 >
-  <polygon
-    points="1000,900 1018,900 1012,1000 1004,1000"
-    class="c-wood2"
-  ></polygon>
-  <polygon
-    points="1442,900 1460,900 1456,1000 1448,1000"
-    class="c-wood2"
-  ></polygon>
-  <rect x="956" y="888" width="548" height="14" rx="6" class="c-wood2"></rect>
-  <rect x="956" y="872" width="548" height="20" rx="10" class="c-wood3"></rect>
-  <polygon
-    points="1182,880 1318,875 1334,890 1192,895"
-    class="c-paper"
-  ></polygon>
-  <polygon
-    points="1183,881 1318,876 1321,880 1185,885"
-    class="c-tomato"
-  ></polygon>
-  <polygon points="1352,882 1418,880 1422,892 1354,894" class="c-ink"></polygon>
-  <polygon
-    points="1362,884 1408,883 1410,887 1363,888"
-    class="c-label"
-  ></polygon>
-  <ellipse cx="1080" cy="880" rx="31" ry="5.5" class="c-saucer"></ellipse>
   <ellipse
-    cx="1080"
-    cy="879"
-    rx="22"
-    ry="3.4"
-    fill="none"
-    class="s-tomato"
-    stroke-width="1.4"
+    cx={shadowX}
+    cy={shadowY}
+    rx="318"
+    ry="30"
+    class="room-shadow"
   ></ellipse>
-  <path
-    d="M1067 877c-5-15-5-25 3-32 5-5 4-11-4-25h28c-8 14-9 20-4 25 8 7 8 17 3 32z"
-    class="c-glass"
-  ></path>
-  <path
-    d="M1067.6 876c-4.6-14-4.6-23.5 2.8-30 4.6-4.6 4.6-9-1.8-19.5h22.8c-6.4 10.5-6.4 14.9-1.8 19.5 7.4 6.5 7.4 16 2.8 30z"
-    class="c-tea"
-  ></path>
-  <line
-    x1="1089"
-    y1="842"
-    x2="1101"
-    y2="812"
-    class="s-chrome"
-    stroke-width="2.2"
-    stroke-linecap="round"
-  ></line>
-  <path
-    d="M1070 822c3 4 3 9 1 14"
-    fill="none"
-    class="s-glint"
-    stroke-width="2"
-    stroke-linecap="round"
-  ></path>
-  <g class="room-steam" fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M1074 812c-7-10 7-18 0-30s7-18 0-30"></path>
-    <path d="M1084 810c-7-10 7-18 0-30s7-18 0-30"></path>
-    <path d="M1079 814c-7-10 7-18 0-30s7-18 0-30"></path>
-  </g>
-  <path
-    class="c-orange"
-    d="M-44 1000l4-212c6-78 98-114 210-120 122-6 200 34 216 104l6 228z"
-  ></path>
-  <path
-    class="c-orange2"
-    d="M300 676c50 14 80 44 86 96l6 228h-62c10-120 0-240-30-324z"
-  ></path>
-  <path
-    d="M-30 800c10-72 92-102 200-108 110-6 182 24 198 80"
-    fill="none"
-    class="s-orange2"
-    stroke-width="5"
-  ></path>
-  {buttons.map(([x, y]) => (
-    <circle cx={x} cy={y} r="4.5" class="c-orange2" />
+  {backLegs.map(({ shape }) => (
+    <polygon points={shape} class="c-wood2" />
   ))}
+  <polygon points={top} class="c-wood3 room-tabletop"></polygon>
+  <g class="s-wood2" stroke-width="1.6" opacity=".3">
+    {grain.map(([[gx0, gy0], [gx1, gy1]]) => (
+      <line x1={gx0} y1={gy0} x2={gx1} y2={gy1} />
+    ))}
+  </g>
+  <rect
+    x={edgeLeft}
+    y={edgeTop}
+    width={edgeRight - edgeLeft}
+    height={edgeBottom - edgeTop}
+    rx="3"
+    class="c-wood"
+  ></rect>
+  <rect
+    x={edgeLeft + 4}
+    y={edgeTop}
+    width={edgeRight - edgeLeft - 8}
+    height="3"
+    class="c-wood4"
+    opacity=".7"
+  ></rect>
+  {frontLegs.map(({ shape, foot: [fx, fy] }) => (
+    <Fragment>
+      <polygon points={shape} class="c-wood" />
+      <rect
+        x={fx - 6}
+        y={fy - 12}
+        width="12"
+        height="12"
+        rx="2"
+        class="c-brass"
+      />
+    </Fragment>
+  ))}
+  {films.map(({ box, band, title }) => (
+    <Fragment>
+      {box.side && <polygon points={box.side} class="c-vhs2" />}
+      <polygon points={box.top} class="c-vhs" />
+      <rect
+        x={box.spine.x}
+        y={box.spine.y}
+        width={box.spine.width}
+        height={box.spine.height}
+        rx="1.5"
+        class="c-vhs2"
+      />
+      <rect
+        x={box.spine.x + 4}
+        y={box.spine.y + 2.5}
+        width={box.spine.width - 8}
+        height={box.spine.height - 5}
+        rx="1"
+        class={band}
+      />
+      <text
+        x={box.spine.x + box.spine.width / 2}
+        y={box.spine.y + box.spine.height / 2 + 4}
+        class="room-spine"
+      >
+        {title}
+      </text>
+    </Fragment>
+  ))}
+  <polygon points={recorded.top} class="c-vhs"></polygon>
+  <rect
+    x={recorded.spine.x}
+    y={recorded.spine.y}
+    width={recorded.spine.width}
+    height={recorded.spine.height}
+    rx="1.5"
+    class="c-vhs2"
+  ></rect>
+  <rect
+    x={recorded.spine.x + 10}
+    y={recorded.spine.y + 2.5}
+    width={recorded.spine.width - 20}
+    height={recorded.spine.height - 5}
+    class="c-label"
+  ></rect>
+  <text
+    x={recorded.spine.x + recorded.spine.width / 2}
+    y={recorded.spine.y + recorded.spine.height / 2 + 4.5}
+    class="room-felt"
+  >
+    {m.room_tape_recorded({}, options)}
+  </text>
+  <g transform={`translate(${cupX.toFixed(1)} ${cupY.toFixed(1)})`}>
+    <ellipse rx="38" ry="9.5" class="c-saucer"></ellipse>
+    <ellipse
+      rx="26"
+      ry="6"
+      fill="none"
+      class="s-wood2"
+      stroke-width="1.2"
+      opacity=".25"
+    ></ellipse>
+    <path
+      d="M17-36c13-3 16 14 3 19"
+      fill="none"
+      class="room-cup-handle"
+      stroke-width="5"
+      stroke-linecap="round"
+    ></path>
+    <path
+      class="c-shell-teal"
+      d="M-15-2c-3-12-7-26-7-38h44c0 12-4 26-7 38-5 3-25 3-30 0z"
+    ></path>
+    <path
+      class="c-shell-teal-2"
+      d="M6-40h16c0 12-4 26-7 38-3 2-7 2.6-11 2.8 3-12 4-26 2-40.8z"
+    ></path>
+    <ellipse cy="-40" rx="22" ry="5.6" class="c-pot"></ellipse>
+    <ellipse cy="-39.4" rx="18.6" ry="4.2" class="c-coffee"></ellipse>
+    <ellipse
+      cx="-4"
+      cy="-40.2"
+      rx="9"
+      ry="1.8"
+      class="c-wood4"
+      opacity=".45"
+    ></ellipse>
+    <path
+      d="M-15-32c0 8 2 16 4 22"
+      fill="none"
+      class="s-glint"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      opacity=".6"
+    ></path>
+    <g class="room-steam" fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M-6-48c-7-10 7-18 0-30s7-18 0-30"></path>
+      <path d="M4-50c-7-10 7-18 0-30s7-18 0-30"></path>
+      <path d="M-1-46c-7-10 7-18 0-30s7-18 0-30"></path>
+    </g>
+  </g>
 </svg>
