@@ -4,7 +4,6 @@ import { m } from "@orkide/i18n/messages";
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Room from "@/modules/home/Room.astro";
 import Door from "@/modules/home/rooms/Door.astro";
-import Outdoor from "@/modules/home/rooms/Outdoor.astro";
 import ProjectsRoom from "@/modules/home/rooms/ProjectsRoom.astro";
 import RecordsRoom from "@/modules/home/rooms/RecordsRoom.astro";
 import WritingRoom from "@/modules/home/rooms/WritingRoom.astro";
@@ -16,10 +15,9 @@ import { pageAlternates } from "@/shared/lib/i18n.ts";
 import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
- * The house (ADR-036): the living room with its television, then, through a door each, the den
- * with every project on tape, the study with every post on cassette and the record room with the
- * unused designs; the front door leads out to the garden, where the visitor leaves a message. The
- * close-down test card is the site's footer.
+ * The house (ADR-036), a tour: the living room with its television, then, through a door each, the
+ * den with every project on tape, the study with every post on cassette and the record room with
+ * the unused designs; the front door leads out to the garden, which is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -42,14 +40,13 @@ cachePage(Astro, "posts", "projects", "site");
   jsonLd={graph(locale)}
 >
   <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
-  <Door class="door-to-den" />
+  <Door from="living" to="den" />
   <ProjectsRoom projects={projects} />
-  <Door class="door-to-study" />
+  <Door from="den" to="study" />
   <WritingRoom posts={posts.items} />
-  <Door class="door-to-records" />
+  <Door from="study" to="records" />
   <RecordsRoom />
-  <Door variant="front" class="door-out" />
-  <Outdoor />
+  <Door from="records" to="outside" />
 </BaseLayout>
 
 <script>

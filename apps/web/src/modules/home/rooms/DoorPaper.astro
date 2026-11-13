@@ -1,0 +1,73 @@
+---
+export type Room = "den" | "living" | "records" | "study";
+
+interface Props {
+  room: Room;
+  /** Unique on the page: the pattern's id. */
+  id: string;
+  class?: string;
+}
+
+/*
+ * A room's wallpaper for a door's passage (`Door.astro`), drawn like the room's own: the living
+ * room's stars, the den's rings, the study's stripes, the record room's lattice. The paper's
+ * colour is the room's (`door.css`); the print is `--door-print` on the element.
+ */
+const { room, id, class: className } = Astro.props;
+---
+
+<svg
+  class:list={["door-paper", `door-paper-${room}`, className]}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    {room === "living" && (
+      <pattern id={id} width="72" height="72" patternUnits="userSpaceOnUse">
+        <g transform="scale(.6)">
+          <path d="M60 41l3.2 15.8L79 60l-15.8 3.2L60 79l-3.2-15.8L41 60l15.8-3.2z" />
+          <circle r="3.2" />
+          <circle cx="120" r="3.2" />
+          <circle cy="120" r="3.2" />
+          <circle cx="120" cy="120" r="3.2" />
+          <circle cx="18" cy="98" r="1.8" />
+          <circle cx="102" cy="22" r="1.8" />
+        </g>
+      </pattern>
+    )}
+    {room === "den" && (
+      <pattern id={id} width="64" height="64" patternUnits="userSpaceOnUse">
+        <circle
+          cx="32"
+          cy="32"
+          r="15"
+          class="door-ring"
+          fill="none"
+          stroke-width="3"
+        />
+        <circle cx="32" cy="32" r="4" />
+        <circle r="3" />
+        <circle cx="64" r="3" />
+        <circle cy="64" r="3" />
+        <circle cx="64" cy="64" r="3" />
+      </pattern>
+    )}
+    {room === "study" && (
+      <pattern id={id} width="76" height="8" patternUnits="userSpaceOnUse">
+        <rect x="30" width="3" height="8" />
+        <rect x="37" width="3" height="8" />
+      </pattern>
+    )}
+    {room === "records" && (
+      <pattern id={id} width="64" height="37" patternUnits="userSpaceOnUse">
+        <path
+          d="M0 0l32 18.5L64 0M0 37l32-18.5L64 37"
+          class="door-ring"
+          fill="none"
+          stroke-width="2"
+        />
+      </pattern>
+    )}
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>

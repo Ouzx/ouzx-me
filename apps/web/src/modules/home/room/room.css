@@ -2,17 +2,26 @@
  * The living room on the home page (ADR-036): the set, its light and its ambient life.
  * Every value is a token or a length in stage units.
  *
- * The set is drawn on a 1600 × 1000 stage. What must stay in view (the television, the table, the
- * couch with the cat) is a box on it (`--fx0` … `--fy1`, stage units); the stage is scaled so the
- * box fits the free part of the frame (`--ax0` … `--ay1`), centred across it and low in it (the
- * room stands on its floor; spare height goes to the wall above). The wall and the floor are drawn
- * far past the stage, so the room fills a window of any shape. `--u` is one stage unit in pixels
+ * The set is drawn straight on, on a 1600 × 1000 stage. What must stay in view (the clock, the
+ * television, the table, the armchair with the cat) is a box on it (`--fx0` … `--fy1`, stage
+ * units); the stage is scaled so the box fits the free part of the frame (`--ax0` … `--ay1`),
+ * centred across it and low in it (the room stands on its floor; spare height goes to the wall
+ * above). The wall and the floor are drawn far past the stage, so the room fills a window of any
+ * shape. `--u` is one stage unit in pixels
  * and (`--ox`, `--oy`) the stage's corner in the frame: everything on the stage is placed with
  * them (`.room-at` with `--x`, `--y`, `--w`, `--h` in stage units). They hold the frame's container
  * units, so only descendants of the frame that are not containers themselves may use them.
  */
+/* The table lamp is a switch (`[aria-pressed]` on its poke): 1 lit, 0 off; it fades. */
+@property --lamp {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .room {
   --shade-on: 0;
+  --lamp: 1;
   --tv-glow: color-mix(
     in srgb,
     var(--o-picture-trace-glow) 40%,
@@ -22,10 +31,15 @@
   --tv-amount: 0.6;
   position: relative;
   background: var(--o-wall);
+  transition: --lamp var(--o-dur-quick) var(--o-ease-out);
 }
 
 .dark .room {
   --shade-on: 1;
+}
+
+.room:has(.room-poke-lamp[aria-pressed="false"]) {
+  --lamp: 0;
 }
 
 .room-frame {
@@ -38,10 +52,10 @@
 }
 
 .room-stage {
-  --pool-x: 1540;
-  --pool-y: 560;
-  --fx0: 404;
-  --fx1: 1614;
+  --pool-x: 1382;
+  --pool-y: 540;
+  --fx0: 170;
+  --fx1: 1440;
   --fy0: 18;
   --fy1: 1000;
   --ax0: 12px;
@@ -102,8 +116,8 @@
   opacity: 0.32;
 }
 
-/* The couch: piped cushions, its tops in the window's light, button tufts; the cat asleep on it. */
-.room-upholstery path {
+/* The armchair: piped cushions, their tops in the window's light, channel seams; the cat on it. */
+.room-upholstery > * {
   stroke: var(--o-paint-orange-2);
   stroke-linejoin: round;
   stroke-width: 1.6;
@@ -113,12 +127,12 @@
   fill: color-mix(in srgb, var(--o-paint-orange) 86%, var(--o-paint-cloud));
 }
 
-.room-rim {
-  stroke: var(--o-paint-wood-4);
+.room-seam {
+  stroke: var(--o-paint-orange-2);
 }
 
-.room-tuft {
-  fill: var(--o-paint-orange-2);
+.room-table-lip {
+  stroke: var(--o-paint-wood-4);
 }
 
 .room-cat-sheen {
@@ -150,21 +164,6 @@
   animation: room-tail 7s var(--o-ease-breathe) infinite;
 }
 
-/* The table's films: titles printed on their spines; the recorded tape's label in felt-tip. */
-.room-spine {
-  fill: var(--o-paint-label);
-  font: var(--font-weight-extrabold) 10.5px var(--o-font-display);
-  letter-spacing: 0.08em;
-  text-anchor: middle;
-  text-transform: uppercase;
-}
-
-.room-felt {
-  fill: var(--o-paint-label-ink);
-  font: var(--font-weight-regular) 13px var(--o-font-hand);
-  text-anchor: middle;
-}
-
 .room-cup-handle {
   stroke: var(--o-paint-shell-teal-2);
 }
@@ -176,7 +175,7 @@
   inset: 0;
   background: radial-gradient(
     calc(1150 * var(--u)) calc(760 * var(--u)) at
-      calc(var(--ox) + 1140 * var(--u)) calc(var(--oy) + 420 * var(--u)),
+      calc(var(--ox) + 980 * var(--u)) calc(var(--oy) + 420 * var(--u)),
     var(--o-paint-cloud) 40%,
     var(--o-paint-lampshade-2) 100%
   );
@@ -195,8 +194,18 @@
       calc(440 * var(--u)) calc(380 * var(--u)) at
         calc(var(--ox) + var(--pool-x) * var(--u))
         calc(var(--oy) + var(--pool-y) * var(--u)),
-      var(--o-paint-lamplight) 0%,
-      color-mix(in srgb, var(--o-paint-bulb-2) 80%, transparent) 40%,
+      color-mix(
+          in srgb,
+          var(--o-paint-lamplight) calc(var(--lamp) * 100%),
+          transparent
+        )
+        0%,
+      color-mix(
+          in srgb,
+          var(--o-paint-bulb-2) calc(var(--lamp) * 80%),
+          transparent
+        )
+        40%,
       transparent 100%
     ),
     radial-gradient(
@@ -250,8 +259,8 @@
 }
 
 .room-lamplight {
-  --x: 1335;
-  --y: 210;
+  --x: 1142;
+  --y: 230;
   --w: 480;
   --h: 480;
   background: radial-gradient(
@@ -259,15 +268,15 @@
     color-mix(in srgb, var(--o-paint-bulb-2) 50%, transparent),
     transparent
   );
-  opacity: var(--shade-on);
+  opacity: calc(var(--lamp) * var(--shade-on));
 }
 
-/* The afternoon sun through the blind falls across the couch, where the cat sleeps. */
+/* The afternoon sun through the blind falls across the armchair, where the cat sleeps. */
 .room-beam {
-  --x: 1218;
-  --y: 676;
-  --w: 380;
-  --h: 176;
+  --x: 1076;
+  --y: 640;
+  --w: 350;
+  --h: 250;
   background: repeating-linear-gradient(
     180deg,
     var(--o-paint-sunlight) 0 calc(12 * var(--u)),
@@ -615,7 +624,7 @@
 }
 
 .room-bulb {
-  --x: 1526;
+  --x: 1336;
   --y: 408;
   --w: 94;
   --h: 74;
@@ -626,7 +635,7 @@
   );
   clip-path: polygon(10.6% 0, 87.2% 0, 98% 100%, 0 100%);
   filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
-  opacity: var(--shade-on);
+  opacity: calc(var(--lamp) * (0.32 + 0.68 * var(--shade-on)));
   transition: opacity var(--o-dur-light);
 }
 
@@ -669,6 +678,17 @@
   animation-delay: -5.1s;
 }
 
+/* Dust turns in the afternoon light by the window, and in the lamp's light after dark. */
+.room-dust-sun {
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light);
+}
+
+.room-dust-lamp {
+  opacity: calc(var(--lamp) * var(--shade-on));
+  transition: opacity var(--o-dur-light);
+}
+
 .room-dust circle {
   fill: var(--o-paint-dust);
   opacity: 0;
@@ -676,6 +696,7 @@
 }
 
 .room-dust circle:nth-child(2n) {
+  animation-name: room-mote-2;
   animation-duration: 18s;
   animation-delay: -6s;
 }
@@ -687,6 +708,15 @@
 
 .room-dust circle:nth-child(4n + 1) {
   animation-delay: -3s;
+}
+
+.room-dust circle:nth-child(5n + 2) {
+  animation-duration: 25s;
+  animation-delay: -17s;
+}
+
+.room-dust circle:nth-child(7n + 3) {
+  animation-delay: -8s;
 }
 
 /* ── Ambient life (CSS; every part's base style is its resting state) ─────────────────── */
@@ -811,6 +841,30 @@
   }
 }
 
+@keyframes room-mote-2 {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  20% {
+    opacity: 0.8;
+  }
+
+  55% {
+    transform: translate(46px, -30px);
+  }
+
+  85% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(20px, -120px);
+  }
+}
+
 /* ── Hot spots: shortcuts to the tapes and the cassettes ───────────────────────────────── */
 .room-hot {
   border-radius: calc(6 * var(--u));
@@ -822,10 +876,10 @@
 }
 
 .room-hot-tapes {
-  --x: 734;
-  --y: 744;
-  --w: 200;
-  --h: 92;
+  --x: 872;
+  --y: 712;
+  --w: 100;
+  --h: 52;
 }
 
 .room-hot-cassettes {
@@ -833,6 +887,190 @@
   --y: 712;
   --w: 80;
   --h: 54;
+}
+
+/*
+ * ── Pokes: the lamp, the pothos, the cat (`shared/set/poke.ts`) ──────────────────────────
+ * Clear buttons over their drawings, above the light, so their focus rings read after dark. A poke
+ * plays the drawing's answer through `:has()`; the button's own piece (a falling leaf, the cat's
+ * snore) runs longest, and its end clears `data-poked`. The lamp is a switch (`--lamp`).
+ */
+.room-poke {
+  padding: 0;
+  border: 0;
+  border-radius: calc(14 * var(--u));
+  background: none;
+  cursor: pointer;
+}
+
+.room-poke:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 2px;
+}
+
+.room-poke-lamp {
+  --x: 1330;
+  --y: 400;
+  --w: 104;
+  --h: 158;
+}
+
+.room-poke-plant {
+  --x: 412;
+  --y: 132;
+  --w: 104;
+  --h: 88;
+}
+
+.room-poke-cat {
+  --x: 1112;
+  --y: 684;
+  --w: 216;
+  --h: 206;
+}
+
+.room-fall,
+.room-zzz {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A leaf lets go of the pothos and falls past the set. */
+.room-fall {
+  top: 62%;
+  left: 18%;
+  width: calc(24 * var(--u));
+  height: calc(14 * var(--u));
+  border-radius: 0 100%;
+  background: var(--o-paint-leaf);
+}
+
+.dark .room-fall {
+  filter: brightness(0.45);
+}
+
+.room-poke-plant[data-poked] .room-fall {
+  animation: room-fall 1.1s var(--o-ease-out);
+}
+
+.room:has(.room-poke-plant[data-poked]) .room-rustle {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: room-rustle 0.8s var(--o-ease-out);
+}
+
+/* The cat sleeps on: an ear twitches, the tail flicks, a snore rises. */
+.room-zzz {
+  top: 4%;
+  left: 18%;
+  width: calc(26 * var(--u));
+  fill: none;
+  stroke: var(--o-paint-label);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.room-poke-cat[data-poked] .room-zzz {
+  animation: room-zzz 1.2s var(--o-ease-out);
+}
+
+.room-cat-twitch {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+}
+
+.room:has(.room-poke-cat[data-poked]) .room-cat-twitch {
+  animation: room-twitch 0.5s var(--o-ease-out);
+}
+
+.room-tail-flick {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.room:has(.room-poke-cat[data-poked]) .room-tail-flick {
+  animation: room-flick 0.9s var(--o-ease-out);
+}
+
+@keyframes room-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+
+  35% {
+    transform: translate(calc(-44 * var(--u)), calc(60 * var(--u)))
+      rotate(-50deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(calc(-70 * var(--u)), calc(150 * var(--u)))
+      rotate(25deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-58 * var(--u)), calc(240 * var(--u)))
+      rotate(-30deg);
+  }
+}
+
+@keyframes room-rustle {
+  20% {
+    transform: rotate(-3.5deg);
+  }
+
+  45% {
+    transform: rotate(3deg);
+  }
+
+  70% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+@keyframes room-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  25% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-30 * var(--u)), calc(-70 * var(--u))) scale(1.2);
+  }
+}
+
+@keyframes room-twitch {
+  25%,
+  65% {
+    transform: rotate(-16deg);
+  }
+
+  45% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes room-flick {
+  20% {
+    transform: rotate(-22deg);
+  }
+
+  45% {
+    transform: rotate(14deg);
+  }
+
+  70% {
+    transform: rotate(-6deg);
+  }
 }
 
 /* ── The programme note: the hero's words ──────────────────────────────────────────────── */
@@ -901,8 +1139,9 @@
 }
 
 /*
- * Phones: the couch comes forward to the right of the table, so the set is narrow enough for the
- * television to stay large; the window and the sideboard may leave the frame.
+ * Phones: the armchair comes forward beside the table, the window side of the room (the window,
+ * the sideboard and its lamp, their light and dust) moves in behind it, and the clock hangs above
+ * the pothos, so the set is narrow enough for the television to stay large.
  */
 @media (width < 640px) {
   .room-frame {
@@ -910,19 +1149,48 @@
   }
 
   .room-stage {
-    --pool-x: 1300;
-    --pool-y: 720;
-    --fx1: 1326;
-    --fy1: 1084;
+    --pool-x: 1262;
+    --fx0: 404;
+    --fx1: 1312;
   }
 
-  .room-couch {
-    transform: translate(calc(-290 * var(--u)), calc(112 * var(--u)));
+  .room-side {
+    transform: translate(-310px, 0);
+  }
+
+  .room-dust-sun,
+  .room-dust-lamp {
+    transform: translate(-120px, 0);
+  }
+
+  .room-bulb {
+    --x: 1216;
+  }
+
+  .room-lamplight {
+    --x: 1022;
+  }
+
+  .room-poke-lamp {
+    --x: 1210;
+  }
+
+  .room-chair {
+    transform: translate(calc(-130 * var(--u)), calc(20 * var(--u)));
+  }
+
+  .room-clock {
+    transform: translate(590px, 92px) scale(0.6);
+  }
+
+  .room-poke-cat {
+    --x: 982;
+    --y: 704;
   }
 
   .room-beam {
-    --x: 928;
-    --y: 788;
+    --x: 946;
+    --y: 660;
   }
 }
 

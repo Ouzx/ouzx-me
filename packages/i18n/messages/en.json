@@ -338,9 +338,6 @@
   "study_play": "Play cassette",
   "study_prev": "Previous cassettes",
   "study_next": "More cassettes",
-  "room_tape_static": "Static Hearts",
-  "room_tape_snow": "Snow at Midnight",
-  "room_tape_recorded": "late film",
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
   "room_next": "Next programme",
@@ -365,5 +362,8 @@
   "den_pot": "Nudge the fat lava pot",
   "den_lava": "Lava lamp",
   "den_reel": "Spin the film reel",
-  "den_play": "Play"
+  "den_play": "Play",
+  "room_lamp": "Table lamp",
+  "room_plant": "Touch the plant",
+  "room_cat": "Pet the cat"
 }
