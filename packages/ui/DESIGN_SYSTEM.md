@@ -1,6 +1,6 @@
 # ouzx.me design system · The living room
 
-The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes and the television. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
+The site is a 1960s living-room set (ADR-036), grown into a house. The home page walks through it: the living room with a television that plays the station, the den with every project on tape, the study with every post on cassette (the tapes and cassettes are the house's own make, ouzx magnetic). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes and the television. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
 - **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube.
@@ -31,7 +31,7 @@ Two surfaces share every class. A surface class remaps the semantic tokens, so a
 | --- | --- | --- | --- |
 | Paper | none (`o-paper` inside the set) | the admin, documents, forms on paper | `case`, `ink`, `ink-2`, `line`, `focus`, `signal-ink` |
 | The set | `o-set` (the public `<body>`) | public pages | `wall`, `chalk`, `chalk-2`, `chalk-line`, `gold`, `gold-ink` |
-| Teak | `o-wood` | the tape shelf | as the set, on `wood` with its grain |
+| Teak | `o-wood` | teak furniture (no page uses it since the shelf became the den) | as the set, on `wood` with its grain |
 | The darkened room | `o-cinema` | the close-down, project pages, off-air pages | as the set, on `cinema` |
 | A sheet | `o-paper o-sheet` | a project's or a post's text on the set | paper, with an edge and a cast shadow; the raised paper in the evening |
 

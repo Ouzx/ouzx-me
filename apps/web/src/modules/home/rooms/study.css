@@ -1,0 +1,483 @@
+/*
+ * The study (`WritingRoom.astro`): oxblood striped wallpaper, the floor, a built-in teak bookcase
+ * that scrolls sideways, one bay per post. Sizes follow one length, `--bay` (a bay's width).
+ * Light works as in the living room: blend layers over the drawing, `--shade-on` after dark.
+ */
+.study {
+  --shade-on: 0;
+  --bay: max(
+    240px,
+    min(18vw + 150px, max(300px, 14vw), (100svh - 620px) * 1.05)
+  );
+  --stile: max(10px, calc(var(--bay) * 0.045));
+  --board: max(12px, calc(var(--bay) * 0.05));
+  --niche: calc(var(--bay) * 0.62);
+  --floor: clamp(56px, 10svh, 120px);
+  --into: calc(var(--floor) * 0.3);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) var(--floor);
+  min-height: calc(100svh - var(--o-header));
+  overflow: clip;
+  isolation: isolate;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--o-paint-study) 0 30px,
+    var(--o-paint-study-2) 30px 33px,
+    var(--o-paint-study) 33px 37px,
+    var(--o-paint-study-2) 37px 40px,
+    var(--o-paint-study) 40px 76px
+  );
+  color: var(--o-chalk);
+}
+
+.dark .study {
+  --shade-on: 1;
+}
+
+/* ── The room behind the bookcase (no stacking context: the light blends with the wall) ──── */
+.study-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The skirting board where the wall meets the floor. */
+.study-dado {
+  position: absolute;
+  right: 0;
+  bottom: var(--floor);
+  left: 0;
+  height: max(10px, calc(var(--bay) * 0.05));
+  border-top: 2px solid var(--o-paint-wood-3);
+  background: var(--o-paint-wood-2);
+}
+
+.study-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--floor);
+}
+
+/* The afternoon: daylight from the right, falling off to the left. */
+.study-day {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    90% 100% at 75% 30%,
+    var(--o-paint-cloud) 40%,
+    var(--o-paint-lampshade-2) 100%
+  );
+  mix-blend-mode: multiply;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.study-dusk {
+  position: absolute;
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.85);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* ── The heading on the wall, with the shelf's keys ──────────────────────────────────── */
+.study-head {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 24px;
+  align-items: end;
+  padding-top: clamp(40px, 7svh, 96px);
+  text-shadow: 0 2px 18px var(--o-shade);
+}
+
+.study-head > :not(.study-keys) {
+  grid-column: 1;
+}
+
+.study-keys {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+}
+
+/* ── The bookcase: a teak frame, one bay per post, books at both ends ─────────────────── */
+.study-shelf {
+  position: relative;
+  grid-row: 2;
+  align-self: end;
+  margin-bottom: calc(var(--into) * -1);
+  padding: clamp(24px, 4svh, 48px) var(--o-gutter) 0;
+  scroll-padding-inline: max(var(--o-gutter), calc(var(--bay) * 0.2));
+}
+
+.study-case {
+  position: relative;
+  display: flex;
+  gap: var(--stile);
+  width: max-content;
+  margin-inline: auto;
+  padding: calc(var(--bay) * 0.07) var(--stile) calc(var(--bay) * 0.11);
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(
+        180deg,
+        var(--o-paint-wood-4),
+        var(--o-paint-wood-3) 30%,
+        var(--o-paint-wood) 70%,
+        var(--o-paint-wood-2)
+      )
+      0 0 / 100% calc(var(--bay) * 0.07) no-repeat,
+    linear-gradient(
+        180deg,
+        var(--o-paint-wood-3),
+        var(--o-paint-wood) 20%,
+        var(--o-paint-wood-2) 85%
+      )
+      0 100% / 100% calc(var(--bay) * 0.11) no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-wood-2) 22%, transparent) 0 2px,
+      transparent 2px 11px,
+      color-mix(in srgb, var(--o-paint-wood-4) 10%, transparent) 11px 12px,
+      transparent 12px 25px
+    ),
+    var(--o-paint-wood);
+  box-shadow:
+    calc(var(--bay) * -0.07) calc(var(--bay) * -0.01) calc(var(--bay) * 0.12)
+      color-mix(in srgb, var(--o-shade) 55%, transparent),
+    0 12px 18px -10px var(--o-shade);
+}
+
+.study-bays {
+  display: flex;
+  gap: var(--stile);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A bay: its back painted the living room's teal in shadow, darker at the sides and under the top; the
+ * cassette on the upper shelf, the label below. A brass picture light on the cornice above each
+ * bay lights it after dark.
+ */
+.study-bay {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-rows: var(--niche) var(--board) minmax(0, 1fr);
+  width: var(--bay);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-ink) 40%, transparent),
+      transparent 10% 90%,
+      color-mix(in srgb, var(--o-paint-ink) 28%, transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-ink) 50%, transparent),
+      transparent calc(var(--bay) * 0.12)
+    ),
+    var(--o-paint-wall-3);
+  scroll-snap-align: start;
+}
+
+.study-bay::before {
+  position: absolute;
+  bottom: 100%;
+  left: 30%;
+  width: 40%;
+  height: max(6px, calc(var(--bay) * 0.03));
+  border-radius: 999px 999px 2px 2px;
+  content: "";
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-brass),
+    var(--o-paint-brass-2)
+  );
+}
+
+.study-bay::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  background: radial-gradient(
+    70% 60% at 50% 0%,
+    color-mix(in srgb, var(--o-paint-lamplight) 55%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 14%, transparent) 55%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: var(--shade-on);
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.study-link {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  color: inherit;
+  text-decoration: none;
+}
+
+.study-link:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: -6px;
+}
+
+.study-niche {
+  display: grid;
+  min-height: 0;
+  align-items: end;
+  justify-items: center;
+  padding: 0 calc(var(--bay) * 0.1);
+}
+
+.study-niche .o-cassette {
+  width: 100%;
+  margin-bottom: 1px;
+}
+
+/* Pointing at a bay lifts its cassette off the shelf and turns its reels. */
+.study-link:is(:hover, :focus-visible) .o-cassette {
+  transform: translateY(-8px) rotate(-1.2deg);
+}
+
+.study-link:is(:hover, :focus-visible) .o-reel {
+  animation: o-spin 1.6s linear infinite;
+}
+
+/* The shelf between: its top seen from just above, then its front edge. */
+.study-board {
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-wood-3),
+    var(--o-paint-wood-4) 30%,
+    var(--o-paint-wood-3) 55%,
+    var(--o-paint-wood) 60%,
+    var(--o-paint-wood-2)
+  );
+  box-shadow: 0 6px 10px -4px var(--o-shade);
+}
+
+.study-label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  padding: calc(var(--bay) * 0.08) calc(var(--bay) * 0.06)
+    calc(var(--bay) * 0.07);
+}
+
+.study-title {
+  margin: 0;
+  color: var(--o-chalk);
+  font: var(--font-weight-bold) clamp(1.15rem, 0.95rem + 0.5vw, 1.4rem) / 1.15
+    var(--o-font-display);
+}
+
+.study-summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: var(--o-chalk-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  -webkit-line-clamp: 3;
+}
+
+.study-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--o-gold-ink);
+  font: var(--font-weight-regular) var(--text-xs) / 1.4 var(--o-font-label);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.study-tags {
+  gap: 8px;
+}
+
+.study-tags .o-tag {
+  font-size: var(--text-xs);
+}
+
+.study-key {
+  margin-top: auto;
+}
+
+/* The end bays: books, and the banker's lamp. */
+.study-end {
+  width: calc(var(--bay) * 0.42);
+}
+
+.study-end .study-niche {
+  padding-inline: calc(var(--bay) * 0.03);
+}
+
+.study-books {
+  width: 100%;
+  height: auto;
+  max-height: 86%;
+}
+
+.study-books-flip {
+  transform: scaleX(-1);
+}
+
+.study-end .study-niche:last-child {
+  padding-bottom: calc(var(--bay) * 0.02);
+}
+
+/* The next post, recording on top of the books. */
+.study-next {
+  align-content: end;
+  gap: calc(var(--bay) * 0.04);
+}
+
+.study-next .o-cassette {
+  width: 92%;
+  filter: drop-shadow(0 6px 6px var(--o-sh));
+  transform: rotate(-4deg);
+}
+
+.study-lamp {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.study-glass {
+  fill: var(--o-paint-leaf);
+  transition: fill var(--o-dur-light);
+}
+
+.dark .study-glass {
+  fill: color-mix(in srgb, var(--o-paint-leaf) 55%, var(--o-paint-bulb));
+}
+
+/* After dark the banker's lamp, at the bookcase's right end, lights the wall around it. */
+.study-lamplight {
+  position: absolute;
+  top: 20%;
+  right: -8%;
+  width: 40%;
+  height: 70%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-lamplight) 42%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 14%, transparent) 50%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: var(--shade-on);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* ── The light from the window; the evening ─────────────────────────────────────────── */
+.study-sun,
+.study-night {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.study-sun {
+  top: 0;
+  right: 4%;
+  width: 46%;
+  height: 100%;
+  background: linear-gradient(
+    200deg,
+    var(--o-paint-sunlight),
+    color-mix(in srgb, var(--o-paint-sunlight) 30%, transparent) 70%,
+    transparent
+  );
+  clip-path: polygon(46% 0, 92% 0, 64% 100%, 0 100%);
+  mix-blend-mode: soft-light;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.study-night {
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.3);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* No posts yet: the only bay records. Its key (the feed) may take two lines. */
+.study-blank .study-label {
+  gap: 12px;
+}
+
+.study-blank .room-key {
+  white-space: normal;
+}
+
+/* Phones: narrower end bays, so the first post is whole at rest. */
+@media (width < 40rem) {
+  .study-end {
+    width: calc(var(--bay) * 0.34);
+  }
+}
+
+/* Short and wide windows: the heading on the wall beside the bookcase, a smaller upper shelf. */
+@media (min-aspect-ratio: 2/1) and (width >= 64rem) {
+  .study {
+    --bay: 240px;
+    --niche: calc(var(--bay) * 0.54);
+    grid-template-rows: minmax(0, 1fr) var(--floor);
+    grid-template-columns: minmax(17rem, 28%) minmax(0, 1fr);
+  }
+
+  .study-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+    padding-top: 0;
+    padding-right: 0;
+  }
+
+  .study-keys {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .study-shelf {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .study-niche .o-cassette {
+    width: 86%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-link:is(:hover, :focus-visible) .o-cassette {
+    transform: none;
+  }
+}
+
+:root.calm .study-link:is(:hover, :focus-visible) .o-cassette {
+  transform: none;
+}

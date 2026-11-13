@@ -1,0 +1,45 @@
+---
+interface Props {
+  /** The id of the shelf the keys move. */
+  controls: string;
+  /** Accessible names: the previous pieces and the next ones. */
+  previous: string;
+  next: string;
+  class?: string;
+}
+
+/*
+ * Rewind and fast-forward for a shelf that scrolls sideways (`sideways.ts`). Hidden until the
+ * script finds the shelf longer than the room; without JavaScript the shelf still scrolls.
+ */
+const { controls, previous, next, class: className } = Astro.props;
+---
+
+<div class:list={["sideways-keys", className]} hidden>
+  <button
+    type="button"
+    class="sideways-key"
+    aria-controls={controls}
+    aria-label={previous}
+    data-step="-1"
+  >
+    <svg viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+      <path d="M12 0v12L0 6zM24 0v12L12 6z"></path>
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="sideways-key"
+    aria-controls={controls}
+    aria-label={next}
+    data-step="1"
+  >
+    <svg viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+      <path d="M0 0v12l12-6zM12 0v12l12-6z"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import "./sideways.ts";
+</script>

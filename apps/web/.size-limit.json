@@ -5,6 +5,11 @@
     "limit": "1 kB"
   },
   {
+    "name": "The rooms' shelves: rewind and fast-forward (home page)",
+    "path": "dist/client/_astro/ShelfKeys.astro_*.js",
+    "limit": "1 kB"
+  },
+  {
     "name": "The television (after first paint, only where a set is shown)",
     "path": [
       "dist/client/_astro/room-tv.*.js",

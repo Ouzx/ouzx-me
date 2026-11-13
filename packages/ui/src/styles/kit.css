@@ -779,8 +779,10 @@
     pointer-events: none;
   }
 
+  /* The maker's line: ouzx magnetic, the house's own tape maker. */
   .o-sleeve-top {
     display: flex;
+    gap: 4cqw;
     align-items: center;
     justify-content: space-between;
     padding: 7cqw 8cqw 5cqw;
@@ -789,13 +791,11 @@
     text-transform: uppercase;
   }
 
+  /* The maker's mark: the station's four letters, printed in the sleeve's ink. */
   .o-sleeve-mark {
-    padding: 0.15em 0.4em;
-    border: 2px solid currentColor;
-    border-radius: var(--radius-xs);
-    font: var(--font-weight-extrabold) 9cqw / 1 var(--o-font-display);
-    letter-spacing: -0.02em;
-    transform: skewX(-10deg);
+    flex: none;
+    width: 30cqw;
+    height: auto;
   }
 
   /* The logo in the sleeve's duotone: grey picture, dark ink, light paper. */
@@ -810,13 +810,28 @@
 
   .o-sleeve-art img {
     position: absolute;
-    inset: 12%;
-    width: 76%;
-    height: 76%;
+    inset: 10%;
+    width: 80%;
+    height: 80%;
     filter: grayscale(1) contrast(1.15) brightness(1.05);
     mix-blend-mode: multiply;
     object-fit: contain;
     transition: transform var(--o-dur-light) var(--o-ease-out);
+  }
+
+  /* A wide wordmark: a paper band across the whole sleeve, the mark as wide as it can print. */
+  .o-sleeve-art[data-wide] {
+    align-self: center;
+    margin: 0;
+    padding: 9cqw 6cqw;
+    border-radius: 0;
+  }
+
+  .o-sleeve-art[data-wide] img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .o-sleeve-art::after {
@@ -845,9 +860,9 @@
     overflow-wrap: break-word;
   }
 
-  /* A long title prints smaller, so a one-word name stays whole. */
+  /* A long title prints smaller, so a one-word name stays whole, but stays large text (AA). */
   .o-sleeve-title[data-long] {
-    font-size: 10.5cqw;
+    font-size: max(10.5cqw, 1.17rem);
   }
 
   .o-sleeve-line {
@@ -927,6 +942,14 @@
   .o-vhs-spine span {
     color: var(--o-paint-chrome);
     font: var(--font-weight-extrabold) 2.8cqw / 1 var(--o-font-display);
+  }
+
+  /* The maker's mark on the spine (`Logo.astro`). */
+  .o-vhs-spine > svg {
+    flex: none;
+    width: 9cqw;
+    height: auto;
+    color: var(--o-paint-chrome);
   }
 
   /* ── Cassette: a compact cassette and its case ─────────────────────────────────────── */

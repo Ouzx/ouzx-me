@@ -13,8 +13,9 @@ interface Props {
 }
 
 /*
- * A compact cassette (200 × 128 drawing units): shell, paper label with a felt-tip title, the
- * window with both reels (the left one full), screws. The reels turn when its link is hovered.
+ * A compact cassette (200 × 128 drawing units) from the house's tape maker (ouzx magnetic, its
+ * mark printed on the label): shell, paper label with a felt-tip title, the window with both
+ * reels (the left one full), screws. The reels turn when its link is hovered.
  */
 const {
   title,
@@ -59,6 +60,17 @@ const screws = [
     <text x="20" y="27" class="t-side">
       A
     </text>
+    <g
+      transform="translate(160 45) scale(.13)"
+      fill="none"
+      class="s-ink"
+      stroke-width="9"
+    >
+      <circle cx="27" cy="33" r="18"></circle>
+      <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+      <path d="M106 15h34l-34 36h34"></path>
+      <path d="M152 15l36 36M188 15l-36 36"></path>
+    </g>
     <rect x="44" y="36" width="112" height="44" rx="6" class="c-window"></rect>
     <g clip-path={`url(#window-${id})`}>
       {reels.map(({ cx, pack }) => (

@@ -53,15 +53,19 @@ Every piece is a server-rendered drawing coloured by paint classes. Use them as 
 
 The four monoline letters of "ouzx" (196 × 62), stroked in `currentColor` (`o-logo`). No props but `class`. Decorative (`aria-hidden`); give its link a name.
 
-### VHS tape — `Tape.astro`, `Vhs.astro`, `o-vhs-spine`
+### The tape maker — ouzx magnetic
 
-- `Tape` props: `project` (`ProjectSummary`), `href`, `colourway` (1 blue, 2 rose, 3 mustard, 4 midnight; the shelf uses `index % 4 + 1`, keep that order so a project's sleeve and its television accent match), `label` (`m.tape_label`). The whole tape is one link (`o-tape`); its slot renders under the sleeve, inside the link (a ledge, a caption). The sleeve prints the project's logo in its duotone (or the first letter of its title without one), the title (smaller past nine characters), the summary's first sentence and the year. Hover: the sleeve leans, the tape rises out of it.
-- `Vhs` props: `label`. The cassette alone (188 × 104), for drawings and transitions.
-- Spine, for a cabinet: `<span class="o-vhs-spine" aria-hidden="true"><span>VHS</span><b>{title}</b><span>SP</span></span>`, inside the link that names the project.
+The house's tapes and cassettes come from its own maker, **ouzx magnetic**: the station mark (`Logo.astro`, the four monoline letters) is the maker's mark, "Magnetic" its line, lettered as printed (it is a brand, not translated). It is printed across a sleeve's top, on a video cassette's shell, on a cassette's label (right of its window) and first on a spine. No real format or maker marks (VHS, TDK, Maxell…) belong on them.
+
+### Video tape — `Tape.astro`, `Vhs.astro`, `o-vhs-spine`
+
+- `Tape` props: `project` (`ProjectSummary`), `href`, `colourway` (1 blue, 2 rose, 3 mustard, 4 midnight; the den uses `index % 4 + 1` in the API's order, keep that order so a project's sleeve and its television accent match). The whole tape is one link (`o-tape`); its slot renders under the sleeve, inside the link (a key, a caption). The sleeve prints the maker's line (`o-sleeve-top`: the mark, "Magnetic"), the project's logo in its duotone (or the first letter of its title without one), the title (smaller past nine characters, never under large-text size), the summary's first sentence, the running time (`m.sleeve_runtime`) and the year. A logo at least 2.4 times as wide as it is tall prints on a paper band across the whole sleeve (`o-sleeve-art[data-wide]`), so a wordmark reads large; other logos sit in the square window. Hover: the sleeve leans, the tape rises out of it.
+- `Vhs` props: `label`. The cassette alone (188 × 104), the maker's mark on its shell, for drawings and transitions.
+- Spine: `<span class="o-vhs-spine" aria-hidden="true"><Logo /><b>{title}</b><span>SP</span></span>`, inside the link that names the project: the maker's mark first, then the felt-tip label.
 
 ### Cassette — `Cassette.astro`, `o-case-spine`
 
-- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The reels also turn when its link is hovered (`a:hover > .o-cassette`). A post's shell and stripe come from `cassetteLook(post.id)` (`shared/set/cassette-look.ts`), so the same post wears the same cassette on the home rack, the blog's rack and in the deck, in both languages.
+- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The label carries the maker's mark right of the window. The reels also turn when its link is hovered (`a:hover > .o-cassette`). A post's shell and stripe come from `cassetteLook(post.id)` (`shared/set/cassette-look.ts`), so the same post wears the same cassette in the study and in the deck, in both languages.
 - Case spine, for a rack: `<span class="o-case-spine" data-band="tomato | mustard | orange" aria-hidden="true"><i></i><b>{title}</b><span>C-60</span></span>`, inside the link that names the post.
 
 ### Embossed tag — `LabelTag.astro`, `o-tags`
@@ -121,12 +125,21 @@ The contact page (`/contact`): a red rotary telephone (260 × 214) on a teak sid
 
 The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its clock (`[data-clock]`) is filled by the footer's script. Use it inside an `o-tube` for a set showing the card; the footer's little set (`o-set-mini`) goes dark with a dot under `html.calm`.
 
+## The den and the study — `apps/web/src/modules/home/rooms`
+
+Two rooms of the house on the home page, after the living room: every published project and every post, each room drawn like the living room (cut-paper drawings, blend layers for the light, `--shade-on` after dark) with its own character. Styles in `den.css`, `study.css` and `rooms.css` (unlayered); every word is a Paraglide message (`den_*`, `study_*`, and the shelf's and rack's older ones).
+
+- **The den** (`ProjectsRoom.astro`, `#projects`): avocado wallpaper (`den`, `den-2` paint) over walnut panelling, the floor and a rug. Every project is a tape (`Tape`) standing on a long teak credenza, its door under it carrying the play key (`room-key`, `m.shelf_play`); a lava lamp stands on the credenza's left end, a snake plant and a tripod lamp at the ends of the run. Afternoon light falls through a blind across the wall and the tapes; after dark the walls go to dusk, the tapes stay in the lamps' light, the lava lamp and the tripod lamp glow. Sizes follow one length, `--tape` (a sleeve's width, from the window's width and height). Each tape's slot is `#tape-<slug>`.
+- **The study** (`WritingRoom.astro`, `#writing`): oxblood striped wallpaper (`study`, `study-2`), a built-in teak bookcase with one bay per post, its back the living room's teal in shadow (`wall-3`): the cassette on the upper shelf, then the title, the summary (three lines), the running time, the labels (`LabelTag`, not links) and the play key. Books fill the end bays, with a banker's lamp and a blank cassette recording the next post. Afternoon light falls from the right; after dark a brass picture light over each bay lights it. Sizes follow `--bay`. Each bay is `#cassette-<slug>`; its link is named by the title and the key, described by the summary.
+- **Sideways** (`sideways.ts`, `ShelfKeys.astro`, `.sideways` in `rooms.css`): each room's furniture scrolls sideways natively (touch, trackpad, Shift and the wheel, focus moving from piece to piece) and snaps to each piece; the vertical wheel is never taken. Rewind and fast-forward keys beside the heading page through it (most of a screen per press, then the snap); they show only when the furniture is longer than the room, grey out at the end reached (`aria-disabled`, focus stays) and scroll instantly without motion. An edge with more behind it fades (`data-at`), and the next piece peeks in. Without JavaScript the keys stay hidden and the shelf still scrolls. Script budget 1 kB (`.size-limit.json`).
+- **Short and wide windows** (2 : 1 and wider): the heading stands on the wall beside the furniture, so the whole room fits.
+
 ## Few and none: the empty states
 
-Production shows one or two projects and no posts for a while. A short shelf and an empty rack are designed states, not gaps.
+Production shows one or two projects and no posts for a while. A short credenza and an empty bookcase are designed states, not gaps.
 
-- **A short shelf** (one or two tapes, `data-few` on `Shelf.astro`): on wide screens the heading stands beside the shelf, the tapes keep their full size (220 px), and a brass bookend (`shelf-bookend` in a `shelf-bay` as tall as a sleeve's) closes the row on the same ledge. Summaries hide; tags and the "Play tape" cue stay. Never stretch two tapes across a four-tape shelf.
-- **An empty rack** (`Rack.astro` without posts): the rack's slots stay, empty, and one blank cassette (white shell, felt-tip `m.rack_empty_label`, reels turning while motion is allowed) records in the middle one; beside it a REC lamp, `m.rack_empty_title`, `m.rack_empty_body` and the feed (`m.rack_empty_feed`, `/{locale}/rss.xml`) so a reader can hear the first one. "See the whole rack" is hidden while the rack is empty. The television skips the posts' J-card, and tonight's listings list the tapes only.
+- **A few tapes**: the credenza is as long as its tapes, centred between the plant and the lamp; the keys stay hidden while it fits. With none, a felt-tip note on the wall says the first tapes are still being recorded (`m.den_empty`).
+- **No posts**: the bookcase keeps its end bays and one bay where the blank cassette (white shell, felt-tip `m.rack_empty_label`, reels turning while motion is allowed) records, with a REC lamp, `m.rack_empty_title`, `m.rack_empty_body` and the feed as its key (`m.rack_empty_feed`, `/{locale}/rss.xml`). The television skips the posts' J-card, and tonight's listings list the tapes only.
 - Every word of these states is a Paraglide message in both languages.
 
 ## The VCR — `apps/web/src/modules/portfolio`
