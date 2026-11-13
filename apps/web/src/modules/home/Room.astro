@@ -63,7 +63,7 @@ const station: Station = {
   },
 };
 // A JSON island: `<` is escaped so no title can close the script element.
-const island = JSON.stringify(station).replaceAll("<", String.raw`<`);
+const island = JSON.stringify(station).replaceAll("<", "\\u003c");
 ---
 
 <section class="room" aria-labelledby="room-title" data-room>
