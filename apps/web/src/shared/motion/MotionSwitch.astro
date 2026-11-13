@@ -39,16 +39,21 @@ const options = { locale };
     button.addEventListener("click", () => {
       const calm = !html.classList.contains("calm");
       button.setAttribute("aria-pressed", String(calm));
-      // Switching off: the little set folds its picture to a dot first, then the motion stops.
+      // Switching off, the little set folds its picture to a dot before the motion stops;
+      // switching on, the picture opens out of a line.
       const set = document.querySelector<HTMLElement>("[data-testcard-set]");
       if (calm && set && motionAllowed()) {
-        set.dataset.switching = "";
+        set.dataset.switching = "off";
         setTimeout(() => {
           delete set.dataset.switching;
           storeCalm(true);
         }, 700);
-      } else {
-        storeCalm(calm);
+        return;
+      }
+      storeCalm(calm);
+      if (!calm && set && motionAllowed()) {
+        set.dataset.switching = "on";
+        setTimeout(() => delete set.dataset.switching, 900);
       }
     });
   }

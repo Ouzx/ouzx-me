@@ -1236,8 +1236,12 @@
     opacity: 1;
   }
 
-  .o-set-mini[data-switching] > svg {
+  .o-set-mini[data-switching="off"] > svg {
     animation: o-crt-off 0.7s var(--o-ease-out) forwards;
+  }
+
+  .o-set-mini[data-switching="on"] > svg {
+    animation: o-crt-on 0.9s var(--o-ease-out) both;
   }
 
   .o-closedown-text {
