@@ -18,7 +18,7 @@
 | Disabled | 45 % opacity, no movement, `cursor: not-allowed` |
 | Loading | Label kept; a lamp turns `warn` and pulses (`o-pulse`); `aria-busy` |
 | Success | Lamp turns `ok`; a chime when sound is on; label or screen says what happened |
-| Error | Message under the part in `danger` (on the set: `gold-ink`), linked with `aria-describedby`; the part keeps its value |
+| Error | Message under the part in `danger` (on the set: `gold-ink`; on the message pad: `pad-print`), linked with `aria-describedby`; the part keeps its value |
 | Reduced motion | Nothing moves; hover and press change colour only (`--o-reduced-feedback`) |
 
 ## Interface parts
@@ -95,6 +95,13 @@ Props: `text`, `colourKey` (the tag's slug: picks blue, red, black or green tape
 ### Cabinets — `TvBody.astro`, `RadioBody.astro`, `VcrBody.astro`
 
 The television (620 × 432, channel dial `.tv-knob` turned with `transform="rotate(angle)"`, channel `n` at `-135 + (n - 2) × 270 / 11`), the radio (220 × 138) and the recorder (288 × 48), as `<g>` content for an `<svg>` or a stage: wrap them in `<svg viewBox="0 0 620 432">` to stand alone.
+
+### Telephone — `modules/contact/Telephone.astro`, the message pad
+
+The contact page (`/contact`): a red rotary telephone (260 × 214) on a teak side table with a spike beside it, and the message pad that is the form (`contact-form.tsx`). The drawing is decoration (`aria-hidden`).
+
+- **State.** The page's `.contact` carries `data-call`: the island sets `dialling` while a message is on its way (the handset lifts, the finger wheel dials 4, 7, 2 in CSS), `sent` when it arrived (a slip drops onto the spike, a chime when sound is on; the pad shows the thanks and takes focus), `failed` or `idle` otherwise. Reduced motion keeps the end states without the movement.
+- **The pad** (`o-pad`, `o-pad-sheet`, `o-pad-head`, `o-pad-row` in the kit) is an object with its own paint, the same in both lights: `pad`, `pad-2` (the sheets under it), `pad-print` (its red printing and its errors, 4.8:1), `pad-ink` (labels and rules, 5.8:1), written on in `biro` (also its focus ring, 10:1). Fields are underlined lines in Caveat Brush, labels in Michroma; "From" and "Reply to" carry the field's plain name for assistive tech. The submit key stays on the wall, under the pad.
 
 ### Test card — `TestCard.astro`
 

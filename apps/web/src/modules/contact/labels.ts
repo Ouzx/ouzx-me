@@ -1,6 +1,8 @@
 import type { Locale } from "@orkide/i18n";
 import { m } from "@orkide/i18n/messages";
 
+import { owner } from "@/shared/site.ts";
+
 /**
  * Every string the contact island needs, rendered on the server. Passing them as props keeps the
  * Paraglide runtime and message catalog out of the client bundle.
@@ -11,12 +13,12 @@ export const contactLabels = (locale: Locale) => {
     body: m.contact_message({}, options),
     email: m.contact_email({}, options),
     failed: m.error_internal({}, options),
+    for: m.contact_for({ name: owner.name.split(" ")[0] ?? "" }, options),
+    from: m.contact_from({}, options),
     name: m.contact_name({}, options),
-    optional: m.contact_optional({}, options),
-    ready: m.contact_ready({}, options),
+    replyTo: m.contact_reply_to({}, options),
     sending: m.contact_sending({}, options),
-    sentScreen: m.contact_sent_screen({}, options),
-    subject: m.contact_subject({}, options),
+    slip: m.contact_slip({}, options),
     submit: m.contact_submit({}, options),
     successBody: m.contact_success_body({}, options),
     successTitle: m.contact_success_title({}, options),
