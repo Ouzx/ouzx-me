@@ -22,6 +22,18 @@ export const switchOn = (
     return undefined;
   }
   const shows = programmes(station);
+  // Only the layers that take the picture's light get its colour, so the rest of the room keeps
+  // its style while the picture changes (about 15 times a second).
+  const lit = [...room.querySelectorAll<HTMLElement>(".room-dusk, .room-glow")];
+  const light = (property: string, value: string | null) => {
+    for (const layer of lit) {
+      if (value === null) {
+        layer.style.removeProperty(property);
+      } else {
+        layer.style.setProperty(property, value);
+      }
+    }
+  };
 
   // The picture's colour falls on the room: a screen-blend glow and a tint in the evening shade.
   const tv = mountTelevision(slot, {
@@ -32,9 +44,9 @@ export const switchOn = (
       const tint = [r, g, b].map((c) =>
         Math.round(255 * (0.5 + (0.5 * c) / peak))
       );
-      room.style.setProperty("--tv-glow", `rgb(${scaled.join(" ")})`);
-      room.style.setProperty("--tv-tint", `rgb(${tint.join(" ")})`);
-      room.style.setProperty("--tv-amount", (0.2 + 0.8 * level).toFixed(2));
+      light("--tv-glow", `rgb(${scaled.join(" ")})`);
+      light("--tv-tint", `rgb(${tint.join(" ")})`);
+      light("--tv-amount", (0.2 + 0.8 * level).toFixed(2));
     },
     onRest,
   });
@@ -44,7 +56,7 @@ export const switchOn = (
     stop: () => {
       tv.destroy();
       for (const property of ["--tv-glow", "--tv-tint", "--tv-amount"]) {
-        room.style.removeProperty(property);
+        light(property, null);
       }
     },
     tune: (index, slide) => {
