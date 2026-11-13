@@ -1,5 +1,4 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
-import { motor, play as cue } from "@/shared/sound/sound.ts";
 
 import { readProgramme } from "./programme.ts";
 import type { Programme } from "./programme.ts";
@@ -106,7 +105,6 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     }
   };
   const toggleRolling = () => {
-    cue("key");
     if (rolling) {
       stopRolling();
       return;
@@ -115,7 +113,6 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     rolled = 0;
     rolling = requestAnimationFrame(roll);
     pressPlay(true);
-    motor(1);
   };
   // Any other hand on the page stops the tape.
   const interrupt = (event: Event) => {
@@ -136,7 +133,6 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
   /* ── The chapter keys ────────────────────────────────────────────────────── */
   const jump = (direction: number) => {
     stopRolling();
-    cue("key");
     const at = line() + 6;
     const target =
       direction > 0

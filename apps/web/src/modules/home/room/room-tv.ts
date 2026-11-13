@@ -1,4 +1,3 @@
-import { click, hiss } from "@/shared/sound/sound.ts";
 import { programmes, readStation } from "@/shared/tv/station.ts";
 import type { Scene } from "@/shared/tv/tv.ts";
 import { ease, mountTelevision, seg } from "@/shared/tv/tv.ts";
@@ -75,8 +74,6 @@ export const switchOn = (
       badge.textContent = n.toString();
     }
     knob?.setAttribute("transform", `rotate(${dialAngle(n)})`);
-    click();
-    hiss(0.32);
   };
   const nextChannel = () => tuneChannel(channel + 1);
   if (dial) {
@@ -141,11 +138,9 @@ export const switchOn = (
       if (p > 0.72 && !tonight) {
         tonight = true;
         tv.play(shows.tonight);
-        hiss(0.2);
       } else if (p < 0.55 && tonight) {
         tonight = false;
         tv.play(shows.showreel);
-        hiss(0.2);
       }
     }
     const settling =

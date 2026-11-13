@@ -1,4 +1,3 @@
-import { chime, radio, radioStop } from "@/shared/sound/sound.ts";
 import { testcard } from "@/shared/tv/station.ts";
 import type { Scene } from "@/shared/tv/tv.ts";
 import {
@@ -98,7 +97,7 @@ const standBy = (words: OffAirWords): Scene => ({
 /**
  * The off-air set warmed up: a 404 tunes through snow towards the test card (the fine tuning
  * finds it near 63 of 100), a 500 rolls until the vertical hold is set near the middle. The lamp
- * lights and the set chimes when the picture locks.
+ * lights when the picture locks.
  */
 export const switchOn = (
   set: HTMLElement
@@ -134,7 +133,7 @@ export const switchOn = (
     }
   };
 
-  const tune = (heard: boolean) => {
+  const tune = () => {
     const value = Number(input.value);
     let now = false;
     if (lost) {
@@ -142,9 +141,6 @@ export const switchOn = (
       now = Math.abs(value - 63) <= 3;
       snow = now ? 0 : 0.94 * detune ** 1.2;
       tv.setSnow(snow);
-      if (heard) {
-        radio(now ? 0 : detune);
-      }
     } else {
       now = Math.abs(value - 50) <= 4;
       tv.setHold(now ? 0 : ((value - 50) / 50) * 1.7);
@@ -152,21 +148,16 @@ export const switchOn = (
     if (now !== lock) {
       lock = now;
       showLock();
-      if (lock) {
-        chime();
-      }
     }
   };
-  const onInput = () => tune(true);
-  input.addEventListener("input", onInput);
+  input.addEventListener("input", tune);
   knob.hidden = false;
-  tune(false);
+  tune();
 
   return {
     stop: () => {
       tv.destroy();
-      radioStop();
-      input.removeEventListener("input", onInput);
+      input.removeEventListener("input", tune);
       knob.hidden = true;
       lock = false;
       showLock();

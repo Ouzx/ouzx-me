@@ -115,7 +115,6 @@ const options = { locale };
 
 <script>
   import { motionAllowed } from "@/shared/motion/motion.ts";
-  import { click, motor } from "@/shared/sound/sound.ts";
 
   import { timecode } from "./tracks.ts";
 
@@ -221,11 +220,6 @@ const options = { locale };
     document.addEventListener("motionchange", schedule);
     paint();
 
-    // The keys click under the finger while sound is on.
-    for (const key of deck.querySelectorAll(".deck-key")) {
-      key.addEventListener("pointerdown", () => click());
-    }
-
     // REW and FF skip to the previous or next track.
     for (const key of deck.querySelectorAll<HTMLButtonElement>("[data-skip]")) {
       key.hidden = false;
@@ -240,7 +234,6 @@ const options = { locale };
         target?.scrollIntoView({
           behavior: motionAllowed() ? "smooth" : "auto",
         });
-        motor(0.5);
       });
     }
   }

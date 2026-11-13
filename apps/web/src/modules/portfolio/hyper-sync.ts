@@ -1,4 +1,3 @@
-import { play as cue } from "@/shared/sound/sound.ts";
 import {
   clamp01,
   ease,
@@ -506,7 +505,6 @@ export const attach = (
     for (const other of keys) {
       other.setAttribute("aria-pressed", String(other === key));
     }
-    cue("click");
   };
   for (const key of keys) {
     key.addEventListener("click", choose);

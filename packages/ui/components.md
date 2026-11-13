@@ -3,7 +3,7 @@
 ## Strategy
 
 - **Behaviour from Base UI, looks from us.** `@base-ui/react` keeps providing the accessible behaviour that is hard to get right: focus traps, dialogs, menus, select, tooltips, toasts. Our components wrap its primitives and style them with the skin's tokens. Plain controls (links, buttons, fields, switches) are native elements.
-- **Where they live.** The class contract is `src/styles/kit.css` (`o-*` classes) and `src/styles/paint.css` (the drawings' `c-*`, `s-*`, `t-*`). Public pages are Astro markup on those classes, so they render without hydration; the React kit in `src/kit/` (`@orkide/ui/kit/<name>`) wraps Base UI with the same classes for islands and the admin. The set's pieces are Astro components in `apps/web/src/shared/set`, the television in `apps/web/src/shared/tv`, the sound in `apps/web/src/shared/sound`.
+- **Where they live.** The class contract is `src/styles/kit.css` (`o-*` classes) and `src/styles/paint.css` (the drawings' `c-*`, `s-*`, `t-*`). Public pages are Astro markup on those classes, so they render without hydration; the React kit in `src/kit/` (`@orkide/ui/kit/<name>`) wraps Base UI with the same classes for islands and the admin. The set's pieces are Astro components in `apps/web/src/shared/set`, and the television in `apps/web/src/shared/tv`.
 - **shadcn is parked** in `src/shadcn/` (`@orkide/ui/shadcn/<name>`), untouched, with its tokens aliased onto the skin in `globals.css`. Whatever stays unused is ignored by Knip, not deleted.
 - **Two surfaces, one contract.** Every class reads on paper and on the set (`DESIGN_SYSTEM.md` · Surfaces). A new piece takes `--o-ink`, `--o-line`, `--o-focus`, never a fixed chalk or ink, unless it is an object with its own paint (a tape is black on any wall).
 
@@ -17,7 +17,7 @@
 | Focus-visible | 3 px ring in `--o-focus` (dark rust on paper, gold on the set), 3 px offset |
 | Disabled | 45 % opacity, no movement, `cursor: not-allowed` |
 | Loading | Label kept; a lamp turns `warn` and pulses (`o-pulse`); `aria-busy` |
-| Success | Lamp turns `ok`; a chime when sound is on; label or screen says what happened |
+| Success | Lamp turns `ok`; label or screen says what happened |
 | Error | Message under the part in `danger` (on the set: `gold-ink`; on the message pad: `pad-print`), linked with `aria-describedby`; the part keeps its value |
 | Reduced motion | Nothing moves; hover and press change colour only (`--o-reduced-feedback`) |
 
@@ -26,7 +26,7 @@
 | Part | Classes | Notes |
 | --- | --- | --- |
 | Key | `o-key`, `o-key-signal`, `o-key-ghost`, `o-key-danger`, `o-key-sm`, `o-key-lg`, `o-key-icon`; `o-link` | A piano key lettered in Michroma caps. Labels wrap (balanced) rather than widen a form. `[aria-pressed]`/`[aria-current]` light its `o-lamp`. React: `Button` (`default` is the signal key). |
-| Toggle | `o-toggle` > `o-toggle-lamp`, an icon, `o-toggle-text` | The masthead's lamp (`ThemeSwitch.astro`, `aria-pressed`, pressed is the evening) and sound (`SoundSwitch.astro`, `role="switch"`). The text hides on phones; the name stays. |
+| Toggle | `o-toggle` > `o-toggle-lamp`, an icon, `o-toggle-text` | The masthead's lamp (`ThemeSwitch.astro`, `aria-pressed`, pressed is the evening). The text hides on phones; the name stays. |
 | Language slide | `o-langsw` with links and `o-langsw-track` | `LocaleSwitch.astro`. Each language is a link to this page's alternate; the knob sits on the current side (`data-position`). |
 | Switch | `o-switch` > `o-slot` > `o-thumb` | The admin's slide switches (Base UI `data-checked`). |
 | Lamp | `o-lamp`, `data-tone="ok \| warn \| signal \| hot"`, `o-lamp-pulse`; `o-lampline` | A state, never decoration. |
@@ -77,7 +77,7 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`, `rack_*`); th
 - **Rack** (`CassetteRack.astro`, `blog-rack`): a dark wall between chrome rails, a chrome shelf under each slot. A slot (`blog-slot`, `data-band` = the stripe) holds the case's spine (`o-case-spine`) and a J-card (`blog-jcard`: the stripe along its top, title link, summary, date, running time, category, labels). The title link covers the whole slot; labels sit above it. Hover or focus pulls the case out (colour only when motion is off). Props: `posts`, `showCategory`, `currentTag`. With no posts it is the empty rack (below).
 - **Rack head** (`RackHead.astro`): eyebrow, title, lede, then the filters as links, never client-side state: the categories as divider tabs (`blog-tab`) and the labels on the cassettes shown. An empty rack has no filters.
 - **Divider** (category pages, `blog-divider`): a manila card with a printed tab (`m.blog_category`), the category as the H1, then its cassettes and "See the whole rack".
-- **Label maker** (`LabelMaker.astro`, tag pages): the machine (300 × 150, `c-case` with its letter wheel) and the tag punched into a strip of its tape as the H1 (`LabelTag` inside `blog-strip`, one line, sized by the name's length through `data-fit`). While motion is allowed the strip is punched again letter by letter as the page opens, the wheel turning to each letter, a click each when sound is on; at rest it is printed.
+- **Label maker** (`LabelMaker.astro`, tag pages): the machine (300 × 150, `c-case` with its letter wheel) and the tag punched into a strip of its tape as the H1 (`LabelTag` inside `blog-strip`, one line, sized by the name's length through `data-fit`). While motion is allowed the strip is punched again letter by letter as the page opens, the wheel turning to each letter; at rest it is printed.
 - **Deck** (`Deck.astro`, `PostPage.astro`): the post's cassette in a deck (the station mark, the window, a tape counter, REW, FF and EJECT keys) and the J-card with the tracklist. `tracks.ts` (`sideA`) gives every H2 of the post an id and a track mark (`A2 · 0:16`, drawn before the heading); start times share out the running time by words. The tracklist links to the headings and EJECT links to the rack, so both work without JavaScript; the deck's script opens the J-card on wide screens, marks the track playing (`aria-current`), shows REW and FF (previous and next track) and, while motion is allowed, turns the reels and the counter with reading progress. Wide screens keep the deck sticky beside the post; phones put the title, summary and facts first, then the deck, then the post. The end of the side lists the latest other posts as spines.
 
 ### Television — `TvScreen.astro`, `shared/tv/tv.ts`, `shared/tv/station.ts`
@@ -113,23 +113,19 @@ The 404 and the 500: the television (`TvBody` with a `TvScreen` over its screen)
 
 - Props: `code` (`404 | 500`), `title`, `lede`, `actions` (`{ href, label }[]`, the first is the signal key). It reads no API and no content, so the 500 renders when they are broken.
 - **At rest** (no script, reduced motion, `html.calm`): the still. A 404 is channel 13 with nothing on it (`NoSignal.astro`: SVG turbulence for snow over the ghost of the colour bars, "NO SIGNAL", the channel; the cabinet's dial is turned to 13); a 500 is the station's stand-by slide (`StandBy.astro`: a sunburst behind the mark, "Technical difficulties", "Please stand by", a clock).
-- **Warm** (`offair.ts` after first paint, while `motionAllowed()`; `offair-tv.ts`): the set plays the same picture live and a knob appears (a native range input, `hidden` until then): the 404's fine tuning clears the snow (`setSnow`) towards the test card near 63 of 100, with the radio's hiss while sound is on; the 500's vertical hold steadies the roll (`setHold`) near the middle. When the picture locks, the lamp under the knob lights, the set chimes and the input's `aria-valuetext` reads the lamp's words.
+- **Warm** (`offair.ts` after first paint, while `motionAllowed()`; `offair-tv.ts`): the set plays the same picture live and a knob appears (a native range input, `hidden` until then): the 404's fine tuning clears the snow (`setSnow`) towards the test card near 63 of 100; the 500's vertical hold steadies the roll (`setHold`) near the middle. When the picture locks, the lamp under the knob lights and the input's `aria-valuetext` reads the lamp's words.
 - The still is `display: none` once the canvas runs: an SVG turbulence filter paints even under `visibility: hidden`.
 
 ### Telephone — `modules/contact/Telephone.astro`, the message pad
 
 The contact page (`/contact`): a red rotary telephone (260 × 214) on a teak side table with a spike beside it, and the message pad that is the form (`contact-form.tsx`). The drawing is decoration (`aria-hidden`).
 
-- **State.** The page's `.contact` carries `data-call`: the island sets `dialling` while a message is on its way (the handset lifts, the finger wheel dials 4, 7, 2 in CSS), `sent` when it arrived (a slip drops onto the spike, a chime when sound is on; the pad shows the thanks and takes focus), `failed` or `idle` otherwise. Reduced motion keeps the end states without the movement.
+- **State.** The page's `.contact` carries `data-call`: the island sets `dialling` while a message is on its way (the handset lifts, the finger wheel dials 4, 7, 2 in CSS), `sent` when it arrived (a slip drops onto the spike; the pad shows the thanks and takes focus), `failed` or `idle` otherwise. Reduced motion keeps the end states without the movement.
 - **The pad** (`o-pad`, `o-pad-sheet`, `o-pad-head`, `o-pad-row` in the kit) is an object with its own paint, the same in both lights: `pad`, `pad-2` (the sheets under it), `pad-print` (its red printing and its errors, 4.8:1), `pad-ink` (labels and rules, 5.8:1), written on in `biro` (also its focus ring, 10:1). Fields are underlined lines in Caveat Brush, labels in Michroma; "From" and "Reply to" carry the field's plain name for assistive tech. The submit key stays on the wall, under the pad.
 
 ### Test card — `TestCard.astro`
 
 The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its clock (`[data-clock]`) is filled by the footer's script. Use it inside an `o-tube` for a set showing the card; the footer's little set (`o-set-mini`) goes dark with a dot under `html.calm`.
-
-### Sound — `shared/sound/sound.ts`, `effects/sound.ts`
-
-Off until the masthead's switch; every call is silent otherwise. `play(cue)` with `click`, `key`, `clunk` (a cassette into the deck), `degauss` (a tube warming), `chime` (a station found, a message sent); `click()`, `chime()`; `hiss(seconds)` (static between channels); `motor(seconds)` (a tape transport); `radio(detune 0–1)` and `radioStop()` (the radio between stations). The voices are presets in `effects/sound.ts`. Keys, toggles, the language slide, the power key, tapes and tags click on press already (`SoundSwitch.astro`).
 
 ## Few and none: the empty states
 

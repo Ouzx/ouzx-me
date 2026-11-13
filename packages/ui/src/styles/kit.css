@@ -395,7 +395,7 @@
     color: var(--o-signal-ink);
   }
 
-  /* ── Toggle: the masthead's switches (lamp, sound) ─────────────────────────────────── */
+  /* ── Toggle: the masthead's lamp ───────────────────────────────────────────────────── */
   .o-toggle {
     display: inline-flex;
     gap: 8px;
@@ -645,7 +645,7 @@
     margin-left: clamp(4px, 2vw, 24px);
   }
 
-  /* Until the masthead has room for their words, the sound and lamp switches show only their icons. */
+  /* Until the masthead has room for its word, the lamp shows only its icon. */
   @media (width < 60rem) {
     .o-toggle-text {
       position: absolute;

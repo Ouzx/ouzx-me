@@ -4,7 +4,6 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import type { Alternates } from "@/shared/lib/i18n.ts";
 import Logo from "@/shared/set/Logo.astro";
-import SoundSwitch from "@/shared/sound/SoundSwitch.astro";
 import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
 
 import LocaleSwitch from "./LocaleSwitch.astro";
@@ -32,7 +31,7 @@ const links = [
 
 <!--
   The masthead: the station mark, three rooms, and the switches the visitor keeps in the browser
-  (language, sound, the lamp). On phones the navigation takes a second row; no menu to open.
+  (language, the lamp). On phones the navigation takes a second row; no menu to open.
 -->
 <header class="o-head">
   <div class="o-wrap o-head-row">
@@ -62,7 +61,6 @@ const links = [
 
     <div class="o-switches">
       <LocaleSwitch alternates={alternates} />
-      <SoundSwitch />
       <ThemeSwitch />
     </div>
   </div>

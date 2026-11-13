@@ -33,11 +33,6 @@
     "limit": "13 kB"
   },
   {
-    "name": "Sound (the room's synthesizer)",
-    "path": "dist/client/_astro/sound.*.js",
-    "limit": "1.5 kB"
-  },
-  {
     "name": "React runtime (shared by every island)",
     "path": "dist/client/_astro/client.*.js",
     "limit": "60 kB"

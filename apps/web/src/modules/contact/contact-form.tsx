@@ -4,8 +4,6 @@ import { CONTACT_BODY_MIN, TEXT_MAX } from "@orkide/validators/limits";
 import type { ReactNode, SubmitEvent } from "react";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 
-import { chime } from "@/shared/sound/sound.ts";
-
 import type { ContactLabels } from "./labels.ts";
 import { useTurnstile } from "./turnstile.ts";
 
@@ -63,7 +61,6 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
         },
       });
       if (response.ok) {
-        chime();
         return { status: "sent" };
       }
       // Tokens are single-use: every failed attempt needs a fresh challenge.

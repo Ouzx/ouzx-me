@@ -1,9 +1,9 @@
 # ouzx.me design system · The living room
 
-The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes, the television and the sound. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
+The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes and the television. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
-- **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube; synthesized sound.
+- **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube.
 
 ## Files
 
@@ -16,7 +16,7 @@ The site is a 1960s living-room set (ADR-036). The home page is the room: a tele
 | `src/styles/kit.css` | The component classes (`o-key`, `o-toggle`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-closedown`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
 | `src/styles/paint.css` | The drawings' paint: `c-*` fills, `s-*` strokes and `t-*` lettering for SVG. |
 | `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-crt-off`, `o-crt-on`, `o-channel-out`, `o-fade`) and the page-change transition. |
-| `src/effects/*.ts` | Typed presets: `sound` (the room's synthesizer, voice by voice) and `meters` (the admin's VU columns, the reading dial). |
+| `src/effects/*.ts` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
 | `src/kit/*.tsx` | The React kit for islands and the admin: the shadcn APIs the admin used, on Base UI behaviour and the kit classes. |
 | `src/styles/globals.css` | Imports the above; maps shadcn's names (`--background`, `--primary`…) onto the skin for the parked components; the prose of documents. |
 | `components.md` | Every component and every piece of the set: anatomy, API, states and the empty states. |
@@ -62,7 +62,6 @@ Tokens surface as Tailwind utilities and as custom properties.
 - Don't put `gold` as small text on the afternoon wall (3.4:1): use `gold-ink`. Don't put `danger` on the set: errors there read in `gold-ink`.
 - Don't add a second accent. Lamps (`ok`, `warn`, `hot`, `danger`) are states; the room's own colours (orange chair, mustard curtains) are paint, not interface.
 - Don't load the television where no set is shown, before first paint, or when `motionAllowed()` is false.
-- Don't start sound without the visitor's switch.
 - Don't use `style` attributes or `define:vars` (the CSP is hashed, ADR-015); scripts may set `element.style`.
 
 ## Type
@@ -140,7 +139,7 @@ A product keeps Orkide's pages, components and APIs and changes how they look:
 
 1. **Tokens.** Edit `packages/ui/src/tokens/tokens.json` (colours for both lights, paint, picture, type scale, radii, shadows, motion) and run `pnpm --filter @orkide/ui tokens`. Keep the semantic token names: components use them. Check the contrast table this writes above.
 2. **Fonts.** Replace the six families in `apps/web/astro.config.ts` and the `<Font>` tags in `BaseLayout` and `AdminLayout`. Either keep the CSS variable names or point the `font.family` tokens at the new ones.
-3. **Drawings and motion.** The set's pieces are components in `apps/web/src/shared/set` and the room in `modules/home`; keyframes are in `src/styles/motion.css`, sounds in `src/effects/sound.ts`. A product that wants less motion sets amplitudes to 0 rather than deleting code paths.
+3. **Drawings and motion.** The set's pieces are components in `apps/web/src/shared/set` and the room in `modules/home`; keyframes are in `src/styles/motion.css`. A product that wants less motion sets amplitudes to 0 rather than deleting code paths.
 4. **Brand assets.** `pnpm --filter @orkide/web brand` (`apps/web/scripts/brand.ts`) draws the favicon, app icon, link previews and email header from the tokens (the station mark folded into a square on the wall's teal; the television on the papered wall); `pnpm --filter @orkide/web media` serves them (`add-media-asset` skill). Redraw them in the script's markup, or drop new originals into `design/incoming/`.
 
 What a product does **not** change for a reskin: page structure under `apps/web/src/pages`, component props, the `@orkide/*` package names, translated strings (Paraglide) or site content (`loadSite`).
