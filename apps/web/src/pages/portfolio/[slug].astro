@@ -91,7 +91,7 @@ const programme: Programme = {
   title: project.title,
 };
 // A JSON island: `<` is escaped so no title can close the script element.
-const island = JSON.stringify(programme).replaceAll("<", String.raw`<`);
+const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
 ---
 
 <BaseLayout
@@ -167,11 +167,7 @@ const island = JSON.stringify(programme).replaceAll("<", String.raw`<`);
                 <ul class="o-tags">
                   {project.tags.map((tag) => (
                     <li>
-                      <LabelTag
-                        text={tag.name}
-                        colourKey={tag.slug}
-                        href={localizeHref(`/blog/tag/${tag.slug}`, options)}
-                      />
+                      <LabelTag text={tag.name} colourKey={tag.slug} />
                     </li>
                   ))}
                 </ul>
