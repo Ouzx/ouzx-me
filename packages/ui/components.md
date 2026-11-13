@@ -139,7 +139,7 @@ The contact form, in the footer's garden (`#contact`, see below).
 
 ### Test card — `TestCard.astro`
 
-The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its own script fills the clock (`[data-clock]`) with the local time once the card is on screen, ticking while it stays there and motion is allowed. Use it inside an `o-tube` for a set showing the card (the off-air pages); the footer's little set (`o-set-mini`) goes dark with a dot under `html.calm`.
+The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its own script fills the clock (`[data-clock]`) with the local time once the card is on screen, ticking while it stays there and motion is allowed. Use it inside an `o-tube` for a set showing the card (the off-air pages).
 
 ### Radio — `apps/web/src/shared/radio`
 
