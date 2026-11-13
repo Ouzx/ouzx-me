@@ -1401,78 +1401,6 @@
     padding-bottom: 6px;
   }
 
-  /* ── Cartridge (a project card, until the tape cabinet arrives) ────────────────────── */
-  .o-mount-module {
-    border-radius: var(--radius-3xl);
-  }
-
-  .o-cartridge {
-    position: relative;
-    display: grid;
-    align-content: space-between;
-    aspect-ratio: 4 / 3;
-    max-width: 100%;
-    padding: 26px;
-    overflow: hidden;
-    border-radius: var(--radius-3xl);
-    background: var(--o-paint-vhs);
-    box-shadow: var(--o-shadow-cast);
-    color: var(--o-paint-chrome);
-    transition: transform var(--o-dur-spring) var(--o-ease-spring);
-  }
-
-  a.o-cartridge {
-    text-decoration: none;
-  }
-
-  a.o-cartridge:hover {
-    transform: translateY(-4px);
-  }
-
-  .o-sticker {
-    max-width: 80%;
-    padding: 16px 18px;
-    border-radius: var(--radius-sm);
-    background: var(--o-paint-label);
-    color: var(--o-paint-label-ink);
-  }
-
-  .o-sticker b {
-    display: block;
-    font: var(--font-weight-regular) clamp(2rem, 1.3rem + 2.2vw, 3.2rem) / 0.95
-      var(--o-font-hand);
-    overflow-wrap: anywhere;
-  }
-
-  .o-sticker span {
-    font: var(--font-weight-regular) 0.5625rem / 1 var(--o-font-label);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-  }
-
-  .o-cartridge-row {
-    position: relative;
-    display: flex;
-    gap: 10px;
-    align-items: end;
-    justify-content: space-between;
-    font: var(--font-weight-regular) var(--text-sm) / 1.4 var(--o-font-mono);
-    text-transform: uppercase;
-  }
-
-  .o-pins {
-    display: flex;
-    gap: 6px;
-  }
-
-  .o-pins i {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--o-paint-reel);
-    box-shadow: inset 0 0 0 6px var(--o-paint-vhs-2);
-  }
-
   /* ── Panels ────────────────────────────────────────────────────────────────────────── */
   .o-panel {
     position: relative;
@@ -2224,7 +2152,6 @@
     .o-key:hover,
     .o-key:active,
     .o-meter:hover,
-    a.o-cartridge:hover,
     .o-tape:hover .o-sleeve,
     .o-tape:focus-visible .o-sleeve,
     .o-tape:hover .o-sleeve-tape,
@@ -2247,7 +2174,6 @@
   :root.calm .o-key:hover,
   :root.calm .o-key:active,
   :root.calm .o-meter:hover,
-  :root.calm a.o-cartridge:hover,
   :root.calm .o-tape:hover .o-sleeve,
   :root.calm .o-tape:focus-visible .o-sleeve,
   :root.calm .o-tape:hover .o-sleeve-tape,

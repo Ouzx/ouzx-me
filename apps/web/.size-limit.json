@@ -24,6 +24,15 @@
     "limit": "11 kB"
   },
   {
+    "name": "The VCR: the deck, then its set and hyper-sync's strip after first paint (project pages)",
+    "path": [
+      "dist/client/_astro/Player.astro_*.js",
+      "dist/client/_astro/vcr-tv.*.js",
+      "dist/client/_astro/hyper-sync.*.js"
+    ],
+    "limit": "7 kB"
+  },
+  {
     "name": "Sound (the room's synthesizer)",
     "path": "dist/client/_astro/sound.*.js",
     "limit": "1.5 kB"
