@@ -1,0 +1,142 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+/*
+ * The station's test card, drawn in SVG (640 × 480, a 4:3 picture): checkered border, grid,
+ * colour bars, a grey scale and frequency gratings in the circle, the station mark and a clock in
+ * the box. The clock is filled in by the browser (`data-clock`); without it the box shows the mark.
+ */
+const { locale } = Astro.locals;
+
+const step = 32;
+/** The border's checks: every other 32-unit square along each edge. */
+const odd = (count: number) =>
+  Array.from({ length: count }, (_, index) => (index * 2 + 1) * step);
+const checkers = [
+  ...odd(10).flatMap((x) => [
+    `M${x} 0h${step}v18h-${step}z`,
+    `M${x} 462h${step}v18h-${step}z`,
+  ]),
+  ...odd(7).flatMap((y) => [
+    `M0 ${y}h18v${step}h-18z`,
+    `M622 ${y}h18v${step}h-18z`,
+  ]),
+].join("");
+const grid = [
+  ...Array.from({ length: 14 }, (_, index) => `M${58 + index * 40} 18V462`),
+  ...Array.from({ length: 11 }, (_, index) => `M18 ${58 + index * 40}H622`),
+].join("");
+const bars = Array.from({ length: 8 }, (_, index) => index + 1);
+const greys = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const gratings = [1.5, 2.5, 3.5, 4, 4.5, 5.25].map((mhz, index) => ({
+  label: mhz.toLocaleString("en"),
+  period: 12 / mhz,
+  x: 140 + index * 60,
+}));
+---
+
+<svg
+  viewBox="0 0 640 480"
+  role="img"
+  aria-label={m.testcard_label({}, { locale })}
+>
+  <defs>
+    <clipPath id="testcard-circle">
+      <circle cx="320" cy="240" r="190"></circle>
+    </clipPath>
+    {gratings.map(({ period }, index) => (
+      <pattern
+        id={`testcard-grating-${index}`}
+        width={period}
+        height="60"
+        patternUnits="userSpaceOnUse"
+      >
+        <rect width={period / 2} height="60" class="c-pic-white"></rect>
+      </pattern>
+    ))}
+  </defs>
+  <rect width="640" height="480" class="c-pic-grey"></rect>
+  <path d={checkers} class="c-pic-white"></path>
+  <path
+    d={grid}
+    fill="none"
+    class="s-pic-white"
+    stroke-width="1.5"
+    stroke-opacity="0.55"
+  ></path>
+  <g clip-path="url(#testcard-circle)">
+    <rect width="640" height="480" class="c-pic-circle"></rect>
+    {bars.map((bar) => (
+      <rect
+        x={130 + (bar - 1) * 47.5}
+        y="60"
+        width="48"
+        height="92"
+        class={`c-bar-${bar}`}
+      />
+    ))}
+    {greys.map((level, index) => (
+      <rect
+        x={130 + index * 63.3}
+        y="300"
+        width="64"
+        height="70"
+        class="c-pic-white"
+        fill-opacity={level}
+      />
+    ))}
+    {gratings.map(({ label, x }, index) => (
+      <Fragment>
+        <rect
+          x={x}
+          y="160"
+          width="50"
+          height="60"
+          fill={`url(#testcard-grating-${index})`}
+        />
+        <text
+          x={x + 25}
+          y="240"
+          class="c-pic-white t-osd"
+          font-size="17"
+          text-anchor="middle"
+        >
+          {label}
+        </text>
+      </Fragment>
+    ))}
+  </g>
+  <circle
+    cx="320"
+    cy="240"
+    r="190"
+    fill="none"
+    class="s-pic-white"
+    stroke-width="4"
+  ></circle>
+  <path d="M320 50V430M130 240H510" class="s-pic-white" stroke-width="2"></path>
+  <rect
+    x="220"
+    y="244"
+    width="200"
+    height="48"
+    class="c-pic-dark s-pic-white"
+    stroke-width="1"
+  ></rect>
+  <g
+    transform="translate(252 252) scale(.36)"
+    fill="none"
+    stroke-width="9"
+    class="s-pic-white"
+  >
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
+  <text x="336" y="279" class="c-pic-white t-osd" data-clock></text>
+  <rect x="215" y="396" width="210" height="22" class="c-pic-dark"></rect>
+  <text x="320" y="411" class="c-pic-white t-plate">
+    {m.testcard_lines({}, { locale })}
+  </text>
+</svg>

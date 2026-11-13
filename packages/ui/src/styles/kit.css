@@ -315,23 +315,24 @@
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding: 0 16px;
+    padding: 6px 16px;
     border: 0;
     border-radius: var(--radius-md);
     background: transparent;
     box-shadow: inset 0 0 0 1.5px currentColor;
     color: var(--o-ink);
     cursor: pointer;
-    font: var(--font-weight-regular) var(--text-2xs) / 1 var(--o-font-label);
+    font: var(--font-weight-regular) var(--text-2xs) / 1.3 var(--o-font-label);
     letter-spacing: var(--tracking-wider);
+    text-align: center;
     text-decoration: none;
     text-transform: uppercase;
+    text-wrap: balance;
     transition:
       transform var(--o-dur-spring) var(--o-ease-spring),
       box-shadow var(--o-dur-spring) var(--o-ease-spring),
       background var(--o-dur-lamp);
     user-select: none;
-    white-space: nowrap;
   }
 
   .o-key:hover {
@@ -405,7 +406,7 @@
 
   .o-key-sm {
     min-height: 32px;
-    padding: 0 12px;
+    padding: 4px 12px;
   }
 
   .o-key-icon {
@@ -419,7 +420,7 @@
 
   .o-key-lg {
     min-height: 50px;
-    padding: 0 22px;
+    padding: 8px 22px;
     font-size: var(--text-xs);
   }
 
@@ -455,6 +456,12 @@
     letter-spacing: var(--tracking-wider);
     text-decoration: none;
     text-transform: uppercase;
+  }
+
+  .o-toggle svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
   }
 
   .o-toggle-lamp {
@@ -1330,23 +1337,28 @@
     border-radius: var(--radius-device);
   }
 
-  /* A teak cabinet with a screen in it. */
+  /* A teak cabinet with a screen in it: ivory lettering on dark teak. */
   .o-device {
+    --o-ink: var(--o-paint-ivory);
+    --o-ink-2: var(--o-paint-ivory-2);
+    --o-line: color-mix(in srgb, var(--o-paint-ivory) 22%, transparent);
+    --o-signal-ink: var(--o-gold-ink);
+    --o-focus: var(--o-gold);
     position: relative;
     padding: 30px;
     border-radius: var(--radius-device);
     background:
       repeating-linear-gradient(
         90deg,
-        color-mix(in srgb, var(--o-shade) 10%, transparent) 0 3px,
+        color-mix(in srgb, var(--o-shade) 14%, transparent) 0 3px,
         transparent 3px 11px
       ),
-      var(--o-paint-wood-3);
+      linear-gradient(180deg, var(--o-paint-wood), var(--o-paint-wood-2) 30%);
     box-shadow:
-      inset 0 2px 0 color-mix(in srgb, var(--o-paint-glint) 25%, transparent),
+      inset 0 2px 0 color-mix(in srgb, var(--o-paint-wood-4) 60%, transparent),
       inset 0 -10px 0 color-mix(in srgb, var(--o-shade) 30%, transparent),
       0 30px 60px -20px var(--o-shade);
-    color: var(--o-paint-ivory);
+    color: var(--o-ink);
   }
 
   .o-display {
@@ -1650,9 +1662,11 @@
     margin-bottom: 18px;
   }
 
+  /* The readout takes the rest of the row; its text never widens the panel. */
   .o-status > .o-mini {
     flex: 1;
     min-width: 0;
+    contain: inline-size;
   }
 
   /* ── Field ─────────────────────────────────────────────────────────────────────────── */
@@ -1719,9 +1733,14 @@
     font-size: var(--text-md);
   }
 
-  /* On the set, errors read in gold on the wall (danger red is a paper colour). */
-  .o-set .o-error {
+  /* On the set and on teak, errors read in gold (danger red is a paper colour). */
+  .o-set .o-error,
+  .o-device .o-error {
     color: var(--o-gold-ink);
+  }
+
+  .o-set .o-paper .o-error {
+    color: var(--o-danger);
   }
 
   /* ── Document pages (post, project, listings) ──────────────────────────────────────── */
@@ -2228,7 +2247,13 @@
     }
 
     .o-toggle {
-      padding: 0 10px;
+      gap: 6px;
+      padding: 0 8px;
+    }
+
+    .o-langsw {
+      gap: 4px;
+      padding: 0 6px;
     }
 
     .o-toggle-text {

@@ -1,0 +1,22 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!-- The station mark: "ouzx" in four monoline letters, drawn in the current colour. -->
+<svg
+  class={className}
+  viewBox="0 0 196 62"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g class="o-logo">
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
+</svg>

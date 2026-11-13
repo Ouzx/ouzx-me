@@ -1,58 +1,40 @@
 ---
 import { m } from "@orkide/i18n/messages";
-
-import { themes } from "./theme.ts";
-import type { Theme } from "./theme.ts";
+import { Lamp } from "lucide-react";
 
 const { locale } = Astro.locals;
 const options = { locale };
-const labels: Record<Theme, string> = {
-  dark: m.theme_dark({}, options),
-  light: m.theme_light({}, options),
-  system: m.theme_system({}, options),
-};
 ---
 
-<!-- A three-position slide switch: system, light, dark (one radio per position). -->
-<theme-switch class="o-switch">
-  <fieldset class="o-slot o-slot-3">
-    <legend class="sr-only">{m.theme_label({}, options)}</legend>
-    {themes.map((theme) => (
-      <label title={labels[theme]}>
-        <input class="sr-only" type="radio" name="theme" value={theme} />
-        <span class="sr-only">{labels[theme]}</span>
-      </label>
-    ))}
-    <span class="o-thumb" aria-hidden="true"></span>
-  </fieldset>
-  <span class="o-eng" aria-hidden="true">
-    {m.theme_label({}, options)}
+<!--
+  The lamp: pressed is the evening (the dark theme), released the afternoon. It starts where the
+  system is; a choice that matches the system is stored as "system", so it follows it again.
+-->
+<button type="button" class="o-toggle" aria-pressed="false" data-lamp>
+  <span class="o-toggle-lamp" aria-hidden="true"></span>
+  <Lamp aria-hidden="true" />
+  <span class="o-toggle-text">
+    {m.lamp_label({}, options)}
+    <span class="sr-only">, {m.lamp_hint({}, options)}</span>
   </span>
-</theme-switch>
+</button>
 
 <script>
-  import {
-    followSystemTheme,
-    isTheme,
-    readTheme,
-    storeTheme,
-  } from "./theme.ts";
+  import { evening, followSystemTheme, toggleEvening } from "./theme.ts";
 
-  class ThemeSwitch extends HTMLElement {
-    connectedCallback() {
-      const current = readTheme();
-      for (const input of this.querySelectorAll<HTMLInputElement>("input")) {
-        input.checked = input.value === current;
-      }
-      this.addEventListener("change", (event) => {
-        const { value } = event.target as HTMLInputElement;
-        if (isTheme(value)) {
-          storeTheme(value);
-        }
-      });
+  const lamps = document.querySelectorAll("[data-lamp]");
+  const sync = () => {
+    for (const lamp of lamps) {
+      lamp.setAttribute("aria-pressed", String(evening()));
     }
+  };
+  sync();
+  for (const lamp of lamps) {
+    lamp.addEventListener("click", toggleEvening);
   }
-
-  customElements.define("theme-switch", ThemeSwitch);
+  // The room's own lamp and the system both change the light: follow <html>'s class.
+  new MutationObserver(sync).observe(document.documentElement, {
+    attributeFilter: ["class"],
+  });
   followSystemTheme();
 </script>

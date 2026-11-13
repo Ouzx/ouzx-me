@@ -38,6 +38,23 @@ export const storeTheme = (theme: Theme): void => {
   applyTheme(theme);
 };
 
+/** True in the evening (the dark theme). */
+export const evening = (): boolean =>
+  document.documentElement.classList.contains("dark");
+
+/**
+ * Switches the lamp: afternoon to evening and back. A choice that matches the system is stored as
+ * "system", so the site follows the system again from there.
+ */
+export const toggleEvening = (): void => {
+  const next = !evening();
+  if (next === darkQuery().matches) {
+    storeTheme("system");
+  } else {
+    storeTheme(next ? "dark" : "light");
+  }
+};
+
 /** Keeps a "system" choice in sync when the OS switches between light and dark. */
 export const followSystemTheme = (): void => {
   darkQuery().addEventListener("change", () => {

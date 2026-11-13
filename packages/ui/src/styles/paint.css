@@ -315,3 +315,80 @@
     text-anchor: middle;
   }
 }
+
+/* What the television shows (picture tokens): the test card, the stills. */
+@layer components {
+  .c-pic-black {
+    fill: var(--o-picture-black);
+  }
+
+  .c-pic-white {
+    fill: var(--o-picture-white);
+  }
+
+  .s-pic-white {
+    stroke: var(--o-picture-white);
+  }
+
+  .c-pic-grey {
+    fill: var(--o-picture-grey);
+  }
+
+  .c-pic-dark {
+    fill: var(--o-picture-dark);
+  }
+
+  .c-pic-circle {
+    fill: var(--o-picture-circle);
+  }
+
+  .c-bar-1 {
+    fill: var(--o-picture-bar-white);
+  }
+
+  .c-bar-2 {
+    fill: var(--o-picture-bar-yellow);
+  }
+
+  .c-bar-3 {
+    fill: var(--o-picture-bar-cyan);
+  }
+
+  .c-bar-4 {
+    fill: var(--o-picture-bar-green);
+  }
+
+  .c-bar-5 {
+    fill: var(--o-picture-bar-magenta);
+  }
+
+  .c-bar-6 {
+    fill: var(--o-picture-bar-red);
+  }
+
+  .c-bar-7 {
+    fill: var(--o-picture-bar-blue);
+  }
+
+  .c-bar-8 {
+    fill: var(--o-picture-bar-black);
+  }
+
+  .s-phosphor {
+    stroke: var(--o-picture-phosphor);
+  }
+
+  .c-phosphor {
+    fill: var(--o-picture-phosphor);
+  }
+
+  .t-osd {
+    font: var(--font-weight-regular) 26px var(--o-font-led);
+  }
+
+  .t-plate {
+    font: var(--font-weight-regular) 10px var(--o-font-label);
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+  }
+}
