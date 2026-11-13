@@ -2,6 +2,8 @@
 import { localizeHref } from "@orkide/i18n/runtime";
 import type { Term } from "@orkide/validators/taxonomy";
 
+import LabelTag from "@/shared/set/LabelTag.astro";
+
 interface Props {
   tags: readonly Term[];
   label: string;
@@ -12,18 +14,14 @@ const { locale } = Astro.locals;
 ---
 
 {tags.length > 0 && (
-  <ul
-    class="relative z-10 m-0 inline-flex list-none flex-wrap gap-x-3 gap-y-1 p-0"
-    aria-label={label}
-  >
+  <ul class="o-tags relative z-10" aria-label={label}>
     {tags.map((tag) => (
       <li>
-        <a
+        <LabelTag
+          text={tag.name}
+          colourKey={tag.slug}
           href={localizeHref(`/blog/tag/${tag.slug}`, { locale })}
-          class="font-mono text-sm text-ink no-underline hover:text-signal-ink"
-        >
-          #{tag.name}
-        </a>
+        />
       </li>
     ))}
   </ul>
