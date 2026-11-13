@@ -1,0 +1,259 @@
+/*
+ * A door between the rooms of the house (`Door.astro`). A room may set its colours on it, or on an
+ * ancestor: `--door-wall` and `--door-floor` (the room the visitor is leaving), `--door-room`,
+ * `--door-room-floor` and `--door-light` (the next room, seen through the doorway, and its light),
+ * `--door-paint` (the front door). Sizes are shares of the band's height (`cqh`).
+ *
+ * The door's resting state is open: that is what visitors without scroll-driven animations or
+ * without motion see. With both, it is shut until the doorway comes up the screen, opens by the
+ * time it reaches the middle, and closes again on the way back.
+ */
+.door {
+  --door-wall: var(--o-wall);
+  --door-floor: var(--o-paint-floor);
+  --door-room: color-mix(
+    in srgb,
+    var(--o-paint-cloud) 30%,
+    var(--o-paint-wall)
+  );
+  --door-room-floor: var(--o-paint-wood-3);
+  --door-light: var(--o-paint-bulb);
+  --door-paint: var(--o-paint-mustard);
+  --door-dim: none;
+  position: relative;
+  height: clamp(300px, 54svh, 540px);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--o-shade) 34%, transparent),
+      transparent 8cqh
+    ),
+    radial-gradient(
+      farthest-side at 50% 58%,
+      transparent 50%,
+      color-mix(in srgb, var(--o-shade) 30%, transparent)
+    ),
+    var(--door-wall);
+  container-type: size;
+  view-timeline: --door block;
+}
+
+.dark .door {
+  --door-floor: color-mix(
+    in srgb,
+    var(--o-paint-floor) 42%,
+    var(--o-paint-dusk)
+  );
+  --door-room: color-mix(
+    in srgb,
+    var(--o-paint-lamplight) 34%,
+    var(--o-paint-dusk)
+  );
+  --door-room-floor: color-mix(
+    in srgb,
+    var(--o-paint-wood-3) 55%,
+    var(--o-paint-dusk)
+  );
+  --door-light: var(--o-paint-bulb-2);
+  --door-dim: brightness(0.55);
+}
+
+/* The floor the door stands on, under a skirting board. */
+.door::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12cqh;
+  content: "";
+  background: linear-gradient(
+    var(--o-paint-wood-2) 0 1.4cqh,
+    var(--door-floor) 1.4cqh
+  );
+  filter: var(--door-dim);
+}
+
+/* A light switch beside the door, at hand height. */
+.door-switch {
+  position: absolute;
+  top: 47cqh;
+  left: calc(50% + 23cqh);
+  width: 3.2cqh;
+  height: 5cqh;
+  border-radius: 0.5cqh;
+  background: var(--o-paint-ivory);
+  box-shadow: 0 0.4cqh 0.8cqh var(--o-shade);
+  filter: var(--door-dim);
+}
+
+.door-switch::after {
+  position: absolute;
+  inset: 1.4cqh 1.1cqh;
+  content: "";
+  border-radius: 0.3cqh;
+  background: var(--o-paint-ivory-2);
+}
+
+/* The casing: teak around the doorway, catching the light from one side. */
+.door-frame {
+  position: absolute;
+  bottom: 12cqh;
+  left: 50%;
+  width: 38cqh;
+  height: 76cqh;
+  padding: 4cqh 2.4cqh 0;
+  translate: -50% 0;
+}
+
+.door-frame::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 0.6cqh 0.6cqh 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--o-paint-wood-3),
+    var(--o-paint-wood) 10% 88%,
+    var(--o-paint-wood-2)
+  );
+  box-shadow:
+    0 0 0 0.3cqh var(--o-paint-wood-2),
+    0 3cqh 6cqh -2cqh var(--o-shade);
+  filter: var(--door-dim);
+}
+
+.door-way {
+  position: relative;
+  height: 100%;
+  background: var(--o-paint-wood-2);
+  perspective: 160cqh;
+  perspective-origin: 50% 42%;
+}
+
+/* The next room through the doorway: its wall in its own light, its floor. */
+.door-beyond {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      75% 42% at 60% 16%,
+      color-mix(in srgb, var(--door-light) 75%, transparent),
+      transparent
+    ),
+    linear-gradient(transparent 82%, var(--door-room-floor) 82%),
+    var(--door-room);
+}
+
+/* The front door opens onto the garden: the sky, the lawn and the path. */
+[data-door="front"] .door-beyond {
+  background:
+    linear-gradient(transparent 66%, var(--o-paint-leaf) 66%),
+    linear-gradient(var(--o-sky), var(--o-sky-low) 66%);
+}
+
+.dark [data-door="front"] .door-beyond {
+  background:
+    linear-gradient(
+      transparent 66%,
+      color-mix(in srgb, var(--o-paint-leaf-2) 45%, var(--o-paint-dusk)) 66%
+    ),
+    linear-gradient(var(--o-sky), var(--o-sky-low) 66%);
+}
+
+.door-path {
+  position: absolute;
+  inset: 66% 0 0;
+  background: var(--o-paint-rug-3);
+  clip-path: polygon(44% 0, 56% 0, 84% 100%, 16% 100%);
+  filter: var(--door-dim);
+}
+
+/* The leaf, hinged on the left; the light of the next room shows under it. */
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(76deg);
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+}
+
+.door-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: var(--door-dim);
+}
+
+.door-way::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.6cqh;
+  content: "";
+  background: var(--door-light);
+  box-shadow: 0 0 2cqh 0.4cqh var(--door-light);
+}
+
+.door-paint {
+  fill: var(--door-paint);
+}
+
+.door-glass {
+  fill: var(--o-sky);
+}
+
+.door-shine {
+  fill: var(--o-paint-glint);
+}
+
+/* The light of the next room on this room's floor, as wide as the door is open. */
+.door-spill {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 66cqh;
+  height: 12cqh;
+  background: linear-gradient(
+    color-mix(in srgb, var(--door-light) 70%, transparent),
+    transparent
+  );
+  clip-path: polygon(24.8% 0, 75.2% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  translate: -50% 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.calm) .door-leaf {
+      animation: door-swing linear both;
+      animation-timeline: --door;
+      animation-range: entry 20% cover 50%;
+    }
+
+    :root:not(.calm) .door-spill {
+      animation: door-spill linear both;
+      animation-timeline: --door;
+      animation-range: entry 20% cover 50%;
+    }
+  }
+}
+
+@keyframes door-swing {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(76deg);
+  }
+}
+
+@keyframes door-spill {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  to {
+    opacity: 0.8;
+    transform: none;
+  }
+}
