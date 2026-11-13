@@ -34,7 +34,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     },
     hero: {
       contactCta: "Get in touch",
-      eyebrow: "Full-stack developer · Bielefeld",
+      eyebrow: "Full-stack developer",
       lead: "I write TypeScript across the stack: Hono APIs, Astro pages, D1 and R2 for data, and the admin each site is run from. Each of my web products starts from Orkide, my open-source template; this site is one of them.",
       title: "I build web products on Cloudflare.",
       workCta: "See the work",
@@ -163,7 +163,7 @@ export const siteDefaults: Record<Locale, SiteContent> = {
     },
     hero: {
       contactCta: "İletişime geç",
-      eyebrow: "Full-stack geliştirici · Bielefeld",
+      eyebrow: "Full-stack geliştirici",
       lead: "Yığının her katmanında TypeScript yazıyorum: Hono API’leri, Astro sayfaları, veri için D1 ile R2 ve her sitenin yönetildiği panel. Her web ürünüm açık kaynak şablonum Orkide’den başlıyor; bu site de onlardan biri.",
       title: "Cloudflare’da web ürünleri yapıyorum.",
       workCta: "İşleri gör",
