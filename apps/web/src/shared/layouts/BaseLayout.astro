@@ -28,16 +28,7 @@ const { locale } = Astro.locals;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeScript />
-    <meta
-      name="theme-color"
-      content={tokens.color.light["wall-deep"]}
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content={tokens.color.dark["wall-deep"]}
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content={tokens.color.light["wall-deep"]} />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

@@ -1,5 +1,5 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
-import { toggleEvening } from "@/shared/theme/theme.ts";
+import { isNight, setNight } from "@/shared/theme/theme.ts";
 
 /**
  * The room at rest: the clock shows the visitor's time and the lamp switches the light. The set's
@@ -38,7 +38,7 @@ if (room) {
   const lamp = room.querySelector<HTMLButtonElement>("[data-room-lamp]");
   if (lamp) {
     lamp.hidden = false;
-    lamp.addEventListener("click", toggleEvening);
+    lamp.addEventListener("click", () => setNight(!isNight()));
   }
 
   let set: { stop: () => void } | undefined;

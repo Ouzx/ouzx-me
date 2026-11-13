@@ -6,10 +6,7 @@ const { locale } = Astro.locals;
 const options = { locale };
 ---
 
-<!--
-  The lamp: pressed is the evening (the dark theme), released the afternoon. It starts where the
-  system is; a choice that matches the system is stored as "system", so it follows it again.
--->
+<!-- The lamp: pressed is the evening (the dark theme), released the afternoon (the default). -->
 <button type="button" class="o-toggle" aria-pressed="false" data-lamp>
   <span class="o-toggle-lamp" aria-hidden="true"></span>
   <Lamp aria-hidden="true" />
@@ -20,21 +17,20 @@ const options = { locale };
 </button>
 
 <script>
-  import { evening, followSystemTheme, toggleEvening } from "./theme.ts";
+  import { isNight, setNight } from "./theme.ts";
 
   const lamps = document.querySelectorAll("[data-lamp]");
   const sync = () => {
     for (const lamp of lamps) {
-      lamp.setAttribute("aria-pressed", String(evening()));
+      lamp.setAttribute("aria-pressed", String(isNight()));
     }
   };
   sync();
   for (const lamp of lamps) {
-    lamp.addEventListener("click", toggleEvening);
+    lamp.addEventListener("click", () => setNight(!isNight()));
   }
-  // The room's own lamp and the system both change the light: follow <html>'s class.
+  // The room's own lamp changes the light too: follow <html>'s class.
   new MutationObserver(sync).observe(document.documentElement, {
     attributeFilter: ["class"],
   });
-  followSystemTheme();
 </script>

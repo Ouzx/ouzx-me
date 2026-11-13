@@ -81,7 +81,7 @@ Headings take `text-wrap: balance`, paragraphs `text-wrap: pretty`. Running text
 
 ## Light
 
-The two lights are the two themes, and the lamp in the masthead switches them (`ThemeSwitch.astro`): afternoon is light, evening dark; a choice that matches the system is stored as "system". On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
+The two lights are the two themes, and the lamp in the masthead switches them (`ThemeSwitch.astro`): afternoon is light and the default, evening dark; the visitor's choice is stored in the browser. On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
 
 ## Motion
 
