@@ -369,5 +369,11 @@
   "records_open": "Open the design",
   "records_new_tab": "(opens in a new tab)",
   "records_previous": "Previous records",
-  "records_next": "Next records"
+  "records_next": "Next records",
+  "outdoor_eyebrow": "At the front door",
+  "outdoor_slip": "While you were out",
+  "outdoor_sending": "Posting…",
+  "outdoor_x": "{name} on X",
+  "outdoor_linkedin": "{name} on LinkedIn",
+  "outdoor_github": "{name} on GitHub"
 }

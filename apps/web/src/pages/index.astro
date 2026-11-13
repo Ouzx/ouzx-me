@@ -4,6 +4,7 @@ import { m } from "@orkide/i18n/messages";
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Rack from "@/modules/home/Rack.astro";
 import Room from "@/modules/home/Room.astro";
+import Outdoor from "@/modules/home/rooms/Outdoor.astro";
 import RecordsRoom from "@/modules/home/rooms/RecordsRoom.astro";
 import Shelf from "@/modules/home/Shelf.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
@@ -40,4 +41,5 @@ cachePage(Astro, "posts", "projects", "site");
   <Shelf projects={tapes} total={projects.length} />
   <Rack posts={posts.items} />
   <RecordsRoom />
+  <Outdoor />
 </BaseLayout>
