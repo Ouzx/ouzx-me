@@ -1,0 +1,129 @@
+---
+import type { DesignRecord } from "../records.ts";
+
+interface Props {
+  record: DesignRecord;
+  /** The record is out of the sleeve (on the turntable): no vinyl behind the hole. */
+  empty?: boolean;
+}
+
+/*
+ * A record in its sleeve (200 × 216 drawing units): a card with a die-cut hole that shows the
+ * label, printed after the prototype's look, with what the design was for in the corner. The
+ * record peeks out of the top; `rr-vinyl` hides it while the record is on the turntable.
+ */
+const { record, empty = false } = Astro.props;
+const { art, paint, slug } = record;
+const c = (name: string) => `c-${name}`;
+const card = "M0 16h200v200H0zM60 116a40 40 0 1 0 80 0a40 40 0 1 0-80 0z";
+const ring = (outer: number, inner: number) =>
+  `M${100 - outer} 116a${outer} ${outer} 0 1 0 ${2 * outer} 0a${outer} ${outer} 0 1 0 ${-2 * outer} 0zM${100 - inner} 116a${inner} ${inner} 0 1 1 ${2 * inner} 0a${inner} ${inner} 0 1 1 ${-2 * inner} 0z`;
+const brushed = Array.from({ length: 22 }, (_, index) => ({
+  opacity: [0.18, 0.32, 0.1, 0.24][index % 4],
+  y: 22 + index * 9,
+}));
+const checker = Array.from({ length: 50 }, (_, index) => {
+  const column = index % 25;
+  const row = Math.floor(index / 25);
+  return (column + row) % 2 === 0
+    ? `M${column * 8} ${200 + row * 8}h8v8h-8z`
+    : "";
+}).join("");
+const scale = Array.from({ length: 31 }, (_, index) => ({
+  long: index % 5 === 0,
+  x: 30 + index * 4.6,
+}));
+---
+
+<g>
+  <circle cx="100" cy="116" r="40" class={c(paint.sleeve)}></circle>
+  <path
+    d="M60 116a40 40 0 0 1 80 0a40 34 0 0 0-80 0z"
+    class="c-ink"
+    opacity=".22"
+  ></path>
+  {!empty && (
+    <g class="rr-vinyl">
+      <circle cx="100" cy="98" r="96" class="c-vhs"></circle>
+      <g class="c-vhs2">
+        {[90, 76, 62].map((r) => (
+          <path
+            d={`M${100 - r} 98a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${101 - r} 98a${r - 1} ${r - 1} 0 1 1 ${2 * r - 2} 0a${r - 1} ${r - 1} 0 1 1 ${2 - 2 * r} 0z`}
+          />
+        ))}
+      </g>
+      <use
+        href={`#rr-art-${slug}`}
+        transform="translate(100 98) scale(.76)"
+      ></use>
+    </g>
+  )}
+  <path d={card} fill-rule="evenodd" class={c(paint.sleeve)}></path>
+  {art === "wave" && (
+    <g class={c(paint.accent)}>
+      <path d={ring(76, 44)} opacity=".12"></path>
+      <path d={ring(60, 44)} opacity=".2"></path>
+      <path d={ring(50, 44)} opacity=".35"></path>
+    </g>
+  )}
+  {art === "dial" && (
+    <Fragment>
+      <rect
+        x="20"
+        y="162"
+        width="160"
+        height="20"
+        rx="3"
+        class="c-label2"
+      ></rect>
+      <g class={c(paint.ink)}>
+        {scale.map(({ long, x }) => (
+          <rect x={x} y="165" width="0.9" height={long ? 9 : 5} />
+        ))}
+      </g>
+      <rect
+        x="128"
+        y="162"
+        width="2.2"
+        height="20"
+        class={c(paint.accent)}
+      ></rect>
+      <rect x="0" y="190" width="200" height="26" class="c-wood"></rect>
+      <rect x="0" y="188" width="200" height="2" class="c-ivory"></rect>
+    </Fragment>
+  )}
+  {art === "bars" && (
+    <Fragment>
+      <g class="c-steel2">
+        {brushed.map(({ opacity, y }) => (
+          <rect x="0" y={y} width="200" height="1.2" opacity={opacity} />
+        ))}
+      </g>
+      <rect x="0" y="194" width="200" height="22" class="c-wood"></rect>
+      <rect
+        x="14"
+        y="180"
+        width="44"
+        height="10"
+        rx="2"
+        class={c(paint.accent)}
+      ></rect>
+    </Fragment>
+  )}
+  {art === "dither" && (
+    <Fragment>
+      <path d={checker} class={c(paint.ink)}></path>
+      <rect
+        x="170"
+        y="28"
+        width="12"
+        height="12"
+        class={c(paint.accent)}
+      ></rect>
+    </Fragment>
+  )}
+  <path d={ring(41.5, 40)} class="c-ink" opacity=".35"></path>
+  <text x="14" y="34" class={`rr-imprint ${c(paint.ink)}`}>
+    {record.for}
+  </text>
+</g>

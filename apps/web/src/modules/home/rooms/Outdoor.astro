@@ -1,0 +1,160 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { env } from "cloudflare:workers";
+
+import { ContactForm } from "@/modules/contact/contact-form.tsx";
+import { contactLabels } from "@/modules/contact/labels.ts";
+import { getFlags } from "@/shared/lib/flags.ts";
+
+import House from "./outdoor/House.astro";
+import Mailbox from "./outdoor/Mailbox.astro";
+import Socials from "./outdoor/Socials.astro";
+
+import "./outdoor/outdoor.css";
+
+/*
+ * The outdoors (#contact): the front of the house under the sky, afternoon by day and night with
+ * `html.dark`. The contact form is the note you leave at the door (the message pad, its island
+ * loaded only when the garden comes into view, so Turnstile does too) and the mailbox beside it
+ * takes it in. The owner's profiles are things by the door (Socials.astro).
+ */
+const { locale } = Astro.locals;
+const options = { locale };
+const flags = await getFlags();
+const labels = {
+  ...contactLabels(locale),
+  sending: m.outdoor_sending({}, options),
+  slip: m.outdoor_slip({}, options),
+};
+const stars = [
+  [6, 10, 1.4],
+  [13, 26, 1],
+  [21, 8, 1.2],
+  [28, 18, 1],
+  [36, 6, 1.6],
+  [44, 22, 1],
+  [51, 12, 1.2],
+  [58, 4, 1],
+  [66, 16, 1.4],
+  [73, 9, 1],
+  [81, 24, 1.2],
+  [88, 6, 1],
+  [94, 17, 1.4],
+  [9, 38, 1],
+  [33, 34, 1.2],
+  [62, 30, 1],
+  [91, 36, 1],
+] as const;
+---
+
+<section id="contact" class="od" aria-labelledby="contact-title">
+  <div class="od-sky" aria-hidden="true">
+    <svg
+      class="od-stars"
+      viewBox="0 0 100 40"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      {stars.map(([x, y, r]) => (
+        <circle cx={x} cy={y} r={r * 0.22} />
+      ))}
+    </svg>
+    <svg class="od-sun" viewBox="-60 -60 120 120">
+      {Array.from({ length: 16 }, (_, index) => (
+        <rect
+          x="-2"
+          y={index % 2 ? -50 : -58}
+          width="4"
+          height={index % 2 ? 12 : 20}
+          rx="2"
+          transform={`rotate(${index * 22.5})`}
+          class="c-mustard"
+        />
+      ))}
+      <circle r="30" class="c-label2"></circle>
+    </svg>
+    <svg class="od-moon" viewBox="-30 -30 60 60">
+      <path d="M8-26A27 27 0 1 0 26 9 22 22 0 1 1 8-26z"></path>
+    </svg>
+    <svg class="od-cloud" viewBox="0 0 120 40">
+      <path
+        d="M14 38c-8 0-12-6-10-12s10-8 14-6c2-8 10-14 20-12 6-8 22-10 30 0 10-4 22 2 22 12 10 0 16 6 14 12s-6 6-10 6z"
+        class="c-cloud"
+      ></path>
+    </svg>
+    <svg class="od-cloud od-cloud-2" viewBox="0 0 120 40">
+      <path
+        d="M14 38c-8 0-12-6-10-12s10-8 14-6c2-8 10-14 20-12 6-8 22-10 30 0 10-4 22 2 22 12 10 0 16 6 14 12s-6 6-10 6z"
+        class="c-cloud"
+      ></path>
+    </svg>
+  </div>
+  <div class="od-lawn" aria-hidden="true"></div>
+  <div class="od-street" aria-hidden="true"></div>
+  <header class="od-head">
+    <p class="o-eyebrow">{m.outdoor_eyebrow({}, options)}</p>
+    <h2 id="contact-title" class="o-shead-title">
+      {m.contact_heading({}, options)}
+    </h2>
+    <p class="o-shead-lede">{m.contact_description({}, options)}</p>
+  </header>
+  <div class="od-house">
+    <div class="od-facade">
+      <House />
+      <span class="od-glow od-glow-window" aria-hidden="true"></span>
+      <span
+        class="od-glow od-glow-light od-glow-light-1"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-glow od-glow-light od-glow-light-2"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-glow od-glow-light od-glow-light-3"
+        aria-hidden="true"
+      ></span>
+      <span class="od-glow od-glow-lantern" aria-hidden="true"></span>
+      <Socials />
+    </div>
+  </div>
+  <div class="od-lamp" aria-hidden="true">
+    <svg viewBox="0 0 60 260" focusable="false">
+      <ellipse
+        cx="30"
+        cy="256"
+        rx="22"
+        ry="4"
+        class="c-ink"
+        opacity=".25"
+      ></ellipse>
+      <path d="M22 256h16l-2-12h-12z" class="c-ink"></path>
+      <path d="M27 244l1-178h4l1 178z" class="c-ink"></path>
+      <rect x="22" y="62" width="16" height="8" rx="2" class="c-ink"></rect>
+      <circle cx="30" cy="38" r="24" class="c-label"></circle>
+      <path
+        d="M8 30a24 24 0 0 1 16-15c-6 6-9 13-9 22z"
+        class="c-pic-white"
+      ></path>
+      <path d="M18 14h24l-4-8H22z" class="c-ink"></path>
+    </svg>
+    <span class="od-glow od-glow-globe"></span>
+  </div>
+  <div class="od-post" data-call="idle">
+    {flags["contact-form"] ? (
+      <ContactForm
+        client:visible
+        locale={locale}
+        siteKey={env.TURNSTILE_SITE_KEY}
+        labels={labels}
+      />
+    ) : (
+      <div class="o-pad">
+        <p role="status" class="o-pad-sheet">
+          {m.contact_disabled({}, options)}
+        </p>
+      </div>
+    )}
+    <Mailbox />
+  </div>
+  <div class="od-dusk" aria-hidden="true"></div>
+</section>

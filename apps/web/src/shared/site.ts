@@ -4,7 +4,9 @@
  */
 export const owner = {
   github: "https://github.com/Ouzx",
+  linkedin: "https://www.linkedin.com/in/ozxk",
   name: "Oğuzhan Kandakoğlu",
+  x: "https://x.com/Ozx_K",
 } as const;
 
 /** Public origin, from `site` in `astro.config.ts`. */

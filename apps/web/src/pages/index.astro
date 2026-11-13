@@ -4,7 +4,9 @@ import { m } from "@orkide/i18n/messages";
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Room from "@/modules/home/Room.astro";
 import Door from "@/modules/home/rooms/Door.astro";
+import Outdoor from "@/modules/home/rooms/Outdoor.astro";
 import ProjectsRoom from "@/modules/home/rooms/ProjectsRoom.astro";
+import RecordsRoom from "@/modules/home/rooms/RecordsRoom.astro";
 import WritingRoom from "@/modules/home/rooms/WritingRoom.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
@@ -15,8 +17,9 @@ import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
  * The house (ADR-036): the living room with its television, then, through a door each, the den
- * with every project on tape and the study with every post on cassette; the front door leads
- * out. The close-down test card is the site's footer.
+ * with every project on tape, the study with every post on cassette and the record room with the
+ * unused designs; the front door leads out to the garden, where the visitor leaves a message. The
+ * close-down test card is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -43,5 +46,8 @@ cachePage(Astro, "posts", "projects", "site");
   <ProjectsRoom projects={projects} />
   <Door class="door-to-study" />
   <WritingRoom posts={posts.items} />
-  <Door variant="front" />
+  <Door class="door-to-records" />
+  <RecordsRoom />
+  <Door variant="front" class="door-out" />
+  <Outdoor />
 </BaseLayout>

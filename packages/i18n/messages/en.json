@@ -353,5 +353,19 @@
   "room_tape_recorded": "late film",
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
-  "room_next": "Next programme"
+  "room_next": "Next programme",
+  "records_eyebrow": "On vinyl · {count} LPs",
+  "records_title": "Records",
+  "records_lede": "Designs I made for this site and for Orkide and didn’t use. Put one on the turntable, then open it.",
+  "records_pick": "Pick a record for the turntable",
+  "records_open": "Open the design",
+  "records_new_tab": "(opens in a new tab)",
+  "records_previous": "Previous records",
+  "records_next": "Next records",
+  "outdoor_eyebrow": "At the front door",
+  "outdoor_slip": "While you were out",
+  "outdoor_sending": "Posting…",
+  "outdoor_x": "{name} on X",
+  "outdoor_linkedin": "{name} on LinkedIn",
+  "outdoor_github": "{name} on GitHub"
 }

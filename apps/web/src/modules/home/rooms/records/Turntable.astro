@@ -1,0 +1,242 @@
+---
+import type { DesignRecord } from "../records.ts";
+import {
+  arm,
+  armPlay,
+  at,
+  disc,
+  face,
+  platter,
+  plinth,
+  viewBox,
+} from "./geometry.ts";
+import RecordSleeve from "./RecordSleeve.astro";
+
+interface Props {
+  record: DesignRecord;
+}
+
+/*
+ * A record on the turntable, laid over the shelf (`Hifi.astro`, same box): its empty sleeve leant
+ * against the wall, the turntable with the record on the platter and the tonearm. Shown while the
+ * record is picked; showing it plays it in (records.css): the record drops onto the platter, the
+ * arm swings over and lowers, the platter turns at 33⅓. Without motion it is simply playing. The
+ * record itself is HTML, so its turning stays on the compositor.
+ */
+const { record } = Astro.props;
+const { back, front, left, right, top } = plinth;
+const plinthTop = face(
+  [left + 8, back, top],
+  [right - 8, back, top],
+  [right, front, top],
+  [left, front, top]
+);
+const plate = face(
+  [left + 20, back + 12, top],
+  [right - 20, back + 12, top],
+  [right - 12, front - 14, top],
+  [left + 12, front - 14, top]
+);
+const plinthFront = face(
+  [left, front, top],
+  [right, front, top],
+  [right, front, 0],
+  [left, front, 0]
+);
+const trim = face(
+  [left, front, top],
+  [right, front, top],
+  [right, front, top - 4],
+  [left, front, top - 4]
+);
+const shadow = face(
+  [left - 6, front, 0],
+  [right + 6, front, 0],
+  [right + 10, front + 12, 0],
+  [left - 10, front + 12, 0]
+);
+const side = disc(platter.x, platter.y, top, platter.r);
+const mat = disc(platter.x, platter.y, platter.top, platter.r);
+const strobe = Array.from({ length: 15 }, (_, index) => {
+  const angle = ((14 + index * 11) * Math.PI) / 180;
+  return at(
+    platter.x + Math.cos(angle) * platter.r,
+    platter.y + Math.sin(angle) * platter.r,
+    (top + platter.top) / 2 + 2
+  );
+});
+const knob = disc(-140, 98, top, 13);
+const [badgeX, badgeY] = at(170, front, top - 14);
+const [pivotX, pivotBase] = at(arm.pivot[0], arm.pivot[1], top);
+const [, pivotTop] = at(arm.pivot[0], arm.pivot[1], 62);
+const restAngle = (arm.rest * Math.PI) / 180;
+const [restX, restBase] = at(
+  arm.pivot[0] + Math.cos(restAngle) * 150,
+  arm.pivot[1] + Math.sin(restAngle) * 150,
+  top
+);
+const [, restTop] = at(0, arm.pivot[1] + Math.sin(restAngle) * 150, 66);
+/** The headshell is bent toward the record; the arm turns a little less than the stylus line. */
+const bend = 20;
+const offset =
+  (Math.atan2(40 * Math.sin((bend * Math.PI) / 180), 190) * 180) / Math.PI;
+const swing = armPlay - offset - arm.rest;
+const [sleeveX, sleeveFoot] = at(36, -170, 0);
+---
+
+<span class="rr-on" aria-hidden="true">
+  <svg viewBox={viewBox} focusable="false">
+    <g transform={`translate(${sleeveX} ${sleeveFoot - 216})`}>
+      <RecordSleeve record={record} empty />
+    </g>
+    <path d={shadow} class="c-ink" opacity=".22"></path>
+    <path d={plinthTop} class="c-wood3"></path>
+    <path d={plate} class="c-steel"></path>
+    <path d={plinthFront} class="c-wood"></path>
+    <path d={trim} class="c-chrome" opacity=".8"></path>
+    <rect
+      x={badgeX}
+      y={badgeY}
+      width="54"
+      height="9"
+      rx="1.5"
+      class="c-brass"
+    ></rect>
+    <ellipse
+      cx={side.cx}
+      cy={side.cy}
+      rx={side.rx}
+      ry={side.ry}
+      class="c-steel2"
+    ></ellipse>
+    <rect
+      x={side.cx - side.rx}
+      y={mat.cy}
+      width={side.rx * 2}
+      height={side.cy - mat.cy}
+      class="c-steel2"
+    ></rect>
+    <g class="c-ink2">
+      {strobe.map(([x, y]) => (
+        <rect x={x - 1} y={y - 2} width="2" height="4" />
+      ))}
+    </g>
+    <ellipse
+      cx={mat.cx}
+      cy={mat.cy}
+      rx={mat.rx}
+      ry={mat.ry}
+      class="c-ink2"
+    ></ellipse>
+    <ellipse
+      cx={knob.cx}
+      cy={knob.cy}
+      rx={knob.rx}
+      ry={knob.ry}
+      class="c-steel2"
+    ></ellipse>
+    <ellipse
+      cx={knob.cx}
+      cy={knob.cy - 4}
+      rx={knob.rx - 2}
+      ry={knob.ry - 1}
+      class="c-chrome"
+    ></ellipse>
+    <rect
+      x={knob.cx - 1}
+      y={knob.cy - 9}
+      width="2"
+      height="5"
+      class="c-ink"
+    ></rect>
+  </svg>
+  <span class="rr-disc">
+    <span>
+      <svg viewBox="-118 -118 236 236" focusable="false">
+        <circle r="118" class="c-vhs"></circle>
+        <g class="c-vhs2">
+          {[110, 96, 82, 68, 56].map((r) => (
+            <path
+              d={`M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${1 - r} 0a${r - 1} ${r - 1} 0 1 1 ${2 * r - 2} 0a${r - 1} ${r - 1} 0 1 1 ${2 - 2 * r} 0z`}
+            />
+          ))}
+        </g>
+        <use href={`#rr-art-${record.slug}`} transform="scale(.8)"></use>
+      </svg>
+    </span>
+  </span>
+  <svg viewBox={viewBox} focusable="false">
+    <path
+      d={`M${mat.cx - 96} ${mat.cy - 30}a110 52 0 0 1 70 -22a118 56 0 0 0 -70 22z`}
+      class="c-pic-white"
+      opacity=".12"
+    ></path>
+    <ellipse
+      cx={pivotX}
+      cy={pivotBase}
+      rx="18"
+      ry="9"
+      class="c-steel2"
+    ></ellipse>
+    <rect
+      x={pivotX - 7}
+      y={pivotTop}
+      width="14"
+      height={pivotBase - pivotTop}
+      class="c-steel2"
+    ></rect>
+    <rect
+      x={restX - 4}
+      y={restTop}
+      width="8"
+      height={restBase - restTop}
+      class="c-ink2"
+    ></rect>
+    <ellipse cx={restX} cy={restTop} rx="6" ry="3" class="c-steel2"></ellipse>
+    <g class="rr-lift">
+      <g
+        transform={`translate(${pivotX} ${pivotTop}) scale(1 .5) rotate(${arm.rest})`}
+      >
+        <g class="rr-arm" transform={`rotate(${swing.toFixed(1)})`}>
+          <rect
+            x="-62"
+            y="-15"
+            width="36"
+            height="30"
+            rx="6"
+            class="c-steel2"
+          ></rect>
+          <rect x="-62" y="-15" width="7" height="30" class="c-ink2"></rect>
+          <rect
+            x="-26"
+            y="-3.6"
+            width="218"
+            height="7.2"
+            rx="3.6"
+            class="c-chrome"
+          ></rect>
+          <circle r="12" class="c-chrome"></circle>
+          <circle r="5" class="c-ink2"></circle>
+          <g transform={`rotate(${bend} 190 0)`}>
+            <rect
+              x="188"
+              y="-9"
+              width="44"
+              height="18"
+              rx="2"
+              class="c-ink2"
+            ></rect>
+            <rect
+              x="224"
+              y="8"
+              width="22"
+              height="4"
+              rx="2"
+              class="c-chrome"
+            ></rect>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</span>

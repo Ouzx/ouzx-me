@@ -353,5 +353,19 @@
   "room_tape_recorded": "gece filmi",
   "room_programmes": "Televizyondaki programlar",
   "room_previous": "Önceki program",
-  "room_next": "Sonraki program"
+  "room_next": "Sonraki program",
+  "records_eyebrow": "Plakta · {count} LP",
+  "records_title": "Plaklar",
+  "records_lede": "Bu site ve Orkide için yapıp kullanmadığım tasarımlar. Birini pikaba koy, sonra aç.",
+  "records_pick": "Pikaba koymak için bir plak seç",
+  "records_open": "Tasarımı aç",
+  "records_new_tab": "(yeni sekmede açılır)",
+  "records_previous": "Önceki plaklar",
+  "records_next": "Sonraki plaklar",
+  "outdoor_eyebrow": "Ön kapıda",
+  "outdoor_slip": "Sen yokken",
+  "outdoor_sending": "Postalanıyor…",
+  "outdoor_x": "{name} X’te",
+  "outdoor_linkedin": "{name} LinkedIn’de",
+  "outdoor_github": "{name} GitHub’da"
 }

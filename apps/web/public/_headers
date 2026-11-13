@@ -1,0 +1,17 @@
+# Headers for static assets (Workers Static Assets applies this file; pages rendered by the Worker
+# set their own in src/worker.ts and through Astro's hashed CSP).
+
+# The record room's records: the owner's design prototypes, copied as single-file pages
+# (scripts/records.ts). `sandbox` gives each one an opaque origin, so its scripts can reach neither
+# the site's cookies and storage nor its API; the rest of the policy lets a page load only its own
+# fonts, the images inside it and the site's favicon, and send nothing anywhere. Forms run their
+# scripts but never submit. Links open outside the sandbox. Prototypes stay out of search results.
+/records/*
+  Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+
+# Font requests are CORS requests, and the sandboxed pages' origin is opaque (`null`).
+/records/:slug/fonts/*
+  Access-Control-Allow-Origin: *

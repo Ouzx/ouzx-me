@@ -1,0 +1,190 @@
+---
+/*
+ * The front of the house (1000 × 600 drawing units, standing on its foundation at the bottom): a
+ * low ranch roof with a brick chimney, board-and-batten siding with a stone wall, the picture
+ * window onto the living room, the teal front door with its three staggered lights, the porch
+ * lantern, a breeze-block screen, steps and shrubs. Decoration only: the links on it (the cat
+ * flap, the doorbell plate, the birdhouse) and what glows after dark are laid over it in
+ * `Outdoor.astro`.
+ */
+const range = (count: number) =>
+  Array.from({ length: count }, (_, index) => index);
+
+/** A steady pseudo-random sequence, so the stones fall the same way on every render. */
+let seed = 7;
+const random = () => {
+  seed = (seed * 16_807) % 2_147_483_647;
+  return seed / 2_147_483_647;
+};
+const stones = range(13).flatMap((row) => {
+  const y = 194 + row * 28.6;
+  const placed: { x: number; y: number; width: number; tone: string }[] = [];
+  let x = 40 + (row % 2) * 14;
+  while (x < 296) {
+    const width = Math.min(30 + random() * 34, 300 - x);
+    const tone =
+      ["c-steel", "c-steel2", "c-pot2"][Math.floor(random() * 3)] ?? "";
+    placed.push({ tone, width: width - 4, x, y });
+    x += width;
+  }
+  return placed;
+});
+const battens = range(23).map((index) => 312 + index * 28);
+const shingles = range(5).map((index) => {
+  const y = 100 + index * 16;
+  const inset = ((176 - y) / 92) * 58;
+  return { width: 976 - inset * 2, x: 12 + inset, y };
+});
+const blocks = range(4).flatMap((column) =>
+  range(8).map((row) => ({ x: 814 + column * 34, y: 292 + row * 33.5 }))
+);
+const shrubs = [
+  [72, 578, 50, 36, "c-leaf2"],
+  [124, 588, 36, 26, "c-leaf"],
+  [276, 584, 42, 30, "c-leaf2"],
+  [322, 592, 30, 20, "c-leaf"],
+  [566, 588, 38, 24, "c-leaf2"],
+  [878, 582, 46, 32, "c-leaf2"],
+  [930, 590, 34, 22, "c-leaf"],
+] as const;
+const tulips = [
+  [160, 572, "c-tomato"],
+  [178, 576, "c-mustard"],
+  [196, 571, "c-tomato"],
+  [214, 577, "c-mustard"],
+  [232, 573, "c-tomato"],
+  [826, 574, "c-mustard"],
+  [844, 570, "c-tomato"],
+] as const;
+---
+
+<svg viewBox="0 0 1000 600" focusable="false">
+  <rect x="744" y="36" width="52" height="80" class="c-orange2"></rect>
+  <g class="c-tea" opacity=".45">
+    {range(5).map((row) => (
+      <rect x="744" y={48 + row * 14} width="52" height="2" />
+    ))}
+  </g>
+  <rect x="736" y="28" width="68" height="12" class="c-char"></rect>
+  <path d="M12 176 70 84h860l58 92z" class="c-char"></path>
+  <g class="c-ink2" opacity=".55">
+    {shingles.map(({ x, width, y }) => (
+      <rect x={x} y={y} width={width} height="2" />
+    ))}
+  </g>
+  <rect x="70" y="80" width="860" height="7" class="c-ink2"></rect>
+  <rect x="40" y="190" width="920" height="370" class="c-slat"></rect>
+  <g class="c-slat2">
+    {battens.map((x) => (
+      <rect x={x} y="190" width="3" height="370" />
+    ))}
+  </g>
+  <rect x="40" y="190" width="260" height="370" class="c-pot"></rect>
+  {stones.map(({ tone, width, x, y }) => (
+    <rect x={x} y={y} width={width} height="24" rx="5" class={tone} />
+  ))}
+  <rect x="12" y="176" width="976" height="14" class="c-frame"></rect>
+  <rect
+    x="40"
+    y="190"
+    width="920"
+    height="12"
+    class="c-ink"
+    opacity=".16"
+  ></rect>
+  <!-- The picture window onto the living room: teal wall, mustard curtains, the set. -->
+  <rect x="318" y="248" width="264" height="204" class="c-wood"></rect>
+  <rect x="330" y="260" width="240" height="180" class="c-wall3"></rect>
+  <rect x="404" y="326" width="70" height="56" rx="8" class="c-char"></rect>
+  <rect x="412" y="333" width="54" height="42" rx="6" class="c-ink"></rect>
+  <path
+    d="M430 326l-14-26M450 326l16-28"
+    class="s-chrome"
+    stroke-width="2"
+  ></path>
+  <rect x="396" y="382" width="86" height="58" class="c-wood2"></rect>
+  <path d="M500 440c0-46 20-62 56-62h14v62z" class="c-orange"></path>
+  <path d="M330 260h44c-4 60 4 120-6 180h-38z" class="c-curtain"></path>
+  <path d="M570 260h-44c4 60-4 120 6 180h38z" class="c-curtain"></path>
+  <g class="c-curtain2">
+    <rect x="340" y="260" width="4" height="180"></rect>
+    <rect x="356" y="260" width="4" height="180"></rect>
+    <rect x="540" y="260" width="4" height="180"></rect>
+    <rect x="556" y="260" width="4" height="180"></rect>
+  </g>
+  <rect x="446" y="260" width="8" height="180" class="c-wood"></rect>
+  <path d="M480 260h44L400 440h-44z" class="c-pic-white" opacity=".1"></path>
+  <rect x="312" y="452" width="276" height="22" class="c-wood"></rect>
+  <g>
+    {range(9).map((index) => (
+      <ellipse
+        cx={326 + index * 31}
+        cy={450 - (index % 2) * 4}
+        rx="17"
+        ry="11"
+        class={index % 3 ? "c-leaf" : "c-leaf2"}
+      />
+    ))}
+    {range(5).map((index) => (
+      <circle
+        cx={338 + index * 58}
+        cy={440 - (index % 2) * 6}
+        r="5"
+        class={index % 2 ? "c-mustard" : "c-tomato"}
+      />
+    ))}
+  </g>
+  <!-- The birdhouse hangs from the eaves on a chain. -->
+  <rect x="599" y="190" width="2" height="44" class="c-ink2"></rect>
+  <!-- The front door: teal like the room inside, three staggered lights, a brass knob. -->
+  <rect x="630" y="290" width="120" height="270" class="c-frame"></rect>
+  <rect x="642" y="302" width="96" height="258" class="c-wall"></rect>
+  <rect x="652" y="410" width="76" height="136" rx="2" class="c-wall2"></rect>
+  <g class="c-window">
+    <rect x="656" y="318" width="18" height="18"></rect>
+    <rect x="681" y="344" width="18" height="18"></rect>
+    <rect x="706" y="370" width="18" height="18"></rect>
+  </g>
+  <rect x="718" y="426" width="10" height="26" rx="3" class="c-brass2"></rect>
+  <circle cx="723" cy="436" r="6" class="c-brass"></circle>
+  <!-- The porch lantern. -->
+  <rect x="766" y="350" width="8" height="14" class="c-ink"></rect>
+  <path d="M754 368h32l-4-8h-24z" class="c-ink"></path>
+  <rect x="756" y="368" width="28" height="44" rx="2" class="c-ink"></rect>
+  <rect x="761" y="373" width="18" height="34" class="od-bulb"></rect>
+  <rect x="768" y="373" width="4" height="34" class="c-ink" opacity=".5"></rect>
+  <path d="M754 412h32v4h-32z" class="c-ink"></path>
+  <!-- A breeze-block screen beside the entrance. -->
+  <rect x="808" y="286" width="148" height="274" class="c-pot2"></rect>
+  {blocks.map(({ x, y }) => (
+    <Fragment>
+      <rect x={x} y={y} width="31" height="30.5" rx="2" class="c-pot" />
+      <circle cx={x + 15.5} cy={y + 15.2} r="10" class="c-wall3" opacity=".7" />
+      <circle cx={x + 15.5} cy={y + 15.2} r="5" class="c-pot" />
+    </Fragment>
+  ))}
+  <rect x="30" y="560" width="940" height="40" class="c-steel2"></rect>
+  <rect x="30" y="560" width="940" height="4" class="c-steel"></rect>
+  <rect x="620" y="560" width="140" height="20" class="c-pot"></rect>
+  <rect x="606" y="580" width="168" height="20" class="c-pot2"></rect>
+  <rect
+    x="620"
+    y="578"
+    width="140"
+    height="2"
+    class="c-ink"
+    opacity=".18"
+  ></rect>
+  {tulips.map(([x, y, tone]) => (
+    <Fragment>
+      <rect x={x - 1} y={y} width="2" height={600 - y} class="c-leaf2" />
+      <path
+        d={`M${x - 6} ${y}c0-8 3-12 6-12s6 4 6 12c-2 2-10 2-12 0z`}
+        class={tone}
+      />
+    </Fragment>
+  ))}
+  {shrubs.map(([x, y, rx, ry, tone]) => (
+    <ellipse cx={x} cy={y} rx={rx} ry={ry} class={tone} />
+  ))}
+</svg>

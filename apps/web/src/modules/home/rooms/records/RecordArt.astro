@@ -1,0 +1,168 @@
+---
+import type { DesignRecord } from "../records.ts";
+
+interface Props {
+  record: DesignRecord;
+}
+
+/*
+ * A record's label, after its prototype's look, drawn around (0, 0) with a radius of 50: the dark
+ * screen and its trace (wave), the radio's dial (dial), the test card's bars (bars), a dithered
+ * globe in one bit (dither). Rendered once per record inside the room's <defs> and placed with
+ * <use> on the sleeve, the turntable and the sleeve on the wall. Everything is filled through paint
+ * classes, so the label's colours come from the record's paint.
+ */
+const { record } = Astro.props;
+const { art, paint, slug } = record;
+const c = (name: string) => `c-${name}`;
+const clip = `rr-clip-${slug}`;
+const ring = (outer: number, inner: number) =>
+  `M${-outer} 0a${outer} ${outer} 0 1 0 ${2 * outer} 0a${outer} ${outer} 0 1 0 ${-2 * outer} 0zM${-inner} 0a${inner} ${inner} 0 1 1 ${2 * inner} 0a${inner} ${inner} 0 1 1 ${-2 * inner} 0z`;
+
+/** The screen's trace, and the trace as a filled ribbon (no strokes: paint classes are fills). */
+const wave = (x: number) =>
+  13 * Math.sin(x * 0.115 + 0.4) + 5 * Math.sin(x * 0.31 + 1.2);
+const trace = (width: number) => {
+  const xs = Array.from({ length: 49 }, (_, index) => -48 + index * 2);
+  const top = xs.map((x) => `${x} ${(wave(x) - width / 2).toFixed(2)}`);
+  const bottom = xs
+    .toReversed()
+    .map((x) => `${x} ${(wave(x) + width / 2).toFixed(2)}`);
+  return `M${top.join("L")}L${bottom.join("L")}z`;
+};
+
+/** The dial's scale: 88 to 108 MHz along the top of the label, a long tick every 2 MHz. */
+const ticks = Array.from({ length: 21 }, (_, index) => ({
+  angle: -66 + index * 6.6,
+  long: index % 2 === 0,
+}));
+
+/** The test card's bars and the strip under them, left to right. */
+const bars = [1, 2, 3, 4, 5, 6, 7];
+const strip = [7, 8, 5, 8, 3, 8, 1];
+
+/** A globe lit from the top left, in 1-bit dots (ordered dither). */
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dots: string[] = [];
+for (let row = 0; row < 24; row += 1) {
+  for (let column = 0; column < 24; column += 1) {
+    const x = -34.5 + column * 3;
+    const y = -34.5 + row * 3;
+    const inside = 1 - (x * x + y * y) / (34 * 34);
+    if (inside > 0) {
+      const z = Math.sqrt(inside);
+      const light = Math.max(0, (-x * 0.55 - y * 0.6) / 34 + z * 0.58);
+      const threshold = ((bayer[(row % 4) * 4 + (column % 4)] ?? 0) + 0.5) / 16;
+      if (1 - light > threshold) {
+        dots.push(`M${x.toFixed(1)} ${y.toFixed(1)}h2v2h-2z`);
+      }
+    }
+  }
+}
+---
+
+<g>
+  <circle r="50" class={c(paint.label)}></circle>
+  {art === "wave" && (
+    <Fragment>
+      <clipPath id={clip}>
+        <circle r="44"></circle>
+      </clipPath>
+      <g clip-path={`url(#${clip})`}>
+        <g class="c-pic-dark">
+          {[-30, -15, 0, 15, 30].map((at) => (
+            <Fragment>
+              <rect x={at - 0.4} y="-50" width="0.8" height="100" />
+              <rect x="-50" y={at - 0.4} width="100" height="0.8" />
+            </Fragment>
+          ))}
+        </g>
+        <g class={c(paint.accent)}>
+          <path d={trace(14)} opacity=".1"></path>
+          <path d={trace(7)} opacity=".25"></path>
+          <path d={trace(2.6)}></path>
+        </g>
+      </g>
+      <path d={ring(50, 47)} class="c-pic-dark"></path>
+    </Fragment>
+  )}
+  {art === "dial" && (
+    <Fragment>
+      <path d={ring(50, 43)} class="c-wood"></path>
+      <g class={c(paint.ink)}>
+        {ticks.map(({ angle, long }) => (
+          <rect
+            x="-0.7"
+            y="-38"
+            width="1.4"
+            height={long ? 8 : 4.5}
+            transform={`rotate(${angle})`}
+          />
+        ))}
+        <rect x="-22" y="-23.5" width="44" height="1.2"></rect>
+      </g>
+      <rect
+        x="-1.1"
+        y="-41"
+        width="2.2"
+        height="27"
+        rx="1.1"
+        class={c(paint.accent)}
+        transform="rotate(14)"
+      ></rect>
+      <circle cy="24" r="6" class="c-mustard" opacity=".35"></circle>
+      <circle cy="24" r="3.4" class="c-mustard"></circle>
+    </Fragment>
+  )}
+  {art === "bars" && (
+    <Fragment>
+      <clipPath id={clip}>
+        <circle r="50"></circle>
+      </clipPath>
+      <g clip-path={`url(#${clip})`}>
+        {bars.map((bar, index) => (
+          <rect
+            x={-50 + (index * 100) / 7}
+            y="-50"
+            width={100 / 7 + 0.3}
+            height="62"
+            class={`c-bar-${bar}`}
+          />
+        ))}
+        {strip.map((bar, index) => (
+          <rect
+            x={-50 + (index * 100) / 7}
+            y="12"
+            width={100 / 7 + 0.3}
+            height="8"
+            class={`c-bar-${bar}`}
+          />
+        ))}
+        <rect x="-50" y="20" width="100" height="30" class="c-pic-black"></rect>
+        <rect x="-34" y="20" width="22" height="18" class="c-pic-white"></rect>
+        <rect x="-12" y="20" width="22" height="18" class="c-pic-grey"></rect>
+        <rect
+          x="18"
+          y="26"
+          width="18"
+          height="6"
+          class={c(paint.accent)}
+        ></rect>
+      </g>
+      <path d={ring(50, 48)} class="c-pic-black"></path>
+    </Fragment>
+  )}
+  {art === "dither" && (
+    <Fragment>
+      <path d={dots.join("")} class={c(paint.ink)}></path>
+      <path d={ring(36, 35)} class={c(paint.ink)}></path>
+      <rect x="9" y="-21" width="6" height="6" class={c(paint.accent)}></rect>
+      <path
+        d="M-27 4h10v10h-10zM-25.6 5.4v7.2h7.2v-7.2z"
+        fill-rule="evenodd"
+        class={c(paint.accent)}
+      ></path>
+    </Fragment>
+  )}
+  <circle r="2.6" class="c-chrome"></circle>
+</g>

@@ -24,7 +24,7 @@ export const personNode = (): Person => ({
   "@type": "Person",
   image: absoluteUrl("/media/portrait.jpg"),
   name: owner.name,
-  sameAs: [owner.github],
+  sameAs: [owner.github, owner.linkedin, owner.x],
   url: siteUrl.origin,
 });
 

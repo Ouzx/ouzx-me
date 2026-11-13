@@ -275,3 +275,30 @@
 .dark .door-to-study {
   --door-wall: color-mix(in srgb, var(--o-paint-den) 22%, var(--o-paint-dusk));
 }
+
+.door-to-records {
+  --door-wall: var(--o-paint-study);
+  --door-room: var(--o-paint-mustard);
+}
+
+.dark .door-to-records {
+  --door-wall: color-mix(
+    in srgb,
+    var(--o-paint-study) 22%,
+    var(--o-paint-dusk)
+  );
+}
+
+/* The front door, seen from inside: the record room's paper, and the teal it shows outside. */
+.door-out {
+  --door-wall: var(--o-paint-mustard);
+  --door-paint: var(--o-paint-wall);
+}
+
+.dark .door-out {
+  --door-wall: color-mix(
+    in srgb,
+    var(--o-paint-mustard) 22%,
+    var(--o-paint-dusk)
+  );
+}

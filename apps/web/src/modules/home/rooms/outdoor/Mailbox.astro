@@ -1,0 +1,70 @@
+---
+/*
+ * The mailbox on its post at the garden's edge (130 × 170 drawing units, decoration). The form
+ * beside it sets `data-call` on `.od-post` (contact-form.tsx): while a message is on its way the
+ * door drops open and a note slides in; once it has arrived the red flag is up, mail waiting to be
+ * collected. Without motion the box simply shows the end of it.
+ */
+---
+
+<svg
+  class="od-mailbox"
+  viewBox="0 0 130 170"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse
+    cx="66"
+    cy="166"
+    rx="34"
+    ry="4"
+    class="c-ink"
+    opacity=".25"
+  ></ellipse>
+  <rect x="58" y="66" width="16" height="102" class="c-wood2"></rect>
+  <rect x="58" y="66" width="5" height="102" class="c-wood" opacity=".6"></rect>
+  <rect x="40" y="62" width="52" height="8" rx="2" class="c-wood2"></rect>
+  <path
+    d="M22 28c0-14 8-22 20-22h64c12 0 20 8 20 22v34H22z"
+    class="c-steel"
+  ></path>
+  <path
+    d="M22 28c0-14 8-22 20-22h64c4 0 8 1 11 3-16 2-26 10-26 26H22z"
+    class="c-chrome"
+  ></path>
+  <rect x="22" y="56" width="104" height="6" class="c-steel2"></rect>
+  <text x="56" y="32" class="od-name">
+    OUZX
+  </text>
+  <g class="od-door">
+    <path
+      d="M12 30c0-15 6-24 13-24 6 0 10 9 10 24v32H12z"
+      class="c-steel2"
+    ></path>
+    <rect x="14" y="40" width="5" height="9" rx="2" class="c-ink2"></rect>
+  </g>
+  <clipPath id="od-slot">
+    <rect x="-40" width="64" height="70"></rect>
+  </clipPath>
+  <g clip-path="url(#od-slot)">
+    <path class="od-note" d="M-14 38h30v18h-30z"></path>
+    <path
+      class="od-note-fold"
+      d="M-14 38l15 10 15-10"
+      fill="none"
+      stroke-width="1.5"
+    ></path>
+  </g>
+  <g class="od-flag">
+    <rect x="108" y="10" width="4.5" height="38" rx="2" class="c-tomato"></rect>
+    <rect
+      x="108"
+      y="10"
+      width="17"
+      height="11"
+      rx="1.5"
+      class="c-tomato"
+    ></rect>
+  </g>
+  <circle cx="110" cy="44" r="3" class="c-ink2"></circle>
+</svg>

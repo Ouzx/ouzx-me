@@ -1,0 +1,116 @@
+---
+import { at, face, shelf, viewBox } from "./geometry.ts";
+
+/*
+ * The corner's furniture that stays put (geometry.ts): a low teak bench and a mushroom lamp at its
+ * end. The turntable on it belongs to the record that is playing (`Turntable.astro`), laid over
+ * this drawing in the same box. The legs stand below the box, on the room's floor. After dark the
+ * lamp is lit: its shade and the pool on the wall are HTML above the room's evening shade.
+ */
+const { back, front, left, right } = shelf;
+const top = face(
+  [left + 14, back, 0],
+  [right - 14, back, 0],
+  [right, front, 0],
+  [left, front, 0]
+);
+const apron = face(
+  [left, front, 0],
+  [right, front, 0],
+  [right, front, -26],
+  [left, front, -26]
+);
+const lip = face(
+  [left, front - 6, 0],
+  [right, front - 6, 0],
+  [right, front, 0],
+  [left, front, 0]
+);
+const grain = Array.from({ length: 9 }, (_, index) => left + 40 + index * 66);
+/** The two front legs, tapered and splayed, and their brass shoes. */
+const legs = [-1, 1].map((side) => {
+  const [x, topY] = at(side * 270, front - 30, -26);
+  const [, bottomY] = at(0, front - 30, -92);
+  const foot = x + side * 10;
+  return {
+    leg: `M${x - 9} ${topY}H${x + 9}L${foot + 4} ${bottomY}H${foot - 4}z`,
+    shoe: { x: foot - 4.5, y: bottomY - 8 },
+  };
+});
+const [, floorY] = at(0, front - 30, -92);
+const [baseX, baseY] = at(-250, -96, 0);
+const [, stemTop] = at(-250, -96, 118);
+---
+
+<div class="rr-hifi" aria-hidden="true">
+  <svg viewBox={viewBox} focusable="false">
+    <ellipse
+      cx="320"
+      cy={floorY}
+      rx="290"
+      ry="9"
+      class="c-ink"
+      opacity=".22"
+    ></ellipse>
+    {legs.map(({ leg, shoe }) => (
+      <Fragment>
+        <path d={leg} class="c-wood2" />
+        <rect x={shoe.x} y={shoe.y} width="9" height="8" class="c-brass" />
+      </Fragment>
+    ))}
+    <path d={top} class="c-wood3"></path>
+    <g class="c-wood" opacity=".22">
+      {grain.map((x) => (
+        <path
+          d={face(
+            [x, back, 0],
+            [x + 30, back, 0],
+            [x + 34, front, 0],
+            [x + 4, front, 0]
+          )}
+        />
+      ))}
+    </g>
+    <path d={lip} class="c-wood4" opacity=".6"></path>
+    <path d={apron} class="c-wood"></path>
+    <path
+      d={face(
+        [left, front, -22],
+        [right, front, -22],
+        [right, front, -26],
+        [left, front, -26]
+      )}
+      class="c-wood2"
+    ></path>
+    <ellipse cx={baseX} cy={baseY} rx="34" ry="13" class="c-orange2"></ellipse>
+    <path
+      d={`M${baseX - 34} ${baseY}v-8a34 13 0 0 1 68 0v8a34 13 0 0 1-68 0z`}
+      class="c-orange"
+    ></path>
+    <rect
+      x={baseX - 3}
+      y={stemTop}
+      width="6"
+      height={baseY - 8 - stemTop}
+      class="c-chrome"
+    ></rect>
+    <path
+      d={`M${baseX - 66} ${stemTop + 6}c0-58 28-84 66-84s66 26 66 84z`}
+      class="c-label"
+    ></path>
+    <path
+      d={`M${baseX - 66} ${stemTop + 6}c0-58 28-84 66-84 10 0 19 2 27 6-30 6-50 36-52 78z`}
+      class="c-lampshade2"
+      opacity=".55"
+    ></path>
+    <ellipse
+      cx={baseX}
+      cy={stemTop + 6}
+      rx="66"
+      ry="9"
+      class="c-lampshade2"
+    ></ellipse>
+  </svg>
+  <span class="rr-shade"></span>
+  <span class="rr-pool"></span>
+</div>
