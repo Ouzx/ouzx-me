@@ -71,6 +71,7 @@ const projectFieldsSchema = models.insert.project
   .extend({
     completedAt: z.coerce.date().nullish(),
     coverMediaId: idSchema.nullish(),
+    logoMediaId: idSchema.nullish(),
     repositoryUrl: z.url({ protocol: /^https$/u }).nullish(),
     scheduledAt: z.coerce.date().nullish(),
     startedAt: z.coerce.date().nullish(),
@@ -102,6 +103,7 @@ export const projectRecordSchema = projectFieldsSchema.extend({
   completedAt: isoDateSchema.nullable(),
   coverMediaId: idSchema.nullable(),
   featured: z.boolean(),
+  logoMediaId: idSchema.nullable(),
   position: z.number().int(),
   repositoryUrl: z.string().nullable(),
   startedAt: isoDateSchema.nullable(),
@@ -145,12 +147,14 @@ export const postDetailSchema = documentDetailSchema.extend({
 
 export const projectSummarySchema = documentSummarySchema.extend({
   featured: z.boolean(),
+  logo: mediaSchema.nullable(),
   repositoryUrl: z.string().nullable(),
   websiteUrl: z.string().nullable(),
 });
 export const projectDetailSchema = documentDetailSchema.extend({
   completedAt: isoDateSchema.nullable(),
   featured: z.boolean(),
+  logo: mediaSchema.nullable(),
   repositoryUrl: z.string().nullable(),
   startedAt: isoDateSchema.nullable(),
   websiteUrl: z.string().nullable(),
