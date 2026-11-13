@@ -2,7 +2,7 @@
 
 The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a valve radio, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes, the television and the sound. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
-- **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page, the rooms not built yet included (the tape cabinet, the VCR, the cassette deck, the label maker, the telephone, the off-air pages).
+- **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
 - **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube; synthesized sound.
 
 ## Files
