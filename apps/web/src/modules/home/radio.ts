@@ -152,10 +152,15 @@ const tuneRadio = (root: HTMLElement) => {
   });
 
   let dragging = false;
-  const fromPointer = (x: number) => {
+  let startX = 0;
+  let startY = 0;
+  const tuneAt = (x: number) => {
     const box = glass.getBoundingClientRect();
-    return clamp((x - box.left - box.width * 0.04) / (box.width * 0.92));
+    f = clamp((x - box.left - box.width * 0.04) / (box.width * 0.92));
+    render();
   };
+  // The glass lets the page scroll (`touch-action: pan-y`), so a touch tunes only once it moves
+  // sideways or lifts: a scroll that starts on the dial leaves the needle where it was.
   glass.addEventListener("pointerdown", (event) => {
     if ((event.target as Element).closest(".radio-station")) {
       return;
@@ -164,20 +169,28 @@ const tuneRadio = (root: HTMLElement) => {
     heard = true;
     glass.setPointerCapture(event.pointerId);
     target = undefined;
-    f = fromPointer(event.clientX);
-    render();
-  });
-  glass.addEventListener("pointermove", (event) => {
-    if (dragging) {
-      f = fromPointer(event.clientX);
-      render();
+    startX = event.clientX;
+    startY = event.clientY;
+    if (event.pointerType !== "touch") {
+      tuneAt(event.clientX);
     }
   });
-  const release = () => {
+  glass.addEventListener("pointermove", (event) => {
+    const sideways =
+      Math.abs(event.clientX - startX) > Math.abs(event.clientY - startY);
+    if (dragging && (event.pointerType !== "touch" || sideways)) {
+      tuneAt(event.clientX);
+    }
+  });
+  glass.addEventListener("pointerup", (event) => {
+    if (dragging && event.pointerType === "touch") {
+      tuneAt(event.clientX);
+    }
     dragging = false;
-  };
-  glass.addEventListener("pointerup", release);
-  glass.addEventListener("pointercancel", release);
+  });
+  glass.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
 
   needle.addEventListener("keydown", (event) => {
     const nudge = event.shiftKey ? 0.05 : 0.01;

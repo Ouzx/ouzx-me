@@ -1124,7 +1124,7 @@
     inset 0 0 40px color-mix(in srgb, var(--o-paint-dial-2) 35%, transparent),
     0 0 30px color-mix(in srgb, var(--o-paint-dial-2) 20%, transparent);
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .radio-band {
