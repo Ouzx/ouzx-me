@@ -1,0 +1,88 @@
+---
+/*
+ * The television's cabinet (620 × 432 drawing units), for use inside an <svg>: teak case, bezel,
+ * chrome ring around the screen (36, 44, 460 × 345), the station mark, the channel dial with its
+ * knob (`.tv-knob`, turned by the set's script) and the volume knob over the speaker slots.
+ */
+const channels = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const ring = channels.map((channel, index) => {
+  const angle = ((-135 + index * (270 / 11)) * Math.PI) / 180;
+  return {
+    channel,
+    x: (Math.sin(angle) * 33).toFixed(1),
+    y: (-Math.cos(angle) * 33 + 2.6).toFixed(1),
+  };
+});
+const slots = Array.from({ length: 11 }, (_, index) => 252 + index * 12);
+---
+
+<rect class="c-wood" width="620" height="432" rx="44"></rect>
+<rect
+  class="c-wood4"
+  x="34"
+  y="3"
+  width="552"
+  height="5"
+  rx="2.5"
+  opacity=".55"
+></rect>
+<path
+  class="c-wood2"
+  d="M0 380v8a44 44 0 0 0 44 44h532a44 44 0 0 0 44-44v-8z"
+  opacity=".55"
+></path>
+<rect class="c-char" x="16" y="16" width="588" height="400" rx="32"></rect>
+<rect class="c-ink" x="27" y="33" width="478" height="366" rx="41"></rect>
+<rect
+  class="s-chrome"
+  x="25"
+  y="31"
+  width="482"
+  height="370"
+  rx="43"
+  fill="none"
+  stroke-width="3"
+></rect>
+<g transform="translate(554 0)">
+  <g
+    transform="translate(-21 52) scale(.215)"
+    class="s-chrome"
+    fill="none"
+    stroke-width="10"
+  >
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
+  <g transform="translate(0 127)">
+    {ring.map(({ channel, x, y }) => (
+      <text x={x} y={y} class="t-dial">
+        {channel}
+      </text>
+    ))}
+    <circle r="25" class="c-ink"></circle>
+    <g class="tv-knob" transform="rotate(-135)">
+      <circle r="21" class="c-wood2"></circle>
+      <circle r="17" class="c-chrome"></circle>
+      <rect x="-2" y="-21" width="4" height="13" rx="2" class="c-ink"></rect>
+    </g>
+  </g>
+  <g transform="translate(0 212)">
+    <circle r="18" class="c-ink"></circle>
+    <circle r="15" class="c-wood2"></circle>
+    <circle r="11" class="c-chrome"></circle>
+    <rect
+      x="-1.5"
+      y="-15"
+      width="3"
+      height="9"
+      rx="1.5"
+      class="c-ink"
+      transform="rotate(38)"
+    ></rect>
+  </g>
+  {slots.map((y) => (
+    <rect x="-30" y={y} width="60" height="4.5" rx="2.2" class="c-ink" />
+  ))}
+</g>

@@ -2,7 +2,9 @@ import { createApiClient } from "@orkide/api-client";
 import type { Locale } from "@orkide/i18n";
 import { CONTACT_BODY_MIN, TEXT_MAX } from "@orkide/validators/limits";
 import type { ReactNode, SubmitEvent } from "react";
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
+
+import { chime } from "@/shared/sound/sound.ts";
 
 import type { ContactLabels } from "./labels.ts";
 import { useTurnstile } from "./turnstile.ts";
@@ -20,7 +22,7 @@ interface FormState {
   readonly fieldErrors?: Partial<Record<FieldName, string>>;
 }
 
-type FieldName = "name" | "email" | "subject" | "body";
+type FieldName = "name" | "email" | "body";
 
 interface Problem {
   readonly title?: string;
@@ -32,22 +34,14 @@ const toFieldErrors = (problem: Problem): FormState["fieldErrors"] =>
     (problem.issues ?? []).map((issue) => [issue.path.join("."), issue.message])
   );
 
-/** The panel's status row: a lamp and a small screen reading what the form is doing. */
-const status = (tone: "ok" | "warn", text: string) => (
-  <div className="o-status">
-    <span className="o-lamp" data-tone={tone} aria-hidden="true" />
-    <span className="o-mini" aria-hidden="true">
-      {text}
-    </span>
-  </div>
-);
-
 /**
- * Contact form island. Constraint attributes mirror `contactInputSchema`, so the browser validates
- * (in the visitor's language) before anything is sent; the API re-validates and answers with a
- * localized RFC 9457 problem when something still fails.
+ * Contact form island: the message pad beside the telephone. Constraint attributes mirror
+ * `contactInputSchema`, so the browser validates (in the visitor's language) before anything is
+ * sent; the API re-validates and answers with a localized RFC 9457 problem when something still
+ * fails. While a message is on its way the telephone dials (`data-call` on the page's `.contact`).
  */
 export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
+  const pad = useRef<HTMLDivElement>(null);
   const {
     container: turnstileContainer,
     reset: resetTurnstile,
@@ -64,11 +58,12 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
           email: field("email"),
           locale,
           name: field("name"),
-          subject: field("subject") || null,
+          subject: null,
           turnstileToken: token ?? "",
         },
       });
       if (response.ok) {
+        chime();
         return { status: "sent" };
       }
       // Tokens are single-use: every failed attempt needs a fresh challenge.
@@ -83,12 +78,22 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
     { status: "idle" }
   );
 
+  useEffect(() => {
+    const bench = pad.current?.closest<HTMLElement>("[data-call]");
+    if (bench) {
+      bench.dataset.call = pending ? "dialling" : state.status;
+    }
+  }, [pending, state.status]);
+
   if (state.status === "sent") {
     return (
-      <div aria-live="polite">
-        {status("ok", labels.sentScreen)}
-        <h2 className="o-sec-title m-0 text-2xl">{labels.successTitle}</h2>
-        <p className="mt-2 mb-0 text-ink-2">{labels.successBody}</p>
+      <div ref={pad} className="o-pad">
+        <div className="o-pad-sheet">
+          <h2 ref={(heading) => heading?.focus()} tabIndex={-1}>
+            {labels.successTitle}
+          </h2>
+          <p>{labels.successBody}</p>
+        </div>
       </div>
     );
   }
@@ -114,7 +119,6 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
     control: (props: {
       "aria-describedby"?: string;
       "aria-invalid"?: true;
-      className: string;
       id: string;
       name: FieldName;
     }) => ReactNode
@@ -122,14 +126,11 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
     const error = state.fieldErrors?.[name];
     const id = `contact-${name}`;
     return (
-      <div className="o-field">
-        <label htmlFor={id} className="o-label">
-          {label}
-        </label>
+      <div className="o-pad-row">
+        <label htmlFor={id}>{label}</label>
         {control({
           "aria-describedby": error ? `${id}-error` : undefined,
           "aria-invalid": error ? true : undefined,
-          className: "o-well",
           id,
           name,
         })}
@@ -143,63 +144,71 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
   };
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3.5">
-      {status(pending ? "warn" : "ok", pending ? labels.sending : labels.ready)}
-      <div className="grid gap-3.5 sm:grid-cols-2">
-        {field("name", labels.name, (props) => (
-          <input
-            {...props}
-            autoComplete="name"
-            required
-            maxLength={TEXT_MAX.contactName}
-          />
-        ))}
-        {field("email", labels.email, (props) => (
-          <input
-            {...props}
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={TEXT_MAX.email}
-          />
-        ))}
-      </div>
-      {field(
-        "subject",
-        <>
-          {labels.subject} <small>({labels.optional})</small>
-        </>,
-        (props) => (
-          <input {...props} maxLength={TEXT_MAX.contactSubject} />
-        )
-      )}
-      {field("body", labels.body, (props) => (
-        <textarea
-          {...props}
-          required
-          minLength={CONTACT_BODY_MIN}
-          maxLength={TEXT_MAX.contactBody}
-          rows={7}
-        />
-      ))}
+    <div ref={pad} className="o-pad">
+      <form onSubmit={onSubmit} className="grid gap-5">
+        <div className="o-pad-sheet">
+          <p className="o-pad-head">
+            <b>{labels.slip}</b>
+            <span>{labels.for}</span>
+          </p>
+          {field(
+            "name",
+            <>
+              {labels.from}
+              <span className="sr-only"> ({labels.name})</span>
+            </>,
+            (props) => (
+              <input
+                {...props}
+                autoComplete="name"
+                required
+                maxLength={TEXT_MAX.contactName}
+              />
+            )
+          )}
+          {field(
+            "email",
+            <>
+              {labels.replyTo}
+              <span className="sr-only"> ({labels.email})</span>
+            </>,
+            (props) => (
+              <input
+                {...props}
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={TEXT_MAX.email}
+              />
+            )
+          )}
+          {field("body", labels.body, (props) => (
+            <textarea
+              {...props}
+              required
+              minLength={CONTACT_BODY_MIN}
+              maxLength={TEXT_MAX.contactBody}
+              rows={6}
+            />
+          ))}
+          {state.status === "failed" && state.message ? (
+            <p role="alert" className="o-error">
+              {state.message}
+            </p>
+          ) : null}
+        </div>
 
-      <div ref={turnstileContainer} />
+        <div ref={turnstileContainer} />
 
-      {state.status === "failed" && state.message ? (
-        <p role="alert" className="o-error">
-          {state.message}
-        </p>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={pending || !token}
-        className="o-key o-key-lg o-key-signal justify-self-start"
-      >
-        {submitLabel}
-        <span aria-hidden="true">→</span>
-      </button>
-    </form>
+        <button
+          type="submit"
+          disabled={pending || !token}
+          className="o-key o-key-lg o-key-signal justify-self-start"
+        >
+          {submitLabel}
+        </button>
+      </form>
+    </div>
   );
 };
 

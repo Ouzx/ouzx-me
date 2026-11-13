@@ -1,0 +1,208 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostDetail, PostSummary } from "@orkide/validators/content";
+import { isVideo } from "@orkide/validators/media";
+import { Paperclip } from "lucide-react";
+import type { Graph } from "schema-dts";
+
+import BaseLayout from "@/shared/layouts/BaseLayout.astro";
+import { documentAlternates, formatDate } from "@/shared/lib/i18n.ts";
+import MediaImage from "@/shared/media/MediaImage.astro";
+import { cassetteLook } from "@/shared/set/cassette-look.ts";
+
+import "./blog.css";
+import Deck from "./Deck.astro";
+import TagList from "./TagList.astro";
+import { sideA, timecode, trackName } from "./tracks.ts";
+
+interface Props {
+  post: PostDetail;
+  /** Localized path of this post. */
+  path: string;
+  /** Other posts for the end of the side (the latest ones). */
+  others: readonly PostSummary[];
+  jsonLd: Graph;
+}
+
+/*
+ * A post: its cassette in the deck. On wide screens the deck stands beside the post, sticky; on
+ * phones the title and summary come first, then the deck, then the post. The body reads as a
+ * document on paper; each H2 is a track, marked with its number and start time.
+ */
+const { post, path, others, jsonLd } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const rackPath = localizeHref("/blog", options);
+const { html, tracks } = sideA(post.html, post.readingTimeMinutes);
+const leadIn = tracks[0] && tracks[0].id === undefined;
+/** The cover as a link-preview image: only when it is an image (a cover can be a video). */
+const cover = post.cover && !isVideo(post.cover) ? post.cover : undefined;
+const updated =
+  post.publishedAt &&
+  post.updatedAt.slice(0, 10) !== post.publishedAt.slice(0, 10);
+---
+
+<BaseLayout
+  section="blog"
+  title={post.seoTitle ?? post.title}
+  description={post.seoDescription ?? post.summary}
+  alternates={documentAlternates("/blog", post.alternates)}
+  type="article"
+  image={cover ? `${cover.url}?w=1280` : undefined}
+  imageAlt={cover?.alt}
+  publishedTime={post.publishedAt}
+  modifiedTime={post.updatedAt}
+  markdown={`${path}.md`}
+  jsonLd={jsonLd}
+>
+  <div class="o-paper">
+    <article class="o-wrap blog-post">
+      <header class="blog-post-head">
+        <h1 class="o-page-title">{post.title}</h1>
+        <p class="o-summary">{post.summary}</p>
+        <dl class="blog-facts">
+          {post.publishedAt && (
+            <div>
+              <dt>{m.blog_published({}, options)}</dt>
+              <dd>
+                <time datetime={post.publishedAt}>
+                  {formatDate(post.publishedAt, locale)}
+                </time>
+              </dd>
+            </div>
+          )}
+          {updated && (
+            <div>
+              <dt>{m.blog_updated({}, options)}</dt>
+              <dd>
+                <time datetime={post.updatedAt}>
+                  {formatDate(post.updatedAt, locale)}
+                </time>
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt>{m.blog_running_time({}, options)}</dt>
+            <dd>
+              {m.blog_reading_time(
+                { minutes: post.readingTimeMinutes.toString() },
+                options
+              )}
+            </dd>
+          </div>
+          {post.category && (
+            <div>
+              <dt>{m.blog_category({}, options)}</dt>
+              <dd>
+                <a
+                  class="blog-tab"
+                  href={localizeHref(
+                    `/blog/category/${post.category.slug}`,
+                    options
+                  )}
+                >
+                  {post.category.name}
+                </a>
+              </dd>
+            </div>
+          )}
+          {post.tags.length > 0 && (
+            <div>
+              <dt>{m.blog_tags({}, options)}</dt>
+              <dd>
+                <TagList tags={post.tags} label={m.blog_tags({}, options)} />
+              </dd>
+            </div>
+          )}
+        </dl>
+      </header>
+
+      <Deck post={post} tracks={tracks} rackPath={rackPath} />
+
+      <div class="blog-post-body">
+        {post.cover && (
+          <figure class="blog-cover">
+            <MediaImage
+              media={post.cover}
+              sizes="(min-width: 960px) 656px, 100vw"
+              priority
+              class="aspect-[16/9] rounded-lg shadow-raised"
+            />
+            {post.cover.caption && (
+              <figcaption>{post.cover.caption}</figcaption>
+            )}
+          </figure>
+        )}
+        {leadIn && (
+          <p class="blog-mark" aria-hidden="true">
+            {`${trackName(0)} · ${timecode(0)}`}
+          </p>
+        )}
+        <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols); H2s gain ids and track marks. -->
+        <div id="side-a" class="prose-orkide" data-side-a set:html={html} />
+
+        {post.attachments.length > 0 && (
+          <section aria-labelledby="post-attachments" class="blog-attachments">
+            <h2 id="post-attachments" class="o-eng">
+              {m.blog_attachments({}, options)}
+            </h2>
+            <ul>
+              {post.attachments.map((attachment) => (
+                <li>
+                  <a
+                    href={attachment.url}
+                    class="o-key"
+                    data-astro-prefetch="false"
+                  >
+                    <Paperclip aria-hidden="true" />
+                    <span class="max-w-60 truncate normal-case">
+                      {attachment.alt}
+                    </span>
+                    <span class="text-ink-2">
+                      {attachment.mimeType.split("/")[1]?.toUpperCase()}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="side-end" class="blog-end">
+          <h2 id="side-end" class="o-eyebrow">
+            {m.blog_end({}, options)}
+          </h2>
+          {others.length > 0 && (
+            <ul>
+              {others.map((other) => (
+                <li>
+                  <a
+                    class="blog-next"
+                    href={localizeHref(`/blog/${other.slug}`, options)}
+                  >
+                    <span
+                      class="o-case-spine"
+                      data-band={cassetteLook(other.id).stripe}
+                      aria-hidden="true"
+                    >
+                      <i />
+                      <b>{other.title}</b>
+                      <span>C-60</span>
+                    </span>
+                    <span class="sr-only">{other.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            <a class="o-more" href={rackPath}>
+              {m.rack_more({}, options)}
+            </a>
+          </p>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

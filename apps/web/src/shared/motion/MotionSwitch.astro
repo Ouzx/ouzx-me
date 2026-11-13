@@ -2,26 +2,31 @@
 import { m } from "@orkide/i18n/messages";
 
 const { locale } = Astro.locals;
+const options = { locale };
 ---
 
 <!--
-  Switches the site's motion off and on for this browser (pressed = reduced). Hidden for visitors
-  whose system already asks for reduced motion: the site follows that setting anyway.
+  The set's power key. Pressed, the set is off: the site's motion stops for this browser
+  (`html.calm`, ADR-029) and the footer's little set goes dark. Hidden for visitors whose system
+  already asks for reduced motion: the site follows that setting anyway.
 -->
 <button
   type="button"
-  class="o-switch o-switch-inline motion-reduce:hidden"
+  class="o-power motion-reduce:hidden"
   aria-pressed="false"
   data-motion-switch
 >
-  <span class="o-slot" aria-hidden="true">
-    <span class="o-thumb"></span>
+  <span class="o-lamp" aria-hidden="true"></span>
+  <span class="grid gap-1">
+    <span>{m.set_off({}, options)}</span>
+    <span class="font-text text-sm tracking-normal text-ink-2 normal-case">
+      {m.set_off_hint({}, options)}
+    </span>
   </span>
-  <span class="o-eng">{m.motion_reduce({}, { locale })}</span>
 </button>
 
 <script>
-  import { storeCalm } from "./motion.ts";
+  import { motionAllowed, storeCalm } from "./motion.ts";
 
   const html = document.documentElement;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
@@ -33,8 +38,23 @@ const { locale } = Astro.locals;
     );
     button.addEventListener("click", () => {
       const calm = !html.classList.contains("calm");
-      storeCalm(calm);
       button.setAttribute("aria-pressed", String(calm));
+      // Switching off, the little set folds its picture to a dot before the motion stops;
+      // switching on, the picture opens out of a line.
+      const set = document.querySelector<HTMLElement>("[data-testcard-set]");
+      if (calm && set && motionAllowed()) {
+        set.dataset.switching = "off";
+        setTimeout(() => {
+          delete set.dataset.switching;
+          storeCalm(true);
+        }, 700);
+        return;
+      }
+      storeCalm(calm);
+      if (!calm && set && motionAllowed()) {
+        set.dataset.switching = "on";
+        setTimeout(() => delete set.dataset.switching, 900);
+      }
     });
   }
 </script>

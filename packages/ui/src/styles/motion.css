@@ -1,55 +1,27 @@
 /*
- * Keyframes of the skin. Timing lives in the tokens (`--o-dur-*`, `--o-ease-*`, `--o-stagger-*`);
- * scripts read the same values from `motion/motion.ts`. Visitors who reduce motion (system setting
- * or `html.calm`) get the resting state: the global rules in globals.css stop every animation.
+ * Keyframes of the skin. Timing lives in the tokens (`--o-dur-*`, `--o-ease-*`, `--o-stagger-*`).
+ * Visitors who reduce motion (system setting or `html.calm`) get the resting state: the global
+ * rules in globals.css stop every animation, so a part's base style is what they see.
  */
 
-/* The front panel powers on. */
-@keyframes o-boot {
-  from {
-    opacity: 0;
-    transform: translateY(40px) rotateX(18deg) scale(0.96);
-  }
-}
-
-/* A lamp breathing (power, inbox, service mode). */
+/* A lamp breathing (the on-air lamp, the inbox, service mode). */
 @keyframes o-pulse {
   50% {
     opacity: 0.45;
   }
 }
 
-/* The display's block caret. */
-@keyframes o-caret {
+/* A VFD's colon, a caret, the REC lamp. */
+@keyframes o-blink {
   50% {
     opacity: 0;
   }
 }
 
-/* A selection wider than its readout. Holds, then scrolls one full width. */
-@keyframes o-marquee {
-  0%,
-  12% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-/* One hole of the speaker grille on a beat. */
-@keyframes o-hole {
-  30% {
-    background: var(--o-signal);
-    transform: scale(1.35);
-  }
-}
-
-/* A manual block rising into view (only for blocks below the fold at load). */
-@keyframes o-rise {
+/* A reel turning. */
+@keyframes o-spin {
   to {
-    transform: none;
+    transform: rotate(360deg);
   }
 }
 
@@ -61,19 +33,42 @@
   }
 }
 
-/* Page changes: the old page powers down, the new one powers on. */
-@keyframes o-power-off {
-  to {
-    filter: brightness(0.6);
-    opacity: 0;
-    transform: scale(0.985);
+/* A picture tube switching off: the picture folds to a line, then to a dot. */
+@keyframes o-crt-off {
+  45% {
+    filter: brightness(4);
+    transform: scale(1, 0.006);
+  }
+
+  75% {
+    filter: brightness(6);
+    transform: scale(0.02, 0.006);
+  }
+
+  100% {
+    filter: brightness(8);
+    transform: scale(0, 0);
   }
 }
 
-@keyframes o-power-on {
-  from {
+/* And on: a line opening into the picture. */
+@keyframes o-crt-on {
+  0% {
+    filter: brightness(6);
+    transform: scale(0, 0.006);
+  }
+
+  40% {
+    filter: brightness(4);
+    transform: scale(1, 0.006);
+  }
+}
+
+/* Page changes: the old page flares like a channel being turned; the new one comes up. */
+@keyframes o-channel-out {
+  to {
+    filter: brightness(1.5);
     opacity: 0;
-    transform: scale(1.015);
   }
 }
 
@@ -85,9 +80,9 @@
 }
 
 ::view-transition-old(root) {
-  animation: var(--o-dur-quick) var(--o-ease-out) both o-power-off;
+  animation: var(--o-dur-quick) var(--o-ease-out) both o-channel-out;
 }
 
 ::view-transition-new(root) {
-  animation: var(--o-dur-hole) var(--o-ease-out) both o-power-on;
+  animation: var(--o-dur-settle) var(--o-ease-out) both o-fade;
 }

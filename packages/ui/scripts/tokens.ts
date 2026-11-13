@@ -2,9 +2,12 @@
 /**
  * Builds the skin from `src/tokens/tokens.json` (W3C Design Tokens):
  *
- * - `src/styles/tokens.css`: custom properties for both themes (`:root`, `.dark`) and the Tailwind
- *   `@theme` blocks that turn them into utilities (`bg-case`, `font-label`, `shadow-raised`…).
- * - `src/tokens/tokens.ts`: the same values, typed, for scripts (motion, effects, canvases).
+ * - `src/styles/tokens.css`: custom properties for both lights (`:root` is the afternoon, `.dark`
+ *   the evening) and the Tailwind `@theme` blocks that turn them into utilities (`bg-wall`,
+ *   `font-label`, `shadow-raised`…). The `paint` and `picture` groups (what the room's objects
+ *   and its television are made of) are the same in both lights: they become `--o-paint-*` and
+ *   `--o-picture-*` properties, without utilities.
+ * - `src/tokens/tokens.ts`: the same values, typed, for scripts (the television, the radio).
  * - The contrast table in `DESIGN_SYSTEM.md`, between its `contrast:start` / `contrast:end` markers.
  *
  * Run with `pnpm --filter @orkide/ui tokens`. The outputs are generated: edit the JSON, not them.
@@ -27,10 +30,9 @@ type Group = Record<string, Token | string>;
 
 const source = JSON.parse(read("src/tokens/tokens.json")) as {
   color: Group;
-  font: Record<
-    "family" | "size" | "weight" | "stretch" | "tracking" | "leading",
-    Group
-  >;
+  paint: Group;
+  picture: Group;
+  font: Record<"family" | "size" | "weight" | "tracking" | "leading", Group>;
   radius: Group;
   shadow: Group;
   layout: Group;
@@ -72,8 +74,11 @@ for (const [name, token] of entries(source.shadow)) {
   light.push(`--o-shadow-${name}: ${value(token)};`);
   inline.push(`--shadow-${name}: var(--o-shadow-${name});`);
 }
-for (const [name, token] of entries(source.font.stretch)) {
-  light.push(`--o-stretch-${name}: ${value(token)};`);
+for (const [name, token] of entries(source.paint)) {
+  light.push(`--o-paint-${name}: ${value(token)};`);
+}
+for (const [name, token] of entries(source.picture)) {
+  light.push(`--o-picture-${name}: ${value(token)};`);
 }
 for (const [name, token] of entries(source.layout)) {
   light.push(`--o-${name}: ${value(token)};`);
@@ -150,6 +155,8 @@ const typed = {
   ),
   ease: pick(source.motion.ease),
   font: pick(source.font.family),
+  paint: pick(source.paint),
+  picture: pick(source.picture),
   reduced: Object.fromEntries(
     entries(source.motion.reduced).map(([name, token]) => [
       name,
@@ -211,24 +218,35 @@ const ratio = (fg: Rgba, bg: Rgba): number => {
 
 /** Every text/background pair the components use, and the minimum it must reach. */
 const pairs: [fg: string, bg: string, use: string, min: number][] = [
-  ["ink", "case", "Body text, headings", 4.5],
-  ["ink", "panel", "Text on raised panels", 4.5],
+  ["chalk", "wall", "Text on the set (public pages)", 4.5],
+  ["chalk-2", "wall", "Secondary text and meta lines on the set", 4.5],
+  ["gold-ink", "wall", "Eyebrows and cues on the set", 4.5],
+  ["chalk", "wall-deep", "The masthead, the radio section", 4.5],
+  ["chalk-2", "wall-deep", "Secondary text in the masthead", 4.5],
+  ["gold-ink", "wall-deep", "Eyebrows on the deep wall", 4.5],
+  ["chalk", "wood", "Text on the tape shelf", 4.5],
+  ["chalk-2", "wood", "Captions on the tape shelf", 4.5],
+  ["gold-ink", "wood", "Eyebrows on the tape shelf", 4.5],
+  ["chalk", "cinema", "Text in the darkened room (footer, project pages)", 4.5],
+  ["chalk-2", "cinema", "Secondary text in the darkened room", 4.5],
+  ["gold", "wall", "Focus ring and lamps on the set (non-text, 3:1)", 3],
+  ["gold", "wood", "Focus ring on the tape shelf (non-text, 3:1)", 3],
+  ["ink", "case", "Text on paper (documents, forms, the admin)", 4.5],
+  ["ink", "panel", "Text on raised paper", 4.5],
   ["ink", "deep", "Text in field wells", 4.5],
-  ["ink-2", "case", "Secondary text, labels", 4.5],
-  ["ink-2", "panel", "Labels on raised panels", 4.5],
+  ["ink-2", "case", "Secondary text and labels on paper", 4.5],
+  ["ink-2", "panel", "Labels on raised paper", 4.5],
   ["placeholder", "deep", "Placeholders in field wells", 4.5],
-  ["signal-ink", "case", "Section numbers, hovered indices", 4.5],
-  ["signal-ink", "panel", "Accent text on panels", 4.5],
+  ["signal-ink", "case", "The accent as text on paper", 4.5],
+  ["signal-ink", "panel", "Accent text on raised paper", 4.5],
   ["danger", "case", "Error messages", 4.5],
-  ["danger", "panel", "Error text on panels (never inside a well)", 4.5],
-  ["on-signal", "signal", "Signal keycaps, NOTE badge", 4.5],
-  ["on-signal", "signal-hi", "Top of a signal keycap", 4.5],
-  ["led", "screen", "Display text", 4.5],
-  ["module-ink", "module-deep", "Text on a cartridge", 4.5],
-  ["module-ink-2", "module", "Secondary text on a cartridge", 4.5],
-  ["focus", "case", "Focus ring on the case (non-text, 3:1)", 3],
-  ["focus", "panel", "Focus ring on panels (non-text, 3:1)", 3],
-  ["ink", "case", "Rules and keycap outlines (non-text, 3:1)", 3],
+  ["danger", "panel", "Error text on raised paper (never inside a well)", 4.5],
+  ["on-signal", "signal", "Primary keys", 4.5],
+  ["on-signal", "signal-hi", "Top of a primary key", 4.5],
+  ["led", "screen", "Readouts on glass (VFD, the admin's screens)", 4.5],
+  ["focus", "case", "Focus ring on paper (non-text, 3:1)", 3],
+  ["focus", "panel", "Focus ring on raised paper (non-text, 3:1)", 3],
+  ["ink", "case", "Rules and key outlines on paper (non-text, 3:1)", 3],
 ];
 
 const palette = { dark: typed.color.dark, light: typed.color.light } as Record<

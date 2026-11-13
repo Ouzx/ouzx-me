@@ -3,7 +3,7 @@ import { baseLocale } from "@orkide/i18n";
 import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 
-import ErrorPanel from "@/shared/components/ErrorPanel.astro";
+import OffAir from "@/modules/offair/OffAir.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { pageAlternates } from "@/shared/lib/i18n.ts";
 
@@ -20,13 +20,20 @@ Astro.response.status = 404;
   alternates={pageAlternates("/")}
   noindex
 >
-  <ErrorPanel
-    code="404"
+  <OffAir
+    code={404}
     title={m.not_found_title({}, options)}
-    body={m.not_found_body({}, options)}
-    action={{
-      href: localizeHref("/", options),
-      label: m.not_found_home({}, options),
-    }}
+    lede={m.not_found_body({}, options)}
+    actions={[
+      {
+        href: localizeHref("/", options),
+        label: m.not_found_home({}, options),
+      },
+      {
+        href: localizeHref("/portfolio", options),
+        label: m.nav_portfolio({}, options),
+      },
+      { href: localizeHref("/blog", options), label: m.nav_blog({}, options) },
+    ]}
   />
 </BaseLayout>

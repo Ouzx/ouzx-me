@@ -1,0 +1,52 @@
+---
+import { languageTag } from "@/shared/lib/i18n.ts";
+import { owner } from "@/shared/site.ts";
+
+/*
+ * The television's resting picture (640 × 480, the canvas's own units): the last frame of the
+ * station ident, the mark written in phosphor with the owner's name under it. Shown without
+ * JavaScript, with reduced motion and while the set warms up.
+ */
+const { locale } = Astro.locals;
+const name = owner.name.toLocaleUpperCase(languageTag[locale]);
+---
+
+<svg viewBox="0 0 640 480" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="phosphor" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="glow"></feGaussianBlur>
+      <feMerge>
+        <feMergeNode in="glow"></feMergeNode>
+        <feMergeNode in="glow"></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="640" height="480" class="c-pic-black"></rect>
+  <g filter="url(#phosphor)">
+    <g
+      transform="translate(88 148) scale(2)"
+      fill="none"
+      stroke-width="9"
+      class="s-phosphor"
+    >
+      <circle cx="27" cy="33" r="18"></circle>
+      <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+      <path d="M106 15h34l-34 36h34"></path>
+      <path d="M152 15l36 36M188 15l-36 36"></path>
+    </g>
+    <text x="490" y="258" class="c-phosphor t-mark">
+      .me
+    </text>
+    <text
+      x="320"
+      y="352"
+      class="c-phosphor t-ident"
+      text-anchor="middle"
+      letter-spacing="7"
+    >
+      {name}
+    </text>
+    <rect x="160" y="372" width="320" height="2" class="c-phosphor"></rect>
+  </g>
+</svg>

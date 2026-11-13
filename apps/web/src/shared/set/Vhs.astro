@@ -1,0 +1,22 @@
+---
+interface Props {
+  /** Felt-tip words on the label. */
+  label?: string;
+}
+
+const { label = "" } = Astro.props;
+---
+
+<!-- A VHS cassette seen from its label side (188 × 104 drawing units). -->
+<svg viewBox="0 0 188 104" aria-hidden="true" focusable="false">
+  <rect width="188" height="104" rx="5" class="c-vhs"></rect>
+  <rect x="4" y="4" width="180" height="62" rx="3" class="c-vhs2"></rect>
+  <rect x="40" y="12" width="108" height="34" rx="2" class="c-label"></rect>
+  <rect x="40" y="40" width="108" height="6" class="c-tomato"></rect>
+  <rect x="20" y="72" width="148" height="22" rx="3" class="c-vhs2"></rect>
+  <circle cx="58" cy="83" r="8" class="c-reel"></circle>
+  <circle cx="130" cy="83" r="8" class="c-reel"></circle>
+  <text x="94" y="31" class="t-hand">
+    {label}
+  </text>
+</svg>

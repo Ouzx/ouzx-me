@@ -1,0 +1,183 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
+import type { SiteContent } from "@orkide/validators/site";
+
+import TvScreen from "@/shared/set/TvScreen.astro";
+import { owner } from "@/shared/site.ts";
+import type { Station } from "@/shared/tv/station.ts";
+
+import RoomBack from "./room/RoomBack.astro";
+import RoomFront from "./room/RoomFront.astro";
+import RoomMid from "./room/RoomMid.astro";
+import RoomNight from "./room/RoomNight.astro";
+
+import "./room/room.css";
+
+interface Props {
+  hero: SiteContent["hero"];
+  /** The tapes on the shelf, in shelf order (their colourways follow it). */
+  projects: readonly ProjectSummary[];
+  posts: readonly PostSummary[];
+}
+
+/*
+ * The living room: the set drawn on a 1600 × 1000 stage that covers the hero, the television in it
+ * (its still frame at rest; `room.ts` warms it up after first paint when motion is allowed), and
+ * the programme note with the hero's words (site content, ADR-030).
+ */
+const { hero, projects, posts } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+
+const station: Station = {
+  owner: owner.name,
+  posts: posts.map((post) => ({ title: post.title })),
+  projects: projects.map((project, index) => ({
+    colourway: (index % 4) + 1,
+    cover:
+      project.cover && project.cover.mimeType.startsWith("image/")
+        ? project.cover.url
+        : null,
+    line: project.summary.split(/(?<=[.!?])\s/u)[0] ?? project.summary,
+    onTape: m.tv_on_tape(
+      { count: projects.length.toString(), index: (index + 1).toString() },
+      options
+    ),
+    title: project.title,
+  })),
+  text: {
+    blogAndPortfolio: m.tv_blog_and_portfolio({}, options),
+    channel: m.tv_channel({}, options),
+    channelShort: m.tv_channel_short({}, options),
+    ident: m.tv_ident({}, options),
+    lines: m.testcard_lines({}, options),
+    sideA: m.tv_side_a({}, options),
+    snow: m.tv_snow({}, options),
+    testcard: m.tv_testcard({}, options),
+    tonight: m.tv_tonight({}, options),
+    tonightHead: m.tv_tonight_head({}, options),
+    writing: m.tv_writing({}, options),
+    writingHead: m.tv_writing_head({}, options),
+  },
+};
+// A JSON island: `<` is escaped so no title can close the script element.
+const island = JSON.stringify(station).replaceAll("<", "\\u003c");
+---
+
+<section class="room" aria-labelledby="room-title" data-room>
+  <div class="room-pin">
+    <div class="room-frame">
+      <div class="room-stage">
+        <RoomBack />
+        <RoomMid />
+        <RoomFront />
+        <div class="room-day" aria-hidden="true"></div>
+        <div class="room-dusk" aria-hidden="true"></div>
+        <TvScreen class="room-screen" />
+        <span class="room-vfd o-vfd" aria-hidden="true">
+          <span>12:00</span>
+        </span>
+        <span class="room-dial" aria-hidden="true">
+          <i></i>
+        </span>
+        <span class="room-eye" aria-hidden="true"></span>
+        <span class="room-led" aria-hidden="true"></span>
+        <span class="room-bulb" aria-hidden="true"></span>
+        <RoomNight />
+        <div class="room-light" aria-hidden="true">
+          <span class="room-beam"></span>
+          <span class="room-glow"></span>
+          <span class="room-lamplight"></span>
+          <svg class="room-dust" viewBox="0 0 1600 1000">
+            {[
+              [1226, 412],
+              [1262, 640],
+              [1290, 512],
+              [1318, 708],
+              [1344, 430],
+              [1371, 590],
+              [1398, 760],
+              [1420, 470],
+              [1452, 655],
+              [1477, 540],
+              [1502, 735],
+              [1530, 400],
+              [1556, 610],
+              [1574, 690],
+            ].map(([x, y]) => (
+              <circle cx={x} cy={y} r="1.6" />
+            ))}
+          </svg>
+        </div>
+        <button
+          type="button"
+          class="room-hot room-hot-channel"
+          aria-label={m.room_channel({}, options)}
+          hidden
+          data-channel
+        ></button>
+        <button
+          type="button"
+          class="room-hot room-hot-lamp"
+          aria-label={m.room_lamp({}, options)}
+          hidden
+          data-room-lamp
+        ></button>
+        <a
+          class="room-hot room-hot-radio"
+          href="#dial"
+          tabindex="-1"
+          aria-hidden="true"
+        ></a>
+        <a
+          class="room-hot room-hot-tapes"
+          href={localizeHref("/portfolio", options)}
+          tabindex="-1"
+          aria-hidden="true"
+        ></a>
+        <a
+          class="room-hot room-hot-cassettes"
+          href={localizeHref("/blog", options)}
+          tabindex="-1"
+          aria-hidden="true"
+        ></a>
+      </div>
+    </div>
+    <div class="room-programme">
+      <p class="o-eyebrow">
+        <span class="o-badge" aria-hidden="true" data-channel-number>
+          2
+        </span>
+        <span>{hero.eyebrow}</span>
+      </p>
+      <h1 id="room-title" class="room-title">
+        {hero.title}
+      </h1>
+      <p class="room-lede">{hero.lead}</p>
+      <div class="room-actions">
+        <a class="o-key o-key-lg o-key-signal" href="#tapes">
+          <span aria-hidden="true">▶</span>
+          {hero.workCta}
+        </a>
+        <a class="o-key o-key-lg" href={localizeHref("/contact", options)}>
+          {hero.contactCta}
+        </a>
+      </div>
+      <p class="room-now">
+        <span class="room-onair" aria-hidden="true"></span>
+        <span>{m.room_now({}, options)}</span>
+        <b data-now>{m.tv_ident({}, options)}</b>
+      </p>
+    </div>
+    <p class="room-cue" aria-hidden="true">
+      {m.room_cue({}, options)}
+    </p>
+  </div>
+  <script type="application/json" data-station set:html={island}></script>
+</section>
+
+<script>
+  import "./room/room.ts";
+</script>

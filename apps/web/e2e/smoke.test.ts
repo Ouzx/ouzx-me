@@ -34,7 +34,7 @@ test("the motion switch turns motion off before the next paint", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en");
-  const toggle = page.getByRole("button", { name: "Reduce motion" });
+  const toggle = page.getByRole("button", { name: /Switch the set off/u });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveClass(/\bcalm\b/u);
@@ -44,17 +44,17 @@ test("the motion switch turns motion off before the next paint", async ({
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the theme switch changes the palette and keeps it", async ({ page }) => {
+test("the lamp switches to evening and keeps it", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/en");
-  const dark = page.getByRole("radio", { name: "Dark" });
-  await page.getByTitle("Dark").click();
-  await expect(dark).toBeChecked();
+  const lamp = page.getByRole("button", { name: /^Lamp/u });
+  await lamp.click();
+  await expect(lamp).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
 
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
-  await expect(dark).toBeChecked();
+  await expect(lamp).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the admin sign-in page is reachable without a session", async ({
@@ -74,6 +74,7 @@ const consolePaths = [
   "/tr",
   "/en/blog",
   "/en/blog/edge-first-architecture",
+  "/en/blog/category/engineering",
   "/en/portfolio",
 ] as const;
 

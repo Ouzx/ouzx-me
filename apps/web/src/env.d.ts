@@ -15,12 +15,14 @@ declare global {
 
   /**
    * This project type-checks Worker and browser code together. The Workers runtime types declare
-   * HTMLRewriter's `Element.append(content, options)` directly on `Element`, which hides the DOM's
-   * `ParentNode.append(...nodes)`; merging the DOM signature back keeps both usable.
+   * HTMLRewriter's `Element.append(content, options)` and `prepend` directly on `Element`, which
+   * hide the DOM's `ParentNode` methods; merging the DOM signatures back keeps both usable.
    */
   interface Element {
     // A method signature merges as an extra overload; a property signature would conflict.
     // oxlint-disable-next-line typescript/method-signature-style
     append(...nodes: (Node | string)[]): void;
+    // oxlint-disable-next-line typescript/method-signature-style
+    prepend(...nodes: (Node | string)[]): void;
   }
 }
