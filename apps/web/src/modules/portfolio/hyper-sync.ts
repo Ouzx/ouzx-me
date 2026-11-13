@@ -162,7 +162,13 @@ export const attach = (
   /** The frame on the wire: "Ada", two zero bytes, the LED count, then RGB with gamma 2.2. */
   const bytes = new Uint8Array(6 + COUNT * 3);
   bytes.set([0x41, 0x64, 0x61, 0, 0, COUNT]);
-  let effect = "screen";
+  const keys = [
+    ...(remote?.querySelectorAll<HTMLButtonElement>("[data-fx]") ?? []),
+  ];
+  // The remote keeps its key down while the set is off: the strip comes back on that effect.
+  let effect =
+    keys.find((key) => key.getAttribute("aria-pressed") === "true")?.dataset
+      .fx ?? "screen";
   let sent = 0;
 
   /** The strip at the daemon's rate: an effect, or the edges of the picture just drawn. */
@@ -494,9 +500,6 @@ export const attach = (
     }),
   ];
 
-  const keys = [
-    ...(remote?.querySelectorAll<HTMLButtonElement>("[data-fx]") ?? []),
-  ];
   const choose = (event: Event) => {
     const key = (event.currentTarget as HTMLButtonElement | null) ?? undefined;
     effect = key?.dataset.fx ?? "screen";
