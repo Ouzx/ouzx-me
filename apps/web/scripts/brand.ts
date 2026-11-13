@@ -125,13 +125,13 @@ await shoot(
 );
 await shoot(
   "og-default.png",
-  preview("ENGINEERING,<br>CRAFTED.", "Software engineer · Builder"),
+  preview("OĞUZHAN<br>KANDAKOĞLU", "Full-stack developer · Bielefeld"),
   1200,
   630
 );
 await shoot(
   "og-blog.png",
-  preview("§1 BLOG", "Notes on engineering"),
+  preview("§1 BLOG", "Notes from my projects"),
   1200,
   630
 );
