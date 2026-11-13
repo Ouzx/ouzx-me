@@ -1,0 +1,144 @@
+---
+/*
+ * The armchair, facing us: a channel-tufted back, two rolled arms, the seat cushion on a teak rail
+ * and four tapered legs (the back pair in shadow), with the cat asleep on the seat. Its tail hangs
+ * over the cushion and sways, and it breathes, while motion is allowed; poked, an ear twitches and
+ * the tail flicks (`room.css`). Drawn around x 1250 and set in the room by `PLACE` (centred on
+ * x 1236, 1.3 times larger, its feet where they stand); phones bring it forward.
+ */
+const PLACE = "translate(1236 958) scale(1.3) translate(-1250 -958)";
+/** A tapered leg from under the rail (x0, y0) to its shoe on the floor (x1, y1). */
+const leg = (x0: number, y0: number, x1: number, y1: number, width: number) =>
+  `M${x0 - width / 2} ${y0}h${width}L${x1 + width / 4} ${y1}h${-width / 2}z`;
+const backLegs = [leg(1154, 906, 1144, 944, 11), leg(1346, 906, 1356, 944, 11)];
+const frontLegs = [
+  { d: leg(1132, 908, 1114, 958, 16), shoe: 1108 },
+  { d: leg(1368, 908, 1386, 958, 16), shoe: 1380 },
+];
+const seams = [1198, 1250, 1302];
+// The rolled arms: their outline and the lit roll on top.
+const arms = [1104, 1342].map((x) => ({
+  body: `M${x} 904V798a26 26 0 0 1 26-26h2a26 26 0 0 1 26 26v106z`,
+  roll: `M${x} 804v-6a26 26 0 0 1 26-26h2a26 26 0 0 1 26 26v6c-8-10-17-14-27-14s-19 4-27 14z`,
+}));
+---
+
+<svg
+  class="room-layer room-chair"
+  viewBox="0 0 1600 1000"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g transform={PLACE}>
+    <ellipse cx="1250" cy="960" rx="172" ry="13" class="room-shadow"></ellipse>
+    {backLegs.map((d) => (
+      <path d={d} class="c-wood2" />
+    ))}
+    <g class="room-upholstery">
+      <path
+        class="c-orange"
+        d="M1146 852V736a46 46 0 0 1 46-46h116a46 46 0 0 1 46 46v116z"
+      ></path>
+      <path
+        class="room-lit"
+        d="M1146 744v-8a46 46 0 0 1 46-46h116a46 46 0 0 1 46 46v8c-10-24-30-36-52-36h-104c-22 0-42 12-52 36z"
+      ></path>
+    </g>
+    <g class="room-seam" stroke-width="2.6" stroke-linecap="round">
+      {seams.map((x) => (
+        <path d={`M${x} 708v126`} />
+      ))}
+    </g>
+    <g class="room-upholstery">
+      <rect
+        x="1148"
+        y="830"
+        width="204"
+        height="56"
+        rx="16"
+        class="c-orange"
+      ></rect>
+      <path
+        class="room-lit"
+        d="M1148 846a16 16 0 0 1 16-16h172a16 16 0 0 1 16 16c-12-5-40-6-102-6s-90 1-102 6z"
+      ></path>
+    </g>
+    <rect x="1100" y="896" width="300" height="16" rx="4" class="c-wood"></rect>
+    <rect
+      x="1104"
+      y="896"
+      width="292"
+      height="3"
+      class="c-wood4"
+      opacity=".6"
+    ></rect>
+    {frontLegs.map(({ d, shoe }) => (
+      <Fragment>
+        <path d={d} class="c-wood" />
+        <rect x={shoe} y="950" width="12" height="9" rx="2" class="c-brass" />
+      </Fragment>
+    ))}
+    <g class="room-upholstery">
+      {arms.map(({ body, roll }) => (
+        <Fragment>
+          <path d={body} class="c-orange" />
+          <path d={roll} class="room-lit" />
+        </Fragment>
+      ))}
+    </g>
+    <g class="room-tail" transform="translate(1302 834)">
+      <g class="room-tail-flick">
+        <path
+          class="room-tail-sway"
+          d="M0 0c-1 18 0 34-5 46-4 10-1 19 9 21"
+          fill="none"
+          stroke-width="10"
+          stroke-linecap="round"
+        ></path>
+      </g>
+    </g>
+    <g class="room-cat" transform="translate(1248 794) scale(-1 1)">
+      <g class="room-cat-breath">
+        <path
+          class="c-ink"
+          d="M-62 8c-6-24 20-44 58-46 38-2 66 14 68 36 2 20-22 32-62 34-36 2-60-6-64-24z"
+        ></path>
+        <path
+          d="M-30-30c26-8 58-4 76 12"
+          fill="none"
+          class="room-cat-sheen"
+          stroke-width="3.4"
+          stroke-linecap="round"
+        ></path>
+        <path
+          class="c-ink"
+          d="M-58 22c-10 4-12 12-4 16 14 6 46 6 66 0 8-3 6-10-2-12-18 4-42 4-60-4z"
+        ></path>
+      </g>
+      <ellipse cx="34" cy="28" rx="12" ry="6.5" class="c-label"></ellipse>
+      <ellipse cx="54" cy="25" rx="11" ry="6" class="c-label"></ellipse>
+      <path
+        class="c-ink"
+        d="M28 8c0-16 12-27 27-27s27 11 27 27c0 13-12 21-27 21S28 21 28 8z"
+      ></path>
+      <path class="c-ink" d="M34-8l-6-22 20 13z"></path>
+      <path class="room-cat-ear" d="M35-12l-3-12 10 8z"></path>
+      <g class="room-cat-twitch">
+        <path class="c-ink" d="M74-10l9-21 1 24z"></path>
+        <path class="room-cat-ear" d="M74-13l5-12 1 13z"></path>
+      </g>
+      <path
+        class="c-label"
+        d="M55-6c-5 0-8 6-8 12-4 2-7 6-6 10 2 6 9 8 14 8s12-2 14-8c1-4-2-8-6-10 0-6-3-12-8-12z"
+      ></path>
+      <path class="room-cat-nose" d="M52 7h6l-3 3.4z"></path>
+      <path
+        d="M38 2c3 3 7 3 10 0M62 2c3 3 7 3 10 0"
+        fill="none"
+        class="room-cat-lid"
+        stroke-width="2"
+        stroke-linecap="round"
+      ></path>
+    </g>
+  </g>
+</svg>

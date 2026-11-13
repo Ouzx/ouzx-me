@@ -348,9 +348,6 @@
   "study_play": "Kaseti çal",
   "study_prev": "Önceki kasetler",
   "study_next": "Diğer kasetler",
-  "room_tape_static": "Parazitli Kalpler",
-  "room_tape_snow": "Gece Yarısı Karı",
-  "room_tape_recorded": "gece filmi",
   "room_programmes": "Televizyondaki programlar",
   "room_previous": "Önceki program",
   "room_next": "Sonraki program",
@@ -367,5 +364,8 @@
   "outdoor_sending": "Postalanıyor…",
   "outdoor_x": "{name} X’te",
   "outdoor_linkedin": "{name} LinkedIn’de",
-  "outdoor_github": "{name} GitHub’da"
+  "outdoor_github": "{name} GitHub’da",
+  "room_lamp": "Masa lambası",
+  "room_plant": "Bitkiye dokun",
+  "room_cat": "Kediyi sev"
 }

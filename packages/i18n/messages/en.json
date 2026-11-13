@@ -348,9 +348,6 @@
   "study_play": "Play cassette",
   "study_prev": "Previous cassettes",
   "study_next": "More cassettes",
-  "room_tape_static": "Static Hearts",
-  "room_tape_snow": "Snow at Midnight",
-  "room_tape_recorded": "late film",
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
   "room_next": "Next programme",
@@ -367,5 +364,8 @@
   "outdoor_sending": "Posting…",
   "outdoor_x": "{name} on X",
   "outdoor_linkedin": "{name} on LinkedIn",
-  "outdoor_github": "{name} on GitHub"
+  "outdoor_github": "{name} on GitHub",
+  "room_lamp": "Table lamp",
+  "room_plant": "Touch the plant",
+  "room_cat": "Pet the cat"
 }

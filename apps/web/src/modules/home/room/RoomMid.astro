@@ -3,9 +3,10 @@ import TvBody from "@/shared/set/TvBody.astro";
 import VcrBody from "@/shared/set/VcrBody.astro";
 
 /*
- * The middle of the set: the sideboard under the window with a vase of dried stems, a stack of
- * books and the table lamp on it; the television on its stand with the rabbit ears and a trailing
- * pothos, the video recorder and a few tapes below.
+ * The middle of the set, drawn straight on: the sideboard under the window with a vase of dried
+ * stems, a stack of books and the table lamp on it (drawn at x 1290…1620 and moved left with the
+ * window); the television on its stand with the rabbit ears and a trailing pothos, the video
+ * recorder and a few tapes below.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -40,111 +41,148 @@ const stems = [
   aria-hidden="true"
   focusable="false"
 >
-  <polygon
-    points="1316,770 1330,770 1326,804 1320,804"
-    class="c-wood2"
-  ></polygon>
-  <polygon
-    points="1578,770 1592,770 1590,804 1584,804"
-    class="c-wood2"
-  ></polygon>
-  <rect x="1300" y="572" width="300" height="198" class="c-wood"></rect>
-  <rect x="1312" y="584" width="140" height="174" rx="3" class="c-wood3"></rect>
-  <rect x="1456" y="584" width="140" height="174" rx="3" class="c-wood3"></rect>
-  <g class="c-wood2" opacity=".55">
-    {grain.map((x) => (
+  <g class="room-side" transform="translate(-190 0)">
+    <polygon
+      points="1316,770 1330,770 1326,804 1320,804"
+      class="c-wood2"
+    ></polygon>
+    <polygon
+      points="1578,770 1592,770 1590,804 1584,804"
+      class="c-wood2"
+    ></polygon>
+    <rect x="1300" y="572" width="300" height="198" class="c-wood"></rect>
+    <rect
+      x="1312"
+      y="584"
+      width="140"
+      height="174"
+      rx="3"
+      class="c-wood3"
+    ></rect>
+    <rect
+      x="1456"
+      y="584"
+      width="140"
+      height="174"
+      rx="3"
+      class="c-wood3"
+    ></rect>
+    <g class="c-wood2" opacity=".55">
+      {grain.map((x) => (
+        <Fragment>
+          <rect x={1330 + x} y="590" width="2" height="162" />
+          <rect x={1474 + x} y="590" width="2" height="162" />
+        </Fragment>
+      ))}
+    </g>
+    <rect x="1440" y="652" width="8" height="40" rx="4" class="c-brass"></rect>
+    <rect x="1460" y="652" width="8" height="40" rx="4" class="c-brass"></rect>
+    <rect
+      x="1290"
+      y="556"
+      width="322"
+      height="17"
+      rx="3"
+      class="c-wood3"
+    ></rect>
+    <rect
+      x="1290"
+      y="568"
+      width="322"
+      height="5"
+      class="c-wood2"
+      opacity=".6"
+    ></rect>
+    <g fill="none" class="s-wood2" stroke-width="2.4" stroke-linecap="round">
+      {stems.map(([x, y, cx, cy]) => (
+        <path d={`M1346 500Q${cx} ${cy} ${x} ${y}`} />
+      ))}
+    </g>
+    {stems.map(([x, y], index) => (
       <Fragment>
-        <rect x={1330 + x} y="590" width="2" height="162" />
-        <rect x={1474 + x} y="590" width="2" height="162" />
+        <ellipse
+          cx={x}
+          cy={y}
+          rx="5"
+          ry="11"
+          transform={`rotate(${(index - 1) * 24} ${x} ${y})`}
+          class="c-curtain2"
+        />
+        <ellipse
+          cx={x + (index - 1) * 8}
+          cy={y + 22}
+          rx="3.5"
+          ry="8"
+          transform={`rotate(${(index - 1) * 30} ${x} ${y + 22})`}
+          class="c-curtain"
+        />
       </Fragment>
     ))}
+    <path
+      class="c-pot"
+      d="M1334 556c-10-14-12-34-2-50 4-6 6-12 6-22h16c0 10 2 16 6 22 10 16 8 36-2 50z"
+    ></path>
+    <path
+      class="c-wall3"
+      d="M1330 520h32c1 6 1 12 0 18h-32c-1-6-1-12 0-18z"
+    ></path>
+    <rect
+      x="1392"
+      y="539"
+      width="96"
+      height="17"
+      rx="2"
+      class="c-tomato"
+    ></rect>
+    <rect
+      x="1398"
+      y="524"
+      width="84"
+      height="15"
+      rx="2"
+      class="c-mustard"
+    ></rect>
+    <rect x="1388" y="511" width="90" height="13" rx="2" class="c-ivory"></rect>
+    <rect
+      x="1392"
+      y="544"
+      width="96"
+      height="3"
+      class="c-label"
+      opacity=".5"
+    ></rect>
+    <rect
+      x="1398"
+      y="529"
+      width="84"
+      height="3"
+      class="c-wood2"
+      opacity=".35"
+    ></rect>
+    <circle cx="1446" cy="497" r="14" class="c-brass"></circle>
+    <ellipse cx="1446" cy="497" rx="14" ry="4" class="c-brass2"></ellipse>
+    <path
+      d="M1438 486a10 10 0 0 1 9-4"
+      fill="none"
+      class="s-glint"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    ></path>
+    <path
+      class="c-orange"
+      d="M1554 556c-8-34 2-56 8-64 4-6 4-10 4-12h12c0 2 0 6 4 12 6 8 16 30 8 64z"
+    ></path>
+    <path
+      class="c-orange2"
+      d="M1578 480c0 2 0 6 4 12 6 8 16 30 8 64h-10c6-30 0-52-4-60-3-6-3-12-3-16z"
+    ></path>
+    <rect x="1570" y="470" width="4" height="12" class="c-brass"></rect>
+    <path class="c-lampshade" d="M1536 408h72l10 66h-92z"></path>
+    <path
+      class="c-lampshade2"
+      d="M1536 408h72l1.6 10.5h-75.2zM1527.6 463.5h90.8l1.6 10.5h-94z"
+    ></path>
   </g>
-  <rect x="1440" y="652" width="8" height="40" rx="4" class="c-brass"></rect>
-  <rect x="1460" y="652" width="8" height="40" rx="4" class="c-brass"></rect>
-  <rect x="1290" y="556" width="322" height="17" rx="3" class="c-wood3"></rect>
-  <rect
-    x="1290"
-    y="568"
-    width="322"
-    height="5"
-    class="c-wood2"
-    opacity=".6"
-  ></rect>
-  <g fill="none" class="s-wood2" stroke-width="2.4" stroke-linecap="round">
-    {stems.map(([x, y, cx, cy]) => (
-      <path d={`M1346 500Q${cx} ${cy} ${x} ${y}`} />
-    ))}
-  </g>
-  {stems.map(([x, y], index) => (
-    <Fragment>
-      <ellipse
-        cx={x}
-        cy={y}
-        rx="5"
-        ry="11"
-        transform={`rotate(${(index - 1) * 24} ${x} ${y})`}
-        class="c-curtain2"
-      />
-      <ellipse
-        cx={x + (index - 1) * 8}
-        cy={y + 22}
-        rx="3.5"
-        ry="8"
-        transform={`rotate(${(index - 1) * 30} ${x} ${y + 22})`}
-        class="c-curtain"
-      />
-    </Fragment>
-  ))}
-  <path
-    class="c-pot"
-    d="M1334 556c-10-14-12-34-2-50 4-6 6-12 6-22h16c0 10 2 16 6 22 10 16 8 36-2 50z"
-  ></path>
-  <path
-    class="c-wall3"
-    d="M1330 520h32c1 6 1 12 0 18h-32c-1-6-1-12 0-18z"
-  ></path>
-  <rect x="1392" y="539" width="96" height="17" rx="2" class="c-tomato"></rect>
-  <rect x="1398" y="524" width="84" height="15" rx="2" class="c-mustard"></rect>
-  <rect x="1388" y="511" width="90" height="13" rx="2" class="c-ivory"></rect>
-  <rect
-    x="1392"
-    y="544"
-    width="96"
-    height="3"
-    class="c-label"
-    opacity=".5"
-  ></rect>
-  <rect
-    x="1398"
-    y="529"
-    width="84"
-    height="3"
-    class="c-wood2"
-    opacity=".35"
-  ></rect>
-  <circle cx="1446" cy="497" r="14" class="c-brass"></circle>
-  <ellipse cx="1446" cy="497" rx="14" ry="4" class="c-brass2"></ellipse>
-  <path
-    d="M1438 486a10 10 0 0 1 9-4"
-    fill="none"
-    class="s-glint"
-    stroke-width="2.4"
-    stroke-linecap="round"
-  ></path>
-  <path
-    class="c-orange"
-    d="M1554 556c-8-34 2-56 8-64 4-6 4-10 4-12h12c0 2 0 6 4 12 6 8 16 30 8 64z"
-  ></path>
-  <path
-    class="c-orange2"
-    d="M1578 480c0 2 0 6 4 12 6 8 16 30 8 64h-10c6-30 0-52-4-60-3-6-3-12-3-16z"
-  ></path>
-  <rect x="1570" y="470" width="4" height="12" class="c-brass"></rect>
-  <path class="c-lampshade" d="M1536 408h72l10 66h-92z"></path>
-  <path
-    class="c-lampshade2"
-    d="M1536 408h72l1.6 10.5h-75.2zM1527.6 463.5h90.8l1.6 10.5h-94z"
-  ></path>
   <polygon points="532,686 544,686 536,814 530,814" class="c-wood2"></polygon>
   <polygon points="916,686 928,686 930,814 924,814" class="c-wood2"></polygon>
   <rect x="492" y="760" width="476" height="12" class="c-wood3"></rect>
@@ -216,29 +254,31 @@ const stems = [
   <g transform="translate(420 218)" data-tv-body>
     <TvBody />
   </g>
-  <g class="room-leaves">
-    <path
-      d="M468 206c-14 22-24 52-26 84-1 22-8 44-16 62"
-      fill="none"
-      class="s-leaf2"
-      stroke-width="2.4"
-    ></path>
-    <path
-      d="M456 208c-10 18-20 30-30 44"
-      fill="none"
-      class="s-leaf2"
-      stroke-width="2.2"
-    ></path>
-    {leaves.map(([x, y, angle], index) => (
-      <ellipse
-        cx={x}
-        cy={y}
-        rx={index < 7 ? 11 : 13}
-        ry={index < 7 ? 7 : 8}
-        transform={`rotate(${angle} ${x} ${y})`}
-        class={index % 2 ? "c-leaf2" : "c-leaf"}
-      />
-    ))}
+  <g class="room-rustle">
+    <g class="room-leaves">
+      <path
+        d="M468 206c-14 22-24 52-26 84-1 22-8 44-16 62"
+        fill="none"
+        class="s-leaf2"
+        stroke-width="2.4"
+      ></path>
+      <path
+        d="M456 208c-10 18-20 30-30 44"
+        fill="none"
+        class="s-leaf2"
+        stroke-width="2.2"
+      ></path>
+      {leaves.map(([x, y, angle], index) => (
+        <ellipse
+          cx={x}
+          cy={y}
+          rx={index < 7 ? 11 : 13}
+          ry={index < 7 ? 7 : 8}
+          transform={`rotate(${angle} ${x} ${y})`}
+          class={index % 2 ? "c-leaf2" : "c-leaf"}
+        />
+      ))}
+    </g>
   </g>
   <path d="M452 180h50l-6 38h-38z" class="c-pot"></path>
   <rect x="450" y="176" width="54" height="8" rx="3" class="c-pot2"></rect>

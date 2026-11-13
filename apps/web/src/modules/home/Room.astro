@@ -10,7 +10,7 @@ import { owner } from "@/shared/site.ts";
 import type { Station } from "@/shared/tv/station.ts";
 
 import RoomBack from "./room/RoomBack.astro";
-import RoomCouch from "./room/RoomCouch.astro";
+import RoomChair from "./room/RoomChair.astro";
 import RoomFront from "./room/RoomFront.astro";
 import RoomMid from "./room/RoomMid.astro";
 import RoomNight from "./room/RoomNight.astro";
@@ -25,11 +25,12 @@ interface Props {
 }
 
 /*
- * The living room: the set drawn on a 1600 × 1000 stage that fits the hero, and the programme note
- * with the hero's words (site content, ADR-030). The television is a slider of programmes: the
- * station, one per project (a link to it) and the latest posts' J-card. Each is a still in a
- * native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's keys, arrow
- * keys, dragging and the lamps, and after first paint, while motion is allowed, the live picture.
+ * The living room: the set drawn straight on, on a 1600 × 1000 stage that fits the hero, and the
+ * programme note with the hero's words (site content, ADR-030). The television is a slider of
+ * programmes: the station, one per project (a link to it) and the latest posts' J-card. Each is a
+ * still in a native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's
+ * keys, arrow keys, dragging and the lamps, and after first paint, while motion is allowed, the
+ * live picture. The table lamp, the pothos and the cat answer a poke (`shared/set/poke.ts`).
  */
 const { hero, projects, posts } = Astro.props;
 const { locale } = Astro.locals;
@@ -68,22 +69,26 @@ const station: Station = {
 // A JSON island: `<` is escaped so no title can close the script element.
 const island = JSON.stringify(station).replaceAll("<", "\\u003c");
 const programmes = 1 + tapes.length + (posts.length > 0 ? 1 : 0);
-const motes = [
-  [1226, 412],
-  [1262, 640],
-  [1290, 512],
-  [1318, 708],
-  [1344, 430],
-  [1371, 590],
-  [1398, 660],
-  [1420, 470],
-  [1452, 655],
-  [1477, 540],
-  [1502, 620],
-  [1530, 400],
-  [1556, 610],
-  [1574, 560],
-] as const;
+/*
+ * Dust: motes spread by a fixed low-discrepancy sequence (the same on every render), in the
+ * afternoon light between the window and the armchair, and in the lamp's light after dark.
+ */
+const spread = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    a: (0.5 + index * 0.754877666) % 1,
+    b: (0.5 + index * 0.569840291) % 1,
+    r: 1.1 + ((index * 7) % 5) * 0.36,
+  }));
+const sunMotes = spread(30).map(({ a, b, r }) => ({
+  r,
+  x: Math.round(1170 - 70 * b + a * 230),
+  y: Math.round(390 + b * 470),
+}));
+const lampMotes = spread(16).map(({ a, b, r }) => ({
+  r,
+  x: Math.round(1382 + 150 * Math.sqrt(a) * Math.cos(b * 2 * Math.PI)),
+  y: Math.round(500 + 120 * Math.sqrt(a) * Math.sin(b * 2 * Math.PI)),
+}));
 ---
 
 <section class="room" aria-labelledby="room-title" data-room>
@@ -92,7 +97,7 @@ const motes = [
       <RoomBack />
       <RoomMid />
       <RoomFront />
-      <RoomCouch />
+      <RoomChair />
       <div class="room-day" aria-hidden="true"></div>
       <div class="room-dusk" aria-hidden="true"></div>
       <TvScreen class="room-at room-screen">
@@ -178,9 +183,16 @@ const motes = [
         <span class="room-at room-glow"></span>
         <span class="room-at room-lamplight"></span>
         <svg class="room-layer room-dust" viewBox="0 0 1600 1000">
-          {motes.map(([x, y]) => (
-            <circle cx={x} cy={y} r="1.6" />
-          ))}
+          <g class="room-dust-sun">
+            {sunMotes.map(({ x, y, r }) => (
+              <circle cx={x} cy={y} r={r.toFixed(2)} />
+            ))}
+          </g>
+          <g class="room-dust-lamp">
+            {lampMotes.map(({ x, y, r }) => (
+              <circle cx={x} cy={y} r={r.toFixed(2)} />
+            ))}
+          </g>
         </svg>
       </div>
       <div class="room-at room-keys" hidden data-keys>
@@ -205,6 +217,31 @@ const motes = [
           </svg>
         </button>
       </div>
+      <button
+        type="button"
+        class="room-at room-poke room-poke-lamp"
+        aria-label={m.room_lamp({}, options)}
+        aria-pressed="true"
+        data-poke="toggle"
+      ></button>
+      <button
+        type="button"
+        class="room-at room-poke room-poke-plant"
+        aria-label={m.room_plant({}, options)}
+        data-poke
+      >
+        <span class="room-fall" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        class="room-at room-poke room-poke-cat"
+        aria-label={m.room_cat({}, options)}
+        data-poke
+      >
+        <svg class="room-zzz" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5h14L5 19h14"></path>
+        </svg>
+      </button>
       <a
         class="room-at room-hot room-hot-tapes"
         href="#projects"
