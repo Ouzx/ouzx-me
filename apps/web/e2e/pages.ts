@@ -5,6 +5,7 @@ export const pages = [
   { name: "blog index", path: "/en/blog" },
   { name: "blog post", path: "/en/blog/edge-first-architecture" },
   { name: "blog post (tr)", path: "/tr/blog/uc-oncelikli-mimari" },
+  { name: "blog category", path: "/en/blog/category/engineering" },
   { name: "contact", path: "/en/contact" },
   { name: "portfolio", path: "/en/portfolio" },
   { name: "404", path: "/en/this-page-does-not-exist" },
