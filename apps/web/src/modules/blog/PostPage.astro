@@ -7,13 +7,13 @@ import { Paperclip } from "lucide-react";
 import type { Graph } from "schema-dts";
 
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
-import { documentAlternates, formatDate } from "@/shared/lib/i18n.ts";
+import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import MediaImage from "@/shared/media/MediaImage.astro";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
+import LabelTag from "@/shared/set/LabelTag.astro";
 
 import "./blog.css";
 import Deck from "./Deck.astro";
-import TagList from "./TagList.astro";
 import { sideA, timecode, trackName } from "./tracks.ts";
 
 interface Props {
@@ -26,14 +26,14 @@ interface Props {
 }
 
 /*
- * A post: its cassette in the deck. On wide screens the deck stands beside the post, sticky; on
- * phones the title and summary come first, then the deck, then the post. The body reads as a
- * document on paper; each H2 is a track, marked with its number and start time.
+ * A post: its cassette in the deck, the post on a sheet of paper beside it. On wide screens the
+ * deck stands beside the sheet, sticky; on phones the deck comes first. Each H2 is a track, marked
+ * with its number and start time. The category and the tags are labels, not links.
  */
 const { post, path, others, jsonLd } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
-const rackPath = localizeHref("/blog", options);
+const writingRoom = roomHref("writing", locale);
 const { html, tracks } = sideA(post.html, post.readingTimeMinutes);
 const leadIn = tracks[0] && tracks[0].id === undefined;
 /** The cover as a link-preview image: only when it is an image (a cover can be a video). */
@@ -56,8 +56,10 @@ const updated =
   markdown={`${path}.md`}
   jsonLd={jsonLd}
 >
-  <div class="o-paper">
-    <article class="o-wrap blog-post">
+  <div class="o-wrap blog-post">
+    <Deck post={post} tracks={tracks} roomPath={writingRoom} />
+
+    <article class="blog-sheet o-paper o-sheet">
       <header class="blog-post-head">
         <h1 class="o-page-title">{post.title}</h1>
         <p class="o-summary">{post.summary}</p>
@@ -95,15 +97,7 @@ const updated =
             <div>
               <dt>{m.blog_category({}, options)}</dt>
               <dd>
-                <a
-                  class="blog-tab"
-                  href={localizeHref(
-                    `/blog/category/${post.category.slug}`,
-                    options
-                  )}
-                >
-                  {post.category.name}
-                </a>
+                <span class="blog-tab">{post.category.name}</span>
               </dd>
             </div>
           )}
@@ -111,14 +105,18 @@ const updated =
             <div>
               <dt>{m.blog_tags({}, options)}</dt>
               <dd>
-                <TagList tags={post.tags} label={m.blog_tags({}, options)} />
+                <ul class="o-tags">
+                  {post.tags.map((tag) => (
+                    <li>
+                      <LabelTag text={tag.name} colourKey={tag.slug} />
+                    </li>
+                  ))}
+                </ul>
               </dd>
             </div>
           )}
         </dl>
       </header>
-
-      <Deck post={post} tracks={tracks} rackPath={rackPath} />
 
       <div class="blog-post-body">
         {post.cover && (
@@ -197,7 +195,8 @@ const updated =
             </ul>
           )}
           <p>
-            <a class="o-more" href={rackPath}>
+            <a class="o-key o-key-lg" href={writingRoom}>
+              <span aria-hidden="true">⏏</span>
               {m.rack_more({}, options)}
             </a>
           </p>

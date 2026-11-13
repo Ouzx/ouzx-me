@@ -6,6 +6,34 @@ test("unprefixed paths redirect to a locale", async ({ request }) => {
   expect(response.headers().location).toMatch(/\/(?:en|tr)\/blog$/u);
 });
 
+// The home page is the house: the list pages moved for good to its rooms, in the same language.
+const moved = [
+  ["/en/portfolio", "/en#projects"],
+  ["/tr/portfolyo", "/tr#projects"],
+  ["/en/blog", "/en#writing"],
+  ["/tr/blog?cursor=x", "/tr#writing"],
+  ["/en/blog/category/engineering", "/en#writing"],
+  ["/tr/blog/tag/x", "/tr#writing"],
+  ["/en/contact", "/en#contact"],
+  ["/tr/iletisim", "/tr#contact"],
+] as const;
+
+for (const [from, to] of moved) {
+  test(`${from} moved to ${to}`, async ({ request }) => {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe(to);
+    expect(response.headers()["cache-control"]).toContain("public");
+  });
+}
+
+test("a post's tape plays from the moment the page opens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en/blog/edge-first-architecture");
+  const counter = page.locator(".deck [data-counter]");
+  await expect(counter).not.toHaveText("0:00", { timeout: 5000 });
+});
+
 test("the feed is served under its locale", async ({ request }) => {
   const response = await request.get("/en/rss.xml");
   expect(response.status()).toBe(200);
@@ -76,10 +104,8 @@ test("the admin sign-in page is reachable without a session", async ({
 const consolePaths = [
   "/en",
   "/tr",
-  "/en/blog",
   "/en/blog/edge-first-architecture",
-  "/en/blog/category/engineering",
-  "/en/portfolio",
+  "/tr/blog/uc-oncelikli-mimari",
 ] as const;
 
 for (const path of consolePaths) {

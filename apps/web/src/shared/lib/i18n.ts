@@ -24,6 +24,13 @@ export const documentAlternates = (
     ])
   );
 
+/** The home page's rooms that the masthead, the footer and old list URLs point to. */
+export type Room = "projects" | "writing" | "records" | "contact";
+
+/** A room of the house, on the home page in `locale` (`/tr#projects`). */
+export const roomHref = (room: Room, locale: Locale): string =>
+  `${localizeHref("/", { locale })}#${room}`;
+
 /** BCP 47 tag used for `<html lang>`, `og:locale` and `Intl` formatting. */
 export const languageTag = {
   en: "en-US",

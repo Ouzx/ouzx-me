@@ -18,12 +18,9 @@ const escapeXml = (value: string): string =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const STATIC_PAGES = ["/", "/blog", "/portfolio", "/contact"] as const;
-
 const collectEntries = (inventory: readonly LocaleInventory[]): Entry[] => {
-  const entries: Entry[] = STATIC_PAGES.map((path) => ({
-    alternates: pageAlternates(path),
-  }));
+  // The home page is the house: every room is on it.
+  const entries: Entry[] = [{ alternates: pageAlternates("/") }];
 
   // Group translations of the same document by id, so each URL lists its siblings.
   const documents = new Map<string, Entry>();
@@ -37,7 +34,7 @@ const collectEntries = (inventory: readonly LocaleInventory[]): Entry[] => {
     entry.alternates[locale] = path;
     documents.set(id, entry);
   };
-  for (const { locale, posts, projects, taxonomy } of inventory) {
+  for (const { locale, posts, projects } of inventory) {
     for (const post of posts) {
       add(
         post.id,
@@ -52,22 +49,6 @@ const collectEntries = (inventory: readonly LocaleInventory[]): Entry[] => {
         locale,
         localizeHref(`/portfolio/${project.slug}`, { locale }),
         project.publishedAt
-      );
-    }
-    for (const category of taxonomy.categories) {
-      add(
-        category.id,
-        locale,
-        localizeHref(`/blog/category/${category.slug}`, { locale }),
-        null
-      );
-    }
-    for (const tag of taxonomy.tags) {
-      add(
-        tag.id,
-        locale,
-        localizeHref(`/blog/tag/${tag.slug}`, { locale }),
-        null
       );
     }
   }

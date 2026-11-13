@@ -125,6 +125,20 @@
     color: var(--o-ink);
   }
 
+  /* A document on the set (with `o-paper`): a sheet that stands off the wall, its edge in light. */
+  .o-sheet {
+    padding: clamp(20px, 4.4vw, 56px);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      0 0 0 1px var(--o-line),
+      0 40px 70px -30px var(--o-shade);
+  }
+
+  /* In the evening the paper is the raised one, so it still stands off the dark wall. */
+  .dark .o-sheet {
+    background: color-mix(in srgb, var(--o-panel) 92%, var(--o-ink));
+  }
+
   /* ── Frame ─────────────────────────────────────────────────────────────────────────── */
   .o-wrap {
     width: 100%;
@@ -1110,17 +1124,6 @@
     transform: rotate(0.8deg);
   }
 
-  a.o-tag:hover,
-  a.o-tag:focus-visible {
-    filter: brightness(1.18);
-    transform: translateY(-2px);
-  }
-
-  .o-tag[aria-current="page"] {
-    outline: 2px solid var(--o-gold);
-    outline-offset: 3px;
-  }
-
   /* ── Close-down: the footer ────────────────────────────────────────────────────────── */
   .o-closedown {
     padding-block: clamp(64px, 9vw, 120px) clamp(40px, 6vw, 72px);
@@ -1981,12 +1984,15 @@
       border-top: 1px solid var(--o-line);
     }
 
+    /* Four rooms on one row: tighter lettering, the row's width shared out between them. */
     .o-nav {
-      justify-content: space-around;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .o-nav a {
-      padding: 12px 6px;
+      padding: 12px 0;
+      letter-spacing: var(--tracking-wide);
     }
 
     .o-display {
@@ -2020,9 +2026,7 @@
     .o-tape:focus-visible .o-sleeve-tape,
     .o-tape:hover .o-sleeve-art img,
     a:hover > .o-cassette,
-    a:focus-visible > .o-cassette,
-    a.o-tag:hover,
-    a.o-tag:focus-visible {
+    a:focus-visible > .o-cassette {
       transform: none;
     }
 
@@ -2042,9 +2046,7 @@
   :root.calm .o-tape:focus-visible .o-sleeve-tape,
   :root.calm .o-tape:hover .o-sleeve-art img,
   :root.calm a:hover > .o-cassette,
-  :root.calm a:focus-visible > .o-cassette,
-  :root.calm a.o-tag:hover,
-  :root.calm a.o-tag:focus-visible {
+  :root.calm a:focus-visible > .o-cassette {
     transform: none;
   }
 

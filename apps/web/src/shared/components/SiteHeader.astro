@@ -2,26 +2,33 @@
 import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 
+import { roomHref } from "@/shared/lib/i18n.ts";
+import type { Room } from "@/shared/lib/i18n.ts";
 import Logo from "@/shared/set/Logo.astro";
 
 const { locale } = Astro.locals;
 const options = { locale };
 
-/** De-localized path of the current page (the middleware rewrote the localized URL). */
+/*
+ * The rooms of the house, on the home page. A project's page belongs to the projects room and a
+ * post's to the writing room, so their room is marked (`aria-current="true"`: it is where the page
+ * lives, not the page itself). The middleware rewrote the localized URL to its de-localized path.
+ */
 const path = Astro.url.pathname;
-const links = [
-  { href: "/portfolio", label: m.nav_portfolio({}, options) },
-  { href: "/blog", label: m.nav_blog({}, options) },
-  { href: "/contact", label: m.nav_contact({}, options) },
-].map((link) => ({
-  ...link,
-  current: path === link.href || path.startsWith(`${link.href}/`),
-  localized: localizeHref(link.href, { locale }),
-}));
+const links: { room: Room; label: string; section?: string }[] = [
+  {
+    label: m.nav_projects({}, options),
+    room: "projects",
+    section: "/portfolio/",
+  },
+  { label: m.nav_writing({}, options), room: "writing", section: "/blog/" },
+  { label: m.nav_records({}, options), room: "records" },
+  { label: m.nav_contact({}, options), room: "contact" },
+];
 ---
 
 <!--
-  The masthead: the station mark and three rooms. On phones the navigation takes a second row; no
+  The masthead: the station mark and the rooms. On phones the navigation takes a second row; no
   menu to open. The language and day/night switches are in the footer.
 -->
 <header class="o-head">
@@ -40,8 +47,12 @@ const links = [
         {links.map((link) => (
           <li>
             <a
-              href={link.localized}
-              aria-current={link.current ? "page" : undefined}
+              href={roomHref(link.room, locale)}
+              aria-current={
+                link.section && path.startsWith(link.section)
+                  ? "true"
+                  : undefined
+              }
             >
               {link.label}
             </a>

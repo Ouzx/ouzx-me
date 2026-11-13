@@ -5,7 +5,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import OffAir from "@/modules/offair/OffAir.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
-import { pageAlternates } from "@/shared/lib/i18n.ts";
+import { pageAlternates, roomHref } from "@/shared/lib/i18n.ts";
 
 // Errors can surface before the i18n middleware has run; the layout reads the locale too.
 Astro.locals.locale ??= baseLocale;
@@ -30,10 +30,10 @@ Astro.response.status = 404;
         label: m.not_found_home({}, options),
       },
       {
-        href: localizeHref("/portfolio", options),
-        label: m.nav_portfolio({}, options),
+        href: roomHref("projects", locale),
+        label: m.nav_projects({}, options),
       },
-      { href: localizeHref("/blog", options), label: m.nav_blog({}, options) },
+      { href: roomHref("writing", locale), label: m.nav_writing({}, options) },
     ]}
   />
 </BaseLayout>

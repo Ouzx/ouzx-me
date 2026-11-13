@@ -1,471 +1,78 @@
 /*
- * The tape cabinet (`/portfolio`) and the VCR (`/portfolio/[slug]`), ADR-036. Every value is a
- * token or a share of a drawing (the television is 620 × 432 with its tube at 36, 44, 460 × 345).
+ * The VCR (`/portfolio/[slug]`), ADR-036: the set and its deck beside the tape's document, which
+ * sits on its own sheet of paper. Every value is a token or a share of a drawing (the television
+ * is 620 × 432 with its tube at 36, 44, 460 × 345).
  */
 
-/* ── The cabinet's page ────────────────────────────────────────────────────────────────── */
-.cab-page {
-  padding-block: clamp(40px, 6vw, 72px) clamp(72px, 9vw, 128px);
+/* ── The page: the set first on phones, beside the sheet on wide screens ─────────────── */
+.vcr {
+  /* hyper-sync's light on the wall may spill past the page's edge: never into a scrollbar. */
+  overflow-x: clip;
+  padding-block: clamp(20px, 4vw, 48px) clamp(72px, 9vw, 140px);
 }
 
-.cab-head {
+.vcr-grid {
   display: grid;
-  gap: 14px;
-  max-width: 48rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 40px);
+  align-items: start;
 }
 
-.cab-heading,
+.vcr-player {
+  /* What stands under the set: the deck, and hyper-sync's remote while the set is on. */
+  --below: 130px;
+  display: grid;
+  gap: 16px;
+  container-type: inline-size;
+}
+
+.vcr-player:has(.vcr-remote:not([hidden])) {
+  --below: 360px;
+}
+
+/* Wide screens: the sheet takes the larger share; the set stays in view beside it. */
+@media (width >= 62rem) {
+  .vcr-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    column-gap: clamp(28px, 3.4vw, 56px);
+  }
+
+  .vcr-player {
+    position: sticky;
+    top: calc(var(--o-header) + 24px);
+  }
+}
+
+/* ── The sheet: the title, the facts, the document and the end of the tape ─────────── */
+.vcr-sheet {
+  /* Above the light that hyper-sync's strip throws on the wall. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.vcr-head {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--o-line);
+}
+
 .vcr-title {
   margin: 0;
-  font: var(--font-weight-extrabold) var(--text-title) / 0.92
-    var(--o-font-display);
+  font: var(--font-weight-extrabold) clamp(2.4rem, 1.4rem + 2.6vw, 4.2rem) /
+    0.95 var(--o-font-display);
   letter-spacing: var(--tracking-display);
   overflow-wrap: break-word;
 }
 
-/* The VCR's title shares its column with the set: a one-word name stays whole. */
-.vcr-title {
-  font-size: clamp(2.6rem, 1.5rem + 3vw, 4.5rem);
-}
-
-.cab-lede,
 .vcr-lede {
   max-width: 36em;
   margin: 0;
   color: var(--o-ink-2);
   font-size: var(--text-lead);
   line-height: var(--leading-normal);
-}
-
-/* ── The cabinet: teak, a dark inside, one shelf per tape ─────────────────────────────── */
-.cab {
-  --cab-gap: clamp(10px, 2vw, 26px);
-  position: relative;
-  margin-top: clamp(28px, 4vw, 48px);
-  padding: clamp(12px, 1.8vw, 24px);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--o-paint-glint) 12%, transparent),
-      transparent 10%
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--o-shade) 8%, transparent) 0 3px,
-      transparent 3px 13px
-    ),
-    var(--o-paint-wood);
-  box-shadow:
-    inset 0 -8px 0 color-mix(in srgb, var(--o-shade) 30%, transparent),
-    0 40px 70px -30px var(--o-shade);
-  perspective: 1800px;
-}
-
-.cab-inside {
-  padding: 4px var(--cab-gap) 0;
-  border-radius: var(--radius-sm);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--o-shade) 70%, transparent),
-      color-mix(in srgb, var(--o-shade) 25%, transparent) 30%
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--o-shade) 12%, transparent) 0 2px,
-      transparent 2px 11px
-    ),
-    var(--o-paint-wood-2);
-  box-shadow: inset 0 14px 30px var(--o-shade);
-}
-
-.cab-shelves {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cab-shelf {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
-  gap: clamp(18px, 3vw, 44px);
-  align-items: center;
-  padding: clamp(26px, 3vw, 38px) clamp(4px, 1vw, 12px) clamp(30px, 3.4vw, 42px);
-}
-
-/* The shelf's ledge, the full width of the inside. */
-.cab-shelf::after {
-  position: absolute;
-  right: calc(-1 * var(--cab-gap));
-  bottom: 0;
-  left: calc(-1 * var(--cab-gap));
-  height: 16px;
-  content: "";
-  background: linear-gradient(
-    var(--o-paint-wood-4),
-    var(--o-paint-wood-3) 35%,
-    var(--o-paint-wood) 75%,
-    var(--o-paint-wood-2)
-  );
-  box-shadow: 0 10px 18px -6px var(--o-shade);
-}
-
-.cab-shelf:last-child::after {
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-}
-
-.cab-tape {
-  display: block;
-  transition: transform var(--o-dur-spring) var(--o-ease-spring);
-}
-
-/* The tape lifts off the ledge with its card's title, as if pulled. */
-.cab-tape:hover,
-.cab-shelf:has(.cab-title a:hover, .cab-title a:focus-visible) .cab-tape {
-  transform: translateY(-8px) scale(1.035);
-}
-
-/* ── A tape's spine (`o-vhs-spine`), as it stands in the cabinet ─────────────────────── */
-.cab-spine {
-  position: relative;
-  gap: 3%;
-  aspect-ratio: 6.6 / 1;
-  padding: 0 3.4%;
-  border-radius: 3px;
-  background: linear-gradient(
-    180deg,
-    var(--o-paint-ink-2),
-    var(--o-paint-vhs) 34%,
-    var(--o-paint-vhs)
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--o-paint-glint) 15%, transparent),
-    var(--o-shadow-cast);
-}
-
-/* The cassette's top edge, seen above the spine. */
-.cab-spine::before {
-  position: absolute;
-  right: 1.2%;
-  bottom: 100%;
-  left: 1.2%;
-  height: 22%;
-  border-radius: 3px 3px 0 0;
-  content: "";
-  background: linear-gradient(var(--o-paint-ink-2), var(--o-paint-vhs-2));
-  transform: perspective(120px) rotateX(58deg);
-  transform-origin: bottom;
-}
-
-.cab-spine > span:first-child {
-  padding: 0.14em 0.3em;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-  font-size: 3.3cqw;
-  letter-spacing: -0.02em;
-  transform: skewX(-10deg);
-}
-
-.cab-spine b {
-  display: flex;
-  align-items: center;
-  height: 66%;
-  padding: 0 3.6%;
-  border-radius: 2px;
-  box-shadow: inset 0 -0.32em 0 var(--o-paint-tomato);
-  font-size: 6cqw;
-  line-height: 1;
-}
-
-.cab-spine i {
-  color: var(--o-paint-brass);
-  font: var(--font-weight-semibold) 3.6cqw / 1 var(--o-font-display);
-  font-style: normal;
-}
-
-.cab-spine > span:last-child {
-  color: var(--o-paint-chrome-2);
-  font: var(--font-weight-regular) 2cqw / 1 var(--o-font-label);
-  letter-spacing: var(--tracking-wide);
-}
-
-/* ── The index card beside each tape ───────────────────────────────────────────────────── */
-.cab-card {
-  --o-focus: var(--o-paint-label-red);
-  position: relative;
-  display: grid;
-  gap: 10px;
-  padding: clamp(16px, 2.2vw, 26px);
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(
-        180deg,
-        transparent 0 27px,
-        color-mix(in srgb, var(--o-paint-sleeve-1) 13%, transparent) 27px 28px
-      )
-      0 54px / 100% calc(100% - 54px) no-repeat,
-    var(--o-paint-paper);
-  box-shadow: var(--o-shadow-cast);
-  color: var(--o-paint-label-ink);
-  container-type: inline-size;
-  rotate: -0.45deg;
-}
-
-.cab-shelf:nth-child(even) .cab-card {
-  rotate: 0.4deg;
-}
-
-.cab-title {
-  margin: 0;
-  padding-bottom: 10px;
-  border-bottom: 1.5px solid
-    color-mix(in srgb, var(--o-paint-tomato) 60%, transparent);
-  font: var(--font-weight-extrabold) clamp(1.6rem, 2.8vw, 2.2rem) / 1.15
-    var(--o-font-display);
-  letter-spacing: -0.02em;
-}
-
-.cab-title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.cab-title a:hover {
-  text-decoration: underline 2px var(--o-paint-tomato);
-  text-underline-offset: 5px;
-}
-
-.cab-summary {
-  margin: 0;
-  color: var(--o-paint-ink-2);
-  font-size: 1.0625rem;
-  line-height: 28px;
-}
-
-.cab-facts {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 14px;
-  margin: 0;
-  color: var(--o-paint-ink-2);
-  font: var(--font-weight-regular) 0.9rem / 28px var(--o-font-mono);
-}
-
-.cab-facts dt {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.cab-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.cab-facts a {
-  color: var(--o-paint-sleeve-1);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cab-card .o-tags {
-  margin-top: 6px;
-}
-
-/* A narrow card files its facts under their labels. */
-@container (width < 26rem) {
-  .cab-facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cab-facts dd {
-    margin-bottom: 4px;
-  }
-}
-
-/* ── The doors: they swing open on arrival, and stay shut on an empty cabinet ─────────── */
-.cab-door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 50%;
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--o-shade) 18%, transparent),
-      transparent 12% 88%,
-      color-mix(in srgb, var(--o-shade) 18%, transparent)
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--o-shade) 7%, transparent) 0 3px,
-      transparent 3px 14px
-    ),
-    var(--o-paint-wood-3);
-  box-shadow: inset 0 0 0 10px
-    color-mix(in srgb, var(--o-shade) 10%, transparent);
-  backface-visibility: hidden;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-/* The brass pull. */
-.cab-door::after {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 54px;
-  margin-top: -27px;
-  border-radius: 7px;
-  content: "";
-  background: linear-gradient(var(--o-paint-brass), var(--o-paint-brass-2));
-  box-shadow: 0 2px 4px var(--o-shade);
-}
-
-.cab-door-l {
-  left: 0;
-  transform-origin: 0 50%;
-}
-
-.cab-door-l::after {
-  right: 18px;
-}
-
-.cab-door-r {
-  right: 0;
-  transform-origin: 100% 50%;
-}
-
-.cab-door-r::after {
-  left: 18px;
-}
-
-@keyframes cab-open-l {
-  from {
-    transform: none;
-    visibility: visible;
-  }
-
-  80% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: rotateY(-112deg);
-    visibility: visible;
-  }
-}
-
-@keyframes cab-open-r {
-  from {
-    transform: none;
-    visibility: visible;
-  }
-
-  80% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: rotateY(112deg);
-    visibility: visible;
-  }
-}
-
-/* Not when a tape is on its way back to its shelf (`#tape-<slug>`): the doors are open already. */
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.calm) .cab:not([data-empty], :has(:target)) .cab-door-l {
-    animation: cab-open-l var(--o-dur-light) var(--o-ease-out) 0.15s backwards;
-  }
-
-  :root:not(.calm) .cab:not([data-empty], :has(:target)) .cab-door-r {
-    animation: cab-open-r var(--o-dur-light) var(--o-ease-out) 0.15s backwards;
-  }
-}
-
-.cab[data-empty] .cab-inside {
-  min-height: clamp(240px, 30vw, 340px);
-}
-
-.cab[data-empty] .cab-door {
-  visibility: visible;
-}
-
-/* An empty cabinet: a note taped across its shut doors. */
-.cab-note {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 3;
-  width: min(80%, 24rem);
-  margin: 0;
-  padding: 26px 24px 20px;
-  border-radius: 2px;
-  background: var(--o-paint-paper);
-  box-shadow: var(--o-shadow-cast);
-  color: var(--o-paint-label-ink);
-  font: var(--font-weight-regular) clamp(1.35rem, 1.1rem + 1vw, 1.75rem) / 1.2
-    var(--o-font-hand);
-  text-align: center;
-  transform: translate(-50%, -50%) rotate(-2deg);
-}
-
-.cab-note::before {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 96px;
-  height: 24px;
-  content: "";
-  background: color-mix(in srgb, var(--o-paint-label-2) 70%, transparent);
-  transform: translateX(-50%) rotate(3deg);
-}
-
-@media (width < 48rem) {
-  .cab-shelf {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* ── The VCR page: the set, the deck and the tape's document ──────────────────────────── */
-.vcr {
-  /* hyper-sync's light on the wall may spill past the page's edge: never into a scrollbar. */
-  overflow-x: clip;
-  padding-block: clamp(24px, 4vw, 48px) clamp(72px, 9vw, 140px);
-}
-
-.vcr-grid {
-  display: grid;
-  grid-template-areas:
-    "player head"
-    "player doc"
-    "player end";
-  grid-template-rows: auto auto 1fr;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 5vw, 88px);
-  align-items: start;
-}
-
-.vcr-head,
-.vcr-doc,
-.vcr-end {
-  /* Above the light that hyper-sync's strip throws on the wall. */
-  position: relative;
-  z-index: 1;
-}
-
-.vcr-head {
-  display: grid;
-  grid-area: head;
-  gap: 18px;
-  padding: 8px 0 32px;
-  border-bottom: 1px solid var(--o-line);
 }
 
 .vcr-facts {
@@ -478,7 +85,7 @@
 
 .vcr-facts dt {
   color: var(--o-ink-2);
-  font: var(--font-weight-regular) 0.5625rem / 2.1 var(--o-font-label);
+  font: var(--font-weight-regular) var(--text-2xs) / 2 var(--o-font-label);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
 }
@@ -490,23 +97,23 @@
 
 .vcr-facts a {
   color: inherit;
-  text-decoration: underline var(--o-gold);
-  text-underline-offset: 3px;
+  text-decoration: underline 1.5px var(--o-signal-ink);
+  text-underline-offset: 4px;
 }
 
-.vcr-player {
-  position: sticky;
-  top: calc(var(--o-header) + 20px);
-  display: grid;
-  grid-area: player;
-  gap: 16px;
+.vcr-facts a:hover {
+  color: var(--o-signal-ink);
 }
 
-/* The set, kept short enough that the deck stays on screen beside the text. */
+/* The set, kept short enough that the deck (and the remote) stay on screen with it. */
 .vcr-set {
   position: relative;
   isolation: isolate;
-  width: min(100%, (100svh - var(--o-header) - 150px) * 620 / 432);
+  width: min(
+    100%,
+    40rem,
+    max(15rem, (100svh - var(--o-header) - var(--below)) * 620 / 432)
+  );
   aspect-ratio: 620 / 432;
   justify-self: center;
 }
@@ -604,16 +211,21 @@
   background: linear-gradient(var(--o-paint-ink-2), var(--o-paint-char));
 }
 
-/* The tape in the slot: unseen, it marks where the tape lands. */
+/*
+ * Where a tape lands when it flies in from the projects room (the page transition names this box):
+ * a tape stands on end in its sleeve, so the box does too (the tape's proportions), turned onto
+ * its side just above the slot. It is empty: the flying tape is the only thing seen.
+ */
 .vcr-tape {
   position: absolute;
   top: 50%;
-  right: 4px;
-  left: 4px;
-  width: auto;
-  opacity: 0;
+  left: 50%;
+  width: 49%;
+  aspect-ratio: 104 / 190;
   pointer-events: none;
-  translate: 0 -50%;
+  /* Centre on the slot, then up by half the turned box's height (its width, 54.7 % of its height). */
+  translate: -50% -77.4%;
+  rotate: -90deg;
 }
 
 .vcr-vfd {
@@ -643,8 +255,8 @@
 
 .vcr-key {
   display: grid;
-  min-width: 40px;
-  height: 34px;
+  min-width: 44px;
+  height: 40px;
   padding: 0 10px;
   place-items: center;
   border: 0;
@@ -808,7 +420,6 @@
 
 /* The tape's document: a counter reading above each chapter. */
 .vcr-doc {
-  grid-area: doc;
   min-width: 0;
 }
 
@@ -821,7 +432,7 @@
   gap: 12px;
   align-items: center;
   margin-top: 2.6em;
-  color: var(--o-gold-ink);
+  color: var(--o-signal-ink);
   font: var(--font-weight-regular) 1.25rem / 1 var(--o-font-led);
 }
 
@@ -840,17 +451,16 @@
 
 .vcr-end {
   display: grid;
-  grid-area: end;
   gap: 16px;
   margin-top: 64px;
-  padding: 26px;
+  padding: clamp(16px, 3vw, 26px);
   border: 1px dashed var(--o-line);
   border-radius: var(--radius-lg);
 }
 
 .vcr-end-counter {
   margin: 0;
-  color: var(--o-gold-ink);
+  color: var(--o-signal-ink);
   font: var(--font-weight-regular) 1.4rem / 1 var(--o-font-led);
   text-transform: uppercase;
 }
@@ -858,34 +468,13 @@
 .vcr-end-keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 
-/* Phones and tablets: the title first, then the set, then the document. */
-@media (width < 62rem) {
-  .vcr-grid {
-    grid-template-areas:
-      "head"
-      "player"
-      "doc"
-      "end";
-    grid-template-rows: none;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 26px;
-  }
-
-  .vcr-player {
-    position: relative;
-    top: 0;
-  }
-
-  .vcr-set {
-    width: min(100%, 40rem);
-  }
-
-  .vcr-head {
-    padding-bottom: 22px;
-  }
+/* The ways on: legible keys, not fine print; a long title wraps inside its key. */
+.vcr-end .o-key {
+  flex: 0 1 auto;
+  font-size: var(--text-sm);
 }
 
 @media (width < 34rem) {
@@ -894,14 +483,13 @@
     gap: 0;
   }
 
-  .vcr-facts {
-    gap: 0;
-  }
-
   .vcr-facts dd {
     margin-bottom: 12px;
   }
+}
 
+/* A narrow player (phones, and beside the sheet): the keys take a row of their own. */
+@container (width < 34rem) {
   .vcr-deck {
     grid-template-columns: minmax(0, 1fr) auto;
     width: 100%;
@@ -914,20 +502,16 @@
   .vcr-keys .vcr-key {
     flex: 1;
   }
+}
 
+@container (width < 20rem) {
   .vcr-fxs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Reduced motion: tapes and keys answer with light instead of moving. */
+/* Reduced motion: keys answer with light instead of moving. */
 @media (prefers-reduced-motion: reduce) {
-  .cab-tape:hover,
-  .cab-shelf:has(.cab-title a:hover, .cab-title a:focus-visible) .cab-tape {
-    filter: brightness(1.2);
-    transform: none;
-  }
-
   .vcr-key:active,
   .vcr-key[aria-pressed="true"],
   .vcr-fx:active,
@@ -936,71 +520,9 @@
   }
 }
 
-:root.calm .cab-tape:hover,
-:root.calm
-  .cab-shelf:has(.cab-title a:hover, .cab-title a:focus-visible)
-  .cab-tape {
-  filter: brightness(1.2);
-  transform: none;
-}
-
 :root.calm .vcr-key:active,
 :root.calm .vcr-key[aria-pressed="true"],
 :root.calm .vcr-fx:active,
 :root.calm .vcr-fx[aria-pressed="true"] {
   transform: none;
-}
-
-/* ── The tape between the cabinet and the deck (cross-document View Transitions) ──────── */
-/*
- * The cabinet names the pulled tape `tape` as the page swaps (its script), and the tape coming
- * home by the eject key is its shelf's `:target`. On the VCR page the tape in the slot carries the
- * name. Going in, the tape flies to the slot and is swallowed; coming out, it leaves the slot and
- * flies back. Without motion nothing is named, so pages only cross-fade.
- */
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.calm) .vcr-tape,
-  :root:not(.calm) .cab-shelf:target .cab-tape {
-    view-transition-name: tape;
-  }
-}
-
-::view-transition-group(tape) {
-  z-index: 1;
-  animation-duration: 0.9s;
-  animation-timing-function: var(--o-ease-out);
-}
-
-::view-transition-old(tape) {
-  animation: 0.9s var(--o-ease-out) both vcr-tape-in;
-}
-
-::view-transition-new(tape) {
-  animation: 0.9s var(--o-ease-out) both vcr-tape-out;
-}
-
-@keyframes vcr-tape-in {
-  0%,
-  78% {
-    opacity: 1;
-    transform: none;
-  }
-
-  100% {
-    opacity: 0;
-    transform: scaleY(0.12);
-  }
-}
-
-@keyframes vcr-tape-out {
-  0% {
-    opacity: 0;
-    transform: scaleY(0.12);
-  }
-
-  22%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
 }

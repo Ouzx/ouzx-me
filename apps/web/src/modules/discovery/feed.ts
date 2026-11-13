@@ -4,7 +4,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 import { Feed } from "feed";
 
 import { listPosts } from "@/modules/blog/blog.data.ts";
-import { languageTag } from "@/shared/lib/i18n.ts";
+import { languageTag, roomHref } from "@/shared/lib/i18n.ts";
 import { absoluteUrl, owner, siteUrl } from "@/shared/site.ts";
 
 import { postDetails } from "./discovery.data.ts";
@@ -46,9 +46,10 @@ export const buildFeed = async (
       ])
     ),
     generator: false,
+    // The blog's old address stays the feed's id, so subscriptions carry on.
     id: absoluteUrl(localizeHref("/blog", options)),
     language: languageTag[locale],
-    link: absoluteUrl(localizeHref("/blog", options)),
+    link: absoluteUrl(roomHref("writing", locale)),
     title: m.feed_title({ site }, options),
     updated: posts[0] ? new Date(posts[0].updatedAt) : new Date(0),
   });

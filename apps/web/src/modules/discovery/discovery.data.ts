@@ -2,7 +2,7 @@ import type { Locale } from "@orkide/i18n";
 import { locales } from "@orkide/i18n";
 import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
 
-import { getPost, getTaxonomy, listPosts } from "@/modules/blog/blog.data.ts";
+import { getPost, listPosts } from "@/modules/blog/blog.data.ts";
 import {
   getProject,
   listProjects,
@@ -29,19 +29,17 @@ export interface LocaleInventory {
   readonly locale: Locale;
   readonly posts: PostSummary[];
   readonly projects: ProjectSummary[];
-  readonly taxonomy: Awaited<ReturnType<typeof getTaxonomy>>;
 }
 
 /** Everything published, per locale — the source for the sitemap and `llms.txt`. */
 export const inventory = (): Promise<LocaleInventory[]> =>
   Promise.all(
     locales.map(async (locale) => {
-      const [posts, projects, taxonomy] = await Promise.all([
+      const [posts, projects] = await Promise.all([
         allPosts(locale),
         listProjects(locale),
-        getTaxonomy(locale),
       ]);
-      return { locale, posts, projects, taxonomy };
+      return { locale, posts, projects };
     })
   );
 

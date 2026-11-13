@@ -7,11 +7,9 @@ import MediaImage from "@/shared/media/MediaImage.astro";
 import TvBody from "@/shared/set/TvBody.astro";
 import TvScreen from "@/shared/set/TvScreen.astro";
 
-import Spine from "./Spine.astro";
-
 interface Props {
   project: ProjectDetail;
-  /** The cabinet's shelf for this tape: where eject goes. */
+  /** The projects room, where eject puts the tape back. */
   ejectHref: string;
   /** hyper-sync's remote and the LED strip's light on the wall. */
   remote: boolean;
@@ -19,10 +17,11 @@ interface Props {
 
 /*
  * The set and the deck under it. The tube's still is the project's cover; `vcr-tv.ts` mounts the
- * picture over it. The deck's slot holds the tape (invisible: it only marks where the tape lands
- * in the transition from the cabinet), its display shows the counter, and its keys work once the
- * deck's script runs; eject is a link back to the tape's shelf. The channel dial is a key too.
- * On phones, once the set has scrolled away, a bar at the bottom keeps the counter and the keys.
+ * picture over it. Above the deck's slot an empty box marks where a tape lands when it flies in
+ * from the projects room (`data-piece`, the page transition); the display shows the counter, and
+ * the keys work once the deck's script runs; eject is a link back to the projects room. The
+ * channel dial is a key too. On phones, once the set has scrolled away, a bar at the bottom keeps
+ * the counter and the keys.
  */
 const { project, ejectHref, remote } = Astro.props;
 const { locale } = Astro.locals;
@@ -78,8 +77,8 @@ const transport = [
   </div>
   <div class="vcr-deck">
     <span class="vcr-slot" aria-hidden="true">
-      <Spine title={project.title} class="vcr-tape" />
       <span class="vcr-flap"></span>
+      <span class="vcr-tape" data-piece="tape"></span>
     </span>
     <p class="vcr-vfd o-vfd" aria-hidden="true">
       <span data-mode>■ STOP</span>

@@ -6,35 +6,26 @@ interface Props {
   text: string;
   /** Picks the tape's colour (blue, red, black, green), the same for the same key everywhere. */
   colourKey: string;
-  href?: string;
-  /** The tag whose page this is. */
-  current?: boolean;
 }
 
 /*
  * An embossed label-maker tag: white capitals punched into coloured tape, each letter a little off
  * the line. The letters are decoration; assistive tech reads the words.
  */
-const { text, colourKey, href, current = false } = Astro.props;
+const { text, colourKey } = Astro.props;
 const { locale } = Astro.locals;
 const letters = [...text.toLocaleUpperCase(languageTag[locale])];
 const tape =
   ([...colourKey].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) %
     4) +
   1;
-const Tag = href ? "a" : "span";
 ---
 
-<Tag
-  class="o-tag"
-  data-tape={tape}
-  href={href}
-  aria-current={current ? "page" : undefined}
->
+<span class="o-tag" data-tape={tape}>
   <span aria-hidden="true">
     {letters.map((letter) => (
       <i>{letter === " " ? "\u00A0" : letter}</i>
     ))}
   </span>
   <span class="sr-only">{text}</span>
-</Tag>
+</span>

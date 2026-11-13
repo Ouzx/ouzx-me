@@ -6,7 +6,7 @@ import { cachePage } from "@/shared/lib/cache.ts";
 
 export const GET: APIRoute = async (context) => {
   const body = buildSitemap(await inventory());
-  cachePage(context, "posts", "projects", "taxonomy");
+  cachePage(context, "posts", "projects");
   return new Response(body, {
     headers: { "content-type": "application/xml; charset=utf-8" },
   });

@@ -1,7 +1,7 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { localizeHref } from "@orkide/i18n/runtime";
 
+import { roomHref } from "@/shared/lib/i18n.ts";
 import type { Alternates } from "@/shared/lib/i18n.ts";
 import MotionSwitch from "@/shared/motion/MotionSwitch.astro";
 import TestCard from "@/shared/set/TestCard.astro";
@@ -48,7 +48,7 @@ const agents = [
       <p>{m.closedown_text({ name: owner.name }, options)}</p>
       <ul class="o-closedown-links">
         <li>
-          <a href={localizeHref("/contact", options)}>
+          <a href={roomHref("contact", locale)}>
             {m.closedown_phone({}, options)}
           </a>
         </li>
