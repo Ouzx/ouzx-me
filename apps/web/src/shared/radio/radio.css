@@ -1,0 +1,198 @@
+/*
+ * The masthead radio (Radio.astro): a teak set whose dial and pilot lamp light while it plays, a
+ * knob that turns one station on, and the paper tag with the song's credits hanging under the
+ * masthead. Unlayered, like every page sheet. The tag hangs from the masthead itself (the nearest
+ * positioned box), so it sits under the whole header on phones too.
+ */
+.radio {
+  display: grid;
+  flex: none;
+  margin-left: clamp(0px, 1.2vw, 12px);
+}
+
+/* Without scripts the set could not play: it is not there. */
+@media (scripting: none) {
+  .radio {
+    display: none;
+  }
+}
+
+.radio > button {
+  grid-area: 1 / 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.radio-power {
+  width: 120px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.radio-power svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.radio-dial {
+  fill: var(--o-paint-dial-dark);
+  transition: fill var(--o-dur-settle);
+}
+
+.radio-ticks {
+  stroke: var(--o-paint-dial-ink);
+  stroke-opacity: 0.7;
+}
+
+.radio-needle {
+  stroke: var(--o-paint-led-red);
+  transform: translateX(calc(56px + var(--station, 0) * 28px));
+  transition: transform var(--o-dur-settle) var(--o-ease-out);
+}
+
+.radio-lamp {
+  fill: var(--o-paint-ink-2);
+  transition: fill var(--o-dur-lamp);
+}
+
+/* The light behind the dial and around the lamp. */
+.radio-halo,
+.radio-glow {
+  fill: var(--o-paint-dial);
+  opacity: 0;
+  transition: opacity var(--o-dur-settle);
+}
+
+.radio-glow {
+  fill: var(--o-paint-led-red);
+}
+
+.radio[data-on] .radio-dial {
+  fill: var(--o-paint-dial);
+}
+
+.radio[data-on] .radio-ticks {
+  stroke: var(--o-paint-dial-dark);
+}
+
+.radio[data-on] .radio-lamp {
+  fill: var(--o-paint-led-red);
+}
+
+.radio[data-on] :is(.radio-halo, .radio-glow) {
+  opacity: 0.35;
+}
+
+/* The tuning knob: chrome, its pointer turning with the needle. */
+.radio-knob {
+  justify-self: end;
+  align-self: start;
+  width: 22px;
+  height: 22px;
+  margin: 9.5px 8px 0 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 35%,
+    var(--o-paint-chrome),
+    var(--o-paint-chrome-2) 70%
+  );
+  box-shadow:
+    0 0 0 1.5px var(--o-paint-char),
+    0 1.5px 0 1.5px var(--o-paint-ink);
+  rotate: calc(var(--station, 0) * 270deg - 135deg);
+  transition: rotate var(--o-dur-settle) var(--o-ease-out);
+}
+
+.radio-knob::after {
+  display: block;
+  width: 2px;
+  height: 7px;
+  margin: 2px auto 0;
+  border-radius: 1px;
+  content: "";
+  background: var(--o-paint-ink);
+}
+
+/* ── The credits: a paper tag on two threads, under the masthead ───────────────────── */
+.radio-hang {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.radio-hang-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.radio-tag {
+  --o-focus: var(--o-paint-biro);
+  position: relative;
+  max-width: min(100%, 300px);
+  margin: 10px 0 0;
+  padding: 6px 12px 7px;
+  border-top: 2px solid var(--o-paint-label-red);
+  border-radius: 2px 2px 5px 5px;
+  background: var(--o-paint-label);
+  box-shadow: 0 10px 18px -8px var(--o-shade);
+  color: var(--o-paint-label-ink);
+  font: var(--font-weight-regular) 0.8125rem / 1.4 var(--o-font-mono);
+  opacity: 0;
+  pointer-events: auto;
+  translate: 0 -6px;
+  visibility: hidden;
+  transition:
+    opacity var(--o-dur-quick),
+    translate var(--o-dur-quick),
+    visibility var(--o-dur-quick);
+}
+
+.radio-tag::before,
+.radio-tag::after {
+  position: absolute;
+  bottom: 100%;
+  left: 16px;
+  width: 1px;
+  height: 12px;
+  content: "";
+  background: color-mix(in srgb, var(--o-paint-label) 70%, transparent);
+}
+
+.radio-tag::after {
+  right: 16px;
+  left: auto;
+}
+
+.radio[data-on] .radio-tag {
+  opacity: 1;
+  translate: none;
+  visibility: visible;
+}
+
+.radio-tag-eyebrow {
+  margin-right: 8px;
+  color: var(--o-paint-label-red);
+  font: var(--font-weight-regular) 0.5625rem / 1 var(--o-font-label);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.radio-tag-line {
+  display: block;
+}
+
+.radio-tag a {
+  color: inherit;
+  text-decoration: underline 1px
+    color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.radio-tag a:hover {
+  text-decoration-color: currentColor;
+}

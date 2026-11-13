@@ -4,6 +4,8 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import { roomHref } from "@/shared/lib/i18n.ts";
 import type { Room } from "@/shared/lib/i18n.ts";
+import { playlist } from "@/shared/radio/playlist.ts";
+import Radio from "@/shared/radio/Radio.astro";
 import Logo from "@/shared/set/Logo.astro";
 
 const { locale } = Astro.locals;
@@ -25,11 +27,13 @@ const links: { room: Room; label: string; section?: string }[] = [
   { label: m.nav_records({}, options), room: "records" },
   { label: m.nav_contact({}, options), room: "contact" },
 ];
+const [track] = playlist;
 ---
 
 <!--
-  The masthead: the station mark and the rooms. On phones the navigation takes a second row; no
-  menu to open. The language and day/night switches are in the footer.
+  The masthead: the station mark, the rooms and the radio (once a song is hosted). On phones the
+  navigation takes a second row; no menu to open. The language and day/night switches are in the
+  footer.
 -->
 <header class="o-head">
   <div class="o-wrap o-head-row">
@@ -60,5 +64,6 @@ const links: { room: Room; label: string; section?: string }[] = [
         ))}
       </ul>
     </nav>
+    {track && <Radio track={track} />}
   </div>
 </header>

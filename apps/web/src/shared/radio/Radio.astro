@@ -1,0 +1,106 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+import { licences } from "./playlist.ts";
+import type { Track } from "./playlist.ts";
+
+import "./radio.css";
+
+/*
+ * The house's radio in the masthead: a teak tabletop set drawn front on (120 × 44). The set is the
+ * power key, the knob on its right tunes to the next song; while it plays, the dial and the pilot
+ * lamp glow and a paper tag hangs under the masthead with the song's credits (`radio.ts`). It
+ * never plays by itself and fetches nothing until it is switched on.
+ */
+interface Props {
+  /** The track credited until the script tunes in: the playlist's first. */
+  track: Track;
+}
+
+const { track } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+/** The dial's scale: one mark per station, every other one longer. */
+const ticks = Array.from(
+  { length: 8 },
+  (_, index) => `M${56 + index * 4} 12.5v${index % 2 === 0 ? 3.5 : 2}`
+).join("");
+---
+
+<div class="radio" data-radio>
+  <button
+    type="button"
+    class="radio-power"
+    aria-pressed="false"
+    aria-label={m.radio_label({}, options)}
+    data-radio-power
+  >
+    <svg viewBox="0 0 120 44" aria-hidden="true" focusable="false">
+      <rect x="14" y="36" width="10" height="6" rx="1.5" class="c-ink2"></rect>
+      <rect x="96" y="36" width="10" height="6" rx="1.5" class="c-ink2"></rect>
+      <rect x="1" y="2" width="118" height="37" rx="10" class="c-wood"></rect>
+      <rect x="11" y="3" width="98" height="1.6" rx=".8" class="c-wood4"></rect>
+      <rect x="6" y="7" width="108" height="27" rx="6" class="c-ivory"></rect>
+      <rect x="10" y="10" width="38" height="21" rx="4" class="c-brass"></rect>
+      <path
+        d="M15 10v21M20 10v21M25 10v21M30 10v21M35 10v21M40 10v21M45 10v21"
+        class="s-wood2"
+        stroke-width="2"
+      ></path>
+      <rect
+        x="50"
+        y="8"
+        width="40"
+        height="19"
+        rx="6"
+        class="radio-halo"
+      ></rect>
+      <rect
+        x="53"
+        y="11"
+        width="34"
+        height="13"
+        rx="2.5"
+        class="radio-dial"
+      ></rect>
+      <path d={ticks} class="radio-ticks" stroke-width="1"></path>
+      <path d="M0 12.5v10" class="radio-needle" stroke-width="1.6"></path>
+      <circle cx="70" cy="29.5" r="4.5" class="radio-glow"></circle>
+      <circle cx="70" cy="29.5" r="2.2" class="radio-lamp"></circle>
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="radio-knob"
+    aria-label={m.radio_next({}, options)}
+    data-radio-next
+  ></button>
+  <div class="radio-hang">
+    <div class="o-wrap radio-hang-row">
+      <p class="radio-tag" aria-live="polite">
+        <span class="radio-tag-eyebrow">
+          {m.radio_now_playing({}, options)}
+        </span>
+        <a href={track.source} rel="noopener" target="_blank" data-radio-title>
+          {track.title}
+        </a>
+        <span class="radio-tag-line">
+          <span data-radio-artist>{track.artist}</span>
+          {" · "}
+          <a
+            href={licences[track.licence]}
+            rel="license noopener"
+            target="_blank"
+            data-radio-licence
+          >
+            {track.licence}
+          </a>
+        </span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./radio.ts";
+</script>
