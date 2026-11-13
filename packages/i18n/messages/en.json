@@ -336,8 +336,6 @@
   "study_eyebrow": "The study",
   "study_title": "Writing",
   "study_play": "Play cassette",
-  "study_prev": "Previous cassettes",
-  "study_next": "More cassettes",
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
   "room_next": "Next programme",
@@ -365,5 +363,9 @@
   "den_play": "Play",
   "room_lamp": "Table lamp",
   "room_plant": "Touch the plant",
-  "room_cat": "Pet the cat"
+  "room_cat": "Pet the cat",
+  "study_lamp": "Desk lamp",
+  "study_mic": "Test the microphone",
+  "study_radio": "Tune the radio",
+  "study_books": "Pull out a book"
 }

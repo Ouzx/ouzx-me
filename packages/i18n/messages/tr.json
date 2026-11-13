@@ -336,8 +336,6 @@
   "study_eyebrow": "Çalışma odası",
   "study_title": "Yazılar",
   "study_play": "Kaseti çal",
-  "study_prev": "Önceki kasetler",
-  "study_next": "Diğer kasetler",
   "room_programmes": "Televizyondaki programlar",
   "room_previous": "Önceki program",
   "room_next": "Sonraki program",
@@ -365,5 +363,9 @@
   "den_play": "Oynat",
   "room_lamp": "Masa lambası",
   "room_plant": "Bitkiye dokun",
-  "room_cat": "Kediyi sev"
+  "room_cat": "Kediyi sev",
+  "study_lamp": "Masa lambası",
+  "study_mic": "Mikrofonu dene",
+  "study_radio": "Radyoyu ayarla",
+  "study_books": "Bir kitap çek"
 }

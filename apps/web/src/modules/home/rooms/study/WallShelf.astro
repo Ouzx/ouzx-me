@@ -1,0 +1,24 @@
+---
+/*
+ * A teak shelf on the wall over the desk (420 × 44 drawing units): the board with its lit edge on
+ * two brass brackets.
+ */
+const brackets = [52, 352] as const;
+---
+
+<svg
+  class="st-wall-shelf"
+  viewBox="0 0 420 44"
+  aria-hidden="true"
+  focusable="false"
+>
+  {brackets.map((x) => (
+    <Fragment>
+      <path d={`M${x} 12h16v4c0 14-6 24-14 28h-2z`} class="c-brass2" />
+      <path d={`M${x} 12h5v32h-5z`} class="c-brass" />
+    </Fragment>
+  ))}
+  <rect width="420" height="12" rx="3" class="c-wood"></rect>
+  <rect width="420" height="4" rx="2" class="c-wood3"></rect>
+  <rect x="2" width="416" height="1.5" rx=".75" class="c-wood4"></rect>
+</svg>

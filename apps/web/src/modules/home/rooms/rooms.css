@@ -99,7 +99,7 @@
 }
 
 /* A room's lede is lettered in chalk: the window's light falls on the wall behind it. */
-:is(.den-head, .study-head) .o-shead-lede {
+.den-head .o-shead-lede {
   color: var(--o-chalk);
 }
 
