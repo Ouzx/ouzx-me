@@ -116,14 +116,29 @@ const cloud =
       </h2>
       <p class="o-shead-lede">{m.contact_description({}, options)}</p>
     </header>
-    <div class="od-house" aria-hidden="true">
+    <div class="od-house">
       <div class="od-facade">
         <House />
-        <span class="od-glow od-glow-window"></span>
-        <span class="od-glow od-glow-light od-glow-light-1"></span>
-        <span class="od-glow od-glow-light od-glow-light-2"></span>
-        <span class="od-glow od-glow-light od-glow-light-3"></span>
-        <span class="od-glow od-glow-lantern"></span>
+        <span class="od-glow od-glow-window" aria-hidden="true"></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-1"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-2"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-3"
+          aria-hidden="true"
+        ></span>
+        <span class="od-glow od-glow-lantern" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="od-poke"
+          aria-label={m.outdoor_bird({}, options)}
+          data-poke
+        ></button>
       </div>
     </div>
     <div class="od-lamp" aria-hidden="true">
@@ -206,3 +221,7 @@ const cloud =
   </div>
   <div class="od-dusk" aria-hidden="true"></div>
 </footer>
+
+<script>
+  import "@/shared/set/poke.ts";
+</script>

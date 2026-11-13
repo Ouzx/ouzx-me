@@ -256,6 +256,36 @@
     0 0 7vw 3vw color-mix(in srgb, var(--o-paint-lamplight) 22%, transparent);
 }
 
+/* The bird on the birdhouse's roof hops when it is poked (`shared/set/poke.ts`). */
+.od-poke {
+  position: absolute;
+  top: 42.5%;
+  left: 62.1%;
+  z-index: 4;
+  width: max(40px, 5%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+
+.od-poke:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 2px;
+}
+
+.od-bird {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.od-facade:has(.od-poke[data-poked]) .od-bird {
+  animation: od-hop 800ms var(--o-ease-out);
+}
+
 /* ── The street lamp ────────────────────────────────────────────────────────────────────── */
 /* No z-index of its own: the post is under the evening shade, its globe's light above it. */
 .od-lamp {
@@ -387,18 +417,19 @@
 .od-kerb {
   --slab: clamp(96px, 12vw, 160px);
   position: relative;
-  padding: 26px var(--od-gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 30px var(--od-gutter) calc(28px + env(safe-area-inset-bottom, 0px));
   background:
     linear-gradient(
-      var(--o-paint-steel) 0 6px,
-      var(--o-paint-steel-2) 6px 9px,
-      transparent 9px
+      var(--o-paint-chrome) 0 2px,
+      var(--o-paint-steel) 2px 9px,
+      var(--o-paint-steel-2) 9px 12px,
+      transparent 12px
     ),
     repeating-linear-gradient(
       90deg,
-      transparent 0 calc(var(--slab) - 2px),
-      color-mix(in srgb, var(--o-paint-steel-2) 70%, transparent)
-        calc(var(--slab) - 2px) var(--slab)
+      transparent 0 calc(var(--slab) - 1px),
+      color-mix(in srgb, var(--o-paint-steel-2) 45%, transparent)
+        calc(var(--slab) - 1px) var(--slab)
     ),
     var(--o-paint-pot-2);
 }
@@ -555,6 +586,22 @@
 @keyframes od-twinkle {
   50% {
     opacity: 0.3;
+  }
+}
+
+@keyframes od-hop {
+  25% {
+    translate: 0 -9px;
+    rotate: -8deg;
+  }
+
+  50% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  70% {
+    translate: 0 -4px;
   }
 }
 

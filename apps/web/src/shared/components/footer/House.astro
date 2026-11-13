@@ -4,8 +4,8 @@
  * low ranch roof with a brick chimney, board-and-batten siding with a stone wall, the picture
  * window onto the living room, the teal front door with its three staggered lights, a cat flap
  * and the doorbell, the porch lantern, a birdhouse on a chain from the eaves, a breeze-block
- * screen, steps and shrubs. Decoration only: what glows after dark is laid over it in
- * `SiteFooter.astro`.
+ * screen, steps and shrubs. Decoration only: what glows after dark, and the button that pokes the
+ * bird (`.od-bird`), are laid over it in `SiteFooter.astro`.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -58,7 +58,7 @@ const tulips = [
 ] as const;
 ---
 
-<svg viewBox="0 0 1000 600" focusable="false">
+<svg viewBox="0 0 1000 600" aria-hidden="true" focusable="false">
   <rect x="744" y="36" width="52" height="80" class="c-orange2"></rect>
   <g class="c-tea" opacity=".45">
     {range(5).map((row) => (
@@ -183,12 +183,14 @@ const tulips = [
     <path d="M0 40 36 10l36 30-5 5-31-26L5 45z" class="c-wood2"></path>
     <circle cx="36" cy="58" r="10" class="c-ink"></circle>
     <rect x="33" y="76" width="6" height="12" rx="2" class="c-wood2"></rect>
-    <path
-      d="M44 22c4-7 14-8 17-2l6 1-5 3c0 6-8 9-15 7l-9 2 5-6z"
-      class="c-shell-teal"
-    ></path>
-    <circle cx="61" cy="21" r="1.4" class="c-ivory"></circle>
-    <path d="M65 20l5 1.5-5 1.5z" class="c-mustard"></path>
+    <g class="od-bird">
+      <path
+        d="M44 22c4-7 14-8 17-2l6 1-5 3c0 6-8 9-15 7l-9 2 5-6z"
+        class="c-shell-teal"
+      ></path>
+      <circle cx="61" cy="21" r="1.4" class="c-ivory"></circle>
+      <path d="M65 20l5 1.5-5 1.5z" class="c-mustard"></path>
+    </g>
   </g>
   <!-- A breeze-block screen beside the entrance. -->
   <rect x="808" y="286" width="148" height="274" class="c-pot2"></rect>
