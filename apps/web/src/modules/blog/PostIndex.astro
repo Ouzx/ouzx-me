@@ -1,17 +1,15 @@
 ---
 import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
 import type { PostSummary } from "@orkide/validators/content";
-import type { Term } from "@orkide/validators/taxonomy";
 
-import EmptyState from "@/shared/components/EmptyState.astro";
-import PageHeader from "@/shared/components/PageHeader.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import type { Alternates } from "@/shared/lib/i18n.ts";
 import { breadcrumbNode, graph } from "@/shared/seo/json-ld.ts";
 
-import CategoryNav from "./CategoryNav.astro";
+import "./blog.css";
+import CassetteRack from "./CassetteRack.astro";
 import Pagination from "./Pagination.astro";
-import PostEntry from "./PostEntry.astro";
 
 interface Props {
   title: string;
@@ -20,25 +18,28 @@ interface Props {
   /** Localized path of the first page of this listing. */
   basePath: string;
   posts: { items: PostSummary[]; nextCursor: string | null };
-  categories: readonly Term[];
-  currentCategory?: string | undefined;
   /** The `?cursor` this page was requested with. */
   cursor?: string | undefined;
+  /** A category's or a tag's page: no category on the cards, a way back to the whole rack. */
+  filtered?: "category" | "tag" | undefined;
+  /** Slug of the tag whose page this is. */
+  currentTag?: string | undefined;
 }
 
+/** A listing of posts: the page's head (the default slot), then the rack and its pages. */
 const {
   title,
   description,
   alternates,
   basePath,
   posts,
-  categories,
-  currentCategory,
   cursor,
+  filtered,
+  currentTag,
 } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
-const blogPath = alternates[locale] ?? basePath;
+const blogPath = localizeHref("/blog", options);
 ---
 
 <BaseLayout
@@ -52,28 +53,24 @@ const blogPath = alternates[locale] ?? basePath;
     breadcrumbNode([{ name: m.blog_title({}, options), path: blogPath }])
   )}
 >
-  <PageHeader
-    section={1}
-    name={m.blog_title({}, options)}
-    title={title}
-    lead={description}
-  >
-    <CategoryNav categories={categories} current={currentCategory} />
-  </PageHeader>
-  <div class="o-wrap pt-10 pb-24 md:pb-32">
-    {posts.items.length > 0 ? (
-      <ol class="o-entries border-t-2 border-ink">
-        {posts.items.map((post, index) => (
-          <PostEntry post={post} index={index + 1} />
-        ))}
-      </ol>
-    ) : (
-      <EmptyState message={m.blog_empty({}, options)} />
-    )}
+  <div class="o-wrap blog-page">
+    <slot />
+    <CassetteRack
+      posts={posts.items}
+      showCategory={filtered !== "category"}
+      currentTag={currentTag}
+    />
     <Pagination
       basePath={basePath}
       hasPrevious={cursor !== undefined}
       nextCursor={posts.nextCursor}
     />
+    {filtered && (
+      <p class="blog-whole">
+        <a class="o-more" href={blogPath}>
+          {m.rack_more({}, options)}
+        </a>
+      </p>
+    )}
   </div>
 </BaseLayout>

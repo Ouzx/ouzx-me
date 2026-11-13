@@ -1,0 +1,247 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+import { cassetteLook } from "@/shared/set/cassette-look.ts";
+import Cassette from "@/shared/set/Cassette.astro";
+import Logo from "@/shared/set/Logo.astro";
+
+import { timecode, trackName } from "./tracks.ts";
+import type { Track } from "./tracks.ts";
+
+interface Props {
+  /** The post: its id picks its cassette, its title is written on the label. */
+  post: { id: string; title: string; readingTimeMinutes: number };
+  tracks: readonly Track[];
+  /** Where ejecting goes: the rack. */
+  rackPath: string;
+}
+
+/*
+ * The cassette deck on a post page: the post's cassette in the window, the tape counter, the keys
+ * and the J-card with the tracklist (a link to every H2). Without JavaScript the tracklist and the
+ * eject key work; the deck script turns the reels and the counter with reading progress (motion
+ * allowed), marks the playing track and wires the keys.
+ */
+const { post, tracks, rackPath } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+---
+
+<aside
+  class="deck"
+  aria-label={m.blog_deck({}, options)}
+  data-deck
+  data-seconds={post.readingTimeMinutes * 60}
+>
+  <div class="deck-body">
+    <Logo class="deck-logo" />
+    <div class="deck-window">
+      <Cassette
+        id="deck"
+        title={post.title}
+        {...cassetteLook(post.id)}
+        strip={[m.tv_side_a({}, options), "C-60"]}
+      />
+    </div>
+    <div class="deck-row">
+      <span class="deck-counter" aria-hidden="true" data-counter>
+        0:00
+      </span>
+      <div class="deck-keys" role="group" aria-label={m.blog_keys({}, options)}>
+        {tracks.length > 1 && (
+          <Fragment>
+            <button
+              type="button"
+              class="deck-key"
+              data-skip="-1"
+              aria-label={`REW, ${m.blog_prev_track({}, options)}`}
+              hidden
+            >
+              <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
+                <path d="M8 0v10L0 5zM16 0v10L8 5z" />
+              </svg>
+              REW
+            </button>
+            <button
+              type="button"
+              class="deck-key"
+              data-skip="1"
+              aria-label={`FF, ${m.blog_next_track({}, options)}`}
+              hidden
+            >
+              <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
+                <path d="M0 0v10l8-5zM8 0v10l8-5z" />
+              </svg>
+              FF
+            </button>
+          </Fragment>
+        )}
+        <a
+          class="deck-key deck-eject"
+          href={rackPath}
+          aria-label={`EJECT, ${m.blog_back({}, options)}`}
+        >
+          <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
+            <path d="M8 0l8 6H0zM0 8h16v2H0z" />
+          </svg>
+          EJECT
+        </a>
+      </div>
+    </div>
+  </div>
+  {tracks.length > 0 && (
+    <details class="deck-jcard" data-jcard>
+      <summary>{m.blog_tracks({}, options)}</summary>
+      <nav aria-label={m.blog_tracks({}, options)}>
+        <ol class="deck-tracks">
+          {tracks.map((track, index) => (
+            <li>
+              <a
+                href={`#${track.id ?? "side-a"}`}
+                data-track-link
+                data-start={track.start}
+              >
+                <span class="deck-track-no">{trackName(index)}</span>
+                <span>{track.title ?? m.blog_leadin({}, options)}</span>
+                <span>{timecode(track.start)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )}
+</aside>
+
+<script>
+  import { motionAllowed } from "@/shared/motion/motion.ts";
+  import { click, motor } from "@/shared/sound/sound.ts";
+
+  import { timecode } from "./tracks.ts";
+
+  const deck = document.querySelector<HTMLElement>("[data-deck]");
+  const body = document.querySelector<HTMLElement>("[data-side-a]");
+  if (deck && body) {
+    const seconds = Number(deck.dataset.seconds) || 60;
+    const counter = deck.querySelector("[data-counter]");
+    const packs = [...deck.querySelectorAll<SVGCircleElement>(".c-tape")];
+    const reels = [...deck.querySelectorAll<SVGGElement>(".o-reel")];
+    const links = [
+      ...deck.querySelectorAll<HTMLAnchorElement>("[data-track-link]"),
+    ];
+    const marks = links.map((link) =>
+      document.querySelector<HTMLElement>(
+        `#${CSS.escape(decodeURIComponent(link.hash.slice(1)))}`
+      )
+    );
+
+    // The tracklist stands open beside the post on wide screens; on phones it folds under its name.
+    const jcard = deck.querySelector<HTMLDetailsElement>("[data-jcard]");
+    if (jcard && matchMedia("(width >= 60rem)").matches) {
+      jcard.open = true;
+    }
+
+    // Where the reading is: the track whose mark has reached the reading line (where a skip lands
+    // a heading, under the masthead), and the seconds read, between that mark's start and the next
+    // one's (the body's end after the last track).
+    const starts = links.map((link) => Number(link.dataset.start));
+    const position = () => {
+      const padding = getComputedStyle(
+        document.documentElement
+      ).scrollPaddingTop.replace("px", "");
+      const line = (Number(padding) || 0) + 4;
+      const box = body.getBoundingClientRect();
+      const tops = [
+        ...(marks.length > 0 ? [] : [box.top]),
+        ...marks.map((mark) => mark?.getBoundingClientRect().top ?? line),
+        box.bottom,
+      ];
+      const times = [...(marks.length > 0 ? [] : [0]), ...starts, seconds];
+      let current = 0;
+      while (current < tops.length - 2 && (tops[current + 1] ?? 0) <= line) {
+        current += 1;
+      }
+      const from = tops[current] ?? 0;
+      const fraction = Math.min(
+        1,
+        Math.max(
+          0,
+          (line - from) / Math.max(1, (tops[current + 1] ?? 0) - from)
+        )
+      );
+      const start = times[current] ?? 0;
+      return {
+        current,
+        elapsed: start + fraction * ((times[current + 1] ?? seconds) - start),
+      };
+    };
+
+    // A C-60 side wound from the left reel (full pack 28, hub 13) to the right one.
+    const HUB = 13;
+    const FULL = 28;
+    const AREA = FULL * FULL - HUB * HUB;
+    const LENGTH = 5200;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const { current, elapsed } = position();
+      for (const [index, link] of links.entries()) {
+        if (index === current) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+      if (!motionAllowed()) {
+        return;
+      }
+      const progress = elapsed / seconds;
+      const left = Math.sqrt(HUB * HUB + (1 - progress) * AREA);
+      const right = Math.sqrt(HUB * HUB + progress * AREA);
+      const turned = [
+        (LENGTH * 2 * (FULL - left)) / AREA,
+        (LENGTH * 2 * (right - HUB)) / AREA,
+      ];
+      for (const [index, radius] of [left, right].entries()) {
+        packs[index]?.setAttribute("r", radius.toFixed(2));
+        const reel = reels[index];
+        if (reel) {
+          reel.style.transform = `rotate(${(-(turned[index] ?? 0) * 180) / Math.PI}deg)`;
+        }
+      }
+      if (counter) {
+        counter.textContent = timecode(elapsed);
+      }
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(paint);
+    };
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule, { passive: true });
+    document.addEventListener("motionchange", schedule);
+    paint();
+
+    // The keys click under the finger while sound is on.
+    for (const key of deck.querySelectorAll(".deck-key")) {
+      key.addEventListener("pointerdown", () => click());
+    }
+
+    // REW and FF skip to the previous or next track.
+    for (const key of deck.querySelectorAll<HTMLButtonElement>("[data-skip]")) {
+      key.hidden = false;
+      key.addEventListener("click", () => {
+        const target =
+          marks[
+            Math.min(
+              marks.length - 1,
+              Math.max(0, position().current + Number(key.dataset.skip))
+            )
+          ];
+        target?.scrollIntoView({
+          behavior: motionAllowed() ? "smooth" : "auto",
+        });
+        motor(0.5);
+      });
+    }
+  }
+</script>

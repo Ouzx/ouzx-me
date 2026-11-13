@@ -7,9 +7,11 @@ import LabelTag from "@/shared/set/LabelTag.astro";
 interface Props {
   tags: readonly Term[];
   label: string;
+  /** Slug of the tag whose page this is. */
+  current?: string | undefined;
 }
 
-const { tags, label } = Astro.props;
+const { tags, label, current } = Astro.props;
 const { locale } = Astro.locals;
 ---
 
@@ -20,6 +22,7 @@ const { locale } = Astro.locals;
         <LabelTag
           text={tag.name}
           colourKey={tag.slug}
+          current={tag.slug === current}
           href={localizeHref(`/blog/tag/${tag.slug}`, { locale })}
         />
       </li>

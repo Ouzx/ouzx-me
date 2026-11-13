@@ -4,6 +4,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import { getTaxonomy, listPosts } from "@/modules/blog/blog.data.ts";
 import PostIndex from "@/modules/blog/PostIndex.astro";
+import RackHead from "@/modules/blog/RackHead.astro";
 import { cachePage } from "@/shared/lib/cache.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
 import { pageAlternates } from "@/shared/lib/i18n.ts";
@@ -24,6 +25,7 @@ cachePage(Astro, "posts", "taxonomy");
   alternates={pageAlternates("/blog")}
   basePath={localizeHref("/blog", { locale })}
   posts={posts}
-  categories={taxonomy.categories}
   cursor={cursor}
-/>
+>
+  <RackHead posts={posts.items} categories={taxonomy.categories} />
+</PostIndex>

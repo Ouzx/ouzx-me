@@ -36,7 +36,7 @@
 | Cabinet and screen | `o-device` (+ `o-screw-*`), `o-display`, `o-display-top`, `o-display-title`, `o-caret`, `o-readout` | A teak cabinet with a screen: the admin's sign-in, the error panels until the off-air pages arrive. |
 | Panel, unit, meter | `o-panel`, `o-status`; `o-unit`, `o-unit-title`, `o-meter`, `o-lcd`, `o-vu`, `o-vu-col` | Raised paper; the admin's screens on glass. |
 | Field | `o-field` > `o-label`, `o-well`, `o-error` | `aria-invalid` rings the well in `danger`. |
-| Index card, entry | `o-spec`; `o-sec-head`, `o-sec-no`, `o-sec-title`, `o-entries`, `o-entry` | Listings until the cabinet and the rack arrive. |
+| Section head | `o-sec-head`, `o-sec-no`, `o-sec-title` | A numbered head over a rule; `o-sec-title` titles the admin's and the contact form's panels. |
 | Admin bay, table, tabs, menus | `o-bay`, `o-bay-link`, `o-mode`; `o-table`; `o-tabs`, `o-tab`; `o-popup`, `o-popup-menu`, `o-item`, `o-backdrop`; `o-check`, `o-skeleton`, `o-avatar` | Paper and ink, Jost text. |
 | Close-down | `o-closedown` (with `o-cinema`), `o-closedown-grid`, `o-closedown-text`, `o-closedown-title`, `o-closedown-links`, `o-small` | `SiteFooter.astro`. |
 
@@ -62,12 +62,22 @@ The four monoline letters of "ouzx" (196 × 62), stroked in `currentColor` (`o-l
 
 ### Cassette — `Cassette.astro`, `o-case-spine`
 
-- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The reels also turn when its link is hovered (`a:hover > .o-cassette`). The rack cycles shells and stripes by position.
+- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The reels also turn when its link is hovered (`a:hover > .o-cassette`). A post's shell and stripe come from `cassetteLook(post.id)` (`shared/set/cassette-look.ts`), so the same post wears the same cassette on the home rack, the blog's rack and in the deck, in both languages.
 - Case spine, for a rack: `<span class="o-case-spine" data-band="tomato | mustard | orange" aria-hidden="true"><i></i><b>{title}</b><span>C-60</span></span>`, inside the link that names the post.
 
 ### Embossed tag — `LabelTag.astro`, `o-tags`
 
-Props: `text`, `colourKey` (the tag's slug: picks blue, red, black or green tape, the same everywhere), `href`, `current` (`aria-current="page"`, outlined in gold). Letters are punched one by one in capitals for the page's language (Turkish İ); assistive tech reads the words. `TagList.astro` lists them in `o-tags`. The label maker on tag pages punches these letters into a strip (prototype).
+Props: `text`, `colourKey` (the tag's slug: picks blue, red, black or green tape, the same everywhere), `href`, `current` (`aria-current="page"`, outlined in gold). Letters are punched one by one in capitals for the page's language (Turkish İ); assistive tech reads the words. `TagList.astro` lists them in `o-tags` (`current`: the slug of the tag whose page this is). The label maker on tag pages punches these letters into a strip (below).
+
+### The blog's rooms — `apps/web/src/modules/blog`
+
+Styles in `blog.css`; every word is a Paraglide message (`blog_*`, `rack_*`); the device lettering (`REW`, `FF`, `EJECT`, `C-60`, `REC`) stays as printed.
+
+- **Rack** (`CassetteRack.astro`, `blog-rack`): a dark wall between chrome rails, a chrome shelf under each slot. A slot (`blog-slot`, `data-band` = the stripe) holds the case's spine (`o-case-spine`) and a J-card (`blog-jcard`: the stripe along its top, title link, summary, date, running time, category, labels). The title link covers the whole slot; labels sit above it. Hover or focus pulls the case out (colour only when motion is off). Props: `posts`, `showCategory`, `currentTag`. With no posts it is the empty rack (below).
+- **Rack head** (`RackHead.astro`): eyebrow, title, lede, then the filters as links, never client-side state: the categories as divider tabs (`blog-tab`) and the labels on the cassettes shown. An empty rack has no filters.
+- **Divider** (category pages, `blog-divider`): a manila card with a printed tab (`m.blog_category`), the category as the H1, then its cassettes and "See the whole rack".
+- **Label maker** (`LabelMaker.astro`, tag pages): the machine (300 × 150, `c-case` with its letter wheel) and the tag punched into a strip of its tape as the H1 (`LabelTag` inside `blog-strip`, one line, sized by the name's length through `data-fit`). While motion is allowed the strip is punched again letter by letter as the page opens, the wheel turning to each letter, a click each when sound is on; at rest it is printed.
+- **Deck** (`Deck.astro`, `PostPage.astro`): the post's cassette in a deck (the station mark, the window, a tape counter, REW, FF and EJECT keys) and the J-card with the tracklist. `tracks.ts` (`sideA`) gives every H2 of the post an id and a track mark (`A2 · 0:16`, drawn before the heading); start times share out the running time by words. The tracklist links to the headings and EJECT links to the rack, so both work without JavaScript; the deck's script opens the J-card on wide screens, marks the track playing (`aria-current`), shows REW and FF (previous and next track) and, while motion is allowed, turns the reels and the counter with reading progress. Wide screens keep the deck sticky beside the post; phones put the title, summary and facts first, then the deck, then the post. The end of the side lists the latest other posts as spines.
 
 ### Television — `TvScreen.astro`, `shared/tv/tv.ts`, `shared/tv/station.ts`
 
@@ -110,4 +120,5 @@ Production shows one or two projects and no posts for a while. A short shelf and
 
 - **A short shelf** (one or two tapes, `data-few` on `Shelf.astro`): on wide screens the heading stands beside the shelf, the tapes keep their full size (220 px), and a brass bookend (`shelf-bookend` in a `shelf-bay` as tall as a sleeve's) closes the row on the same ledge. Summaries hide; tags and the "Play tape" cue stay. Never stretch two tapes across a four-tape shelf.
 - **An empty rack** (`Rack.astro` without posts): the rack's slots stay, empty, and one blank cassette (white shell, felt-tip `m.rack_empty_label`, reels turning while motion is allowed) records in the middle one; beside it a REC lamp, `m.rack_empty_title`, `m.rack_empty_body` and the feed (`m.rack_empty_feed`, `/{locale}/rss.xml`) so a reader can hear the first one. "See the whole rack" is hidden while the rack is empty. The television skips the posts' J-card, and tonight's listings list the tapes only.
+- **The blog's empty rack** (`CassetteRack.astro` without posts, on `/blog`, a category's or a tag's page): the same idea in the rack's materials: the blank cassette recording in the first slot, a J-card beside it with the REC lamp, `m.rack_empty_title`, `m.rack_empty_body` and the feed, and two empty slots under it. The rack head shows no filters.
 - Every word of these states is a Paraglide message in both languages.
