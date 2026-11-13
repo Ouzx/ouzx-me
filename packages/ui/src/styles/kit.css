@@ -1989,12 +1989,9 @@
     }
   }
 
-  /* Phones: the masthead takes two rows, the navigation below the brand. */
-  @media (width < 40rem) {
-    :root {
-      --o-header: 100px;
-    }
-
+  /* Phones and small tablets: the masthead takes two rows, the navigation below the brand and
+     the radio (its height is set outside the layers, at the end of this sheet). */
+  @media (width < 48rem) {
     .o-head-row {
       flex-wrap: wrap;
       align-content: center;
@@ -2017,7 +2014,9 @@
       padding: 12px 0;
       letter-spacing: var(--tracking-wide);
     }
+  }
 
+  @media (width < 40rem) {
     .o-display {
       padding: 16px 16px 14px;
     }
@@ -2076,5 +2075,13 @@
   :root.calm .o-key:active,
   :root.calm .o-key[data-down] {
     background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+
+/* The two-row masthead's height. Unlayered: tokens.css sets `--o-header` unlayered, and a rule
+   inside a layer never beats it. */
+@media (width < 48rem) {
+  :root {
+    --o-header: 100px;
   }
 }
