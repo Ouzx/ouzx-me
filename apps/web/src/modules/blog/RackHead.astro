@@ -1,0 +1,63 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostSummary } from "@orkide/validators/content";
+import type { Term } from "@orkide/validators/taxonomy";
+
+import TagList from "./TagList.astro";
+
+interface Props {
+  posts: readonly PostSummary[];
+  categories: readonly Term[];
+}
+
+/*
+ * The rack's head: its name, then the filters as links (pages stay a pure function of their URL):
+ * the dividers it is filed behind and the labels on the cassettes shown. An empty rack has none.
+ */
+const { posts, categories } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const tags = [
+  ...new Map(
+    posts.flatMap((post) => post.tags.map((tag) => [tag.id, tag] as const))
+  ).values(),
+];
+---
+
+<header class="o-shead">
+  <p class="o-eyebrow">{m.blog_rack({}, options)}</p>
+  <h1 class="o-page-title">{m.blog_title({}, options)}</h1>
+  <p class="o-shead-lede">{m.blog_description({}, options)}</p>
+</header>
+{posts.length > 0 && (
+  <div class="blog-filters">
+    {categories.length > 0 && (
+      <nav aria-label={m.blog_categories({}, options)}>
+        <p class="o-eng" aria-hidden="true">
+          {m.blog_categories({}, options)}
+        </p>
+        <ul class="blog-tabs">
+          {categories.map((category) => (
+            <li>
+              <a
+                class="blog-tab"
+                href={localizeHref(`/blog/category/${category.slug}`, options)}
+              >
+                {category.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    {tags.length > 0 && (
+      <nav aria-label={m.blog_tags({}, options)}>
+        <p class="o-eng" aria-hidden="true">
+          {m.blog_tags({}, options)}
+        </p>
+        <TagList tags={tags} label={m.blog_tags({}, options)} />
+      </nav>
+    )}
+  </div>
+)}

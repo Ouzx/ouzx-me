@@ -8,6 +8,7 @@ import { asVisitor } from "@/shared/lib/forward.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
 
 const { locale } = Astro.locals;
+const options = { locale };
 const slug = Astro.params.slug ?? "";
 const cursor = Astro.url.searchParams.get("cursor") ?? undefined;
 
@@ -24,12 +25,18 @@ cachePage(Astro, "posts", "taxonomy");
 ---
 
 <PostIndex
-  title={m.blog_category_title({ name: found.term.name }, { locale })}
-  description={m.blog_description({}, { locale })}
+  title={m.blog_category_title({ name: found.term.name }, options)}
+  description={m.blog_description({}, options)}
   alternates={found.alternates}
   basePath={found.alternates[locale] ?? Astro.url.pathname}
   posts={posts}
-  categories={taxonomy.categories}
-  currentCategory={slug}
   cursor={cursor}
-/>
+  filtered="category"
+>
+  <!-- A rack divider: a manila card with a printed tab, filed ahead of the category's cassettes. -->
+  <header class="blog-divider">
+    <p class="blog-divider-tab">{m.blog_category({}, options)}</p>
+    <h1 class="blog-divider-title">{found.term.name}</h1>
+    <p class="blog-divider-lede">{m.blog_divider_lede({}, options)}</p>
+  </header>
+</PostIndex>
