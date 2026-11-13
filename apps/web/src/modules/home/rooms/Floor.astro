@@ -1,19 +1,23 @@
 ---
 interface Props {
   class: string;
-  /** The rug's three rings, outside in (paint classes). */
-  rug: readonly [string, string, string];
+  /** The rug's rings, outside in (paint classes). */
+  rug: readonly string[];
 }
 
 /*
- * A room's floor (1600 × 200 drawing units, stretched to the room): teak boards running away to
- * the wall and an oval rug. The same floor through the house; each room lays its own rug.
+ * A room's floor (1600 × 200 drawing units, stretched to the room), seen straight on: teak boards
+ * running along the wall, their joints staggered, and an oval rug of rings. The same floor through
+ * the house; each room lays its own rug.
  */
 const { class: className, rug } = Astro.props;
-const seams = Array.from({ length: 27 }, (_, index) => {
-  const x = 800 + (index - 13) * 66;
-  return { x0: x, x1: Math.round(800 + (x - 800) * 1.9) };
-});
+const boards = [40, 80, 120, 160];
+const joints = [0, 40, 80, 120, 160].flatMap((y, row) =>
+  Array.from({ length: 6 }, (_, index) => ({
+    x: 90 + ((row * 3) % 5) * 64 + index * 300,
+    y,
+  }))
+);
 ---
 
 <svg
@@ -25,11 +29,20 @@ const seams = Array.from({ length: 27 }, (_, index) => {
 >
   <rect class="c-floor" width="1600" height="200"></rect>
   <g class="s-floor2" stroke-width="2">
-    {seams.map(({ x0, x1 }) => (
-      <line x1={x0} y1="0" x2={x1} y2="200" />
+    {boards.map((y) => (
+      <line x1="0" y1={y} x2="1600" y2={y} />
+    ))}
+    {joints.map(({ x, y }) => (
+      <line x1={x} y1={y} x2={x} y2={y + 40} />
     ))}
   </g>
-  <ellipse cx="800" cy="124" rx="620" ry="64" class={rug[0]}></ellipse>
-  <ellipse cx="800" cy="124" rx="574" ry="56" class={rug[1]}></ellipse>
-  <ellipse cx="800" cy="124" rx="530" ry="50" class={rug[2]}></ellipse>
+  {rug.map((paint, index) => (
+    <ellipse
+      cx="800"
+      cy="124"
+      rx={620 - index * 45}
+      ry={64 - index * 7}
+      class={paint}
+    />
+  ))}
 </svg>
