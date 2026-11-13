@@ -82,11 +82,7 @@ const host = (url: string) =>
                   <ul class="o-tags" aria-label={m.tape_labels({}, options)}>
                     {project.tags.map((tag) => (
                       <li>
-                        <LabelTag
-                          text={tag.name}
-                          colourKey={tag.slug}
-                          href={localizeHref(`/blog/tag/${tag.slug}`, options)}
-                        />
+                        <LabelTag text={tag.name} colourKey={tag.slug} />
                       </li>
                     ))}
                   </ul>

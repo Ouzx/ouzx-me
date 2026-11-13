@@ -167,11 +167,7 @@ const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
                 <ul class="o-tags">
                   {project.tags.map((tag) => (
                     <li>
-                      <LabelTag
-                        text={tag.name}
-                        colourKey={tag.slug}
-                        href={localizeHref(`/blog/tag/${tag.slug}`, options)}
-                      />
+                      <LabelTag text={tag.name} colourKey={tag.slug} />
                     </li>
                   ))}
                 </ul>
