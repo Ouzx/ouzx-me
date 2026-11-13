@@ -1,7 +1,7 @@
 ---
 /*
  * A snake plant in a mustard planter on three teak legs (120 × 300 drawing units), standing on
- * the floor in front of the shelf's left end.
+ * the floor at the cabinet's left end. Its blades (`.den-blades`) rustle when it is poked.
  */
 const blades = [
   ["M50 152C42 110 38 68 44 10C54 64 60 108 62 152Z", "c-leaf"],
@@ -23,16 +23,18 @@ const blades = [
   <path d="M34 206l-14 92h6l16-92z" class="c-wood3"></path>
   <path d="M86 206l14 92h-6l-16-92z" class="c-wood3"></path>
   <path d="M58 210l1 82h4l1-82z" class="c-wood2"></path>
-  {blades.map(([d, paint]) => (
-    <path d={d} class={paint} />
-  ))}
-  <path
-    d="M50 30c4 40 8 80 8 120M76 52c-6 32-8 66-6 98"
-    fill="none"
-    class="s-leaf2"
-    stroke-width="1.6"
-    opacity=".7"
-  ></path>
+  <g class="den-blades">
+    {blades.map(([d, paint]) => (
+      <path d={d} class={paint} />
+    ))}
+    <path
+      d="M50 30c4 40 8 80 8 120M76 52c-6 32-8 66-6 98"
+      fill="none"
+      class="s-leaf2"
+      stroke-width="1.6"
+      opacity=".7"
+    ></path>
+  </g>
   <path d="M26 146h68l-8 66H34z" class="c-mustard"></path>
   <path d="M74 146h20l-8 66H70z" class="c-curtain2"></path>
   <rect x="22" y="140" width="76" height="10" rx="3" class="c-mustard"></rect>

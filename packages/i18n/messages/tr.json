@@ -367,5 +367,10 @@
   "outdoor_sending": "Postalanıyor…",
   "outdoor_x": "{name} X’te",
   "outdoor_linkedin": "{name} LinkedIn’de",
-  "outdoor_github": "{name} GitHub’da"
+  "outdoor_github": "{name} GitHub’da",
+  "den_herb": "Paşa kılıcını hışırdat",
+  "den_pot": "Seramik vazoyu dürt",
+  "den_lava": "Lav lambası",
+  "den_reel": "Film makarasını çevir",
+  "den_play": "Oynat"
 }

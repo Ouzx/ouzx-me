@@ -367,5 +367,10 @@
   "outdoor_sending": "Posting…",
   "outdoor_x": "{name} on X",
   "outdoor_linkedin": "{name} on LinkedIn",
-  "outdoor_github": "{name} on GitHub"
+  "outdoor_github": "{name} on GitHub",
+  "den_herb": "Rustle the snake plant",
+  "den_pot": "Nudge the fat lava pot",
+  "den_lava": "Lava lamp",
+  "den_reel": "Spin the film reel",
+  "den_play": "Play"
 }
