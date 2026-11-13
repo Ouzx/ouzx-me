@@ -9,8 +9,17 @@
   },
   {
     "name": "The television and the camera (after first paint, only where a set is shown)",
-    "path": "dist/client/_astro/room-tv.*.js",
+    "path": ["dist/client/_astro/room-tv.*.js", "dist/client/_astro/tv.*.js"],
     "limit": "11.5 kB"
+  },
+  {
+    "name": "The VCR: the deck, then its set and hyper-sync's strip after first paint (project pages)",
+    "path": [
+      "dist/client/_astro/Player.astro_*.js",
+      "dist/client/_astro/vcr-tv.*.js",
+      "dist/client/_astro/hyper-sync.*.js"
+    ],
+    "limit": "7 kB"
   },
   {
     "name": "Sound (the room's synthesizer)",

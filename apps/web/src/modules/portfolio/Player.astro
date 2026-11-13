@@ -1,0 +1,152 @@
+---
+import { m } from "@orkide/i18n/messages";
+import type { ProjectDetail } from "@orkide/validators/content";
+import { isVideo } from "@orkide/validators/media";
+
+import MediaImage from "@/shared/media/MediaImage.astro";
+import TvBody from "@/shared/set/TvBody.astro";
+import TvScreen from "@/shared/set/TvScreen.astro";
+
+import Spine from "./Spine.astro";
+
+interface Props {
+  project: ProjectDetail;
+  /** The cabinet's shelf for this tape: where eject goes. */
+  ejectHref: string;
+  /** hyper-sync's remote and the LED strip's light on the wall. */
+  remote: boolean;
+}
+
+/*
+ * The set and the deck under it. The tube's still is the project's cover; `vcr-tv.ts` mounts the
+ * picture over it. The deck's slot holds the tape (invisible: it only marks where the tape lands
+ * in the transition from the cabinet), its display shows the counter, and its keys work once the
+ * deck's script runs; eject is a link back to the tape's shelf. The channel dial is a key too.
+ */
+const { project, ejectHref, remote } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const still =
+  project.cover && !isVideo(project.cover) ? project.cover : undefined;
+const effects = [
+  ["screen", m.hs_fx_screen({}, options)],
+  ["aurora", m.hs_fx_aurora({}, options)],
+  ["fire", m.hs_fx_fire({}, options)],
+  ["rainbow", m.hs_fx_rainbow({}, options)],
+  ["mood", m.hs_fx_mood({}, options)],
+  ["knight", m.hs_fx_knight({}, options)],
+  ["lava", m.hs_fx_lava({}, options)],
+  ["police", m.hs_fx_police({}, options)],
+  ["plasma", m.hs_fx_plasma({}, options)],
+] as const;
+---
+
+<div class="vcr-player">
+  <div class="vcr-set">
+    {remote && <canvas class="vcr-wall" aria-hidden="true" hidden data-wall />}
+    <svg
+      class="vcr-cabinet"
+      viewBox="0 0 620 432"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <TvBody />
+    </svg>
+    <TvScreen class="vcr-screen">
+      {still && (
+        <MediaImage
+          media={still}
+          sizes="(min-width: 62rem) 34vw, 72vw"
+          priority
+          class="vcr-still"
+        />
+      )}
+    </TvScreen>
+    <button
+      type="button"
+      class="vcr-dial"
+      aria-label={m.vcr_next({}, options)}
+      hidden
+      data-key="next"
+    ></button>
+  </div>
+  <div class="vcr-deck">
+    <span class="vcr-slot" aria-hidden="true">
+      <Spine title={project.title} class="vcr-tape" />
+      <span class="vcr-flap"></span>
+    </span>
+    <p class="vcr-vfd o-vfd" aria-hidden="true">
+      <span data-mode>■ STOP</span>
+      <span data-counter>0:00:00</span>
+    </p>
+    <div class="vcr-keys" role="group" aria-label={m.vcr_keys({}, options)}>
+      <button
+        type="button"
+        class="vcr-key"
+        aria-label={m.vcr_prev({}, options)}
+        hidden
+        data-key="prev"
+      >
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d="M12 0v12L3 6zm9 0v12l-9-6z"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="vcr-key"
+        aria-label={m.vcr_play({}, options)}
+        aria-pressed="false"
+        hidden
+        data-key="play"
+      >
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d="M8 0v12l10-6z"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="vcr-key"
+        aria-label={m.vcr_next({}, options)}
+        hidden
+        data-key="next"
+      >
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d="M3 0v12l9-6zm9 0v12l9-6z"></path>
+        </svg>
+      </button>
+      <a
+        class="vcr-key vcr-eject"
+        href={ejectHref}
+        aria-label={m.vcr_eject({}, options)}
+      >
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d="M12 0l7 7H5zM5 9h14v3H5z"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+  {remote && (
+    <div class="vcr-remote" hidden data-remote>
+      <p id="remote-label" class="vcr-remote-label">
+        {m.remote_label({}, options)}
+      </p>
+      <div class="vcr-fxs" role="group" aria-labelledby="remote-label">
+        {effects.map(([fx, label]) => (
+          <button
+            type="button"
+            class="vcr-fx"
+            aria-pressed={fx === "screen" ? "true" : "false"}
+            data-fx={fx}
+          >
+            <i aria-hidden="true"></i>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+  import "./vcr.ts";
+</script>
