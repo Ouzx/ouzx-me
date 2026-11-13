@@ -1613,15 +1613,6 @@
   }
 
   /* ── Document pages (post, project, listings) ──────────────────────────────────────── */
-  .o-runhead {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 6px 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--o-line);
-  }
-
   .o-page-title {
     margin: 0;
     font: var(--font-weight-extrabold) var(--text-title) / 0.92
@@ -1636,66 +1627,6 @@
     color: var(--o-ink-2);
     font-size: var(--text-lead);
     line-height: var(--leading-normal);
-  }
-
-  .o-margin {
-    color: var(--o-ink-2);
-    font: var(--font-weight-regular) var(--text-md) / 1.6 var(--o-font-mono);
-  }
-
-  /* Reading progress: a tuning dial in the corner. */
-  .o-dial {
-    position: fixed;
-    right: max(18px, env(safe-area-inset-right, 0px));
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    z-index: var(--o-z-dial);
-    display: grid;
-    width: 80px;
-    height: 80px;
-    place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 40% 35%,
-      var(--o-paint-wood-3),
-      var(--o-paint-wood-2) 70%
-    );
-    box-shadow:
-      0 0 0 4px var(--o-paint-brass-2),
-      0 6px 14px var(--o-shade);
-    color: var(--o-paint-ivory);
-    pointer-events: none;
-  }
-
-  .o-dial svg {
-    position: absolute;
-    inset: 6px;
-    width: calc(100% - 12px);
-    height: calc(100% - 12px);
-  }
-
-  .o-dial line {
-    stroke: var(--o-paint-ivory-2);
-  }
-
-  .o-dial [data-needle] line {
-    stroke: var(--o-paint-needle);
-    stroke-linecap: round;
-    stroke-width: 3;
-  }
-
-  .o-dial [data-needle] {
-    transform-origin: 38px 38px;
-    transform: rotate(-135deg);
-    transition: transform var(--o-dur-quick) var(--o-ease-spring);
-  }
-
-  .o-dial circle {
-    fill: var(--o-paint-ivory);
-  }
-
-  .o-dial b {
-    margin-top: 24px;
-    font: var(--font-weight-regular) var(--text-md) / 1 var(--o-font-led);
   }
 
   /* ── Admin: service mode ───────────────────────────────────────────────────────────── */
@@ -2127,16 +2058,6 @@
 
     .o-sec-head > .o-link {
       grid-column: 1 / -1;
-    }
-
-    .o-dial {
-      width: 64px;
-      height: 64px;
-    }
-
-    .o-dial b {
-      margin-top: 16px;
-      font-size: var(--text-sm);
     }
   }
 }
