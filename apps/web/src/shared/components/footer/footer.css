@@ -441,7 +441,8 @@
   flex-wrap: wrap;
   gap: 18px 40px;
   align-items: center;
-  max-width: var(--o-container);
+  /* The page's content width, so the pavement's links line up with the words above. */
+  max-width: calc(var(--o-container) - 64px);
   margin-inline: auto;
 }
 
