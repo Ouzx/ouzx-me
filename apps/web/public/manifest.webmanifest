@@ -1,7 +1,7 @@
 {
   "name": "ouzx.me",
   "short_name": "ouzx.me",
-  "description": "Full-stack developer in Bielefeld. Web products on Cloudflare Workers, the open-source template behind them, and notes from building them.",
+  "description": "Full-stack developer. Web products on Cloudflare Workers, the open-source template behind them, and notes from building them.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#2d6a62",
