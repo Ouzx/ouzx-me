@@ -105,11 +105,6 @@
   --sidebar-ring: var(--o-signal);
 }
 
-/* Smooth cross-document navigations; disabled for visitors who prefer reduced motion. */
-@view-transition {
-  navigation: auto;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -138,12 +133,6 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-
-    /* Page changes cross-fade instead of powering off and on. */
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: var(--o-reduced-crossfade) linear both o-fade !important;
-    }
   }
 
   /* The site's motion switch (html.calm) does what the system setting does. */
@@ -157,11 +146,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .calm::view-transition-old(root),
-  .calm::view-transition-new(root) {
-    animation: var(--o-reduced-crossfade) linear both o-fade !important;
   }
 }
 

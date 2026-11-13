@@ -12,6 +12,7 @@ import { languageTag } from "@/shared/lib/i18n.ts";
 import Seo from "@/shared/seo/Seo.astro";
 import type { Props as SeoProps } from "@/shared/seo/Seo.astro";
 import ThemeScript from "@/shared/theme/ThemeScript.astro";
+import TransitionScript from "@/shared/transitions/TransitionScript.astro";
 
 type Props = SeoProps;
 
@@ -28,6 +29,7 @@ const { locale } = Astro.locals;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeScript />
+    <TransitionScript />
     <meta name="theme-color" content={tokens.color.light["wall-deep"]} />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

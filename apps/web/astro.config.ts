@@ -7,10 +7,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { themeScript } from "./src/shared/theme/theme-script.ts";
+import { transitionScript } from "./src/shared/transitions/transition-script.ts";
 
-/** The pre-paint theme script is the only hand-written inline script; allow exactly its bytes. */
-const themeScriptHash =
-  `sha256-${createHash("sha256").update(themeScript).digest("base64")}` as const;
+/**
+ * The hand-written inline scripts (the pre-paint theme script and the page transitions, which must
+ * listen before the first render); allow exactly their bytes.
+ */
+const inlineHash = (script: string) =>
+  `sha256-${createHash("sha256").update(script).digest("base64")}` as const;
 
 /** Public origin. Canonical URLs, sitemaps, feeds and OpenGraph tags are built from it. */
 const site = "https://ouzx.me";
@@ -105,7 +109,7 @@ export default defineConfig({
         "worker-src 'self' blob:",
       ],
       scriptDirective: {
-        hashes: [themeScriptHash],
+        hashes: [inlineHash(themeScript), inlineHash(transitionScript)],
         resources: ["'self'", "https://challenges.cloudflare.com"],
       },
     },

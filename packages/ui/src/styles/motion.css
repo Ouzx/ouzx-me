@@ -64,15 +64,43 @@
   }
 }
 
-/* Page changes: the old page flares like a channel being turned; the new one comes up. */
-@keyframes o-channel-out {
-  to {
-    filter: brightness(1.5);
-    opacity: 0;
+/* ── Page changes: cross-document View Transitions (`apps/web/src/shared/transitions`) ── */
+/*
+ * Turning the channel: the old picture folds into a bright line and the new one opens out of it,
+ * over the dark of a set between stations; the masthead stays put. Between the house and a
+ * project or a post (`house`), the room's light dips while the tape flies into the VCR's slot (and
+ * back out of it to its sleeve) or the cassette into the deck. No motion, no transition: the
+ * system setting turns them off here, the set's power key (`html.calm`) in the page's script.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 
-/* Reduced motion: page changes only cross-fade. */
+.o-head {
+  view-transition-name: masthead;
+}
+
+::view-transition {
+  background: var(--o-paint-ink);
+}
+
+@keyframes o-channel-out {
+  to {
+    filter: brightness(2.4);
+    transform: scaleY(0.004);
+  }
+}
+
+@keyframes o-channel-in {
+  from {
+    filter: brightness(2.4);
+    transform: scaleY(0.004);
+  }
+}
+
+/* Reduced motion and arrivals: a fade. */
 @keyframes o-fade {
   from {
     opacity: 0;
@@ -80,9 +108,72 @@
 }
 
 ::view-transition-old(root) {
-  animation: var(--o-dur-quick) var(--o-ease-out) both o-channel-out;
+  animation: 0.2s ease-in both o-channel-out;
 }
 
 ::view-transition-new(root) {
-  animation: var(--o-dur-settle) var(--o-ease-out) both o-fade;
+  animation: 0.3s 0.16s var(--o-ease-out) both o-channel-in;
+}
+
+:active-view-transition-type(house)::view-transition-old(root) {
+  animation: var(--o-dur-quick) ease-in both o-fade reverse;
+}
+
+:active-view-transition-type(house)::view-transition-new(root) {
+  animation: 0.35s 0.15s var(--o-ease-out) both o-fade;
+}
+
+::view-transition-group(tape),
+::view-transition-group(cassette) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--o-ease-out);
+}
+
+/*
+ * The tape stands on end in its sleeve and lies flat over the slot (its box is turned a quarter
+ * left there), so the left edge of its picture is the one at the slot: it slides in that way and
+ * comes out that way.
+ */
+::view-transition-old(tape) {
+  animation: 0.5s var(--o-ease-out) both o-tape-in;
+  transform-origin: 0 50%;
+}
+
+::view-transition-new(tape) {
+  animation: 0.5s var(--o-ease-out) both o-tape-out;
+  transform-origin: 0 50%;
+}
+
+::view-transition-old(tape):only-child {
+  animation: var(--o-dur-quick) ease-in both o-fade reverse;
+}
+
+::view-transition-new(tape):only-child {
+  animation: 0.35s 0.15s var(--o-ease-out) both o-fade;
+}
+
+@keyframes o-tape-in {
+  0%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+}
+
+@keyframes o-tape-out {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+
+  28%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
