@@ -1573,12 +1573,12 @@
     border-bottom: 0;
     line-height: 1.25em;
     resize: vertical;
-    background: repeating-linear-gradient(
-      180deg,
-      transparent 0 calc(1.25em - 1.5px),
-      color-mix(in srgb, var(--o-paint-pad-ink) 55%, transparent)
-        calc(1.25em - 1.5px) 1.25em
-    );
+    /* A tiled gradient rather than a repeating one: Firefox drew those lines as thick bars. */
+    background: linear-gradient(
+        transparent calc(100% - 1.5px),
+        color-mix(in srgb, var(--o-paint-pad-ink) 55%, transparent) 0
+      )
+      0 0 / 100% 1.25em;
   }
 
   .o-pad-row [aria-invalid="true"] {
