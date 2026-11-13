@@ -690,6 +690,33 @@
     margin-left: clamp(4px, 2vw, 24px);
   }
 
+  /* Until the masthead has room for their words, the sound and lamp switches show only their icons. */
+  @media (width < 60rem) {
+    .o-toggle-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* Just above the phones' two rows, the single row closes up. */
+  @media (40rem <= width < 45rem) {
+    .o-head-row {
+      gap: 10px;
+    }
+
+    .o-nav {
+      gap: 8px;
+    }
+
+    .o-switches {
+      margin-left: 0;
+    }
+  }
+
   /* ── Drawn objects ─────────────────────────────────────────────────────────────────── */
   /* The station mark: four monoline letters, drawn in the current colour. */
   .o-logo {
@@ -2269,15 +2296,6 @@
     .o-langsw {
       gap: 4px;
       padding: 0 6px;
-    }
-
-    .o-toggle-text {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
 
     .o-device {
