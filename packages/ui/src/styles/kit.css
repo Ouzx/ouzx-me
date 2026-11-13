@@ -206,7 +206,7 @@
     padding: 12px 0;
     border-bottom: 1.5px solid currentColor;
     color: var(--o-signal-ink);
-    font: var(--font-weight-regular) var(--text-xs) / 1 var(--o-font-label);
+    font: var(--font-weight-regular) var(--text-sm) / 1 var(--o-font-label);
     letter-spacing: var(--tracking-wider);
     text-decoration: none;
     text-transform: uppercase;
