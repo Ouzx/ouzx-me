@@ -54,7 +54,7 @@
   "tape_minutes": "{count} dk okuma",
   "tape_reading": "{time} okuma",
   "tape_labels": "Etiketler",
-  "vcr_eyebrow": "VHS · Bant {index}/{count}",
+  "vcr_eyebrow": "Bant {index}/{count}",
   "vcr_keys": "Bant kontrolleri",
   "vcr_prev": "Önceki bölüm",
   "vcr_next": "Sonraki bölüm",

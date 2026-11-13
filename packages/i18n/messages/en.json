@@ -54,7 +54,7 @@
   "tape_minutes": "{count} min of reading",
   "tape_reading": "{time} of reading",
   "tape_labels": "Labels",
-  "vcr_eyebrow": "VHS · Tape {index} of {count}",
+  "vcr_eyebrow": "Tape {index} of {count}",
   "vcr_keys": "Tape controls",
   "vcr_prev": "Previous chapter",
   "vcr_next": "Next chapter",
