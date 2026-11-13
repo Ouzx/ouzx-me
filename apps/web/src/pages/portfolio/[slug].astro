@@ -91,7 +91,7 @@ const programme: Programme = {
   title: project.title,
 };
 // A JSON island: `<` is escaped so no title can close the script element.
-const island = JSON.stringify(programme).replaceAll("<", String.raw`<`);
+const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
 ---
 
 <BaseLayout
