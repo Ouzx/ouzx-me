@@ -257,3 +257,21 @@
     transform: none;
   }
 }
+
+/*
+ * Each door wears the rooms on its two sides: its wall is the room the visitor leaves, the doorway
+ * shows the next one by day (after dark the doorway is lamplight, as above). After dark the den's
+ * and the study's walls take their dusk, as the rooms do with their multiply layer.
+ */
+.door-to-den {
+  --door-room: var(--o-paint-den);
+}
+
+.door-to-study {
+  --door-wall: var(--o-paint-den);
+  --door-room: var(--o-paint-study);
+}
+
+.dark .door-to-study {
+  --door-wall: color-mix(in srgb, var(--o-paint-den) 22%, var(--o-paint-dusk));
+}

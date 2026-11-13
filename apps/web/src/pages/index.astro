@@ -39,9 +39,9 @@ cachePage(Astro, "posts", "projects", "site");
   jsonLd={graph(locale)}
 >
   <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
-  <Door />
+  <Door class="door-to-den" />
   <ProjectsRoom projects={projects} />
-  <Door />
+  <Door class="door-to-study" />
   <WritingRoom posts={posts.items} />
   <Door variant="front" />
 </BaseLayout>
