@@ -19,15 +19,6 @@
     "limit": "10.5 kB"
   },
   {
-    "name": "The off-air set: the television and its knob (404 and 500, after first paint)",
-    "path": [
-      "dist/client/_astro/offair-tv.*.js",
-      "dist/client/_astro/station.*.js",
-      "dist/client/_astro/tv.*.js"
-    ],
-    "limit": "11.5 kB"
-  },
-  {
     "name": "The VCR: the deck, then its set and hyper-sync's strip after first paint (project pages)",
     "path": [
       "dist/client/_astro/Player.astro_*.js",

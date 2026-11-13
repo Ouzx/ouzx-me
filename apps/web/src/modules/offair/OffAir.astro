@@ -1,12 +1,7 @@
 ---
 import { m } from "@orkide/i18n/messages";
 
-import TvBody from "@/shared/set/TvBody.astro";
-import TvScreen from "@/shared/set/TvScreen.astro";
-
-import NoSignal from "./NoSignal.astro";
-import StandBy from "./StandBy.astro";
-import { offAirWords } from "./words.ts";
+import TestCard from "@/shared/set/TestCard.astro";
 
 import "./offair.css";
 
@@ -14,35 +9,25 @@ interface Props {
   code: 404 | 500;
   title: string;
   lede: string;
-  /** The ways out; the first is the signal key. */
+  /** The ways back into the house; the first is the signal key. */
   actions: readonly { href: string; label: string }[];
 }
 
 /*
- * The off-air pages: the set in the darkened room, showing what went wrong. A 404 is channel 13
- * with nothing on it (snow; the fine tuning finds the test card), a 500 is the station's stand-by
- * slide rolling (the vertical hold steadies it). The stills render without a script; `offair.ts`
- * warms the set up after first paint when motion is allowed, and only then shows the knob.
- * Nothing here reads the API or content: the 500 has to render when they are broken.
+ * The off-air pages (404, 500): the station's test card on its little set in the darkened room,
+ * its clock telling the time, the words beside it and the ways back as keys. Nothing here reads
+ * the API or content: the 500 has to render when they are broken.
  */
 const { code, title, lede, actions } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
-const lost = code === 404;
-const words = offAirWords(locale);
-// A JSON island: `<` is escaped so no word can close the script element.
-const island = JSON.stringify(words).replaceAll("<", "\\u003c");
 ---
 
-<section class="offair o-cinema" data-offair={code}>
+<section class="offair o-cinema">
   <div class="o-wrap offair-grid">
-    <div class="offair-set" aria-hidden="true">
-      <svg viewBox="0 0 620 432" focusable="false">
-        <TvBody />
-      </svg>
-      <TvScreen class="offair-screen">
-        {lost ? <NoSignal /> : <StandBy />}
-      </TvScreen>
+    <div class="o-tube offair-set">
+      <TestCard />
+      <div class="o-glass" aria-hidden="true"></div>
     </div>
     <div class="offair-text">
       <p class="o-eyebrow">
@@ -50,25 +35,6 @@ const island = JSON.stringify(words).replaceAll("<", "\\u003c");
       </p>
       <h1 class="o-page-title">{title}</h1>
       <p class="o-summary">{lede}</p>
-      <div class="offair-knob" hidden data-knob>
-        <label for="offair-knob" class="o-eng">
-          {lost ? m.offair_tuning({}, options) : m.offair_hold({}, options)}
-        </label>
-        <input
-          id="offair-knob"
-          type="range"
-          min="0"
-          max="100"
-          value={lost ? 12 : 16}
-          class="offair-range"
-        />
-        <p class="offair-lock" aria-hidden="true">
-          <span class="o-lamp"></span>
-          <span data-locked-text>
-            {lost ? m.offair_found({}, options) : m.offair_steady({}, options)}
-          </span>
-        </p>
-      </div>
       <div class="offair-keys">
         {actions.map((action, index) => (
           <a
@@ -81,9 +47,4 @@ const island = JSON.stringify(words).replaceAll("<", "\\u003c");
       </div>
     </div>
   </div>
-  <script type="application/json" data-offair-words set:html={island}></script>
 </section>
-
-<script>
-  import "./offair.ts";
-</script>
