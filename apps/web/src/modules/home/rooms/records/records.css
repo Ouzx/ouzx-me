@@ -1,23 +1,28 @@
 /*
- * The record room (#records): a music corner papered in mustard, a teak shelf on the wall with
- * the turntable and a lamp, and the records on a picture ledge, scrolled sideways. Every colour is
- * a token; drawings use the paint classes.
+ * The record room (#records), drawn flat from the front like a stage set: mustard wallpaper, a
+ * teak floor with a striped rug, and the sideboard standing on it. Every colour is a token; the
+ * drawings use the paint classes.
  *
- * Picking a record is a radio button, so it works without JavaScript: the picked record's
- * turntable (`.rr-on`) and its "open" key show. Each turntable sits in its record's list item but
- * is positioned against the deck (`.rr-deck`, the nearest positioned box; nothing between them is
- * positioned), so it lands on the shelf whatever the scroller does.
+ * Sizes follow one length, `--lp` (a record sleeve's width), worked out from the room's width and
+ * the window's height so the whole set fits one screen; everything on the set is placed in it
+ * (`.rr-at`: `--x` from the sideboard's left end, `--y` up from its top, `--w` wide). Phones take
+ * a narrower sideboard (`--sbw`) and stack the lamp and the pothos on the speakers.
  *
- * Light: as in the living room, the evening is a multiply shade (`.rr-dusk`) over the paper, the
- * furniture and the records; the lamp, the words and the keys sit above it.
+ * Picking a record is a radio button, so it works without JavaScript: the picked record's disc
+ * (`.rr-disc`) and card (`.rr-card`) show. Both sit in the record's list item but are positioned
+ * against the set (`.rr-set`, the nearest positioned box: nothing between them may be positioned),
+ * so they land on the turntable and the wall wherever the records scroll.
+ *
+ * Layers, in the section's stacking context: the drawings (no z-index, in tree order; the arm and
+ * the pothos over the records at 1), the evening shade (2), what glows (3), then the words, the
+ * cards, the keys and the buttons over the drawings (4).
  */
 .rr {
   --shade-on: 0;
-  --rr-floor: clamp(56px, 7vw, 92px);
-  --rr-gap: clamp(18px, 2.6vw, 30px);
-  --rr-sleeve: clamp(164px, 19vw, 224px);
-  /* The ledge runs to the screen's edge: as far as the page's gutter. */
-  --rr-bleed: max(var(--o-gutter), env(safe-area-inset-left, 0px));
+  --rr-gutter: max(var(--o-gutter), env(safe-area-inset-left, 0px));
+  /* A sleeve's width; the sideboard is `--sbw` of them wide. */
+  --lp: min(calc((100cqw - 2 * var(--rr-gutter)) / 3.6), 130px);
+  --surface: 1.57;
   /* Words on the mustard paper by day. */
   --o-ink: var(--o-paint-ink);
   --o-ink-2: var(--o-paint-ink-2);
@@ -26,15 +31,34 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: clamp(72px, 9vw, 128px) var(--rr-floor);
+  color: var(--o-ink);
+  container-type: inline-size;
+  scroll-margin-top: var(--o-header);
+}
+
+.dark .rr {
+  --shade-on: 1;
+  --o-ink: var(--o-chalk);
+  --o-ink-2: var(--o-chalk-2);
+  --o-signal-ink: var(--o-gold-ink);
+  --o-focus: var(--o-gold);
+}
+
+/* The wall and the floor: wallpaper down to the skirting board, then the boards. */
+.rr::before {
+  position: absolute;
+  inset: 0;
+  content: "";
   background:
     linear-gradient(
       to top,
-      var(--o-paint-floor) var(--rr-floor),
-      var(--o-paint-wood-2) var(--rr-floor) calc(var(--rr-floor) + 6px),
-      var(--o-paint-wood) calc(var(--rr-floor) + 6px)
-        calc(var(--rr-floor) + 22px),
-      transparent calc(var(--rr-floor) + 22px)
+      color-mix(in srgb, var(--o-paint-floor-2) 70%, transparent),
+      var(--o-paint-floor) calc(0.3 * var(--lp)),
+      var(--o-paint-floor) calc(0.62 * var(--lp)),
+      var(--o-paint-wood-2) calc(0.62 * var(--lp)) calc(0.66 * var(--lp)),
+      var(--o-paint-wood) calc(0.66 * var(--lp)) calc(0.74 * var(--lp)),
+      var(--o-paint-wood-4) calc(0.74 * var(--lp)) calc(0.755 * var(--lp)),
+      transparent calc(0.755 * var(--lp))
     ),
     repeating-linear-gradient(
       60deg,
@@ -47,22 +71,28 @@
       color-mix(in srgb, var(--o-paint-curtain-2) 50%, transparent) 30px 32px
     ),
     var(--o-paint-mustard);
-  color: var(--o-ink);
-  scroll-margin-top: var(--o-header);
-}
-
-.dark .rr {
-  --shade-on: 1;
-  --o-ink: var(--o-chalk);
-  --o-ink-2: var(--o-chalk-2);
-  --o-signal-ink: var(--o-gold-ink);
-  --o-focus: var(--o-gold);
 }
 
 .rr-defs {
   position: absolute;
   width: 0;
   height: 0;
+}
+
+/* The afternoon: daylight from the window, falling off toward the corners. */
+.rr-day {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    110% 90% at 62% 30%,
+    var(--o-paint-cloud) 45%,
+    var(--o-paint-lampshade-2) 100%
+  );
+  mix-blend-mode: multiply;
+  opacity: calc(1 - var(--shade-on));
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
 }
 
 /* The evening here is warmer than the living room's: dusk mixed with the teak. */
@@ -81,18 +111,14 @@
   transition: opacity var(--o-dur-light) var(--o-ease-out);
 }
 
-/* ── The deck: words, the ledge of records and the bench with the turntable ────────────── */
-.rr-deck {
-  --hx: 0%;
-  --hw: 100%;
-  position: relative;
+/* ── The room: the words on the wall, the set on the floor ──────────────────────────────── */
+.rr-room {
   display: grid;
+  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "head"
-    "shelf"
-    "hifi";
-  row-gap: clamp(28px, 4vw, 52px);
+  justify-items: center;
+  min-height: calc(100svh - var(--o-header));
+  padding: clamp(48px, 8svh, 96px) var(--rr-gutter) calc(0.45 * var(--lp));
 }
 
 .rr-head {
@@ -100,244 +126,333 @@
   z-index: 4;
   display: grid;
   gap: 14px;
-  grid-area: head;
+  justify-self: stretch;
+  align-self: start;
+  max-width: 40rem;
 }
 
-.rr-head > div {
-  display: grid;
-  gap: 14px;
-}
-
-.rr-shelf {
-  grid-area: shelf;
+/* ── The set: the sideboard and everything on it ────────────────────────────────────────── */
+.rr-set {
+  /* The phone's sideboard; wider screens set their own below. */
+  --sbw: 3.6;
+  --above: 1.98;
+  --spk-l: 0.06;
+  --spk-r: 2.86;
+  --deck-x: 1.09;
+  --lamp-x: 2.92;
+  --lamp-y: 1.06;
+  --plant-x: 0.1;
+  --plant-y: 1.06;
+  position: relative;
+  box-sizing: border-box;
+  align-self: end;
+  width: calc(var(--sbw) * var(--lp));
   min-inline-size: 0;
-  margin: 0 calc(-1 * var(--rr-bleed));
-  padding: 0;
+  /* Space for the card on narrow screens, where it hangs over the set. */
+  margin: 15rem 0 0;
+  padding: calc((var(--above) + 0.14) * var(--lp)) calc(0.07 * var(--lp))
+    calc(0.33 * var(--lp));
   border: 0;
 }
 
-/* No z-index: the turntables (z-index 1) cover it, its lamp's light (z-index 3) tops the dusk. */
-.rr-hifi {
-  position: relative;
-  grid-area: hifi;
-  width: var(--hw);
-  margin-left: var(--hx);
-  aspect-ratio: 640 / 416;
+.rr-at {
+  position: absolute;
+  bottom: calc((var(--surface) + var(--y, 0)) * var(--lp));
+  left: calc(var(--x) * var(--lp));
+  width: calc(var(--w) * var(--lp));
 }
 
-.rr-hifi > svg {
+.rr-at > svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: visible;
 }
 
-/* The lamp after dark: the opal shade lit, a pool of light on the wall. */
-.rr-shade,
-.rr-pool {
-  position: absolute;
-  z-index: 3;
-  opacity: var(--shade-on);
-  pointer-events: none;
-  transition: opacity var(--o-dur-light) var(--o-ease-out);
+.rr-speaker-l {
+  --x: var(--spk-l);
+  --w: 0.68;
 }
 
-.rr-shade {
-  top: 18.9%;
-  left: 1.6%;
-  width: 20.6%;
-  height: 22.6%;
-  border-radius: 50% 50% 6% 6% / 92% 92% 8% 8%;
-  background: radial-gradient(
-    80% 90% at 50% 85%,
-    var(--o-paint-bulb),
-    var(--o-paint-bulb-2)
-  );
-  box-shadow: 0 0 4vw 1vw
-    color-mix(in srgb, var(--o-paint-bulb-2) 55%, transparent);
+.rr-speaker-r {
+  --x: var(--spk-r);
+  --w: 0.68;
 }
 
-.rr-pool {
-  top: -30%;
-  left: -34%;
-  width: 92%;
-  height: 150%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--o-paint-lamplight) 42%, transparent),
-    color-mix(in srgb, var(--o-paint-bulb-2) 14%, transparent) 55%,
-    transparent
-  );
-  mix-blend-mode: screen;
+.rr-deck-at {
+  --x: var(--deck-x);
+  --w: 1.42;
 }
 
-@media (width >= 44rem) {
-  .rr {
-    --rr-bleed: max(32px, env(safe-area-inset-left, 0px));
-  }
-}
-
-@media (width >= 36rem) and (width < 62.5rem) {
-  .rr-deck {
-    --hx: 12%;
-    --hw: 76%;
-  }
-}
-
-/* Wide: the words across the top, the bench on the left and the records beside it. */
-@media (width >= 62.5rem) {
-  .rr-deck {
-    --hx: 0%;
-    --hw: 46%;
-    grid-template-columns: 46% minmax(0, 1fr);
-    grid-template-areas:
-      "head head"
-      "hifi shelf";
-    column-gap: 5%;
-    align-items: end;
-  }
-
-  .rr-head {
-    grid-template-columns: minmax(0, 46fr) minmax(0, 49fr);
-    column-gap: 5%;
-    align-items: end;
-  }
-
-  .rr-hifi {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  /* The ledge runs on to the window's right edge. */
-  .rr-shelf {
-    --rr-reach: max(
-      var(--rr-bleed),
-      (100vw - var(--o-container)) / 2 + var(--rr-bleed)
-    );
-    margin-left: 0;
-    margin-right: calc(-1 * var(--rr-reach));
-  }
-
-  .rr-list {
-    padding-left: 8px;
-    padding-right: var(--rr-reach);
-  }
-
-  .rr-keys {
-    margin-right: var(--rr-reach);
-    margin-left: 0;
-  }
-}
-
-/* ── The ledge of records ───────────────────────────────────────────────────────────────── */
-.rr-keys {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin: 0 var(--rr-bleed) 6px;
-}
-
-.rr-keys[hidden] {
+.rr-receiver-at {
+  --x: var(--recv-x, 0);
+  --w: 1.45;
   display: none;
 }
 
-.rr-scroller {
-  overflow-x: auto;
+.rr-lamp-at {
+  --x: var(--lamp-x);
+  --y: var(--lamp-y);
+  --w: 0.56;
+}
+
+/* The pot stands on its base at y 62 of 112: the vines hang 0.5 below whatever it stands on. */
+.rr-plant-at {
+  --x: var(--plant-x);
+  --y: calc(var(--plant-y) - 0.5);
+  --w: 0.6;
+  z-index: 1;
+}
+
+.rr-arm-at {
+  z-index: 1;
+}
+
+/* The wall above the set, with the window (wide screens only, when the room is tall enough). */
+.rr-wall {
+  display: none;
+}
+
+/* The rug the sideboard stands on: a flat weave, two cream stripes, a fringe at each end. */
+.rr-rug {
+  position: absolute;
+  right: calc(-0.4 * var(--lp));
+  bottom: calc(-0.22 * var(--lp));
+  left: calc(-0.4 * var(--lp));
+  height: calc(0.36 * var(--lp));
+  border-radius: calc(0.04 * var(--lp));
+  background: linear-gradient(
+    var(--o-paint-rug) 0 12%,
+    var(--o-paint-rug-2) 12% 30%,
+    var(--o-paint-rug-3) 30% 36%,
+    var(--o-paint-rug-2) 36% 64%,
+    var(--o-paint-rug-3) 64% 70%,
+    var(--o-paint-rug-2) 70% 88%,
+    var(--o-paint-rug) 88%
+  );
+  box-shadow: 0 calc(0.03 * var(--lp)) 0
+    color-mix(in srgb, var(--o-paint-floor-2) 80%, transparent);
+}
+
+.rr-rug::before,
+.rr-rug::after {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  width: calc(0.07 * var(--lp));
+  content: "";
+  background: repeating-linear-gradient(
+    var(--o-paint-rug-3) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.rr-rug::before {
+  right: 100%;
+}
+
+.rr-rug::after {
+  left: 100%;
+}
+
+/* The sideboard's carcass: a teak frame around the dark inside, the top board over it. */
+.rr-carcass {
+  position: absolute;
+  right: 0;
+  bottom: calc(0.26 * var(--lp));
+  left: 0;
+  box-sizing: border-box;
+  height: calc(1.24 * var(--lp));
+  border: calc(0.07 * var(--lp)) solid var(--o-paint-wood);
+  border-radius: calc(0.03 * var(--lp));
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--o-shade) 70%, transparent),
+      transparent calc(0.22 * var(--lp))
+    ),
+    var(--o-paint-wood-2);
+  box-shadow: 0 calc(0.05 * var(--lp)) calc(0.08 * var(--lp)) -0.02em
+    var(--o-shade);
+}
+
+.rr-carcass::before {
+  position: absolute;
+  right: calc(-0.12 * var(--lp));
+  bottom: 100%;
+  left: calc(-0.12 * var(--lp));
+  height: calc(0.08 * var(--lp));
+  border-radius: calc(0.02 * var(--lp));
+  content: "";
+  background: linear-gradient(
+    var(--o-paint-wood-4) 0 18%,
+    var(--o-paint-wood-3) 18% 70%,
+    var(--o-paint-wood) 70%
+  );
+}
+
+/* Two tapered legs at each end, splayed a little, with brass shoes. */
+.rr-legs {
+  position: absolute;
+  right: calc(0.22 * var(--lp));
+  bottom: 0;
+  left: calc(0.22 * var(--lp));
+  height: calc(0.27 * var(--lp));
+}
+
+.rr-legs::before,
+.rr-legs::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(0.16 * var(--lp));
+  content: "";
+  background: linear-gradient(
+    var(--o-paint-wood) 0 82%,
+    var(--o-paint-brass) 82%
+  );
+}
+
+.rr-legs::before {
+  left: 0;
+  clip-path: polygon(30% 0, 100% 0, 52% 100%, 0 100%);
+}
+
+.rr-legs::after {
+  right: 0;
+  clip-path: polygon(0 0, 70% 0, 100% 100%, 48% 100%);
+}
+
+/* ── Inside the sideboard: the records, then sliding doors ──────────────────────────────── */
+/* In flow and not positioned (see the top of the file); the carcass draws behind it. */
+.rr-cabinet {
+  display: flex;
+  height: calc(1.1 * var(--lp));
+}
+
+.rr-bin {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: auto hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--rr-bleed);
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 
-.rr-scroller::-webkit-scrollbar {
+.rr-bin::-webkit-scrollbar {
   display: none;
 }
 
 .rr-list {
   display: flex;
-  gap: var(--rr-gap);
-  width: max-content;
+  align-items: flex-end;
+  height: 100%;
   margin: 0;
-  /* Room above for a record pulled out of its sleeve, below for the focus ring. */
-  padding: 26px var(--rr-bleed) 8px;
+  padding: 0 calc(0.03 * var(--lp));
   list-style: none;
+}
+
+/* A brass bookend holds the spines up (positioned, so it paints over the carcass). */
+.rr-list:has(.rr-spine)::after {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  width: calc(0.1 * var(--lp));
+  height: calc(0.5 * var(--lp));
+  margin-left: 2px;
+  border-radius: 2px 2px 0 0;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    var(--o-paint-brass-2),
+    var(--o-paint-brass) 40%,
+    var(--o-paint-brass-2)
+  );
+}
+
+/* The doors fill whatever the records leave, two teak panels and their pulls. */
+.rr-doors {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-left: calc(0.05 * var(--lp)) solid var(--o-paint-wood);
+  background:
+    radial-gradient(
+      circle at calc(50% - 0.12 * var(--lp)) 50%,
+      var(--o-paint-brass) 0 calc(0.03 * var(--lp)),
+      transparent calc(0.035 * var(--lp))
+    ),
+    radial-gradient(
+      circle at calc(50% + 0.12 * var(--lp)) 50%,
+      var(--o-paint-brass) 0 calc(0.03 * var(--lp)),
+      transparent calc(0.035 * var(--lp))
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 1px),
+      var(--o-paint-wood-2) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(0.18 * var(--lp)),
+      color-mix(in srgb, var(--o-paint-wood) 45%, transparent)
+        calc(0.18 * var(--lp)) calc(0.2 * var(--lp))
+    ),
+    var(--o-paint-wood-3);
 }
 
 .rr-rec {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "sleeve"
-    "ledge"
-    "caption"
-    "open";
-  grid-template-rows: auto 14px 1fr auto;
-  width: var(--rr-sleeve);
+  flex: none;
+  grid-template-areas: "rec";
   scroll-snap-align: start;
 }
 
-/* The ledge under each sleeve; the pieces meet across the gaps. */
-.rr-rec::before {
-  position: relative;
-  z-index: 1;
-  grid-area: ledge;
-  margin-inline: calc(var(--rr-gap) / -2);
-  content: "";
-  background: linear-gradient(
-    var(--o-paint-wood-4),
-    var(--o-paint-wood-3) 35%,
-    var(--o-paint-wood) 75%,
-    var(--o-paint-wood-2)
-  );
-  box-shadow: 0 12px 16px -10px var(--o-shade);
+.rr-rec[data-face] {
+  width: calc(0.98 * var(--lp));
+  margin-right: calc(0.03 * var(--lp));
 }
 
-.rr-rec:first-child::before {
-  margin-left: -8px;
-  border-radius: 3px 0 0 3px;
+.rr-rec:not([data-face]) {
+  width: max(20px, 0.14 * var(--lp));
+  margin-right: 1px;
 }
 
-.rr-rec:last-child::before {
-  margin-right: -8px;
-  border-radius: 0 3px 3px 0;
-}
-
-/* The radio button is the sleeve's whole face, invisible; the sleeve shows its state. */
+/* The radio button is the record's whole face, invisible, above the evening shade. */
 .rr-pick {
   position: relative;
   z-index: 4;
-  grid-area: sleeve;
+  grid-area: rec;
   width: 100%;
   height: 100%;
   margin: 0;
+  border-radius: 2px;
   appearance: none;
   cursor: pointer;
 }
 
-.rr-label {
-  display: contents;
-  cursor: pointer;
+.rr-pick:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: -3px;
 }
 
-.rr-sleeve {
+.rr-label {
   position: relative;
-  z-index: 1;
   display: block;
-  grid-area: sleeve;
+  grid-area: rec;
   align-self: end;
-  aspect-ratio: 200 / 216;
-  filter: drop-shadow(
-    0 10px 10px color-mix(in srgb, var(--o-shade) 45%, transparent)
-  );
+  cursor: pointer;
   transition: translate var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.rr-pick:hover + .rr-label {
+  translate: 0 calc(-0.04 * var(--lp));
 }
 
 .rr-sleeve > svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: visible;
 }
 
@@ -347,144 +462,569 @@
     opacity var(--o-dur-quick);
 }
 
-.rr-pick:hover + .rr-label .rr-sleeve,
-.rr-label:hover .rr-sleeve {
-  translate: 0 -4px;
+.rr-pick:hover + .rr-label .rr-vinyl {
+  translate: 0 -10px;
 }
 
-.rr-pick:hover + .rr-label .rr-vinyl,
-.rr-label:hover .rr-vinyl {
-  translate: 0 -12px;
-}
-
-.rr-pick:focus-visible + .rr-label .rr-sleeve {
-  outline: 3px solid var(--o-focus);
-  outline-offset: 6px;
-}
-
-/* On the turntable: the sleeve stands proud and its record is out. */
-.rr-pick:checked + .rr-label .rr-sleeve {
-  translate: 0 -8px;
-}
-
+/* On the turntable: its record is out of the sleeve, its spine pulled up. */
 .rr-pick:checked + .rr-label .rr-vinyl {
   opacity: 0;
-  translate: 0 -40px;
+  translate: 0 -30px;
 }
 
-.rr-caption {
-  position: relative;
-  z-index: 4;
-  display: grid;
-  grid-area: caption;
-  gap: 6px;
-  align-content: start;
-  padding-top: 16px;
-}
-
-.rr-title {
-  font: var(--font-weight-bold) var(--text-lg) / 1.15 var(--o-font-display);
-}
-
-.rr-meta {
-  color: var(--o-ink-2);
-  font: var(--font-weight-regular) 0.625rem / 1.6 var(--o-font-label);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-}
-
-.rr-note {
-  color: var(--o-ink-2);
-  font-size: var(--text-md);
-  line-height: var(--leading-normal);
-}
-
-.rr-open {
-  position: relative;
-  z-index: 4;
-  grid-area: open;
-  justify-self: start;
-  margin-top: 16px;
-  padding-inline: 14px;
-  font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
-  visibility: hidden;
-}
-
-.rr-pick:checked ~ .rr-open {
-  visibility: visible;
+.rr-pick:checked + .rr-label .rr-spine {
+  translate: 0 calc(-0.08 * var(--lp));
 }
 
 .rr-imprint {
-  font: var(--font-weight-regular) 9px var(--o-font-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--font-weight-bold) 19px var(--o-font-display);
+  letter-spacing: -0.01em;
 }
 
-/* ── The record on the turntable ────────────────────────────────────────────────────────── */
-.rr-on {
-  position: absolute;
-  bottom: 0;
-  left: var(--hx);
-  z-index: 1;
-  display: none;
-  width: var(--hw);
-  aspect-ratio: 640 / 416;
-  pointer-events: none;
-}
-
-.rr-pick:checked ~ .rr-on {
+.rr-spine {
+  position: relative;
   display: block;
+  height: var(--lp);
+  transition: translate var(--o-dur-spring) var(--o-ease-spring);
 }
 
-.rr-on > svg {
+.rr-spine > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-/* The record's box on the drawing (geometry.ts: centre 298, 277.12, radius 118). */
+.rr-spine > span {
+  position: absolute;
+  top: calc(0.13 * var(--lp));
+  bottom: calc(0.05 * var(--lp));
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  color: var(--o-paint-ink);
+  font: var(--font-weight-semibold) clamp(11px, 0.08 * var(--lp), 14px) / 1
+    var(--o-font-display);
+  line-height: max(20px, 0.14 * var(--lp));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+/* ── The picked record: its card on the wall, its disc on the turntable ─────────────────── */
+.rr-card {
+  --o-signal-ink: var(--o-paint-wood-2);
+  position: absolute;
+  bottom: calc(100% + 0.22 * var(--lp));
+  left: 0;
+  z-index: 4;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 8px;
+  padding: 18px 20px 20px;
+  border-radius: 3px;
+  background: var(--o-paint-label);
+  box-shadow:
+    0 1px 0 var(--o-paint-ivory-2),
+    0 18px 30px -18px var(--o-shade);
+  color: var(--o-paint-ink);
+}
+
+/* A strip of tape holds it to the wallpaper. */
+.rr-card::before {
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 34px);
+  width: 68px;
+  height: 20px;
+  content: "";
+  background: color-mix(in srgb, var(--o-paint-label-2) 55%, transparent);
+}
+
+.dark .rr-card {
+  background: color-mix(
+    in srgb,
+    var(--o-paint-label) 84%,
+    var(--o-paint-bulb-2)
+  );
+}
+
+.rr-pick:checked ~ .rr-card {
+  display: grid;
+}
+
+.rr-card p {
+  margin: 0;
+}
+
+.rr-title {
+  font: var(--font-weight-extrabold) var(--text-heading) / 1.05
+    var(--o-font-display);
+  letter-spacing: var(--tracking-tight);
+}
+
+.rr-meta {
+  color: var(--o-paint-ink-2);
+  font: var(--font-weight-regular) var(--text-2xs) / 1.6 var(--o-font-label);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.rr-note {
+  color: var(--o-paint-ink-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.rr-open {
+  justify-self: start;
+  margin-top: 6px;
+  padding-inline: 14px;
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* The record on the platter (deck units: centre 60, 60, radius 48.5 of 142 × 140). */
 .rr-disc {
   position: absolute;
-  top: 46.663%;
-  left: 28.125%;
-  width: 36.875%;
-  aspect-ratio: 2;
-  animation: rr-drop 460ms var(--o-ease-out) backwards;
-}
-
-.rr-disc > span {
-  display: block;
+  top: calc((var(--above) - 1.4 + 0.115) * var(--lp));
+  left: calc((var(--deck-x) + 0.115) * var(--lp));
+  display: none;
+  width: calc(0.97 * var(--lp));
   aspect-ratio: 1;
-  transform: scaleY(0.5);
-  transform-origin: 50% 0;
+  border-radius: 50%;
+  animation: rr-drop 420ms var(--o-ease-out) backwards;
 }
 
-.rr-disc svg {
+.rr-pick:checked ~ .rr-disc {
+  display: block;
+}
+
+.rr-disc > svg {
   display: block;
   width: 100%;
   height: 100%;
-  animation: rr-spin 1.8s linear 1.4s infinite;
-}
-
-.rr-arm {
-  animation: rr-swing 700ms var(--o-ease-out) 460ms backwards;
-}
-
-.rr-lift {
-  animation: rr-lift 240ms var(--o-ease-breathe) 1160ms backwards;
+  animation: rr-spin 1.8s linear 1.1s infinite;
 }
 
 /* Away from the room, the record stops turning (records-room.ts). */
-.rr[data-away] .rr-disc svg {
+.rr[data-away] .rr-disc > svg {
   animation-play-state: paused;
 }
 
+.rr-arm {
+  rotate: 20deg;
+  animation: rr-swing 650ms var(--o-ease-out) 380ms backwards;
+}
+
+/* ── Light ──────────────────────────────────────────────────────────────────────────────── */
+/* The afternoon beam falls from the window, over the right, onto the turntable. */
+.rr-beam {
+  position: absolute;
+  bottom: calc(var(--surface) * var(--lp));
+  left: calc((var(--deck-x) - 0.1) * var(--lp));
+  z-index: 1;
+  width: calc(3.2 * var(--lp));
+  height: calc(2.95 * var(--lp));
+  background: linear-gradient(
+    205deg,
+    var(--o-paint-sunlight) 10%,
+    color-mix(in srgb, var(--o-paint-sunlight) 60%, transparent) 55%,
+    transparent 95%
+  );
+  clip-path: polygon(63% 0, 97% 0, 42% 100%, 2% 100%);
+  filter: blur(calc(0.04 * var(--lp)));
+  mask-image: linear-gradient(transparent, black 26%);
+  mix-blend-mode: screen;
+  opacity: calc(1 - var(--shade-on));
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.rr-dust {
+  position: absolute;
+  bottom: calc(var(--surface) * var(--lp));
+  left: calc((var(--deck-x) + 0.3) * var(--lp));
+  z-index: 3;
+  width: calc(3 * var(--lp));
+  height: calc(2.4 * var(--lp));
+  overflow: visible;
+  fill: var(--o-paint-dust);
+  opacity: calc(1 - var(--shade-on));
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.rr-dust circle {
+  opacity: 0;
+  animation: rr-mote 14s linear infinite;
+}
+
+.rr-dust circle:nth-child(2n) {
+  animation-duration: 18s;
+  animation-delay: -6s;
+}
+
+.rr-dust circle:nth-child(3n) {
+  animation-duration: 21s;
+  animation-delay: -11s;
+}
+
+.rr-dust circle:nth-child(4n + 1) {
+  animation-delay: -3s;
+}
+
+/* After dark the lamp is lit: its shade, its pool on the wall, the receiver's dial. */
+.rr-glow {
+  position: absolute;
+  z-index: 3;
+  opacity: var(--shade-on);
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.rr-glow-pool {
+  bottom: calc((var(--surface) + var(--lamp-y) + 0.55 - 1.7) * var(--lp));
+  left: calc((var(--lamp-x) + 0.28 - 2.1) * var(--lp));
+  width: calc(4.2 * var(--lp));
+  height: calc(3.4 * var(--lp));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-lamplight) 46%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 16%, transparent) 55%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+.rr-glow-shade {
+  bottom: calc((var(--surface) + var(--lamp-y) + 0.51) * var(--lp));
+  left: calc(var(--lamp-x) * var(--lp));
+  width: calc(0.56 * var(--lp));
+  height: calc(0.35 * var(--lp));
+  border-radius: 50% 50% 4% 4% / 100% 100% 8% 8%;
+  background: radial-gradient(
+    80% 90% at 50% 90%,
+    var(--o-paint-bulb),
+    var(--o-paint-bulb-2)
+  );
+  box-shadow: 0 0 calc(0.3 * var(--lp)) calc(0.06 * var(--lp))
+    color-mix(in srgb, var(--o-paint-bulb-2) 55%, transparent);
+}
+
+.rr-glow-dial {
+  display: none;
+  bottom: calc((var(--surface) + 0.2) * var(--lp));
+  left: calc((var(--recv-x, 0) + 0.11) * var(--lp));
+  width: calc(0.86 * var(--lp));
+  height: calc(0.13 * var(--lp));
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--o-paint-dial) 70%, transparent),
+    var(--o-paint-dial) 45% 55%,
+    color-mix(in srgb, var(--o-paint-dial) 70%, transparent)
+  );
+  box-shadow: 0 0 calc(0.12 * var(--lp))
+    color-mix(in srgb, var(--o-paint-dial) 60%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* The turntable's strobe lights the platter's rim while a record plays. */
+.rr-glow-strobe {
+  top: calc((var(--above) - 1.4 + 0.065) * var(--lp));
+  left: calc((var(--deck-x) + 0.065) * var(--lp));
+  width: calc(1.07 * var(--lp));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 88%,
+    color-mix(in srgb, var(--o-paint-dial) 55%, transparent) 93%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.rr-glow-play {
+  top: calc((var(--above) - 1.4 + 1.19) * var(--lp));
+  left: calc((var(--deck-x) + 1.22) * var(--lp));
+  width: calc(0.06 * var(--lp));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--o-paint-led-red);
+  box-shadow: 0 0 calc(0.06 * var(--lp)) var(--o-paint-led-red);
+}
+
+.rr-glow-moon {
+  top: 12%;
+  left: 58%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--o-paint-moon);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--o-paint-moon) 55%, transparent);
+  mask: radial-gradient(circle at 72% 34%, transparent 0 44%, black 46%);
+}
+
+/* ── Things to poke ─────────────────────────────────────────────────────────────────────── */
+.rr-poke {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  border-radius: calc(0.05 * var(--lp));
+  background: none;
+  cursor: pointer;
+}
+
+.rr-poke:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 3px;
+}
+
+.rr-poke-speaker {
+  bottom: calc(var(--surface) * var(--lp));
+  left: calc(var(--spk-l) * var(--lp));
+  width: calc(0.68 * var(--lp));
+  height: calc(1.06 * var(--lp));
+}
+
+.rr-poke-lamp {
+  bottom: calc((var(--surface) + var(--lamp-y)) * var(--lp));
+  left: calc(var(--lamp-x) * var(--lp));
+  width: calc(0.56 * var(--lp));
+  height: calc(0.86 * var(--lp));
+}
+
+.rr-poke-plant {
+  bottom: calc((var(--surface) + var(--plant-y)) * var(--lp));
+  left: calc(var(--plant-x) * var(--lp));
+  width: calc(0.6 * var(--lp));
+  height: calc(0.62 * var(--lp));
+}
+
+.rr-rings circle {
+  fill: none;
+  stroke: var(--o-paint-ink-2);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rr-cones,
+.rr-lamp-dome,
+.rr-plant-leaves {
+  transform-box: fill-box;
+}
+
+.rr-cones {
+  transform-origin: center;
+}
+
+.rr-lamp-dome {
+  transform-origin: 50% 100%;
+}
+
+.rr-plant-leaves {
+  transform-origin: 50% 40%;
+}
+
+.rr-set:has(.rr-poke-speaker[data-poked]) .rr-speaker-l .rr-cones {
+  animation: rr-thump 220ms var(--o-ease-out) 3;
+}
+
+.rr-set:has(.rr-poke-speaker[data-poked]) .rr-speaker-l .rr-rings circle {
+  animation: rr-ring 900ms var(--o-ease-out);
+}
+
+.rr-set:has(.rr-poke-speaker[data-poked])
+  .rr-speaker-l
+  .rr-rings
+  circle
+  + circle {
+  animation-delay: 260ms;
+}
+
+.rr-set:has(.rr-poke-lamp[data-poked]) .rr-lamp-dome {
+  animation: rr-wobble 900ms var(--o-ease-out);
+}
+
+.rr-set:has(.rr-poke-lamp[data-poked]) .rr-glow-shade,
+.rr-set:has(.rr-poke-lamp[data-poked]) .rr-glow-pool {
+  animation: rr-flicker 900ms linear;
+}
+
+.rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves {
+  animation: rr-sway 900ms var(--o-ease-out);
+}
+
+/* ── The keys for a long row of spines ──────────────────────────────────────────────────── */
+.rr-keys {
+  position: absolute;
+  bottom: calc(-0.3 * var(--lp));
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  translate: -50% 0;
+}
+
+.rr-keys[hidden] {
+  display: none;
+}
+
+/* ── Wider screens: the long sideboard with the receiver on it ──────────────────────────── */
+@media (width >= 44rem) {
+  .rr {
+    --rr-gutter: max(32px, env(safe-area-inset-left, 0px));
+    --lp: clamp(
+      80px,
+      min(
+        (100cqw - 2 * var(--rr-gutter)) / 6,
+        (100svh - var(--o-header) - 580px) / 3.45
+      ),
+      200px
+    );
+  }
+
+  .rr-set {
+    --sbw: 6;
+    --above: 1.42;
+    --spk-l: 0.1;
+    --deck-x: 0.94;
+    --recv-x: 2.55;
+    --plant-x: 4.06;
+    --plant-y: 0;
+    --lamp-x: 4.62;
+    --lamp-y: 0;
+    --spk-r: 5.22;
+    margin-top: 16rem;
+  }
+
+  .rr-card {
+    left: calc((var(--deck-x) - 0.1) * var(--lp));
+    width: min(100%, 25rem);
+  }
+
+  .rr-receiver-at,
+  .rr-glow-dial {
+    display: block;
+  }
+}
+
+/* Landscape tablets: the card on the wall beside the words. */
+@media (width >= 62.5rem) {
+  .rr {
+    --lp: clamp(
+      80px,
+      min(
+        (100cqw - 2 * var(--rr-gutter)) / 6,
+        (100svh - var(--o-header) - 340px) / 3.45
+      ),
+      220px
+    );
+  }
+
+  .rr-head {
+    max-width: min(34rem, 52%);
+  }
+
+  .rr-set {
+    margin-top: 0;
+  }
+
+  .rr-card {
+    right: 0;
+    left: auto;
+    width: min(26rem, 44%);
+  }
+}
+
+/*
+ * Wide screens: the words on the wall at the page's left edge and the card under them, the set
+ * filling the rest of the room, the window on the wall above it.
+ */
+@media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) {
+  .rr {
+    --rr-left: max(var(--rr-gutter), (100cqw - var(--o-container)) / 2 + 32px);
+    --rr-col: clamp(17rem, 24cqw, 27rem);
+    --rr-colgap: clamp(32px, 4cqw, 96px);
+    --lp: clamp(
+      80px,
+      min(
+        (
+            100cqw - var(--rr-left) - var(--rr-gutter) - var(--rr-col) -
+              var(--rr-colgap)
+          ) /
+          6,
+        (100svh - var(--o-header) - 64px) / 3.6
+      ),
+      230px
+    );
+  }
+
+  .rr-room {
+    grid-template-rows: 1fr auto;
+    grid-template-columns: var(--rr-col) minmax(0, 1fr);
+    column-gap: var(--rr-colgap);
+    padding-left: var(--rr-left);
+  }
+
+  /* The card hangs under the words: the column keeps room for it. */
+  .rr-head {
+    grid-row: 1 / 3;
+    max-width: none;
+    margin-bottom: 17rem;
+  }
+
+  .rr-set {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .rr-card {
+    right: calc(100% + var(--rr-colgap));
+    bottom: calc(0.33 * var(--lp));
+    left: auto;
+    width: var(--rr-col);
+  }
+}
+
+/* The window, where the room is tall enough for it over the set. */
+@media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2 / 1) and (height >= 700px) {
+  .rr-wall {
+    position: relative;
+    display: block;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: stretch;
+    margin-bottom: calc(0.18 * var(--lp));
+  }
+
+  .rr-window-box {
+    position: absolute;
+    bottom: 0;
+    left: calc(2.7 * var(--lp));
+    height: min(100%, 1.9 * var(--lp));
+    aspect-ratio: 130 / 176;
+  }
+
+  .rr-window {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* ── Motion (CSS; every part's base style is its resting state) ─────────────────────────── */
 @keyframes rr-drop {
   from {
     opacity: 0;
-    translate: 0 -30%;
+    translate: 0 -12%;
   }
 }
 
@@ -496,12 +1036,102 @@
 
 @keyframes rr-swing {
   from {
-    transform: rotate(0deg);
+    rotate: 0deg;
   }
 }
 
-@keyframes rr-lift {
-  from {
-    transform: translateY(-15px);
+@keyframes rr-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
   }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  85% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-6px, -14px);
+  }
+}
+
+@keyframes rr-thump {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes rr-ring {
+  0% {
+    opacity: 0.7;
+    scale: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+@keyframes rr-wobble {
+  20% {
+    rotate: -7deg;
+  }
+
+  45% {
+    rotate: 5deg;
+  }
+
+  70% {
+    rotate: -2deg;
+  }
+}
+
+@keyframes rr-flicker {
+  10%,
+  30% {
+    opacity: calc(var(--shade-on) * 0.4);
+  }
+
+  20%,
+  45% {
+    opacity: var(--shade-on);
+  }
+}
+
+@keyframes rr-sway {
+  25% {
+    rotate: 4deg;
+  }
+
+  60% {
+    rotate: -3deg;
+  }
+}
+
+/* Paint this room adds: the cream of the speakers' cones, the sky in its window. */
+.rr-ivory2 {
+  fill: var(--o-paint-ivory-2);
+}
+
+.rr-sky-top {
+  stop-color: var(--o-sky);
+}
+
+.rr-sky-low {
+  stop-color: var(--o-sky-low);
+}
+
+.rr-window-cloud {
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.rr-curtain-fold {
+  fill: var(--o-paint-wood-2);
 }

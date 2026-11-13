@@ -1,0 +1,50 @@
+---
+/*
+ * The record room's window (130 × 176 drawing units), shown on wide screens above the sideboard:
+ * a white frame with its sill, the theme's sky (afternoon blue with a cloud, or the night), and
+ * tomato café curtains on a brass rod across its lower half. The afternoon beam falls from it onto
+ * the turntable; after dark the moon is laid over it, above the evening shade.
+ */
+---
+
+<svg
+  class="rr-window"
+  viewBox="0 0 130 176"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id="rr-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="rr-sky-top"></stop>
+      <stop offset="1" class="rr-sky-low"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="130" height="166" rx="3" class="c-frame"></rect>
+  <rect x="9" y="9" width="112" height="148" fill="url(#rr-sky)"></rect>
+  <g class="rr-window-cloud">
+    <ellipse cx="44" cy="44" rx="18" ry="6" class="c-cloud"></ellipse>
+    <ellipse cx="54" cy="40" rx="11" ry="7" class="c-cloud"></ellipse>
+  </g>
+  <rect x="63" y="9" width="4" height="148" class="c-frame"></rect>
+  <rect x="9" y="80" width="112" height="4" class="c-frame"></rect>
+  <rect x="9" y="9" width="112" height="3" class="c-slat2" opacity=".6"></rect>
+  <path d="M2 88h126v4H2z" class="c-brass"></path>
+  <circle cx="3" cy="90" r="3.5" class="c-brass2"></circle>
+  <circle cx="127" cy="90" r="3.5" class="c-brass2"></circle>
+  <path
+    d="M9 92h54v62c-6 3-12 3-18 0-6 3-12 3-18 0-6 3-12 3-18 0z"
+    class="c-tomato"
+  ></path>
+  <path
+    d="M67 92h54v62c-6 3-12 3-18 0-6 3-12 3-18 0-6 3-12 3-18 0z"
+    class="c-tomato"
+  ></path>
+  <g class="rr-curtain-fold" opacity=".35">
+    <rect x="20" y="92" width="3" height="60"></rect>
+    <rect x="38" y="92" width="3" height="60"></rect>
+    <rect x="78" y="92" width="3" height="60"></rect>
+    <rect x="96" y="92" width="3" height="60"></rect>
+  </g>
+  <rect x="-4" y="160" width="138" height="8" rx="2" class="c-frame"></rect>
+  <rect x="-4" y="166" width="138" height="3" class="c-slat2"></rect>
+</svg>

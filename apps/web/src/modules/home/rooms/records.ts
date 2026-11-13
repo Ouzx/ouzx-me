@@ -44,6 +44,7 @@ export interface DesignRecord {
   };
 }
 
+/** Newest first: the record room shows the first three face out and plays the first one. */
 export const records: readonly DesignRecord[] = [
   {
     art: "wave",

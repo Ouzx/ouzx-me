@@ -3,16 +3,15 @@ import type { DesignRecord } from "../records.ts";
 
 interface Props {
   record: DesignRecord;
-  /** The record is out of the sleeve (on the turntable): no vinyl behind the hole. */
-  empty?: boolean;
 }
 
 /*
  * A record in its sleeve (200 × 216 drawing units): a card with a die-cut hole that shows the
- * label, printed after the prototype's look, with what the design was for in the corner. The
- * record peeks out of the top; `rr-vinyl` hides it while the record is on the turntable.
+ * label, printed after the prototype's look, with the record's title in the corner. The record
+ * peeks out of the top; `rr-vinyl` hides it while the record is on the turntable.
  */
-const { record, empty = false } = Astro.props;
+const { record } = Astro.props;
+const { locale } = Astro.locals;
 const { art, paint, slug } = record;
 const c = (name: string) => `c-${name}`;
 const card = "M0 16h200v200H0zM60 116a40 40 0 1 0 80 0a40 40 0 1 0-80 0z";
@@ -42,22 +41,20 @@ const scale = Array.from({ length: 31 }, (_, index) => ({
     class="c-ink"
     opacity=".22"
   ></path>
-  {!empty && (
-    <g class="rr-vinyl">
-      <circle cx="100" cy="98" r="96" class="c-vhs"></circle>
-      <g class="c-vhs2">
-        {[90, 76, 62].map((r) => (
-          <path
-            d={`M${100 - r} 98a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${101 - r} 98a${r - 1} ${r - 1} 0 1 1 ${2 * r - 2} 0a${r - 1} ${r - 1} 0 1 1 ${2 - 2 * r} 0z`}
-          />
-        ))}
-      </g>
-      <use
-        href={`#rr-art-${slug}`}
-        transform="translate(100 98) scale(.76)"
-      ></use>
+  <g class="rr-vinyl">
+    <circle cx="100" cy="98" r="96" class="c-vhs"></circle>
+    <g class="c-vhs2">
+      {[90, 76, 62].map((r) => (
+        <path
+          d={`M${100 - r} 98a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${101 - r} 98a${r - 1} ${r - 1} 0 1 1 ${2 * r - 2} 0a${r - 1} ${r - 1} 0 1 1 ${2 - 2 * r} 0z`}
+        />
+      ))}
     </g>
-  )}
+    <use
+      href={`#rr-art-${slug}`}
+      transform="translate(100 98) scale(.76)"
+    ></use>
+  </g>
   <path d={card} fill-rule="evenodd" class={c(paint.sleeve)}></path>
   {art === "wave" && (
     <g class={c(paint.accent)}>
@@ -123,7 +120,7 @@ const scale = Array.from({ length: 31 }, (_, index) => ({
     </Fragment>
   )}
   <path d={ring(41.5, 40)} class="c-ink" opacity=".35"></path>
-  <text x="14" y="34" class={`rr-imprint ${c(paint.ink)}`}>
-    {record.for}
+  <text x="14" y="40" class={`rr-imprint ${c(paint.ink)}`}>
+    {record.title[locale]}
   </text>
 </g>

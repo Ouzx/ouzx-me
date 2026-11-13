@@ -350,7 +350,16 @@
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
   "room_next": "Next programme",
-  "records_eyebrow": "On vinyl · {count} LPs",
+  "records_eyebrow": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "On vinyl · {count} LP",
+        "countPlural=*": "On vinyl · {count} LPs"
+      }
+    }
+  ],
   "records_title": "Records",
   "records_lede": "Designs I made for this site and for Orkide and didn’t use. Put one on the turntable, then open it.",
   "records_pick": "Pick a record for the turntable",
@@ -363,5 +372,9 @@
   "outdoor_sending": "Posting…",
   "outdoor_x": "{name} on X",
   "outdoor_linkedin": "{name} on LinkedIn",
-  "outdoor_github": "{name} on GitHub"
+  "outdoor_github": "{name} on GitHub",
+  "records_on": "On the turntable",
+  "records_speaker": "The speaker",
+  "records_lamp": "The lamp",
+  "records_plant": "The pothos"
 }

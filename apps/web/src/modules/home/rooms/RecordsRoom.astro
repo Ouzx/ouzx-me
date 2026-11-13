@@ -4,26 +4,52 @@ import { m } from "@orkide/i18n/messages";
 import { languageTag } from "@/shared/lib/i18n.ts";
 
 import { records } from "./records.ts";
-import Hifi from "./records/Hifi.astro";
+import Deck from "./records/Deck.astro";
+import Lamp from "./records/Lamp.astro";
+import Plant from "./records/Plant.astro";
+import Receiver from "./records/Receiver.astro";
 import RecordArt from "./records/RecordArt.astro";
 import RecordSleeve from "./records/RecordSleeve.astro";
-import Turntable from "./records/Turntable.astro";
+import Speaker from "./records/Speaker.astro";
+import Window from "./records/Window.astro";
 
 import "./records/records.css";
 
 /*
- * The record room (#records): the music corner, where each record is a design prototype the owner
- * made and didn't use (records.ts). Records stand on a ledge, scrolled sideways; picking one (a
- * radio button, so it works without JavaScript) puts it on the turntable and offers to open the
- * prototype, a sandboxed copy under /records (public/_headers).
+ * The record room (#records): a music corner, drawn flat from the front. A teak sideboard stands
+ * on a rug against the mustard wall, with a speaker at each end, a turntable that plays its record
+ * facing the room, a receiver, a lamp and a pothos on top; the records are inside it, each one a
+ * design prototype the owner made and didn't use (records.ts). The newest three face out, the
+ * rest stand as spines and scroll sideways. Picking one (a radio button, so it works without
+ * JavaScript) puts it on the turntable, and its card on the wall offers to open the prototype, a
+ * sandboxed copy under /records (public/_headers).
  */
 const { locale } = Astro.locals;
 const options = { locale };
 const date = new Intl.DateTimeFormat(languageTag[locale], {
   dateStyle: "medium",
 });
+/** How many of the newest records face out of the sideboard. */
+const facing = 3;
 /** The ledge's keys: chevrons drawn in the key's own colour. */
 const chevron = { next: "M9 5l7 7-7 7", previous: "M15 5l-7 7 7 7" };
+/** Dust in the afternoon beam (x, y in the beam's 100 × 100 box). */
+const motes = [
+  [18, 22],
+  [26, 48],
+  [34, 30],
+  [41, 62],
+  [47, 18],
+  [52, 44],
+  [58, 70],
+  [63, 34],
+  [69, 56],
+  [74, 24],
+  [79, 78],
+  [84, 42],
+  [88, 64],
+  [93, 30],
+] as const;
 ---
 
 <section id="records" class="rr" aria-labelledby="records-title" data-records>
@@ -36,58 +62,52 @@ const chevron = { next: "M9 5l7 7-7 7", previous: "M15 5l-7 7 7 7" };
       ))}
     </defs>
   </svg>
+  <div class="rr-day" aria-hidden="true"></div>
   <div class="rr-dusk" aria-hidden="true"></div>
-  <div class="o-wrap">
-    <div class="rr-deck">
-      <header class="rr-head">
-        <div>
-          <p class="o-eyebrow">
-            {m.records_eyebrow({ count: records.length.toString() }, options)}
-          </p>
-          <h2 id="records-title" class="o-shead-title">
-            {m.records_title({}, options)}
-          </h2>
-        </div>
-        <p class="o-shead-lede">{m.records_lede({}, options)}</p>
-      </header>
-      <fieldset class="rr-shelf">
-        <legend class="sr-only">{m.records_pick({}, options)}</legend>
-        <div class="rr-keys" hidden data-records-keys>
-          <button
-            type="button"
-            class="o-key o-key-icon"
-            aria-label={m.records_previous({}, options)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d={chevron.previous}
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="o-key o-key-icon"
-            aria-label={m.records_next({}, options)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d={chevron.next}
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-              />
-            </svg>
-          </button>
-        </div>
-        <div class="rr-scroller" data-records-scroller>
+  <div class="rr-room">
+    <header class="rr-head">
+      <p class="o-eyebrow">
+        {m.records_eyebrow({ count: records.length.toString() }, options)}
+      </p>
+      <h2 id="records-title" class="o-shead-title">
+        {m.records_title({}, options)}
+      </h2>
+      <p class="o-shead-lede">{m.records_lede({}, options)}</p>
+    </header>
+    <div class="rr-wall" aria-hidden="true">
+      <span class="rr-window-box">
+        <Window />
+        <span class="rr-glow rr-glow-moon"></span>
+      </span>
+    </div>
+    <fieldset class="rr-set">
+      <legend class="sr-only">{m.records_pick({}, options)}</legend>
+      <span class="rr-rug" aria-hidden="true"></span>
+      <span class="rr-carcass" aria-hidden="true"></span>
+      <span class="rr-legs" aria-hidden="true"></span>
+      <span class="rr-at rr-speaker-l">
+        <Speaker />
+      </span>
+      <span class="rr-at rr-speaker-r">
+        <Speaker />
+      </span>
+      <span class="rr-at rr-deck-at">
+        <Deck part="body" />
+      </span>
+      <span class="rr-at rr-receiver-at">
+        <Receiver />
+      </span>
+      <span class="rr-at rr-lamp-at">
+        <Lamp />
+      </span>
+      <div class="rr-cabinet">
+        <div class="rr-bin" data-records-bin>
           <ul class="rr-list">
             {records.map((record, index) => {
               const id = `rr-${record.slug}`;
+              const face = index < facing;
               return (
-                <li class="rr-rec">
+                <li class="rr-rec" data-face={face ? "" : undefined}>
                   <input
                     type="radio"
                     class="rr-pick"
@@ -99,49 +119,168 @@ const chevron = { next: "M9 5l7 7-7 7", previous: "M15 5l-7 7 7 7" };
                     aria-describedby={`${id}-meta ${id}-note`}
                   />
                   <label class="rr-label" for={id}>
-                    <span class="rr-sleeve">
-                      <svg
-                        viewBox="0 0 200 216"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <RecordSleeve record={record} />
-                      </svg>
-                    </span>
-                    <span class="rr-caption">
-                      <span class="rr-title" id={`${id}-title`}>
-                        {record.title[locale]}
+                    {face ? (
+                      <span class="rr-sleeve">
+                        <svg
+                          viewBox="0 0 200 216"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <RecordSleeve record={record} />
+                        </svg>
                       </span>
-                      <span class="rr-meta" id={`${id}-meta`}>
-                        <time datetime={record.date}>
-                          {date.format(new Date(record.date))}
-                        </time>
-                        {` · ${record.for}`}
+                    ) : (
+                      <span class="rr-spine" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 20 100"
+                          preserveAspectRatio="none"
+                          focusable="false"
+                        >
+                          <rect
+                            width="20"
+                            height="100"
+                            class={`c-${record.paint.sleeve}`}
+                          />
+                          <rect
+                            y="4"
+                            width="20"
+                            height="5"
+                            class={`c-${record.paint.accent}`}
+                          />
+                          <rect
+                            x="18"
+                            width="2"
+                            height="100"
+                            class="c-ink"
+                            opacity=".18"
+                          />
+                        </svg>
+                        <span>{record.title[locale]}</span>
                       </span>
-                      <span class="rr-note" id={`${id}-note`}>
-                        {record.note[locale]}
-                      </span>
-                    </span>
+                    )}
                   </label>
-                  <a
-                    class="o-key o-key-signal rr-open"
-                    href={`/records/${record.slug}/`}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    {m.records_open({}, options)}
-                    <span aria-hidden="true">↗</span>
-                    <span class="sr-only">{` ${m.records_new_tab({}, options)}`}</span>
-                  </a>
-                  <Turntable record={record} />
+                  <div class="rr-card">
+                    <p class="o-eyebrow">{m.records_on({}, options)}</p>
+                    <p class="rr-title" id={`${id}-title`}>
+                      {record.title[locale]}
+                    </p>
+                    <p class="rr-meta" id={`${id}-meta`}>
+                      <time datetime={record.date}>
+                        {date.format(new Date(record.date))}
+                      </time>
+                      {` · ${record.for}`}
+                    </p>
+                    <p class="rr-note" id={`${id}-note`}>
+                      {record.note[locale]}
+                    </p>
+                    <a
+                      class="o-key o-key-signal rr-open"
+                      href={`/records/${record.slug}/`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {m.records_open({}, options)}
+                      <span aria-hidden="true">↗</span>
+                      <span class="sr-only">
+                        {` ${m.records_new_tab({}, options)}`}
+                      </span>
+                    </a>
+                  </div>
+                  <span class="rr-disc" aria-hidden="true">
+                    <svg viewBox="-120 -120 240 240" focusable="false">
+                      <circle r="120" class="c-vhs" />
+                      <g class="c-vhs2">
+                        {[112, 98, 84, 70, 58].map((r) => (
+                          <path
+                            d={`M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${1 - r} 0a${r - 1} ${r - 1} 0 1 1 ${2 * r - 2} 0a${r - 1} ${r - 1} 0 1 1 ${2 - 2 * r} 0z`}
+                          />
+                        ))}
+                      </g>
+                      <use
+                        href={`#rr-art-${record.slug}`}
+                        transform="scale(.82)"
+                      />
+                      <circle r="3.5" class="c-chrome" />
+                    </svg>
+                  </span>
                 </li>
               );
             })}
           </ul>
         </div>
-      </fieldset>
-      <Hifi />
-    </div>
+        <span class="rr-doors" aria-hidden="true"></span>
+      </div>
+      <span class="rr-at rr-deck-at rr-arm-at">
+        <Deck part="arm" />
+      </span>
+      <span class="rr-at rr-plant-at">
+        <Plant />
+      </span>
+      <span class="rr-beam" aria-hidden="true"></span>
+      <svg
+        class="rr-dust"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {motes.map(([x, y]) => (
+          <circle cx={x} cy={y} r=".7" />
+        ))}
+      </svg>
+      <span class="rr-glow rr-glow-pool" aria-hidden="true"></span>
+      <span class="rr-glow rr-glow-shade" aria-hidden="true"></span>
+      <span class="rr-glow rr-glow-dial" aria-hidden="true"></span>
+      <span class="rr-glow rr-glow-strobe" aria-hidden="true"></span>
+      <span class="rr-glow rr-glow-play" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="rr-poke rr-poke-speaker"
+        aria-label={m.records_speaker({}, options)}
+        data-poke
+      ></button>
+      <button
+        type="button"
+        class="rr-poke rr-poke-lamp"
+        aria-label={m.records_lamp({}, options)}
+        data-poke
+      ></button>
+      <button
+        type="button"
+        class="rr-poke rr-poke-plant"
+        aria-label={m.records_plant({}, options)}
+        data-poke
+      ></button>
+      <div class="rr-keys" hidden data-records-keys>
+        <button
+          type="button"
+          class="o-key o-key-icon"
+          aria-label={m.records_previous({}, options)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d={chevron.previous}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="o-key o-key-icon"
+          aria-label={m.records_next({}, options)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d={chevron.next}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            />
+          </svg>
+        </button>
+      </div>
+    </fieldset>
   </div>
 </section>
 

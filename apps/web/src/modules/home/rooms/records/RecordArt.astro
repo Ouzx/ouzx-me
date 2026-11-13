@@ -9,8 +9,8 @@ interface Props {
  * A record's label, after its prototype's look, drawn around (0, 0) with a radius of 50: the dark
  * screen and its trace (wave), the radio's dial (dial), the test card's bars (bars), a dithered
  * globe in one bit (dither). Rendered once per record inside the room's <defs> and placed with
- * <use> on the sleeve, the turntable and the sleeve on the wall. Everything is filled through paint
- * classes, so the label's colours come from the record's paint.
+ * <use> on the record peeking out of its sleeve and on the one turning on the turntable. Everything
+ * is filled through paint classes, so the label's colours come from the record's paint.
  */
 const { record } = Astro.props;
 const { art, paint, slug } = record;
