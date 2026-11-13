@@ -4,7 +4,6 @@ import { m } from "@orkide/i18n/messages";
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Room from "@/modules/home/Room.astro";
 import Door from "@/modules/home/rooms/Door.astro";
-import Outdoor from "@/modules/home/rooms/Outdoor.astro";
 import ProjectsRoom from "@/modules/home/rooms/ProjectsRoom.astro";
 import RecordsRoom from "@/modules/home/rooms/RecordsRoom.astro";
 import WritingRoom from "@/modules/home/rooms/WritingRoom.astro";
@@ -49,7 +48,6 @@ cachePage(Astro, "posts", "projects", "site");
   <Door class="door-to-records" />
   <RecordsRoom />
   <Door variant="front" class="door-out" />
-  <Outdoor />
 </BaseLayout>
 
 <script>

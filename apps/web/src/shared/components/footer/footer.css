@@ -1,15 +1,15 @@
 /*
- * The outdoors (#contact): the sky, the front of the house, the lawn and the pavement, with the
- * contact form as the note you leave and the mailbox that takes it. Every colour is a token.
+ * The site's footer, the outdoors (`SiteFooter.astro`): the sky, the front of the house and the
+ * lawn, with the contact form as the note you leave and the mailbox that takes it (#contact), then
+ * the pavement with the footer's links and switches. Every colour is a token.
  *
- * The section is one grid with full-bleed lines: the lawn and the pavement run edge to edge, the
- * house stands on the lawn. On phones the house is cropped around its door (the links are on and
- * beside it), and the note lies on the lawn below; from 62.5rem the house stands left and the note
- * right.
+ * The scene is one grid with full-bleed lines: the lawn runs edge to edge, the house stands on it.
+ * On phones the house is cropped around its door and the note lies on the lawn below; from 62.5rem
+ * the house stands left and the note right.
  *
  * Light: the sky is the theme's (`--o-sky`, registered below so it fades with the light). Night
- * is a multiply shade over the scene (`.od-dusk`, as in the living room); the windows, lamps,
- * stars and moon, the words, the links and the note sit above it.
+ * is a multiply shade over the whole footer (`.od-dusk`, as in the living room); the windows,
+ * lamps, stars and moon, the words, the links and the note sit above it.
  */
 @property --od-sky {
   syntax: "<color>";
@@ -25,37 +25,18 @@
 
 .od {
   --shade-on: 0;
-  --od-sky: var(--o-sky);
-  --od-sky-low: var(--o-sky-low);
   --od-gutter: max(var(--o-gutter), env(safe-area-inset-left, 0px));
   --od-lawn: clamp(56px, 7vw, 104px);
-  --od-street: clamp(30px, 3vw, 46px);
-  /* Words on the afternoon sky. */
+  /* Words on the afternoon sky and the pavement. */
   --o-ink: var(--o-paint-ink);
   --o-ink-2: var(--o-paint-ink-2);
   --o-signal-ink: var(--o-paint-wood-2);
   --o-focus: var(--o-paint-ink);
+  --o-line: color-mix(in srgb, var(--o-paint-ink) 40%, transparent);
   position: relative;
   isolation: isolate;
-  display: grid;
   overflow: clip;
-  grid-template-columns:
-    [full-start] var(--od-gutter)
-    [content-start] minmax(0, 1fr)
-    [content-end] var(--od-gutter)
-    [full-end];
-  grid-template-rows: auto auto auto var(--od-street);
-  padding-top: clamp(72px, 9vw, 120px);
-  background: linear-gradient(
-    var(--od-sky),
-    var(--od-sky-low) 62%,
-    var(--od-sky-low)
-  );
   color: var(--o-ink);
-  scroll-margin-top: var(--o-header);
-  transition:
-    --od-sky var(--o-dur-light) var(--o-ease-out),
-    --od-sky-low var(--o-dur-light) var(--o-ease-out);
 }
 
 .dark .od {
@@ -64,12 +45,36 @@
   --o-ink-2: var(--o-chalk-2);
   --o-signal-ink: var(--o-gold-ink);
   --o-focus: var(--o-gold);
+  --o-line: var(--o-chalk-line);
 }
 
 @media (width >= 44rem) {
   .od {
     --od-gutter: max(32px, env(safe-area-inset-left, 0px));
   }
+}
+
+.od-scene {
+  --od-sky: var(--o-sky);
+  --od-sky-low: var(--o-sky-low);
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--od-gutter)
+    [content-start] minmax(0, 1fr)
+    [content-end] var(--od-gutter)
+    [full-end];
+  grid-template-rows: auto auto auto;
+  padding-top: clamp(72px, 9vw, 120px);
+  background: linear-gradient(
+    var(--od-sky),
+    var(--od-sky-low) 62%,
+    var(--od-sky-low)
+  );
+  scroll-margin-top: var(--o-header);
+  transition:
+    --od-sky var(--o-dur-light) var(--o-ease-out),
+    --od-sky-low var(--o-dur-light) var(--o-ease-out);
 }
 
 /* ── The sky ────────────────────────────────────────────────────────────────────────────── */
@@ -146,7 +151,7 @@
 /* ── The ground ─────────────────────────────────────────────────────────────────────────── */
 .od-lawn {
   grid-column: full;
-  grid-row: 3 / 5;
+  grid-row: 3;
   background:
     repeating-linear-gradient(
       90deg,
@@ -154,16 +159,6 @@
       color-mix(in srgb, var(--o-paint-leaf-2) 35%, transparent) 64px 128px
     ),
     linear-gradient(var(--o-paint-leaf-2), var(--o-paint-leaf) 22px);
-}
-
-.od-street {
-  grid-column: full;
-  grid-row: 4;
-  background: linear-gradient(
-    var(--o-paint-steel) 0 5px,
-    var(--o-paint-steel-2) 5px 9px,
-    var(--o-paint-pot-2) 9px
-  );
 }
 
 /* ── The words ──────────────────────────────────────────────────────────────────────────── */
@@ -259,91 +254,6 @@
   box-shadow:
     0 0 1.6vw 0.6vw color-mix(in srgb, var(--o-paint-bulb-2) 75%, transparent),
     0 0 7vw 3vw color-mix(in srgb, var(--o-paint-lamplight) 22%, transparent);
-}
-
-/* ── The links by the door ──────────────────────────────────────────────────────────────── */
-.od-social {
-  position: absolute;
-  z-index: 4;
-  display: block;
-  border-radius: 6px;
-  transition:
-    translate var(--o-dur-spring) var(--o-ease-spring),
-    filter var(--o-dur-light);
-}
-
-.dark .od-social {
-  filter: brightness(0.82);
-}
-
-.od-social > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.od-social:focus-visible {
-  outline: 3px solid var(--o-focus);
-  outline-offset: 4px;
-}
-
-/* GitHub: the cat flap at the foot of the door. */
-.od-flap {
-  top: 86.67%;
-  left: 69%;
-  width: 6.2%;
-  min-width: 38px;
-  max-width: 58px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-}
-
-.od-flap-door {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  transition: scale var(--o-dur-spring) var(--o-ease-spring);
-}
-
-.od-flap:hover .od-flap-door,
-.od-flap:focus-visible .od-flap-door {
-  scale: 1 0.88;
-}
-
-/* LinkedIn: the enamel plate on the doorbell, beside the door. */
-.od-bell {
-  top: 75%;
-  left: 77%;
-  width: 3.4%;
-  min-width: 30px;
-  max-width: 44px;
-  aspect-ratio: 36 / 58;
-  translate: -50% -50%;
-}
-
-.od-bell:hover {
-  translate: -50% calc(-50% - 2px);
-}
-
-/* X: the birdhouse on its chain from the eaves; its bird hops when you come near. */
-.od-birdhouse {
-  top: 38.67%;
-  left: 60%;
-  width: 7.2%;
-  min-width: 46px;
-  max-width: 76px;
-  aspect-ratio: 72 / 100;
-  translate: -50% 0;
-}
-
-.od-bird {
-  transition: translate var(--o-dur-spring) var(--o-ease-spring);
-}
-
-.od-birdhouse:hover .od-bird,
-.od-birdhouse:focus-visible .od-bird {
-  translate: 0 -6px;
 }
 
 /* ── The street lamp ────────────────────────────────────────────────────────────────────── */
@@ -472,9 +382,108 @@
   transition: opacity var(--o-dur-light) var(--o-ease-out);
 }
 
+/* ── The pavement: the profiles, the feeds, the files for agents and the switches ─────────── */
+/* Positioned without a z-index: its paving is under the evening shade, its rows above it. */
+.od-kerb {
+  --slab: clamp(96px, 12vw, 160px);
+  position: relative;
+  padding: 26px var(--od-gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+  background:
+    linear-gradient(
+      var(--o-paint-steel) 0 6px,
+      var(--o-paint-steel-2) 6px 9px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--slab) - 2px),
+      color-mix(in srgb, var(--o-paint-steel-2) 70%, transparent)
+        calc(var(--slab) - 2px) var(--slab)
+    ),
+    var(--o-paint-pot-2);
+}
+
+.od-kerb-row {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+  align-items: center;
+  max-width: var(--o-container);
+  margin-inline: auto;
+}
+
+.od-kerb-row + .od-kerb-row {
+  margin-top: 20px;
+}
+
+.od-socials {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.od-social {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: 0 6px 10px -6px var(--o-shade);
+  transition:
+    translate var(--o-dur-spring) var(--o-ease-spring),
+    filter var(--o-dur-light);
+}
+
+.od-social:hover {
+  translate: 0 -2px;
+}
+
+.od-social:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 3px;
+}
+
+.dark .od-social {
+  filter: brightness(0.86);
+}
+
+.od-social > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.od-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  font: var(--font-weight-regular) var(--text-sm) / 1.9 var(--o-font-label);
+  letter-spacing: var(--tracking-wide);
+}
+
+.od-links a {
+  color: var(--o-signal-ink);
+  text-decoration: underline 1.5px
+    color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--o-dur-quick);
+}
+
+.od-links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.od-copy {
+  margin: 0 0 0 auto;
+}
+
 /* Wide: the words over the house on the left, the note on the right, the lamp between them. */
 @media (width >= 62.5rem) {
-  .od {
+  .od-scene {
     grid-template-columns:
       [full-start] minmax(var(--od-gutter), 1fr)
       [content-start] minmax(0, 660px)
@@ -482,7 +491,7 @@
       [post-start] minmax(0, 460px)
       [content-end] minmax(var(--od-gutter), 1fr)
       [full-end];
-    grid-template-rows: auto 1fr var(--od-lawn) var(--od-street);
+    grid-template-rows: auto 1fr var(--od-lawn);
   }
 
   .od-head {
@@ -515,7 +524,7 @@
   }
 
   .od-lawn {
-    grid-row: 3 / 5;
+    grid-row: 3;
   }
 
   /* Above the note, over the right of the sky. */
