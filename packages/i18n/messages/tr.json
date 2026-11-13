@@ -381,5 +381,6 @@
   "radio_band": "Bant",
   "radio_dial": "Ayar kadranı",
   "radio_prev": "Önceki istasyon",
-  "radio_next": "Sonraki istasyon"
+  "radio_next": "Sonraki istasyon",
+  "admin_field_logo": "Logo"
 }

@@ -381,5 +381,6 @@
   "radio_band": "Band",
   "radio_dial": "Tuning dial",
   "radio_prev": "Previous station",
-  "radio_next": "Next station"
+  "radio_next": "Next station",
+  "admin_field_logo": "Logo"
 }
