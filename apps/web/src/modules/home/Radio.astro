@@ -1,0 +1,205 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { ProjectSummary } from "@orkide/validators/content";
+
+import Logo from "@/shared/set/Logo.astro";
+import { owner, siteUrl } from "@/shared/site.ts";
+
+interface Props {
+  projects: readonly ProjectSummary[];
+}
+
+/*
+ * The valve radio: the site's links as stations on two scales, live sites and source code. The
+ * stations are plain links, so the radio works without JavaScript; `radio.ts` adds the needle,
+ * the band keys, tuning by drag, keys or arrows, and the static between stations.
+ */
+const { projects } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/u)[0] ?? text;
+
+interface Station {
+  readonly name: string;
+  readonly href: string;
+  readonly desc: string;
+  /** The station is this site: its link stays on the page. */
+  readonly here?: boolean;
+}
+
+const live: Station[] = [
+  {
+    desc: m.radio_here({}, options),
+    here: true,
+    href: localizeHref("/", options),
+    name: siteUrl.host,
+  },
+  ...projects.flatMap((project) => {
+    const url = project.websiteUrl ? new URL(project.websiteUrl) : undefined;
+    return url && url.host !== siteUrl.host
+      ? [
+          {
+            desc: firstSentence(project.summary),
+            href: url.href,
+            name: url.host,
+          },
+        ]
+      : [];
+  }),
+];
+const source: Station[] = [
+  {
+    desc: m.radio_github({}, options),
+    href: owner.github,
+    name: owner.github.replace("https://", ""),
+  },
+  ...projects.flatMap((project) =>
+    project.repositoryUrl
+      ? [
+          {
+            desc: m.radio_source_of({ title: project.title }, options),
+            href: project.repositoryUrl,
+            name: new URL(project.repositoryUrl).pathname.slice(1),
+          },
+        ]
+      : []
+  ),
+];
+const bands = [
+  { key: "live", label: m.radio_live({}, options), stations: live },
+  { key: "source", label: m.radio_source({}, options), stations: source },
+];
+const [tuned] = live;
+---
+
+<section id="dial" class="dial" aria-labelledby="dial-title">
+  <div class="o-wrap">
+    <header class="o-shead">
+      <p class="o-eyebrow">{m.radio_eyebrow({}, options)}</p>
+      <h2 id="dial-title" class="o-shead-title">
+        {m.radio_title({}, options)}
+      </h2>
+      <p class="o-shead-lede">{m.radio_lede({}, options)}</p>
+    </header>
+    <div
+      class="radio"
+      data-radio
+      data-say-between={m.radio_between({}, options)}
+      data-say-static={m.radio_static({}, options)}
+      data-say-visit={m.radio_visit({}, options)}
+      data-say-back={m.radio_back({}, options)}
+    >
+      <div class="radio-cab">
+        <div class="radio-top">
+          <div class="radio-cloth">
+            <span class="radio-badge">
+              <Logo />
+            </span>
+          </div>
+          <div class="radio-eye-panel" aria-hidden="true">
+            <span class="radio-eye" data-eye></span>
+            <span>{m.radio_tuning({}, options)}</span>
+          </div>
+        </div>
+        <div class="radio-glass" data-glass>
+          <span class="radio-unit" aria-hidden="true">
+            kc/s × 10
+          </span>
+          {bands.map((band) => (
+            <ul
+              class="radio-band"
+              aria-label={band.label}
+              data-band={band.key}
+              data-columns={band.stations.length}
+            >
+              {band.stations.map((station) => (
+                <li>
+                  <a
+                    class="radio-station"
+                    href={station.href}
+                    data-desc={station.desc}
+                    data-here={station.here ? "" : undefined}
+                    target={station.here ? undefined : "_blank"}
+                    rel={station.here ? undefined : "noopener"}
+                  >
+                    {station.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
+          <div class="radio-scale" aria-hidden="true"></div>
+          <div class="radio-nums" aria-hidden="true">
+            {[55, 60, 70, 80, 100, 120, 140, 160].map((n) => (
+              <span>{n}</span>
+            ))}
+          </div>
+          <div
+            class="radio-needle"
+            role="slider"
+            tabindex="0"
+            aria-label={m.radio_dial({}, options)}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="15"
+            hidden
+            data-needle
+          ></div>
+        </div>
+        <div class="radio-bottom" hidden data-controls>
+          <div
+            class="radio-keys"
+            role="group"
+            aria-label={m.radio_band({}, options)}
+          >
+            {bands.map((band, index) => (
+              <button
+                class="radio-key"
+                type="button"
+                aria-pressed={index === 0 ? "true" : "false"}
+                data-band-key={band.key}
+              >
+                {band.label}
+              </button>
+            ))}
+          </div>
+          <div class="radio-tune">
+            <button
+              type="button"
+              aria-label={m.radio_prev({}, options)}
+              data-tune="-1"
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              aria-label={m.radio_next({}, options)}
+              data-tune="1"
+            >
+              ▶
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="radio-readout">
+        <div>
+          <p class="o-eyebrow">{m.radio_tuned_to({}, options)}</p>
+          <p class="radio-name" data-readout-name>
+            {tuned?.name}
+          </p>
+          <p class="radio-desc" data-readout-desc>
+            {tuned?.desc}
+          </p>
+        </div>
+        <a class="o-key o-key-signal" href={tuned?.href} data-readout-visit>
+          {m.radio_back({}, options)}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "./radio.ts";
+</script>

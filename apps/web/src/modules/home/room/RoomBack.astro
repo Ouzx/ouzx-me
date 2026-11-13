@@ -1,0 +1,169 @@
+---
+import { city } from "./city.ts";
+
+/*
+ * The back of the set (1600 × 1000 stage units): starry wallpaper, the floor and rug, the window
+ * with the sky and the town across the street, curtains, and the sunburst clock (its hands are set
+ * to the visitor's time by the room's script; at rest they show ten past ten).
+ */
+const range = (count: number) =>
+  Array.from({ length: count }, (_, index) => index);
+const seams = range(34).map((index) => {
+  const x0 = -240 + index * 64;
+  return { x0, x1: Math.round(906 + (x0 - 906) * 1.58) };
+});
+const rays = range(24).map((index) => ({
+  angle: index * 15,
+  long: index % 2 === 0,
+  radius: index % 2 === 0 ? 102 : 76,
+}));
+const slats = range(10).map((index) => 78 + index * 13.4);
+const ticks = range(12).map((index) => ({
+  big: index % 3 === 0,
+  x: (Math.sin((index * Math.PI) / 6) * 29).toFixed(1),
+  y: (-Math.cos((index * Math.PI) / 6) * 29).toFixed(1),
+}));
+---
+
+<svg
+  class="room-layer room-back"
+  viewBox="0 0 1600 1000"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <pattern
+      id="room-wallpaper"
+      width="120"
+      height="120"
+      patternUnits="userSpaceOnUse"
+    >
+      <g class="c-wall2">
+        <path d="M60 41l3.2 15.8L79 60l-15.8 3.2L60 79l-3.2-15.8L41 60l15.8-3.2z"></path>
+        <circle r="3.2"></circle>
+        <circle cx="120" r="3.2"></circle>
+        <circle cy="120" r="3.2"></circle>
+        <circle cx="120" cy="120" r="3.2"></circle>
+        <circle cx="18" cy="98" r="1.8"></circle>
+        <circle cx="102" cy="22" r="1.8"></circle>
+      </g>
+    </pattern>
+    <linearGradient id="room-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="room-sky-top"></stop>
+      <stop offset="1" class="room-sky-low"></stop>
+    </linearGradient>
+  </defs>
+  <rect class="c-wall" width="1600" height="792"></rect>
+  <rect fill="url(#room-wallpaper)" width="1600" height="792"></rect>
+  <rect class="c-wall3" width="1600" height="16"></rect>
+  <rect class="c-wood2" y="772" width="1600" height="20"></rect>
+  <rect class="c-floor" y="792" width="1600" height="208"></rect>
+  <g class="s-floor2" stroke-width="2">
+    {seams.map(({ x0, x1 }) => (
+      <line x1={x0} y1="792" x2={x1} y2="1000" />
+    ))}
+  </g>
+  <ellipse cx="906" cy="918" rx="640" ry="76" class="c-rug2"></ellipse>
+  <ellipse cx="906" cy="918" rx="578" ry="66" class="c-rug1"></ellipse>
+  <ellipse cx="906" cy="918" rx="488" ry="54" class="c-rug3"></ellipse>
+  <ellipse cx="906" cy="918" rx="392" ry="42" class="c-rug1"></ellipse>
+  <ellipse cx="906" cy="918" rx="260" ry="27" class="c-rug2"></ellipse>
+  <rect x="1288" y="42" width="324" height="9" rx="4.5" class="c-brass"></rect>
+  <rect x="1330" y="60" width="256" height="312" rx="4" class="c-frame"></rect>
+  <rect x="1346" y="76" width="224" height="280" fill="url(#room-sky)"></rect>
+  <g class="room-cloud">
+    <ellipse cx="1400" cy="246" rx="26" ry="9" class="c-cloud"></ellipse>
+    <ellipse cx="1416" cy="240" rx="16" ry="10" class="c-cloud"></ellipse>
+  </g>
+  <g class="room-cloud">
+    <ellipse cx="1500" cy="268" rx="22" ry="7" class="c-cloud"></ellipse>
+    <ellipse cx="1510" cy="263" rx="12" ry="8" class="c-cloud"></ellipse>
+  </g>
+  <g class="room-city">
+    {city.map(([x, y, w, h]) => (
+      <rect x={x} y={y} width={w} height={h} />
+    ))}
+  </g>
+  {slats.map((y) => (
+    <Fragment>
+      <rect x="1346" y={y} width="224" height="8.5" class="c-slat" />
+      <rect x="1346" y={y + 6.5} width="224" height="2" class="c-slat2" />
+    </Fragment>
+  ))}
+  <rect x="1346" y="212" width="224" height="6" class="c-slat2"></rect>
+  <rect x="1455" y="76" width="6" height="280" class="c-frame"></rect>
+  <rect x="1318" y="370" width="280" height="12" rx="2" class="c-frame"></rect>
+  <path
+    class="c-curtain"
+    d="M1296 50c6 120-6 330 6 512h52c-10-180 4-392-4-512z"
+  ></path>
+  <path
+    class="c-curtain2"
+    d="M1314 50c4 120-4 330 4 512h10c-6-180 2-392-2-512zM1334 50c4 120-2 330 4 512h8c-6-180 2-392-2-512z"
+  ></path>
+  <path class="c-curtain" d="M1568 50c-6 120 6 330-4 512h52V50z"></path>
+  <path
+    class="c-curtain2"
+    d="M1586 50c-4 120 4 330-2 512h9c-2-180 0-392 2-512z"
+  ></path>
+  <g transform="translate(500 150)">
+    {rays.map(({ angle, long, radius }) => (
+      <g transform={`rotate(${angle})`}>
+        <rect
+          x="-1.6"
+          y={-radius}
+          width="3.2"
+          height={radius - 40}
+          class="c-brass"
+        />
+        {long ? (
+          <circle cy={-radius} r="5" class="c-brass" />
+        ) : (
+          <rect
+            x="-3.2"
+            y={-radius}
+            width="6.4"
+            height="10"
+            rx="1"
+            class="c-brass2"
+          />
+        )}
+      </g>
+    ))}
+    <circle r="42" class="c-brass"></circle>
+    <circle r="36" class="c-wood2"></circle>
+    {ticks.map(({ big, x, y }) => (
+      <circle cx={x} cy={y} r={big ? 2.6 : 1.4} class="c-brass" />
+    ))}
+    <rect
+      x="-2.8"
+      y="-19"
+      width="5.6"
+      height="22"
+      rx="2.8"
+      class="c-brass"
+      transform="rotate(305)"
+      data-hand="h"
+    ></rect>
+    <rect
+      x="-1.9"
+      y="-28"
+      width="3.8"
+      height="31"
+      rx="1.9"
+      class="c-brass"
+      transform="rotate(60)"
+      data-hand="m"
+    ></rect>
+    <rect
+      x="-.8"
+      y="-31"
+      width="1.6"
+      height="38"
+      class="c-tomato"
+      transform="rotate(0)"
+      data-hand="s"
+    ></rect>
+    <circle r="3.6" class="c-brass2"></circle>
+  </g>
+</svg>

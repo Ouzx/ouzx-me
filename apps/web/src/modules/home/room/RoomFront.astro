@@ -1,0 +1,103 @@
+---
+/*
+ * The front of the set: the coffee table with a glass of tea (its steam rises), a magazine and a
+ * cassette, and the armchair seen from behind: this is where the visitor sits.
+ */
+const buttons = [
+  [60, 762],
+  [150, 748],
+  [240, 752],
+  [104, 846],
+  [200, 838],
+  [296, 846],
+  [150, 930],
+  [250, 926],
+] as const;
+---
+
+<svg
+  class="room-layer room-front"
+  viewBox="0 0 1600 1000"
+  aria-hidden="true"
+  focusable="false"
+>
+  <polygon
+    points="1000,900 1018,900 1012,1000 1004,1000"
+    class="c-wood2"
+  ></polygon>
+  <polygon
+    points="1442,900 1460,900 1456,1000 1448,1000"
+    class="c-wood2"
+  ></polygon>
+  <rect x="956" y="888" width="548" height="14" rx="6" class="c-wood2"></rect>
+  <rect x="956" y="872" width="548" height="20" rx="10" class="c-wood3"></rect>
+  <polygon
+    points="1182,880 1318,875 1334,890 1192,895"
+    class="c-paper"
+  ></polygon>
+  <polygon
+    points="1183,881 1318,876 1321,880 1185,885"
+    class="c-tomato"
+  ></polygon>
+  <polygon points="1352,882 1418,880 1422,892 1354,894" class="c-ink"></polygon>
+  <polygon
+    points="1362,884 1408,883 1410,887 1363,888"
+    class="c-label"
+  ></polygon>
+  <ellipse cx="1080" cy="880" rx="31" ry="5.5" class="c-saucer"></ellipse>
+  <ellipse
+    cx="1080"
+    cy="879"
+    rx="22"
+    ry="3.4"
+    fill="none"
+    class="s-tomato"
+    stroke-width="1.4"
+  ></ellipse>
+  <path
+    d="M1067 877c-5-15-5-25 3-32 5-5 4-11-4-25h28c-8 14-9 20-4 25 8 7 8 17 3 32z"
+    class="c-glass"
+  ></path>
+  <path
+    d="M1067.6 876c-4.6-14-4.6-23.5 2.8-30 4.6-4.6 4.6-9-1.8-19.5h22.8c-6.4 10.5-6.4 14.9-1.8 19.5 7.4 6.5 7.4 16 2.8 30z"
+    class="c-tea"
+  ></path>
+  <line
+    x1="1089"
+    y1="842"
+    x2="1101"
+    y2="812"
+    class="s-chrome"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  ></line>
+  <path
+    d="M1070 822c3 4 3 9 1 14"
+    fill="none"
+    class="s-glint"
+    stroke-width="2"
+    stroke-linecap="round"
+  ></path>
+  <g class="room-steam" fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M1074 812c-7-10 7-18 0-30s7-18 0-30"></path>
+    <path d="M1084 810c-7-10 7-18 0-30s7-18 0-30"></path>
+    <path d="M1079 814c-7-10 7-18 0-30s7-18 0-30"></path>
+  </g>
+  <path
+    class="c-orange"
+    d="M-44 1000l4-212c6-78 98-114 210-120 122-6 200 34 216 104l6 228z"
+  ></path>
+  <path
+    class="c-orange2"
+    d="M300 676c50 14 80 44 86 96l6 228h-62c10-120 0-240-30-324z"
+  ></path>
+  <path
+    d="M-30 800c10-72 92-102 200-108 110-6 182 24 198 80"
+    fill="none"
+    class="s-orange2"
+    stroke-width="5"
+  ></path>
+  {buttons.map(([x, y]) => (
+    <circle cx={x} cy={y} r="4.5" class="c-orange2" />
+  ))}
+</svg>

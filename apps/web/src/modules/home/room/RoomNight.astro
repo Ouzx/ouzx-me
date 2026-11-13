@@ -1,0 +1,64 @@
+---
+import { city } from "./city.ts";
+
+/*
+ * What glows after dark, drawn above the evening shade so it keeps its own light: stars, the moon
+ * and the lit windows across the street.
+ */
+const stars = [
+  [1360, 228],
+  [1392, 238],
+  [1430, 226],
+  [1470, 236],
+  [1546, 230],
+  [1406, 258],
+  [1556, 262],
+] as const;
+const windows = city.flatMap(([x, y, w], building) => {
+  const lit: { x: number; y: number }[] = [];
+  for (let yy = y + 6; yy < 352; yy += 10) {
+    for (let xx = x + 4; xx < x + w - 4; xx += 8) {
+      if ((xx * 7 + yy * 13 + building) % 5 === 0) {
+        lit.push({ x: xx, y: yy });
+      }
+    }
+  }
+  return lit;
+});
+---
+
+<svg
+  class="room-layer room-night"
+  viewBox="0 0 1600 1000"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <clipPath id="room-window">
+      <rect x="1346" y="218" width="224" height="138"></rect>
+    </clipPath>
+    <mask id="room-moon">
+      <circle cx="1520" cy="250" r="14" class="c-pic-white"></circle>
+      <circle cx="1527" cy="244" r="12" class="c-pic-black"></circle>
+    </mask>
+  </defs>
+  <g clip-path="url(#room-window)">
+    <g class="room-stars">
+      {stars.map(([x, y], index) => (
+        <circle cx={x} cy={y} r={index % 3 ? 1.1 : 1.6} />
+      ))}
+    </g>
+    <circle
+      cx="1520"
+      cy="250"
+      r="14"
+      class="room-moon"
+      mask="url(#room-moon)"
+    ></circle>
+    <g class="room-windows">
+      {windows.map(({ x, y }) => (
+        <rect x={x} y={y} width="4" height="5" />
+      ))}
+    </g>
+  </g>
+</svg>

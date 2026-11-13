@@ -1,0 +1,106 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostSummary } from "@orkide/validators/content";
+
+import Cassette from "@/shared/set/Cassette.astro";
+
+interface Props {
+  /** The cassettes in the rack (the latest posts). */
+  posts: readonly PostSummary[];
+}
+
+/*
+ * The cassette rack. With no posts it is the designed empty state: empty slots, one blank
+ * cassette whose reels turn while it records, and the feed to hear the first one.
+ */
+const { posts } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const shells = ["smoke", "white", "teal", "amber"] as const;
+const stripes = ["tomato", "mustard", "orange"] as const;
+const strip = [m.tv_side_a({}, options), "C-60"] as const;
+---
+
+<section id="cassettes" class="rack" aria-labelledby="cassettes-title">
+  <div class="o-wrap">
+    <header class="o-shead">
+      <p class="o-eyebrow">{m.rack_eyebrow({}, options)}</p>
+      <h2 id="cassettes-title" class="o-shead-title">
+        {m.home_latest_posts({}, options)}
+      </h2>
+      <p class="o-shead-lede">{m.rack_lede({}, options)}</p>
+    </header>
+    {posts.length > 0 ? (
+      <Fragment>
+        <ul class="rack-list">
+          {posts.map((post, index) => (
+            <li>
+              <a
+                class="rack-link"
+                href={localizeHref(`/blog/${post.slug}`, options)}
+              >
+                <Cassette
+                  id={`rack-${index}`}
+                  title={post.title}
+                  shell={shells[index % shells.length]}
+                  stripe={stripes[index % stripes.length]}
+                  strip={strip}
+                />
+                <div class="rack-caption">
+                  <h3 class="rack-title">{post.title}</h3>
+                  <p class="rack-summary">{post.summary}</p>
+                  <p class="rack-meta">
+                    {[
+                      m.blog_reading_time(
+                        { minutes: post.readingTimeMinutes.toString() },
+                        options
+                      ),
+                      ...post.tags.map((tag) => tag.name),
+                    ].join(" · ")}
+                  </p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="rack-more">
+          <a class="o-more" href={localizeHref("/blog", options)}>
+            {m.rack_more({}, options)}
+          </a>
+        </p>
+      </Fragment>
+    ) : (
+      <div class="rack-empty">
+        <div class="rack-slots" aria-hidden="true">
+          <span class="rack-slot"></span>
+          <span class="rack-slot">
+            <Cassette
+              id="rack-blank"
+              title={m.rack_empty_label({}, options)}
+              shell="white"
+              stripe="tomato"
+              strip={strip}
+              rolling
+            />
+          </span>
+          <span class="rack-slot"></span>
+        </div>
+        <div class="rack-empty-text">
+          <p class="rack-rec" aria-hidden="true">
+            <span class="o-lamp o-lamp-pulse" data-tone="hot"></span>REC
+          </p>
+          <h3 class="rack-title">{m.rack_empty_title({}, options)}</h3>
+          <p class="rack-summary">{m.rack_empty_body({}, options)}</p>
+          <a
+            class="o-more"
+            href={`/${locale}/rss.xml`}
+            data-astro-prefetch="false"
+          >
+            {m.rack_empty_feed({}, options)}
+          </a>
+        </div>
+      </div>
+    )}
+  </div>
+</section>

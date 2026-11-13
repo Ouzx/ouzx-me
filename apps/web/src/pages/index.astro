@@ -1,19 +1,23 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { localizeHref } from "@orkide/i18n/runtime";
 
 import { listPosts } from "@/modules/blog/blog.data.ts";
-import PostEntry from "@/modules/blog/PostEntry.astro";
-import TagList from "@/modules/blog/TagList.astro";
+import Rack from "@/modules/home/Rack.astro";
+import Radio from "@/modules/home/Radio.astro";
+import Room from "@/modules/home/Room.astro";
+import Shelf from "@/modules/home/Shelf.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
-import ProjectCard from "@/modules/portfolio/ProjectCard.astro";
-import SectionHead from "@/shared/components/SectionHead.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { cachePage } from "@/shared/lib/cache.ts";
 import { pageAlternates } from "@/shared/lib/i18n.ts";
 import { graph } from "@/shared/seo/json-ld.ts";
 
+/*
+ * The living room (ADR-036): the set with its television, the shelf of tapes (the latest
+ * projects), the cassette rack (the latest posts), the radio (the site's links). The close-down
+ * test card is the site's footer.
+ */
 const { locale } = Astro.locals;
 const options = { locale };
 
@@ -22,8 +26,7 @@ const [posts, projects, site] = await Promise.all([
   listProjects(locale),
   loadSite(locale),
 ]);
-const selectedWork = projects.slice(0, 4);
-const [lead, ...rest] = selectedWork;
+const tapes = projects.slice(0, 4);
 
 cachePage(Astro, "posts", "projects", "site");
 ---
@@ -34,135 +37,8 @@ cachePage(Astro, "posts", "projects", "site");
   alternates={pageAlternates("/")}
   jsonLd={graph(locale)}
 >
-  {posts.items.length > 0 && (
-    <section id="writing" aria-labelledby="latest-posts" class="o-wrap py-18">
-      <SectionHead
-        number={1}
-        id="latest-posts"
-        title={m.home_latest_posts({}, options)}
-        action={{
-          href: localizeHref("/blog", options),
-          label: m.home_view_all_posts({}, options),
-        }}
-      />
-      <ol class="o-entries">
-        {posts.items.map((post, index) => (
-          <PostEntry post={post} index={index + 1} headingLevel={3} />
-        ))}
-      </ol>
-    </section>
-  )}
-
-  {lead && (
-    <section id="work" aria-labelledby="selected-work" class="o-wrap py-18">
-      <SectionHead
-        number={2}
-        id="selected-work"
-        title={m.home_featured_projects({}, options)}
-        action={{
-          href: localizeHref("/portfolio", options),
-          label: m.home_view_all_projects({}, options),
-        }}
-      />
-      <div class="mt-7.5 grid items-center gap-10 lg:grid-cols-2">
-        <ProjectCard project={lead} decorative />
-        <div class="min-w-0">
-          {lead.featured && (
-            <span class="inline-flex items-center gap-2">
-              <span class="o-lamp" data-tone="signal" aria-hidden="true" />
-              <span class="o-eng">{m.portfolio_featured({}, options)}</span>
-            </span>
-          )}
-          <h3 class="o-page-title mt-3 mb-3 normal-case">
-            <a
-              href={localizeHref(`/portfolio/${lead.slug}`, options)}
-              class="text-ink no-underline hover:text-signal-ink"
-            >
-              {lead.title}
-            </a>
-          </h3>
-          <p class="m-0">{lead.summary}</p>
-          {lead.tags.length > 0 && (
-            <dl class="o-spec mt-5">
-              <dt>{m.blog_tags({}, options)}</dt>
-              <dd>
-                <TagList tags={lead.tags} label={m.blog_tags({}, options)} />
-              </dd>
-            </dl>
-          )}
-          <div class="mt-5.5 flex flex-wrap gap-3">
-            <a
-              href={localizeHref(`/portfolio/${lead.slug}`, options)}
-              class="o-key o-key-lg o-key-signal"
-            >
-              {m.portfolio_details({}, options)}
-              <span aria-hidden="true">→</span>
-            </a>
-            {lead.websiteUrl && (
-              <a
-                href={lead.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="o-key o-key-lg"
-              >
-                {m.portfolio_visit({}, options)}
-                <span aria-hidden="true">↗</span>
-              </a>
-            )}
-            {lead.repositoryUrl && (
-              <a
-                href={lead.repositoryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="o-key o-key-lg"
-              >
-                {m.portfolio_source({}, options)}
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-      {rest.length > 0 && (
-        <div class="mt-12 grid gap-8 md:grid-cols-3">
-          {rest.map((project) => (
-            <ProjectCard project={project} headingLevel={3} />
-          ))}
-        </div>
-      )}
-    </section>
-  )}
-
-  <section
-    id="contact"
-    aria-labelledby="contact-teaser"
-    class="o-wrap pt-18 pb-24 md:pb-32"
-  >
-    <SectionHead
-      number={3}
-      id="contact-teaser"
-      title={m.contact_title({}, options)}
-    />
-    <div class="mt-7.5 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-      <p class="m-0 max-w-[30em] text-lg text-ink-2">
-        {m.contact_description({}, options)}
-      </p>
-      <div class="o-panel">
-        <span class="o-screw o-screw-tl" aria-hidden="true"></span>
-        <span class="o-screw o-screw-tr" aria-hidden="true"></span>
-        <div class="o-status">
-          <span class="o-lamp" data-tone="ok" aria-hidden="true"></span>
-          <span class="o-mini" aria-hidden="true">
-            {m.contact_ready({}, options)}
-          </span>
-        </div>
-        <a
-          href={localizeHref("/contact", options)}
-          class="o-key o-key-lg o-key-signal"
-        >
-          {site.hero.contactCta}
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-    </div>
-  </section>
+  <Room hero={site.hero} projects={tapes} posts={posts.items} />
+  <Shelf projects={tapes} total={projects.length} />
+  <Rack posts={posts.items} />
+  <Radio projects={projects} />
 </BaseLayout>
