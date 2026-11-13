@@ -1,198 +1,321 @@
 /*
- * A door between the rooms of the house (`Door.astro`). A room may set its colours on it, or on an
- * ancestor: `--door-wall` and `--door-floor` (the room the visitor is leaving), `--door-room`,
- * `--door-room-floor` and `--door-light` (the next room, seen through the doorway, and its light),
- * `--door-paint` (the front door). Sizes are shares of the band's height (`cqh`).
+ * The doors between the rooms of the house (`Door.astro`).
  *
- * The door's resting state is open: that is what visitors without scroll-driven animations or
- * without motion see. With both, it is shut until the doorway comes up the screen, opens by the
- * time it reaches the middle, and closes again on the way back.
+ * At rest (no scroll-driven animations, reduced motion or `html.calm`) a door is a short band of
+ * the leaving room's wall with the door standing open onto the next room. With motion it is a
+ * passage: a tall section whose stage stays on screen (sticky) while a view timeline runs over the
+ * section's pinned stretch (`contain`, the masthead inset): the wall comes closer until the door
+ * fills the screen (0–38 %), the door opens and the next room's light spills out (38–62 %), and we
+ * pass through into the next room's colour (62–100 %), which the room itself then continues.
+ * Only `scale`, `translate` and `opacity` move, so the compositor runs it; the page scrolls as it
+ * always does.
+ *
+ * Geometry is in shares of the stage's height (`cqh`): the doorway's height `--dh`, its centre
+ * `--cy`, its width `--dw`, the casing `--case` and the floor line `--fl`.
+ *
+ * Colours: the leaving room's paper is its `DoorPaper` (`.door-paper-<room>`); the next room is
+ * set by the door's `door-to-<room>` class (`door-out` for the front door): `--door-flood` (its
+ * wall as the room begins), `--door-light` (its light through the doorway). A room that changes its
+ * colours overrides them on the same classes.
  */
 .door {
-  --door-wall: var(--o-wall);
+  --shade-on: 0;
+  --door-case: var(--o-paint-wood);
+  --door-case-lit: var(--o-paint-wood-3);
+  --door-case-dark: var(--o-paint-wood-2);
   --door-floor: var(--o-paint-floor);
-  --door-room: color-mix(
-    in srgb,
-    var(--o-paint-cloud) 30%,
-    var(--o-paint-wall)
-  );
-  --door-room-floor: var(--o-paint-wood-3);
-  --door-light: var(--o-paint-bulb);
-  --door-paint: var(--o-paint-mustard);
-  --door-dim: none;
+  --door-seam: var(--o-paint-floor-2);
+  --door-light: color-mix(in srgb, var(--o-paint-bulb) 40%, transparent);
+  --door-flood: var(--o-wall);
   position: relative;
-  height: clamp(300px, 54svh, 540px);
-  overflow: hidden;
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--o-shade) 34%, transparent),
-      transparent 8cqh
-    ),
-    radial-gradient(
-      farthest-side at 50% 58%,
-      transparent 50%,
-      color-mix(in srgb, var(--o-shade) 30%, transparent)
-    ),
-    var(--door-wall);
-  container-type: size;
-  view-timeline: --door block;
+  background: var(--door-flood);
 }
 
 .dark .door {
-  --door-floor: color-mix(
-    in srgb,
-    var(--o-paint-floor) 42%,
-    var(--o-paint-dusk)
-  );
-  --door-room: color-mix(
-    in srgb,
-    var(--o-paint-lamplight) 34%,
-    var(--o-paint-dusk)
-  );
-  --door-room-floor: color-mix(
-    in srgb,
-    var(--o-paint-wood-3) 55%,
-    var(--o-paint-dusk)
-  );
+  --shade-on: 1;
+  --door-case: color-mix(in srgb, var(--o-paint-wood) 28%, black);
+  --door-case-lit: color-mix(in srgb, var(--o-paint-wood-3) 28%, black);
+  --door-case-dark: color-mix(in srgb, var(--o-paint-wood-2) 28%, black);
   --door-light: var(--o-paint-bulb-2);
-  --door-dim: brightness(0.55);
 }
 
-/* The floor the door stands on, under a skirting board. */
-.door::after {
+.door-stage {
+  --dh: 64cqh;
+  --cy: 46cqh;
+  --dw: calc(var(--dh) * 0.46);
+  --case: calc(var(--dh) * 0.06);
+  --fl: calc(var(--cy) + var(--dh) / 2);
+  position: relative;
+  height: clamp(260px, 46svh, 460px);
+  overflow: clip;
+  container-type: size;
+}
+
+.door-scene {
   position: absolute;
-  inset: auto 0 0;
-  height: 12cqh;
-  content: "";
-  background: linear-gradient(
-    var(--o-paint-wood-2) 0 1.4cqh,
-    var(--door-floor) 1.4cqh
-  );
-  filter: var(--door-dim);
+  inset: 0;
+  transform-origin: 50% var(--cy);
 }
 
-/* A light switch beside the door, at hand height. */
+/* ── The leaving room: its papered wall, the skirting and the floor, a mat, a switch ─────── */
+.door-wall {
+  position: absolute;
+  top: -4%;
+  left: -4%;
+  width: 108%;
+  height: 108%;
+}
+
+.door-paper pattern * {
+  fill: var(--door-print);
+}
+
+.door-paper .door-ring {
+  fill: none;
+  stroke: var(--door-print);
+}
+
+.door-paper-living {
+  --door-print: var(--o-paint-wall-2);
+  background: var(--o-paint-wall);
+}
+
+.door-paper-den {
+  --door-print: var(--o-paint-den-2);
+  background: var(--o-paint-den);
+}
+
+.door-paper-study {
+  --door-print: var(--o-paint-study-2);
+  background: var(--o-paint-study);
+}
+
+.door-paper-records {
+  --door-print: color-mix(in srgb, var(--o-paint-curtain-2) 50%, transparent);
+  background: var(--o-paint-mustard);
+}
+
+/* Boards run along the wall; the skirting stands on them. */
+.door-floor {
+  position: absolute;
+  top: var(--fl);
+  right: -4%;
+  bottom: -4%;
+  left: -4%;
+  background: repeating-linear-gradient(
+    var(--door-floor) 0 calc(var(--dh) * 0.075),
+    var(--door-seam) 0 calc(var(--dh) * 0.08)
+  );
+}
+
+.door-floor::before {
+  position: absolute;
+  inset: calc(var(--dh) * -0.045) 0 auto;
+  height: calc(var(--dh) * 0.045);
+  content: "";
+  border-top: calc(var(--dh) * 0.006) solid var(--o-paint-wood-3);
+  background: var(--o-paint-wood-2);
+}
+
+/* A braided mat before an inside door; a coir mat before the front door. */
+.door-mat {
+  position: absolute;
+  top: calc(var(--fl) + var(--dh) * 0.03);
+  left: 50%;
+  width: calc(var(--dw) * 1.5);
+  height: calc(var(--dh) * 0.08);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--o-paint-rug-2) 0 34%,
+    var(--o-paint-rug-3) 34% 52%,
+    var(--o-paint-rug) 52% 74%,
+    var(--o-paint-rug-2) 74% 100%
+  );
+  translate: -50% 0;
+}
+
+[data-door="front"] .door-mat {
+  width: calc(var(--dw) * 1.2);
+  height: calc(var(--dh) * 0.05);
+  border: calc(var(--dh) * 0.007) solid var(--o-paint-wood-2);
+  border-radius: calc(var(--dh) * 0.01);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--o-paint-wood-4) 0 calc(var(--dh) * 0.012),
+    var(--o-paint-curtain-2) 0 calc(var(--dh) * 0.016)
+  );
+}
+
 .door-switch {
   position: absolute;
-  top: 47cqh;
-  left: calc(50% + 23cqh);
-  width: 3.2cqh;
-  height: 5cqh;
-  border-radius: 0.5cqh;
+  top: calc(var(--cy) - var(--dh) * 0.03);
+  left: calc(50% + var(--dw) / 2 + var(--case) + var(--dh) * 0.07);
+  width: calc(var(--dh) * 0.05);
+  height: calc(var(--dh) * 0.08);
+  border-radius: calc(var(--dh) * 0.008);
   background: var(--o-paint-ivory);
-  box-shadow: 0 0.4cqh 0.8cqh var(--o-shade);
-  filter: var(--door-dim);
+  box-shadow: 0 calc(var(--dh) * 0.006) calc(var(--dh) * 0.014) var(--o-shade);
 }
 
 .door-switch::after {
   position: absolute;
-  inset: 1.4cqh 1.1cqh;
+  inset: 32% 30%;
   content: "";
-  border-radius: 0.3cqh;
+  border-radius: calc(var(--dh) * 0.004);
   background: var(--o-paint-ivory-2);
 }
 
-/* The casing: teak around the doorway, catching the light from one side. */
+/* ── The door: the casing, the doorway, the next room through it, the leaf ─────────────── */
 .door-frame {
   position: absolute;
-  bottom: 12cqh;
-  left: 50%;
-  width: 38cqh;
-  height: 76cqh;
-  padding: 4cqh 2.4cqh 0;
-  translate: -50% 0;
-}
-
-.door-frame::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  border-radius: 0.6cqh 0.6cqh 0 0;
+  top: calc(var(--cy) - var(--dh) / 2 - var(--case));
+  left: calc(50% - var(--dw) / 2 - var(--case));
+  width: calc(var(--dw) + var(--case) * 2);
+  height: calc(var(--dh) + var(--case));
+  padding: var(--case) var(--case) 0;
+  border-radius: calc(var(--case) * 0.3) calc(var(--case) * 0.3) 0 0;
   background: linear-gradient(
     90deg,
-    var(--o-paint-wood-3),
-    var(--o-paint-wood) 10% 88%,
-    var(--o-paint-wood-2)
+    var(--door-case-lit),
+    var(--door-case) 10% 88%,
+    var(--door-case-dark)
   );
   box-shadow:
-    0 0 0 0.3cqh var(--o-paint-wood-2),
-    0 3cqh 6cqh -2cqh var(--o-shade);
-  filter: var(--door-dim);
+    0 0 0 calc(var(--case) * 0.14) var(--door-case-dark),
+    0 calc(var(--dh) * 0.04) calc(var(--dh) * 0.08) calc(var(--dh) * -0.03)
+      var(--o-shade);
 }
 
 .door-way {
   position: relative;
   height: 100%;
-  background: var(--o-paint-wood-2);
-  perspective: 160cqh;
-  perspective-origin: 50% 42%;
+  overflow: hidden;
+  background: var(--door-case-dark);
 }
 
-/* The next room through the doorway: its wall in its own light, its floor. */
-.door-beyond {
+/* The next room's light under the door, before it opens. */
+.door-way::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--dh) * 0.008);
+  content: "";
+  background: var(--door-light);
+  box-shadow: 0 0 calc(var(--dh) * 0.02) calc(var(--dh) * 0.004)
+    var(--door-light);
+  opacity: calc(0.4 + 0.6 * var(--shade-on));
+}
+
+.door-beyond,
+.door-room,
+.door-garden {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      75% 42% at 60% 16%,
-      color-mix(in srgb, var(--door-light) 75%, transparent),
-      transparent
-    ),
-    linear-gradient(transparent 82%, var(--door-room-floor) 82%),
-    var(--door-room);
+  width: 100%;
+  height: 100%;
 }
 
-/* The front door opens onto the garden: the sky, the lawn and the path. */
-[data-door="front"] .door-beyond {
-  background:
-    linear-gradient(transparent 66%, var(--o-paint-leaf) 66%),
-    linear-gradient(var(--o-sky), var(--o-sky-low) 66%);
-}
-
-.dark [data-door="front"] .door-beyond {
-  background:
-    linear-gradient(
-      transparent 66%,
-      color-mix(in srgb, var(--o-paint-leaf-2) 45%, var(--o-paint-dusk)) 66%
-    ),
-    linear-gradient(var(--o-sky), var(--o-sky-low) 66%);
-}
-
-.door-path {
+/* The next room after dark, before its light (`.door-glow`) is added. */
+.door-beyond::after {
   position: absolute;
-  inset: 66% 0 0;
-  background: var(--o-paint-rug-3);
-  clip-path: polygon(44% 0, 56% 0, 84% 100%, 16% 100%);
-  filter: var(--door-dim);
+  inset: 0;
+  content: "";
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.88);
 }
 
-/* The leaf, hinged on the left; the light of the next room shows under it. */
+[data-door="front"] .door-beyond::after {
+  content: none;
+}
+
+.door-room-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12%;
+  border-top: calc(var(--dh) * 0.03) solid var(--o-paint-wood-2);
+  background: var(--o-paint-floor);
+}
+
+.door-sky-top {
+  stop-color: var(--o-sky);
+}
+
+.door-sky-low {
+  stop-color: var(--o-sky-low);
+}
+
+.door-day {
+  opacity: calc(1 - var(--shade-on));
+}
+
+.door-night {
+  opacity: var(--shade-on);
+}
+
+.door-sun {
+  fill: var(--o-paint-bulb);
+}
+
+.door-star {
+  fill: var(--o-paint-star);
+}
+
+.door-moon {
+  fill: var(--o-paint-moon);
+}
+
+/* The garden after dark, by the moon. */
+.dark .door-yard {
+  filter: brightness(0.32) saturate(0.7);
+}
+
+/* The leaf, hinged on the left (the front door, seen from inside, on the right). At rest it
+   stands open: narrowed to its hinge and turned out of the light. */
 .door-leaf {
   position: absolute;
   inset: 0;
-  transform: rotateY(76deg);
   transform-origin: 0 50%;
-  backface-visibility: hidden;
+  scale: 0.1 1;
+}
+
+[data-door="front"] .door-leaf {
+  transform-origin: 100% 50%;
 }
 
 .door-leaf svg {
   display: block;
   width: 100%;
   height: 100%;
-  filter: var(--door-dim);
 }
 
-.door-way::after {
+.door-turn {
   position: absolute;
-  inset: auto 0 0;
-  height: 0.6cqh;
-  content: "";
-  background: var(--door-light);
-  box-shadow: 0 0 2cqh 0.4cqh var(--door-light);
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--o-shade) 40%, transparent),
+    var(--o-shade)
+  );
+  opacity: 0.7;
 }
 
-.door-paint {
-  fill: var(--door-paint);
+[data-door="front"] .door-turn {
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--o-shade) 40%, transparent),
+    var(--o-shade)
+  );
+}
+
+/* After dark the leaf is in the leaving room's dusk. */
+.door-leaf::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.88);
 }
 
 .door-glass {
@@ -203,94 +326,284 @@
   fill: var(--o-paint-glint);
 }
 
-/* The light of the next room on this room's floor, as wide as the door is open. */
+/* ── Light: the leaving room's on its wall and floor, the next room's through the door ──── */
+.door-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    75% 70% at 50% 45%,
+    var(--o-paint-cloud) 35%,
+    var(--o-paint-lampshade-2) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.dark .door-shade {
+  background: var(--o-paint-dusk);
+  opacity: 0.88;
+}
+
+.door-glow {
+  position: absolute;
+  top: calc(var(--cy) - var(--dh) / 2);
+  left: calc(50% - var(--dw) / 2);
+  width: var(--dw);
+  height: var(--dh);
+  background: radial-gradient(
+    130% 90% at 50% 14%,
+    var(--door-light),
+    color-mix(in srgb, var(--door-light) 40%, transparent) 55%,
+    color-mix(in srgb, var(--door-light) 22%, transparent)
+  );
+  mix-blend-mode: screen;
+}
+
+/* The light on the leaving room's floor, as wide as the door is open. */
 .door-spill {
   position: absolute;
-  bottom: 0;
+  top: var(--fl);
   left: 50%;
-  width: 66cqh;
-  height: 12cqh;
-  background: linear-gradient(
-    color-mix(in srgb, var(--door-light) 70%, transparent),
+  width: calc(var(--dw) * 2.4);
+  height: calc(var(--dh) * 0.26);
+  background: radial-gradient(
+    50% 100% at 50% 0,
+    var(--door-light),
     transparent
   );
-  clip-path: polygon(24.8% 0, 75.2% 0, 100% 100%, 0 100%);
   mix-blend-mode: screen;
-  opacity: 0.8;
+  transform-origin: 50% 0;
   translate: -50% 0;
 }
 
+/* The next room's wall at its own scale, all over the screen as we come through. */
+.door-flood {
+  position: absolute;
+  inset: 0;
+  background: var(--door-flood);
+  opacity: 0;
+}
+
+.door-flood::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.88);
+}
+
+.door-out .door-flood::after {
+  content: none;
+}
+
+/* ── The passage ───────────────────────────────────────────────────────────────────────── */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :root:not(.calm) .door-leaf {
-      animation: door-swing linear both;
+    :root:not(.calm) .door {
+      height: calc(100lvh + 150svh);
+      view-timeline: --door block;
+      view-timeline-inset: var(--o-header) 0px;
+    }
+
+    :root:not(.calm) .door-stage {
+      --dh: 42cqh;
+      --cy: 57cqh;
+      position: sticky;
+      top: var(--o-header);
+      height: calc(100lvh - var(--o-header));
+    }
+
+    :root:not(.calm)
+      :is(
+        .door-scene,
+        .door-leaf,
+        .door-turn,
+        .door-glow,
+        .door-spill,
+        .door-flood
+      ) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --door;
-      animation-range: entry 20% cover 50%;
+      animation-range: contain 0% contain 100%;
+    }
+
+    :root:not(.calm) .door-scene {
+      animation-name: door-near;
+      will-change: scale, translate;
+    }
+
+    :root:not(.calm) .door-leaf {
+      animation-name: door-open;
+    }
+
+    :root:not(.calm) .door-turn {
+      animation-name: door-turn;
+    }
+
+    :root:not(.calm) .door-glow {
+      animation-name: door-light;
     }
 
     :root:not(.calm) .door-spill {
-      animation: door-spill linear both;
-      animation-timeline: --door;
-      animation-range: entry 20% cover 50%;
+      animation-name: door-spill;
+    }
+
+    :root:not(.calm) .door-flood {
+      animation-name: door-flood;
     }
   }
 }
 
-@keyframes door-swing {
-  from {
-    transform: rotateY(0deg);
+/* Each step nearer is a little larger than the last, so the walk feels steady. */
+@keyframes door-near {
+  0% {
+    scale: 1;
+    translate: 0 0;
   }
 
-  to {
-    transform: rotateY(76deg);
+  13% {
+    scale: 1.3;
+    translate: 0 calc((50cqh - var(--cy)) * 0.3);
+  }
+
+  26% {
+    scale: 1.68;
+    translate: 0 calc((50cqh - var(--cy)) * 0.65);
+  }
+
+  38%,
+  62% {
+    scale: 2.1;
+    translate: 0 calc(50cqh - var(--cy));
+  }
+
+  74% {
+    scale: 3.3;
+    translate: 0 calc(50cqh - var(--cy));
+  }
+
+  87% {
+    scale: 5.6;
+    translate: 0 calc(50cqh - var(--cy));
+  }
+
+  100% {
+    scale: 11;
+    translate: 0 calc(50cqh - var(--cy));
   }
 }
 
-@keyframes door-spill {
-  from {
-    opacity: 0;
-    transform: scaleX(0.2);
+/* The leaf swings: its width follows the cosine of a steady turn. */
+@keyframes door-open {
+  0%,
+  38% {
+    scale: 1 1;
   }
 
-  to {
-    opacity: 0.8;
-    transform: none;
+  44% {
+    scale: 0.93 1;
+  }
+
+  50% {
+    scale: 0.72 1;
+  }
+
+  56% {
+    scale: 0.42 1;
+  }
+
+  62%,
+  100% {
+    scale: 0.1 1;
+  }
+}
+
+@keyframes door-turn {
+  0%,
+  38% {
+    opacity: 0;
+  }
+
+  62%,
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes door-light {
+  0%,
+  39% {
+    opacity: 0;
+  }
+
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Under the shut door the light already reaches the floor, a little. */
+@keyframes door-spill {
+  0%,
+  39% {
+    opacity: calc(0.12 + 0.2 * var(--shade-on));
+    scale: 0.45 0.5;
+  }
+
+  58%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes door-flood {
+  0%,
+  85% {
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    opacity: 1;
   }
 }
 
 /*
- * Each door wears the rooms on its two sides: its wall is the room the visitor leaves, the doorway
- * shows the next one by day (after dark the doorway is lamplight, as above). After dark a room's
- * wall is about a quarter of its paint: what its dusk layer (multiply, ~0.9) leaves of it.
+ * The next rooms. After dark a room's wall is about a quarter of its paint: what its dusk layer
+ * (multiply, ~0.9) leaves of it.
  */
 .door-to-den {
-  --door-room: var(--o-paint-den);
+  --door-flood: var(--o-paint-den);
+}
+
+.dark .door-to-den {
+  --door-flood: color-mix(in srgb, var(--o-paint-den) 26%, black);
 }
 
 .door-to-study {
-  --door-wall: var(--o-paint-den);
-  --door-room: var(--o-paint-study);
+  --door-flood: var(--o-paint-study);
 }
 
 .dark .door-to-study {
-  --door-wall: color-mix(in srgb, var(--o-paint-den) 26%, black);
+  --door-flood: color-mix(in srgb, var(--o-paint-study) 26%, black);
 }
 
 .door-to-records {
-  --door-wall: var(--o-paint-study);
-  --door-room: var(--o-paint-mustard);
+  --door-flood: var(--o-paint-mustard);
 }
 
 .dark .door-to-records {
-  --door-wall: color-mix(in srgb, var(--o-paint-study) 26%, black);
+  --door-flood: color-mix(in srgb, var(--o-paint-mustard) 26%, black);
 }
 
-/* The front door, seen from inside: the record room's paper, and the teal it shows outside. */
+/* The front door opens onto the sky: daylight, or the moon's. */
 .door-out {
-  --door-wall: var(--o-paint-mustard);
-  --door-paint: var(--o-paint-wall);
+  --door-flood: var(--o-sky);
+  --door-light: color-mix(in srgb, var(--o-paint-cloud) 30%, transparent);
 }
 
 .dark .door-out {
-  --door-wall: color-mix(in srgb, var(--o-paint-mustard) 26%, black);
+  --door-light: color-mix(in srgb, var(--o-paint-moon) 20%, transparent);
 }
