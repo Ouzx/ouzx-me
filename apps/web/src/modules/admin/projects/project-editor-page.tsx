@@ -35,6 +35,7 @@ type ProjectFields = Pick<
   ProjectRecord,
   | "completedAt"
   | "featured"
+  | "logoMediaId"
   | "position"
   | "repositoryUrl"
   | "startedAt"
@@ -60,6 +61,7 @@ const ProjectEditor = ({
   const [fields, setFields] = useState<ProjectFields>({
     completedAt: project?.completedAt ?? null,
     featured: project?.featured ?? false,
+    logoMediaId: project?.logoMediaId ?? null,
     position: project?.position ?? 0,
     repositoryUrl: project?.repositoryUrl ?? null,
     startedAt: project?.startedAt ?? null,
@@ -100,6 +102,10 @@ const ProjectEditor = ({
       canSave={canSave}
       issues={issues}
       saving={save.isPending}
+      logo={{
+        mediaId: fields.logoMediaId,
+        onChange: (logoMediaId) => patch({ logoMediaId }),
+      }}
       onSubmit={(draft) =>
         save.mutate({
           ...draft,

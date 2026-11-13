@@ -83,6 +83,46 @@ export const rgba = (hex: string, alpha: number): string => {
 
 export const { paint, picture } = tokens;
 
+/** A sleeve's print on screen, by colourway (1 blue, 2 rose, 3 mustard, 4 midnight). */
+interface Sleeve {
+  readonly band: string;
+  readonly title: string;
+  readonly ink: string;
+  readonly dark: string;
+  readonly light: string;
+}
+
+export const SLEEVES = [
+  {
+    band: paint["sleeve-1"],
+    dark: paint["sleeve-1-dark"],
+    ink: paint["sleeve-1-ink"],
+    light: paint["sleeve-1-light"],
+    title: paint["sleeve-1-title"],
+  },
+  {
+    band: paint["sleeve-2"],
+    dark: paint["sleeve-2-dark"],
+    ink: paint["sleeve-2-ink"],
+    light: paint["sleeve-2-light"],
+    title: paint["sleeve-2-title"],
+  },
+  {
+    band: paint["sleeve-3"],
+    dark: paint["sleeve-3-dark"],
+    ink: paint["sleeve-3-ink"],
+    light: paint["sleeve-3-light"],
+    title: paint["sleeve-3-title"],
+  },
+  {
+    band: paint["sleeve-4"],
+    dark: paint["sleeve-4-dark"],
+    ink: paint["sleeve-4-ink"],
+    light: paint["sleeve-4-light"],
+    title: paint["sleeve-4-title"],
+  },
+] as const satisfies readonly Sleeve[];
+
 const families = new Map<string, string>();
 /** A family the Fonts API registered (its names are hashed; the CSS variable holds them). */
 const family = (name: string): string => {
@@ -159,37 +199,34 @@ export const wrap = (
   return lines;
 };
 
-/** Draws `image` to cover the box, zoomed by `zoom` around the point (`px`, `py`). */
-export const cover = (
+/**
+ * A project's logo, contained in the box. Without one (`image` undefined), the first letter of its
+ * `title` in `ink`; a logo still loading draws nothing.
+ */
+export const drawLogo = (
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement | undefined,
+  title: string,
   box: readonly [x: number, y: number, w: number, h: number],
-  zoom = 1,
-  px = 0.5,
-  py = 0.5
+  ink: string
 ): void => {
-  if (!image?.complete || image.naturalWidth === 0) {
+  const [x, y, w, h] = box;
+  if (!image) {
+    ctx.save();
+    ctx.fillStyle = ink;
+    ctx.font = font.display(800, h);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText([...title][0] ?? "", x + w / 2, y + h / 2);
+    ctx.restore();
     return;
   }
-  const [x, y, w, h] = box;
-  const ratio = w / h;
-  let sw = image.naturalWidth / zoom;
-  let sh = sw / ratio;
-  if (image.naturalWidth / image.naturalHeight > ratio) {
-    sh = image.naturalHeight / zoom;
-    sw = sh * ratio;
+  if (!image.complete || image.naturalWidth === 0) {
+    return;
   }
-  ctx.drawImage(
-    image,
-    (image.naturalWidth - sw) * px,
-    (image.naturalHeight - sh) * py,
-    sw,
-    sh,
-    x,
-    y,
-    w,
-    h
-  );
+  const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+  const [dw, dh] = [image.naturalWidth * scale, image.naturalHeight * scale];
+  ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 };
 
 /** The station mark (196 × 62 units) at (`x`, `y`), `scale` times, stroked in `colour`. */

@@ -360,5 +360,6 @@
   "rack_empty_feed": "Hear the first one by RSS",
   "daynight_label": "Day or night",
   "daynight_day": "Day",
-  "daynight_night": "Night"
+  "daynight_night": "Night",
+  "admin_field_logo": "Logo"
 }

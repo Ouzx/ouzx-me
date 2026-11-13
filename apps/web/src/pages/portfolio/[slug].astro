@@ -68,7 +68,6 @@ const programme: Programme = {
     title: chapter.title,
   })),
   colourway: (index % 4) + 1,
-  cover: cover?.url ?? null,
   hyperSync: hyperSync
     ? {
         cap: m.hs_cap({}, options),
@@ -87,6 +86,7 @@ const programme: Programme = {
       }
     : undefined,
   line: project.summary.split(/(?<=[.!?])\s/u)[0] ?? project.summary,
+  logo: project.logo?.url ?? null,
   runtime: tape.runtime,
   title: project.title,
 };

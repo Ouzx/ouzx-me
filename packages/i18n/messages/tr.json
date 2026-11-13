@@ -360,5 +360,6 @@
   "rack_empty_feed": "İlkini RSS ile duy",
   "daynight_label": "Gündüz ya da gece",
   "daynight_day": "Gündüz",
-  "daynight_night": "Gece"
+  "daynight_night": "Gece",
+  "admin_field_logo": "Logo"
 }
