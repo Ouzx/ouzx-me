@@ -1,8 +1,21 @@
 [
   {
-    "name": "Sound (the switch's synthesizer)",
-    "path": ["dist/client/_astro/sound.*.js"],
-    "limit": "8 kB"
+    "name": "The room at rest: clock and lamp, and the radio (home page only)",
+    "path": [
+      "dist/client/_astro/Room.astro_*.js",
+      "dist/client/_astro/Radio.astro_*.js"
+    ],
+    "limit": "2.2 kB"
+  },
+  {
+    "name": "The television and the camera (after first paint, only where a set is shown)",
+    "path": "dist/client/_astro/room-tv.*.js",
+    "limit": "11.5 kB"
+  },
+  {
+    "name": "Sound (the room's synthesizer)",
+    "path": "dist/client/_astro/sound.*.js",
+    "limit": "1.5 kB"
   },
   {
     "name": "React runtime (shared by every island)",
