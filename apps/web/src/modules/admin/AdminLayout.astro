@@ -12,7 +12,8 @@ interface Props {
 
 /*
  * Shell for the dashboard: same tokens, fonts and theme bootstrap as the site, but no site chrome,
- * no analytics beacon, and never indexed or cached.
+ * no analytics beacon, and never indexed or cached. The admin works on paper, in Jost: the serif
+ * text face is kept for the document being edited.
  */
 const { title } = Astro.props;
 const { locale } = Astro.locals;
@@ -33,18 +34,16 @@ Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
     <ThemeScript />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Font
-      cssVariable="--font-hanken"
+      cssVariable="--font-jost"
       preload={[{ style: "normal", subset: "latin" }]}
     />
-    <Font cssVariable="--font-saira" />
-    <Font
-      cssVariable="--font-doto"
-      preload={[{ style: "normal", subset: "latin" }]}
-    />
-    <Font cssVariable="--font-martian" />
+    <Font cssVariable="--font-michroma" />
+    <Font cssVariable="--font-vt323" />
+    <Font cssVariable="--font-courier" />
+    <Font cssVariable="--font-newsreader" />
     <title>{title}</title>
   </head>
-  <body class="min-h-dvh">
+  <body class="min-h-dvh font-display">
     <slot />
   </body>
 </html>
