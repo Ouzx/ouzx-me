@@ -118,12 +118,9 @@ The television (620 × 432, channel dial `.tv-knob` turned with `transform="rota
 
 ### Off-air set — `modules/offair/OffAir.astro`
 
-The 404 and the 500: the television (`TvBody` with a `TvScreen` over its screen) in the darkened room (`o-cinema`), the words beside it and the ways out as keys.
+The 404 and the 500: the station's test card (`TestCard`) on its little set (`offair-set`: a bezel around a 4:3 `o-tube`, as the close-down showed it) in the darkened room (`o-cinema`), its clock telling the time, the words beside it and the ways back into the house as keys.
 
 - Props: `code` (`404 | 500`), `title`, `lede`, `actions` (`{ href, label }[]`, the first is the signal key). It reads no API and no content, so the 500 renders when they are broken.
-- **At rest** (no script, reduced motion, `html.calm`): the still. A 404 is channel 13 with nothing on it (`NoSignal.astro`: SVG turbulence for snow over the ghost of the colour bars, "NO SIGNAL", the channel; the cabinet's dial is turned to 13); a 500 is the station's stand-by slide (`StandBy.astro`: a sunburst behind the mark, "Technical difficulties", "Please stand by", a clock).
-- **Warm** (`offair.ts` after first paint, while `motionAllowed()`; `offair-tv.ts`): the set plays the same picture live and a knob appears (a native range input, `hidden` until then): the 404's fine tuning clears the snow (`setSnow`) towards the test card near 63 of 100; the 500's vertical hold steadies the roll (`setHold`) near the middle. When the picture locks, the lamp under the knob lights and the input's `aria-valuetext` reads the lamp's words.
-- The still is `display: none` once the canvas runs: an SVG turbulence filter paints even under `visibility: hidden`.
 
 ### Message pad — `modules/contact/contact-form.tsx`
 
@@ -134,7 +131,15 @@ The contact form, in the outdoors (`#contact`, see below).
 
 ### Test card — `TestCard.astro`
 
-The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its clock (`[data-clock]`) is filled by the footer's script. Use it inside an `o-tube` for a set showing the card; the footer's little set (`o-set-mini`) goes dark with a dot under `html.calm`.
+The station's test card in SVG (640 × 480, `role="img"`, `m.testcard_label`). Its own script fills the clock (`[data-clock]`) with the local time once the card is on screen, ticking while it stays there and motion is allowed. Use it inside an `o-tube` for a set showing the card (the off-air pages); the footer's little set (`o-set-mini`) goes dark with a dot under `html.calm`.
+
+### Radio — `apps/web/src/shared/radio`
+
+The masthead's radio (`Radio.astro`, after the rooms; on the phones' and small tablets' two-row masthead, beside the brand). A teak tabletop set drawn front on (120 × 44): gold grille cloth, the dial and its needle, a pilot lamp, feet.
+
+- **Controls.** The set is the power key (`button`, `aria-pressed`, `m.radio_label`); the chrome knob on its right (`m.radio_next`) tunes to the next song and switches the set on. While it plays (`[data-on]`), the dial and the lamp glow and a paper tag hangs under the masthead (`radio-tag`, `aria-live="polite"`): "Now playing", the title (a link to its source page), the artist and the licence (a link to its deed). The needle and the knob follow `--station` (0–1), set from the script.
+- **Behaviour** (`radio.ts`, inlined into the page, about 1 kB compressed). Off until the visitor switches it on, never autoplaying; the audio element and its file are only made then. The tab's session (`sessionStorage`) remembers on or off, the song and the position, so the music carries on from page to page; a new visit starts off, and a browser that blocks the resumed play leaves it off. The first song is picked at random, the rest follow in order and round again. Hidden without scripting.
+- **Playlist** (`playlist.ts`). Each track: title, artist, licence (`CC BY 4.0` or `CC0 1.0`), its source page and `src`, the file in R2 behind the media route (`/api/media/<sha256>.mp3`): Safari plays audio only from a server that answers Range requests, and Workers Static Assets does not. A track without `src` is not on the air; the masthead renders the radio only when one is.
 
 ## The den and the study — `apps/web/src/modules/home/rooms`
 
