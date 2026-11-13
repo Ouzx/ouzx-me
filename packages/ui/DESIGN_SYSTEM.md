@@ -33,7 +33,6 @@ Two surfaces share every class. A surface class remaps the semantic tokens, so a
 | The set | `o-set` (the public `<body>`) | public pages | `wall`, `chalk`, `chalk-2`, `chalk-line`, `gold`, `gold-ink` |
 | Teak | `o-wood` | the tape shelf | as the set, on `wood` with its grain |
 | The darkened room | `o-cinema` | the close-down, project pages, off-air pages | as the set, on `cinema` |
-| A cabinet | `o-device` | the admin's sign-in, error panels | ivory lettering on dark teak, a screen in it |
 
 ## Using it
 
@@ -142,6 +141,6 @@ A product keeps Orkide's pages, components and APIs and changes how they look:
 1. **Tokens.** Edit `packages/ui/src/tokens/tokens.json` (colours for both lights, paint, picture, type scale, radii, shadows, motion) and run `pnpm --filter @orkide/ui tokens`. Keep the semantic token names: components use them. Check the contrast table this writes above.
 2. **Fonts.** Replace the six families in `apps/web/astro.config.ts` and the `<Font>` tags in `BaseLayout` and `AdminLayout`. Either keep the CSS variable names or point the `font.family` tokens at the new ones.
 3. **Drawings and motion.** The set's pieces are components in `apps/web/src/shared/set` and the room in `modules/home`; keyframes are in `src/styles/motion.css`, sounds in `src/effects/sound.ts`. A product that wants less motion sets amplitudes to 0 rather than deleting code paths.
-4. **Brand assets.** `pnpm --filter @orkide/web brand` (`apps/web/scripts/brand.ts`) draws the favicon, app icon, link previews and email header from the tokens; `pnpm --filter @orkide/web media` serves them (`add-media-asset` skill). They still show the Instrument's knob: redraw them in the script's markup, or drop new originals into `design/incoming/`.
+4. **Brand assets.** `pnpm --filter @orkide/web brand` (`apps/web/scripts/brand.ts`) draws the favicon, app icon, link previews and email header from the tokens (the station mark folded into a square on the wall's teal; the television on the papered wall); `pnpm --filter @orkide/web media` serves them (`add-media-asset` skill). Redraw them in the script's markup, or drop new originals into `design/incoming/`.
 
 What a product does **not** change for a reskin: page structure under `apps/web/src/pages`, component props, the `@orkide/*` package names, translated strings (Paraglide) or site content (`loadSite`).

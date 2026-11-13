@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs><radialGradient id="cap" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="#FFE07A"/><stop offset="0.55" stop-color="#FFC81F"/><stop offset="1" stop-color="#B88B00"/></radialGradient></defs>
-  <circle cx="32" cy="32" r="31" fill="#26272A" stroke="#E7E3D9" stroke-width="2"/>
-  <circle cx="32" cy="32" r="22.5" fill="url(#cap)"/>
-  <rect x="28.75" y="11.5" width="6.5" height="18" rx="3.25" fill="#1D1D1B" transform="rotate(-40 32 32)"/>
+  <rect width="64" height="64" rx="14" fill="#2D6A62"/>
+  <g transform="translate(9.530000000000001 6.59) scale(0.42)" fill="none" stroke="#FBF6EA" stroke-width="11" stroke-linejoin="miter">
+    <circle cx="27" cy="33" r="18"/><g transform="translate(4 0)"><path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"/></g><g transform="translate(-97 54)"><path d="M106 15h34l-34 36h34"/></g><g transform="translate(-93 54)"><path d="M152 15l36 36M188 15l-36 36"/></g>
+  </g>
 </svg>

@@ -33,7 +33,7 @@
 | Power key | `o-power` > `o-lamp`, label | The set's off switch in the footer (`MotionSwitch.astro`): `aria-pressed` true is the set off, `html.calm` (ADR-029). Hidden when the system already reduces motion. |
 | Eyebrow, section head, more | `o-eyebrow` (+ `o-badge` for a channel number), `o-shead` > `o-shead-title`, `o-shead-lede`; `o-more` | Michroma caps in the accent text colour; Jost titles; a "see all" with an arrow on a rule. |
 | VFD | `o-vfd`, `o-mini` | Cyan readout on glass (`led` on `screen`). |
-| Cabinet and screen | `o-device` (+ `o-screw-*`), `o-display`, `o-display-top`, `o-display-title`, `o-caret`, `o-readout` | A teak cabinet with a screen: the admin's sign-in, the error panels until the off-air pages arrive. |
+| Display | `o-display`, `o-readout` | A screen on glass: the admin's screens, the empty states. |
 | Panel, unit, meter | `o-panel`, `o-status`; `o-unit`, `o-unit-title`, `o-meter`, `o-lcd`, `o-vu`, `o-vu-col` | Raised paper; the admin's screens on glass. |
 | Field | `o-field` > `o-label`, `o-well`, `o-error` | `aria-invalid` rings the well in `danger`. |
 | Index card, entry | `o-spec`; `o-sec-head`, `o-sec-no`, `o-sec-title`, `o-entries`, `o-entry` | Listings until the cabinet and the rack arrive. |

@@ -19,8 +19,8 @@ const GitHubMark = () => (
 );
 
 /**
- * Sign-in screen: GitHub OAuth (restricted to allow-listed emails by the API) or a passkey that
- * was registered from the Account page.
+ * Sign-in screen, on paper under the station mark (`shared/set/Logo.astro`): GitHub OAuth
+ * (restricted to allow-listed emails by the API) or a passkey registered from the Account page.
  */
 export const SignIn = ({
   locale,
@@ -64,61 +64,54 @@ export const SignIn = ({
   );
 
   return (
-    <main className="o-stage grid min-h-dvh place-items-center px-4 py-10">
-      <div className="o-mount w-full max-w-md">
-        <div className="o-device">
-          <span className="o-screw o-screw-tl" aria-hidden="true" />
-          <span className="o-screw o-screw-tr" aria-hidden="true" />
-          <span className="o-screw o-screw-bl" aria-hidden="true" />
-          <span className="o-screw o-screw-br" aria-hidden="true" />
-          <div className="mb-4 flex items-center justify-between gap-2 px-1">
-            <span className="o-brand">
-              <b>{m.site_name({}, options)}</b>
-              <span>{m.skin_model({}, options)}</span>
-            </span>
-            <span
-              className="o-lamp o-lamp-pulse"
-              data-tone="warn"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="o-display">
-            <p className="o-display-top relative m-0">
-              <span>{m.admin_service_mode({}, options)}</span>
-            </p>
-            <h1 className="o-display-title relative mt-4 mb-2 min-h-0 text-section">
-              {m.admin_sign_in_title({}, options)}
-              <span className="o-caret" aria-hidden="true" />
-            </h1>
-          </div>
-          <p className="mx-1 mt-5 mb-0 text-ink-2">
+    <main className="grid min-h-dvh place-items-center px-4 py-10">
+      <div className="o-panel grid w-full max-w-md gap-6">
+        <p className="o-brand m-0">
+          <svg viewBox="0 0 196 62" aria-hidden="true" className="w-24">
+            <g className="o-logo">
+              <circle cx="27" cy="33" r="18" />
+              <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5" />
+              <path d="M106 15h34l-34 36h34" />
+              <path d="M152 15l36 36M188 15l-36 36" />
+            </g>
+          </svg>
+          <span aria-hidden="true" className="text-signal-ink">
+            .me
+          </span>
+          <span className="sr-only">{m.site_name({}, options)}</span>
+        </p>
+        <div>
+          <h1 className="m-0 text-section font-extrabold tracking-display">
+            {m.admin_sign_in_title({}, options)}
+          </h1>
+          <p className="mt-2 mb-0 text-ink-2">
             {m.admin_sign_in_lead({}, options)}
           </p>
-          <div className="mt-6 grid gap-3">
-            <Button
-              className="o-key-lg w-full"
-              disabled={pending !== undefined}
-              onClick={github}
-            >
-              <GitHubMark />
-              {m.admin_sign_in_github({}, options)}
-            </Button>
-            <Button
-              variant="outline"
-              className="o-key-lg w-full"
-              disabled={pending !== undefined}
-              onClick={passkey}
-            >
-              <Fingerprint aria-hidden="true" />
-              {m.admin_sign_in_passkey({}, options)}
-            </Button>
-          </div>
-          {failed || errorFromRedirect ? (
-            <p role="alert" className="o-error mx-1 mt-4 mb-0">
-              {m.admin_sign_in_failed({}, options)}
-            </p>
-          ) : null}
         </div>
+        <div className="grid gap-3">
+          <Button
+            className="o-key-lg w-full"
+            disabled={pending !== undefined}
+            onClick={github}
+          >
+            <GitHubMark />
+            {m.admin_sign_in_github({}, options)}
+          </Button>
+          <Button
+            variant="outline"
+            className="o-key-lg w-full"
+            disabled={pending !== undefined}
+            onClick={passkey}
+          >
+            <Fingerprint aria-hidden="true" />
+            {m.admin_sign_in_passkey({}, options)}
+          </Button>
+        </div>
+        {failed || errorFromRedirect ? (
+          <p role="alert" className="o-error m-0">
+            {m.admin_sign_in_failed({}, options)}
+          </p>
+        ) : null}
       </div>
     </main>
   );
