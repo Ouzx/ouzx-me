@@ -1003,6 +1003,14 @@
   }
 }
 
+/* A tall wide room: the card hangs level with the turntable instead of near the floor. */
+@media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (height >= 1000px) {
+  .rr-card {
+    top: 0;
+    bottom: auto;
+  }
+}
+
 /* The window, where the room is tall enough for it over the set. */
 @media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2 / 1) and (height >= 700px) {
   .rr-wall {
