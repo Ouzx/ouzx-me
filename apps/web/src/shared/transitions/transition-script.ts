@@ -77,11 +77,12 @@ export const transitionScript = `(() => {
     if (home(here) && from && !home(from)) {
       const found = piece(from);
       const room = location.hash && document.getElementById(location.hash.slice(1));
-      if (found && room) {
+      // Only back into its own room: a link to another room gets the channel change.
+      if (found && room && room.contains(found[0])) {
         room.scrollIntoView({ behavior: "instant" });
         found[0].scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" });
-      }
-      name(found);
+        name(found);
+      } else if (!room) name(found);
     } else if (!home(here) && home(from)) name(player());
     if (transition.types) transition.types.add(named.length ? "house" : "channel");
     transition.finished.then(clear, clear);
