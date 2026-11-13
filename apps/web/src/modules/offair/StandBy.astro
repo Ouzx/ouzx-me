@@ -1,0 +1,57 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+/*
+ * The 500's still (640 × 480): the station's stand-by slide. A sunburst behind the station mark,
+ * "Technical difficulties", "Please stand by" on a mustard band, and a clock to wait by.
+ */
+const { locale } = Astro.locals;
+const options = { locale };
+const rays = Array.from({ length: 18 }, (_, index) => index * 20);
+---
+
+<svg viewBox="0 0 640 480" aria-hidden="true" focusable="false">
+  <rect width="640" height="480" class="offair-teal"></rect>
+  <g class="c-mustard" opacity=".2">
+    {rays.map((angle) => (
+      <path
+        transform={`translate(320 118) rotate(${angle})`}
+        d="M-6 0L-30-440H30L6 0z"
+      />
+    ))}
+  </g>
+  <circle cx="320" cy="118" r="70" class="c-pic-dark"></circle>
+  <g
+    transform="translate(271 102.5) scale(.5)"
+    fill="none"
+    stroke-width="9"
+    class="offair-ink"
+  >
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
+  <text
+    x="320"
+    y="236"
+    text-anchor="middle"
+    letter-spacing="3"
+    class="offair-cream offair-label"
+  >
+    {m.offair_technical({}, options)}
+  </text>
+  <rect y="258" width="640" height="92" class="c-mustard"></rect>
+  <text x="320" y="320" text-anchor="middle" class="c-pic-dark offair-title">
+    {m.offair_stand_by({}, options)}
+  </text>
+  <circle
+    cx="320"
+    cy="404"
+    r="30"
+    fill="none"
+    stroke-width="3"
+    class="offair-ink"
+  ></circle>
+  <path d="M320 404V380" stroke-width="3" class="s-tomato"></path>
+</svg>

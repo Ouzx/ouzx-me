@@ -71,7 +71,7 @@ Props: `text`, `colourKey` (the tag's slug: picks blue, red, black or green tape
 
 ### Television — `TvScreen.astro`, `shared/tv/tv.ts`, `shared/tv/station.ts`
 
-- **Markup.** `TvScreen` renders the picture tube (`o-tube`, `[data-tv]`) with the station ident's last frame as its still (`StillFrame.astro`) under glass (`o-glass`). Place it on a cabinet (`TvBody.astro`'s screen is 36, 44, 460 × 345 of 620 × 432) with a class that sets its box and corner radius. At rest, and for every visitor without motion, that still is the picture.
+- **Markup.** `TvScreen` renders the picture tube (`o-tube`, `[data-tv]`) with the station ident's last frame as its still (`StillFrame.astro`) under glass (`o-glass`). Place it on a cabinet (`TvBody.astro`'s screen is 36, 44, 460 × 345 of 620 × 432) with a class that sets its box and corner radius. At rest, and for every visitor without motion, that still is the picture. Another still goes in its default slot (an `<svg>` of 640 × 480: the off-air pages' no-signal and stand-by cards).
 - **Loading.** Only pages that show a set import the television, from a script that runs `afterFirstPaint` and checks `motionAllowed()`; on `motionchange` to calm, `destroy()` it. The home page's loader is `modules/home/room/room.ts`.
 - **API.** `mountTelevision(slot, { onGlow, onScene })` puts the canvas over the still and returns:
 
@@ -90,11 +90,20 @@ Props: `text`, `colourKey` (the tag's slug: picks blue, red, black or green tape
 | `onScene(label)` | Each scene's label as it starts ("On the set now:") |
 
 - **Scenes.** A scene is `{ label, dur, enter?, draw(ctx, t) }`, drawn on the 640 × 480 signal every frame at `t` seconds. Draw with the helpers `tv.ts` exports: `W`, `H`, `seg`, `ease`, `rgba`, `paint`, `picture`, `font.display/label/led/mono`, `spaced`, `wrap`, `cover`, `drawMark`. Colours from `paint` and `picture` only.
-- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds the programmes: `showreel` (ident, name, a preview per tape, the posts' J-card when there are posts), `tonight`, `testcard`, `snow`. The VCR page adds its chapter scenes; the off-air pages their no-signal and stand-by cards (prototype).
+- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds the programmes: `showreel` (ident, name, a preview per tape, the posts' J-card when there are posts), `tonight`, `testcard`, `snow`. The VCR page adds its chapter scenes. `testcard` is exported on its own: the off-air 404 tunes to it.
 
 ### Cabinets — `TvBody.astro`, `RadioBody.astro`, `VcrBody.astro`
 
 The television (620 × 432, channel dial `.tv-knob` turned with `transform="rotate(angle)"`, channel `n` at `-135 + (n - 2) × 270 / 11`), the radio (220 × 138) and the recorder (288 × 48), as `<g>` content for an `<svg>` or a stage: wrap them in `<svg viewBox="0 0 620 432">` to stand alone.
+
+### Off-air set — `modules/offair/OffAir.astro`
+
+The 404 and the 500: the television (`TvBody` with a `TvScreen` over its screen) in the darkened room (`o-cinema`), the words beside it and the ways out as keys.
+
+- Props: `code` (`404 | 500`), `title`, `lede`, `actions` (`{ href, label }[]`, the first is the signal key). It reads no API and no content, so the 500 renders when they are broken.
+- **At rest** (no script, reduced motion, `html.calm`): the still. A 404 is channel 13 with nothing on it (`NoSignal.astro`: SVG turbulence for snow over the ghost of the colour bars, "NO SIGNAL", the channel; the cabinet's dial is turned to 13); a 500 is the station's stand-by slide (`StandBy.astro`: a sunburst behind the mark, "Technical difficulties", "Please stand by", a clock).
+- **Warm** (`offair.ts` after first paint, while `motionAllowed()`; `offair-tv.ts`): the set plays the same picture live and a knob appears (a native range input, `hidden` until then): the 404's fine tuning clears the snow (`setSnow`) towards the test card near 63 of 100, with the radio's hiss while sound is on; the 500's vertical hold steadies the roll (`setHold`) near the middle. When the picture locks, the lamp under the knob lights, the set chimes and the input's `aria-valuetext` reads the lamp's words.
+- The still is `display: none` once the canvas runs: an SVG turbulence filter paints even under `visibility: hidden`.
 
 ### Telephone — `modules/contact/Telephone.astro`, the message pad
 

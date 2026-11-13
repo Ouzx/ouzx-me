@@ -551,8 +551,10 @@ const tonight = (station: Station): Scene => {
   };
 };
 
-/** The station's test card, drawn once, with the time in the box. */
-const testcard = (station: Station): Scene => {
+/** The station's test card, drawn once, with the time in the box (the off-air 404 tunes to it). */
+export const testcard = (station: {
+  readonly text: Pick<Station["text"], "lines" | "testcard">;
+}): Scene => {
   const base = document.createElement("canvas");
   base.width = W;
   base.height = H;
