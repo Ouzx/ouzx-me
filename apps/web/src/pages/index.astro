@@ -5,11 +5,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import PostEntry from "@/modules/blog/PostEntry.astro";
 import TagList from "@/modules/blog/TagList.astro";
-import Derive from "@/modules/home/Derive.astro";
-import Hero from "@/modules/home/Hero.astro";
-import Inside from "@/modules/home/Inside.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
-import Stack from "@/modules/home/Stack.astro";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
 import ProjectCard from "@/modules/portfolio/ProjectCard.astro";
 import SectionHead from "@/shared/components/SectionHead.astro";
@@ -38,19 +34,8 @@ cachePage(Astro, "posts", "projects", "site");
   alternates={pageAlternates("/")}
   jsonLd={graph(locale)}
 >
-  <Hero content={site.hero} posts={posts.items} projects={selectedWork} />
-
-  <Stack content={site.stack} />
-
-  <Inside content={site.inside} />
-
   {posts.items.length > 0 && (
-    <section
-      id="writing"
-      aria-labelledby="latest-posts"
-      class="o-wrap py-18"
-      data-section
-    >
+    <section id="writing" aria-labelledby="latest-posts" class="o-wrap py-18">
       <SectionHead
         number={1}
         id="latest-posts"
@@ -69,12 +54,7 @@ cachePage(Astro, "posts", "projects", "site");
   )}
 
   {lead && (
-    <section
-      id="work"
-      aria-labelledby="selected-work"
-      class="o-wrap py-18"
-      data-section
-    >
+    <section id="work" aria-labelledby="selected-work" class="o-wrap py-18">
       <SectionHead
         number={2}
         id="selected-work"
@@ -114,7 +94,6 @@ cachePage(Astro, "posts", "projects", "site");
             <a
               href={localizeHref(`/portfolio/${lead.slug}`, options)}
               class="o-key o-key-lg o-key-signal"
-              data-magnet
             >
               {m.portfolio_details({}, options)}
               <span aria-hidden="true">→</span>
@@ -125,7 +104,6 @@ cachePage(Astro, "posts", "projects", "site");
                 target="_blank"
                 rel="noopener noreferrer"
                 class="o-key o-key-lg"
-                data-magnet
               >
                 {m.portfolio_visit({}, options)}
                 <span aria-hidden="true">↗</span>
@@ -137,7 +115,6 @@ cachePage(Astro, "posts", "projects", "site");
                 target="_blank"
                 rel="noopener noreferrer"
                 class="o-key o-key-lg"
-                data-magnet
               >
                 {m.portfolio_source({}, options)}
               </a>
@@ -155,13 +132,10 @@ cachePage(Astro, "posts", "projects", "site");
     </section>
   )}
 
-  <Derive content={site.derive} />
-
   <section
     id="contact"
     aria-labelledby="contact-teaser"
     class="o-wrap pt-18 pb-24 md:pb-32"
-    data-section
   >
     <SectionHead
       number={3}
@@ -184,7 +158,6 @@ cachePage(Astro, "posts", "projects", "site");
         <a
           href={localizeHref("/contact", options)}
           class="o-key o-key-lg o-key-signal"
-          data-magnet
         >
           {site.hero.contactCta}
           <span aria-hidden="true">→</span>

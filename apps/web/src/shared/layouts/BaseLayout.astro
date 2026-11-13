@@ -81,30 +81,8 @@ const specPreload = preloadSpecFonts
     <script>
       import { startBeacon } from "@/shared/analytics/beacon.ts";
       import { joinPresence } from "@/shared/analytics/presence.ts";
-      import {
-        afterFirstPaint,
-        motionAllowed,
-      } from "@/shared/motion/motion.ts";
 
       joinPresence();
-
-      // The skin's motion arrives after first paint, and only for visitors who allow it. Turning
-      // it off later reloads the page into its resting state.
-      let moving = false;
-      const move = () => {
-        if (motionAllowed() && !moving) {
-          moving = true;
-          void import("@/shared/motion/instrument.ts");
-        }
-      };
-      afterFirstPaint(move);
-      document.addEventListener("motionchange", () => {
-        if (moving && !motionAllowed()) {
-          location.reload();
-        } else {
-          move();
-        }
-      });
 
       // Rendered by the server from the request locale; the API validates it again.
       const { locale } = document.documentElement.dataset;

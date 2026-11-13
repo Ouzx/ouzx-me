@@ -11,7 +11,6 @@
     "./lib/*": "./src/lib/*.ts",
     "./shadcn/*": "./src/shadcn/*.tsx",
     "./tokens/*": "./src/tokens/*.ts",
-    "./motion/*": "./src/motion/*.ts",
     "./effects/*": "./src/effects/*.ts",
     "./kit/*": "./src/kit/*.tsx"
   },

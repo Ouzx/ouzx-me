@@ -24,7 +24,6 @@ const Tag = decorative ? "div" : "a";
     class="o-cartridge"
     href={decorative ? undefined : href}
     aria-hidden={decorative ? "true" : undefined}
-    data-tilt="cartridge"
   >
     <div class="o-cartridge-row">
       <span>{project.tags.map((tag) => tag.name).join(" · ")}</span>

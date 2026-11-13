@@ -1,14 +1,7 @@
 [
   {
-    "name": "Skin motion and front panel (frame, instrument, panel, stack, sound)",
-    "path": [
-      "dist/client/_astro/frame.*.js",
-      "dist/client/_astro/instrument.*.js",
-      "dist/client/_astro/panel-motion.*.js",
-      "dist/client/_astro/Hero.astro_*.js",
-      "dist/client/_astro/sound.*.js",
-      "dist/client/_astro/Stack.astro_*.js"
-    ],
+    "name": "Sound (the switch's synthesizer)",
+    "path": ["dist/client/_astro/sound.*.js"],
     "limit": "8 kB"
   },
   {
