@@ -37,7 +37,7 @@
 | Field | `o-field` > `o-label`, `o-well`, `o-error` | `aria-invalid` rings the well in `danger`. |
 | Section head | `o-sec-head`, `o-sec-no`, `o-sec-title` | A numbered head over a rule; `o-sec-title` titles the admin's and the contact form's panels. |
 | Admin bay, table, tabs, menus | `o-bay`, `o-bay-link`, `o-mode`; `o-table`; `o-tabs`, `o-tab`; `o-popup`, `o-popup-menu`, `o-item`, `o-backdrop`; `o-check`, `o-skeleton`, `o-avatar` | Paper and ink, Jost text. |
-| Close-down | `o-closedown` (with `o-cinema`), `o-closedown-grid`, `o-closedown-text`, `o-closedown-title`, `o-closedown-links`, `o-small` | `SiteFooter.astro`. |
+| Close-down | `o-closedown` (with `o-cinema`), `o-closedown-grid`, `o-closedown-text`, `o-closedown-title`, `o-closedown-links`, `o-small` | `SiteFooter.astro`. Its links are gold and underlined, so they read as links on the dark set. |
 
 ## The set's pieces
 

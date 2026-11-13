@@ -1193,24 +1193,28 @@
     color: inherit;
   }
 
+  /* The footer's links: lettered in gold and underlined, so they read as links on the dark set. */
   .o-closedown-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
+    gap: 8px 24px;
     margin: 0;
     padding: 0;
     list-style: none;
-    font: var(--font-weight-regular) var(--text-2xs) / 1.8 var(--o-font-label);
+    font: var(--font-weight-regular) var(--text-sm) / 1.9 var(--o-font-label);
     letter-spacing: var(--tracking-wide);
   }
 
   .o-closedown-links a {
-    color: var(--o-ink);
-    text-decoration: none;
+    color: var(--o-signal-ink);
+    text-decoration: underline 1.5px
+      color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 5px;
+    transition: text-decoration-color var(--o-dur-quick);
   }
 
   .o-closedown-links a:hover {
-    color: var(--o-signal-ink);
+    text-decoration-color: currentColor;
   }
 
   /* The switches the visitor keeps in the browser, under the power key. */

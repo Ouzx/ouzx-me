@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 import cloudflare from "@astrojs/cloudflare";
@@ -12,21 +11,6 @@ import { themeScript } from "./src/shared/theme/theme-script.ts";
 /** The pre-paint theme script is the only hand-written inline script; allow exactly its bytes. */
 const themeScriptHash =
   `sha256-${createHash("sha256").update(themeScript).digest("base64")}` as const;
-
-/** Short commit of this build, printed on the back panel as its serial number. */
-const build = (() => {
-  const ci = process.env.WORKERS_CI_COMMIT_SHA;
-  if (ci) {
-    return ci.slice(0, 7);
-  }
-  try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"])
-      .toString()
-      .trim();
-  } catch {
-    return "dev";
-  }
-})();
 
 /** Public origin. Canonical URLs, sitemaps, feeds and OpenGraph tags are built from it. */
 const site = "https://ouzx.me";
@@ -136,7 +120,6 @@ export default defineConfig({
       // The largest chunk is the admin editor (Tiptap), loaded only in the dashboard.
       chunkSizeWarningLimit: 560,
     },
-    define: { "import.meta.env.PUBLIC_BUILD": JSON.stringify(build) },
     plugins: [tailwindcss()],
   },
 });
