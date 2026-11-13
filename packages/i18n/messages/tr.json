@@ -315,7 +315,6 @@
   "tv_writing_head": "A YÜZÜ · YAZILAR",
   "tv_side_a": "A YÜZÜ",
   "shelf_lede": "Her proje raftaki bir bant. Birini çek, ekranda oynat.",
-  "shelf_play": "Bandı oynat",
   "rack_lede": "Bu projeleri yaparken tuttuğum notlar, her biri bir kasette. Okumak için birini çalara tak.",
   "rack_more": "Bütün rafı gör",
   "rack_empty_title": "Henüz kayıt yok",
@@ -361,5 +360,10 @@
   "outdoor_github": "{name} GitHub’da",
   "radio_label": "Radyo",
   "radio_next": "Sonraki şarkı",
-  "radio_now_playing": "Şimdi çalıyor"
+  "radio_now_playing": "Şimdi çalıyor",
+  "den_herb": "Paşa kılıcını hışırdat",
+  "den_pot": "Seramik vazoyu dürt",
+  "den_lava": "Lav lambası",
+  "den_reel": "Film makarasını çevir",
+  "den_play": "Oynat"
 }

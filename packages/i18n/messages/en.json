@@ -315,7 +315,6 @@
   "tv_writing_head": "SIDE A · WRITING",
   "tv_side_a": "SIDE A",
   "shelf_lede": "Every project is a tape on the shelf. Pull one out to play it on the set.",
-  "shelf_play": "Play tape",
   "rack_lede": "Notes from building these projects, one cassette each. Put one in the deck to read it.",
   "rack_more": "See the whole rack",
   "rack_empty_title": "Nothing on tape yet",
@@ -361,5 +360,10 @@
   "outdoor_github": "{name} on GitHub",
   "radio_label": "Radio",
   "radio_next": "Next song",
-  "radio_now_playing": "Now playing"
+  "radio_now_playing": "Now playing",
+  "den_herb": "Rustle the snake plant",
+  "den_pot": "Nudge the fat lava pot",
+  "den_lava": "Lava lamp",
+  "den_reel": "Spin the film reel",
+  "den_play": "Play"
 }
