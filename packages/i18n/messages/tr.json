@@ -346,8 +346,6 @@
   "study_eyebrow": "Çalışma odası",
   "study_title": "Yazılar",
   "study_play": "Kaseti çal",
-  "study_prev": "Önceki kasetler",
-  "study_next": "Diğer kasetler",
   "room_tape_static": "Parazitli Kalpler",
   "room_tape_snow": "Gece Yarısı Karı",
   "room_tape_recorded": "gece filmi",
@@ -367,5 +365,9 @@
   "outdoor_sending": "Postalanıyor…",
   "outdoor_x": "{name} X’te",
   "outdoor_linkedin": "{name} LinkedIn’de",
-  "outdoor_github": "{name} GitHub’da"
+  "outdoor_github": "{name} GitHub’da",
+  "study_lamp": "Masa lambası",
+  "study_mic": "Mikrofonu dene",
+  "study_radio": "Radyoyu ayarla",
+  "study_books": "Bir kitap çek"
 }

@@ -1,0 +1,52 @@
+---
+/*
+ * A pothos in a terracotta pot (140 × 130 drawing units, its vines trailing on below the pot,
+ * down to 230): heart-shaped leaves on two vines that fall over the shelf's edge.
+ */
+const leaf = "M0 0C-6-8-15-3-11 6C-8 12 0 15 0 20C0 15 8 12 11 6C15-3 6-8 0 0Z";
+const leaves = [
+  [52, 82, -30, "c-leaf"],
+  [72, 76, 12, "c-leaf2"],
+  [90, 84, 40, "c-leaf"],
+  [38, 104, -70, "c-leaf2"],
+  [104, 106, 64, "c-leaf2"],
+  [30, 138, -10, "c-leaf"],
+  [112, 140, 18, "c-leaf"],
+  [24, 170, 8, "c-leaf2"],
+  [118, 176, -8, "c-leaf2"],
+  [30, 204, -14, "c-leaf"],
+  [110, 214, 10, "c-leaf"],
+] as const;
+---
+
+<svg
+  class="st-pothos"
+  viewBox="0 0 140 130"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M46 92C30 106 22 140 28 180C30 196 30 208 32 222M94 92C112 108 120 140 114 180C112 196 112 208 110 224"
+    fill="none"
+    class="s-leaf2"
+    stroke-width="2"
+  ></path>
+  {leaves.map(([x, y, angle, paint]) => (
+    <path
+      d={leaf}
+      class={paint}
+      transform={`translate(${x} ${y}) rotate(${angle})`}
+    />
+  ))}
+  <path d="M42 92h56l-6 38H48z" class="c-orange"></path>
+  <path d="M80 92h18l-6 38H76z" class="c-orange2"></path>
+  <rect x="38" y="86" width="64" height="10" rx="3" class="c-orange"></rect>
+  <rect
+    x="38"
+    y="92"
+    width="64"
+    height="4"
+    class="c-orange2"
+    opacity=".6"
+  ></rect>
+</svg>

@@ -346,8 +346,6 @@
   "study_eyebrow": "The study",
   "study_title": "Writing",
   "study_play": "Play cassette",
-  "study_prev": "Previous cassettes",
-  "study_next": "More cassettes",
   "room_tape_static": "Static Hearts",
   "room_tape_snow": "Snow at Midnight",
   "room_tape_recorded": "late film",
@@ -367,5 +365,9 @@
   "outdoor_sending": "Posting…",
   "outdoor_x": "{name} on X",
   "outdoor_linkedin": "{name} on LinkedIn",
-  "outdoor_github": "{name} on GitHub"
+  "outdoor_github": "{name} on GitHub",
+  "study_lamp": "Desk lamp",
+  "study_mic": "Test the microphone",
+  "study_radio": "Tune the radio",
+  "study_books": "Pull out a book"
 }
