@@ -33,6 +33,7 @@ Two surfaces share every class. A surface class remaps the semantic tokens, so a
 | The set | `o-set` (the public `<body>`) | public pages | `wall`, `chalk`, `chalk-2`, `chalk-line`, `gold`, `gold-ink` |
 | Teak | `o-wood` | the tape shelf | as the set, on `wood` with its grain |
 | The darkened room | `o-cinema` | the close-down, project pages, off-air pages | as the set, on `cinema` |
+| A sheet | `o-paper o-sheet` | a project's or a post's text on the set | paper, with an edge and a cast shadow; the raised paper in the evening |
 
 ## Using it
 
@@ -88,8 +89,8 @@ The two lights are the two themes, and the day/night switch in the footer picks 
 - **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card.
 - **Ambient:** clouds drift past the window, steam rises from the tea, the pothos sways, dust turns in the afternoon beam, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
 - **Press:** a key drops 1 px on hover and 2 px on press (the primary key 4 px, losing its side); a tape leans and its cassette rises out of the sleeve; a cassette's reels turn under the pointer.
-- **Page changes:** cross-document View Transitions; the old page flares out like a channel being turned (`o-channel-out`), the new one fades up.
-- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); page changes cross-fade (`--o-reduced-crossfade`). Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
+- **Page changes:** cross-document View Transitions (`components.md` · Page transitions): a channel change (the old picture folds into a line, the new one opens out of it) and, between the house and a project or a post, the tape or the cassette flying between its room and the player while the light dips.
+- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); pages change without a transition. Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
 
 ## Contrast
 
