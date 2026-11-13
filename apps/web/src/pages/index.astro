@@ -3,7 +3,6 @@ import { m } from "@orkide/i18n/messages";
 
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Rack from "@/modules/home/Rack.astro";
-import Radio from "@/modules/home/Radio.astro";
 import Room from "@/modules/home/Room.astro";
 import Shelf from "@/modules/home/Shelf.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
@@ -15,8 +14,7 @@ import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
  * The living room (ADR-036): the set with its television, the shelf of tapes (the latest
- * projects), the cassette rack (the latest posts), the radio (the site's links). The close-down
- * test card is the site's footer.
+ * projects), the cassette rack (the latest posts). The close-down test card is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -40,5 +38,4 @@ cachePage(Astro, "posts", "projects", "site");
   <Room hero={site.hero} projects={tapes} posts={posts.items} />
   <Shelf projects={tapes} total={projects.length} />
   <Rack posts={posts.items} />
-  <Radio projects={projects} />
 </BaseLayout>

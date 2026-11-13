@@ -1,6 +1,6 @@
 # ouzx.me design system · The living room
 
-The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a valve radio, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes, the television and the sound. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
+The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes, the television and the sound. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
 - **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube; synthesized sound.
@@ -86,7 +86,7 @@ The two lights are the two themes, and the lamp in the masthead switches them (`
 
 ## Motion
 
-- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card. Valves warm up on the radio and the tuning eye drifts.
+- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card.
 - **Ambient:** clouds drift past the window, steam rises from the tea, the pothos sways, dust turns in the afternoon beam, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
 - **Scroll:** on wide screens the room is pinned for 55 vh while the camera moves in on the screen (up to 1.62×) and the programme note slides away; past 72 % the set turns to tonight's listings.
 - **Pointer:** the back and front layers drift a few pixels against the pointer (mouse only).
@@ -105,7 +105,7 @@ Ratios are computed by `scripts/tokens.ts` from the tokens (WCAG 2.2; translucen
 | `chalk` on `wall` | Text on the set (public pages) | 4.5:1 | 5.81 | 13.57 |
 | `chalk-2` on `wall` | Secondary text and meta lines on the set | 4.5:1 | 4.88 | 9.83 |
 | `gold-ink` on `wall` | Eyebrows and cues on the set | 4.5:1 | 4.58 | 9.59 |
-| `chalk` on `wall-deep` | The masthead, the radio section | 4.5:1 | 7.97 | 15.02 |
+| `chalk` on `wall-deep` | The masthead | 4.5:1 | 7.97 | 15.02 |
 | `chalk-2` on `wall-deep` | Secondary text in the masthead | 4.5:1 | 6.69 | 10.88 |
 | `gold-ink` on `wall-deep` | Eyebrows on the deep wall | 4.5:1 | 6.29 | 10.61 |
 | `chalk` on `wood` | Text on the tape shelf | 4.5:1 | 7.19 | 12.08 |

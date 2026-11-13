@@ -47,7 +47,7 @@ Every piece is a server-rendered drawing coloured by paint classes. Use them as 
 ### Drawings
 
 - **Paint.** `c-<paint>` fills (`c-wood`, `c-wood2`…`c-wood4`, `c-brass`, `c-chrome`, `c-ink`, `c-tomato`, `c-mustard`, `c-orange`, `c-leaf`, `c-ivory`, `c-label`, `c-vhs`, `c-reel`, `c-tape`, `c-shell-smoke`/`white`/`teal`/`amber` and their `-2`…), `s-<paint>` strokes, `c-pic-*` and `c-bar-1`…`8` for pictures, `t-dial`, `t-label`, `t-micro`, `t-side`, `t-hand`, `t-osd`, `t-plate`, `t-mark`, `t-ident` for lettering (drawing units).
-- **Units.** Each drawing has its own coordinates (the room 1600 × 1000, the television 620 × 432 with its screen at 36, 44, 460 × 345, the radio 220 × 138, the recorder 288 × 48, a VHS 188 × 104, a cassette 200 × 128, the picture 640 × 480). A piece placed on a stage is positioned in percentages of it and lettered in `cqw` (the stage is an inline-size container).
+- **Units.** Each drawing has its own coordinates (the room 1600 × 1000, the television 620 × 432 with its screen at 36, 44, 460 × 345, the recorder 288 × 48, a VHS 188 × 104, a cassette 200 × 128, the picture 640 × 480). A piece placed on a stage is positioned in percentages of it and lettered in `cqw` (the stage is an inline-size container).
 - **Ids.** Gradients, patterns and clip paths take ids unique on the page (`Cassette` takes `id`).
 
 ### Station mark — `Logo.astro`
@@ -103,9 +103,9 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`, `rack_*`); th
 - **Scenes.** A scene is `{ label, dur, enter?, draw(ctx, t) }`, drawn on the 640 × 480 signal every frame at `t` seconds. Draw with the helpers `tv.ts` exports: `W`, `H`, `seg`, `ease`, `rgba`, `paint`, `picture`, `font.display/label/led/mono`, `spaced`, `wrap`, `cover`, `drawMark`. Colours from `paint` and `picture` only.
 - **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds the programmes: `showreel` (ident, name, a preview per tape, the posts' J-card when there are posts), `tonight`, `testcard`, `snow`. The VCR page adds its chapter scenes. `testcard` is exported on its own: the off-air 404 tunes to it.
 
-### Cabinets — `TvBody.astro`, `RadioBody.astro`, `VcrBody.astro`
+### Cabinets — `TvBody.astro`, `VcrBody.astro`
 
-The television (620 × 432, channel dial `.tv-knob` turned with `transform="rotate(angle)"`, channel `n` at `-135 + (n - 2) × 270 / 11`), the radio (220 × 138) and the recorder (288 × 48), as `<g>` content for an `<svg>` or a stage: wrap them in `<svg viewBox="0 0 620 432">` to stand alone.
+The television (620 × 432, channel dial `.tv-knob` turned with `transform="rotate(angle)"`, channel `n` at `-135 + (n - 2) × 270 / 11`) and the recorder (288 × 48), as `<g>` content for an `<svg>` or a stage: wrap them in `<svg viewBox="0 0 620 432">` to stand alone.
 
 ### Off-air set — `modules/offair/OffAir.astro`
 

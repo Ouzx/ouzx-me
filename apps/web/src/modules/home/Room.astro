@@ -79,10 +79,6 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
         <span class="room-vfd o-vfd" aria-hidden="true">
           <span>12:00</span>
         </span>
-        <span class="room-dial" aria-hidden="true">
-          <i></i>
-        </span>
-        <span class="room-eye" aria-hidden="true"></span>
         <span class="room-led" aria-hidden="true"></span>
         <span class="room-bulb" aria-hidden="true"></span>
         <RoomNight />
@@ -125,12 +121,6 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
           hidden
           data-room-lamp
         ></button>
-        <a
-          class="room-hot room-hot-radio"
-          href="#dial"
-          tabindex="-1"
-          aria-hidden="true"
-        ></a>
         <a
           class="room-hot room-hot-tapes"
           href={localizeHref("/portfolio", options)}

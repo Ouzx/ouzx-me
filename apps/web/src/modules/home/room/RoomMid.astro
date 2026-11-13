@@ -1,11 +1,10 @@
 ---
-import RadioBody from "@/shared/set/RadioBody.astro";
 import TvBody from "@/shared/set/TvBody.astro";
 import VcrBody from "@/shared/set/VcrBody.astro";
 
 /*
- * The middle of the set: the sideboard with the table lamp and the radio, the television on its
- * stand with the rabbit ears and a trailing pothos, the video recorder and a few tapes below.
+ * The middle of the set: the sideboard with the table lamp, the television on its stand with the
+ * rabbit ears and a trailing pothos, the video recorder and a few tapes below.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -78,9 +77,6 @@ const leaves = [
     class="c-lampshade2"
     d="M1536 408h72l1.6 10.5h-75.2zM1527.6 463.5h90.8l1.6 10.5h-94z"
   ></path>
-  <g transform="translate(1318 418)">
-    <RadioBody />
-  </g>
   <polygon points="752,686 764,686 756,814 750,814" class="c-wood2"></polygon>
   <polygon
     points="1136,686 1148,686 1150,814 1144,814"

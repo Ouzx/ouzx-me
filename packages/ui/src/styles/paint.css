@@ -125,20 +125,8 @@
     stroke: var(--o-paint-leaf-2);
   }
 
-  .c-cloth {
-    fill: var(--o-paint-cloth);
-  }
-
-  .c-cloth2 {
-    fill: var(--o-paint-cloth-2);
-  }
-
   .c-ivory {
     fill: var(--o-paint-ivory);
-  }
-
-  .c-ivory2 {
-    fill: var(--o-paint-ivory-2);
   }
 
   .c-label {

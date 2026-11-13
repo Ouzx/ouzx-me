@@ -7,7 +7,7 @@
  *   `font-label`, `shadow-raised`…). The `paint` and `picture` groups (what the room's objects
  *   and its television are made of) are the same in both lights: they become `--o-paint-*` and
  *   `--o-picture-*` properties, without utilities.
- * - `src/tokens/tokens.ts`: the same values, typed, for scripts (the television, the radio).
+ * - `src/tokens/tokens.ts`: the same values, typed, for scripts (the television).
  * - The contrast table in `DESIGN_SYSTEM.md`, between its `contrast:start` / `contrast:end` markers.
  *
  * Run with `pnpm --filter @orkide/ui tokens`. The outputs are generated: edit the JSON, not them.
@@ -221,7 +221,7 @@ const pairs: [fg: string, bg: string, use: string, min: number][] = [
   ["chalk", "wall", "Text on the set (public pages)", 4.5],
   ["chalk-2", "wall", "Secondary text and meta lines on the set", 4.5],
   ["gold-ink", "wall", "Eyebrows and cues on the set", 4.5],
-  ["chalk", "wall-deep", "The masthead, the radio section", 4.5],
+  ["chalk", "wall-deep", "The masthead", 4.5],
   ["chalk-2", "wall-deep", "Secondary text in the masthead", 4.5],
   ["gold-ink", "wall-deep", "Eyebrows on the deep wall", 4.5],
   ["chalk", "wood", "Text on the tape shelf", 4.5],
