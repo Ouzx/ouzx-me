@@ -1,0 +1,20 @@
+---
+/*
+ * The video recorder (288 × 48 drawing units), for use inside an <svg>: steel face, the cassette
+ * flap, the clock's window (the room puts its blinking 12:00 there), five transport keys.
+ */
+const keys = Array.from({ length: 5 }, (_, index) => 20 + index * 31);
+---
+
+<rect class="c-char" width="288" height="48" rx="4"></rect>
+<rect class="c-steel" x="4" y="5" width="280" height="39" rx="2"></rect>
+<rect class="c-ink" x="20" y="14" width="156" height="16" rx="2"></rect>
+<rect class="c-steel2" x="23" y="17" width="150" height="6" rx="1"></rect>
+<rect class="c-ink" x="190" y="12" width="84" height="22" rx="2"></rect>
+{keys.map((x) => (
+  <rect x={x} y="35" width="26" height="5.5" rx="1.5" class="c-ink2" />
+))}
+<circle cx="268" cy="39" r="2.6" class="c-tomato"></circle>
+<text x="190" y="42" class="t-micro">
+  VIDEO · SP
+</text>

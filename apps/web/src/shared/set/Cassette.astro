@@ -1,0 +1,113 @@
+---
+interface Props {
+  /** Felt-tip words on the label; none on a blank cassette. */
+  title?: string;
+  /** Unique on the page: names the window's clip path. */
+  id: string;
+  shell?: "smoke" | "white" | "teal" | "amber";
+  stripe?: "tomato" | "mustard" | "orange";
+  /** Printed on the strip: the side and the length (`SIDE A`, `C-60`). */
+  strip: readonly [string, string];
+  /** Reels turning (a cassette that is recording or playing); they also turn on hover. */
+  rolling?: boolean;
+}
+
+/*
+ * A compact cassette (200 × 128 drawing units): shell, paper label with a felt-tip title, the
+ * window with both reels (the left one full), screws. The reels turn when its link is hovered.
+ */
+const {
+  title,
+  id,
+  shell = "smoke",
+  stripe = "tomato",
+  strip,
+  rolling = false,
+} = Astro.props;
+const reels = [
+  { cx: 70, pack: 28, which: "l" },
+  { cx: 130, pack: 19, which: "r" },
+] as const;
+const spokes = [0, 60, 120, 180, 240, 300];
+const screws = [
+  [7, 7],
+  [193, 7],
+  [7, 121],
+  [193, 121],
+  [100, 103],
+] as const;
+---
+
+<div class="o-cassette" data-rolling={rolling ? "" : undefined}>
+  <svg viewBox="0 0 200 128" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id={`window-${id}`}>
+        <rect x="44" y="36" width="112" height="44" rx="6"></rect>
+      </clipPath>
+    </defs>
+    <rect class={`c-shell-${shell}`} width="200" height="128" rx="9"></rect>
+    <rect class="c-label" x="10" y="9" width="180" height="84" rx="5"></rect>
+    <rect class={`c-${stripe}`} x="10" y="72" width="180" height="21"></rect>
+    <rect
+      class={`c-${stripe}`}
+      x="10"
+      y="88"
+      width="180"
+      height="5"
+      rx="2"
+    ></rect>
+    <text x="20" y="27" class="t-side">
+      A
+    </text>
+    <rect x="44" y="36" width="112" height="44" rx="6" class="c-window"></rect>
+    <g clip-path={`url(#window-${id})`}>
+      {reels.map(({ cx, pack }) => (
+        <g transform={`translate(${cx} 58)`}>
+          <circle r={pack} class="c-tape" />
+          <g class="o-reel">
+            <circle r="13" class="c-reel" />
+            {spokes.map((angle) => (
+              <rect
+                x="-1.8"
+                y="-12.5"
+                width="3.6"
+                height="5.5"
+                class="c-ink"
+                transform={`rotate(${angle})`}
+              />
+            ))}
+            <circle r="6.5" class="c-ink" />
+            <rect x="-1" y="-6.5" width="2" height="4" class="c-reel" />
+          </g>
+        </g>
+      ))}
+    </g>
+    <rect
+      x="44"
+      y="36"
+      width="112"
+      height="44"
+      rx="6"
+      fill="none"
+      class="s-ink"
+      stroke-width="1.5"
+    ></rect>
+    <path class={`c-shell-${shell}-2`} d="M38 128l10-26h104l10 26z"></path>
+    <circle cx="68" cy="116" r="4.5" class="c-ink"></circle>
+    <circle cx="132" cy="116" r="4.5" class="c-ink"></circle>
+    <rect x="92" y="110" width="16" height="10" rx="2" class="c-ink"></rect>
+    {screws.map(([cx, cy]) => (
+      <circle cx={cx} cy={cy} r="2.6" class="c-screw" />
+    ))}
+  </svg>
+  {title && (
+    <p class="o-cassette-label" aria-hidden="true">
+      <span>{title}</span>
+    </p>
+  )}
+  <p class="o-cassette-strip" aria-hidden="true">
+    <span>{strip[0]}</span>
+    <span>{strip[1]}</span>
+  </p>
+  <slot />
+</div>

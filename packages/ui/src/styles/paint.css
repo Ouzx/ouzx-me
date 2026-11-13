@@ -392,3 +392,13 @@
     text-anchor: middle;
   }
 }
+
+@layer components {
+  .t-mark {
+    font: var(--font-weight-regular) 30px var(--o-font-label);
+  }
+
+  .t-ident {
+    font: var(--font-weight-regular) 15px var(--o-font-label);
+  }
+}
