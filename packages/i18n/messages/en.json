@@ -346,7 +346,6 @@
   "tv_side_a": "SIDE A",
   "tv_testcard": "Test card",
   "tv_snow": "Snow",
-  "tape_label": "ouzx.me video",
   "shelf_eyebrow": "On tape · {count} VHS",
   "shelf_lede": "Every project is a tape on the shelf. Pull one out to play it on the set.",
   "shelf_play": "Play tape",
@@ -361,5 +360,6 @@
   "daynight_label": "Day or night",
   "daynight_day": "Day",
   "daynight_night": "Night",
-  "admin_field_logo": "Logo"
+  "admin_field_logo": "Logo",
+  "sleeve_runtime": "{count} min"
 }

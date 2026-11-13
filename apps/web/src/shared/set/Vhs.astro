@@ -7,10 +7,21 @@ interface Props {
 const { label = "" } = Astro.props;
 ---
 
-<!-- A VHS cassette seen from its label side (188 × 104 drawing units). -->
+<!-- A video cassette seen from its label side (188 × 104 drawing units), the maker's mark on it. -->
 <svg viewBox="0 0 188 104" aria-hidden="true" focusable="false">
   <rect width="188" height="104" rx="5" class="c-vhs"></rect>
   <rect x="4" y="4" width="180" height="62" rx="3" class="c-vhs2"></rect>
+  <g
+    transform="translate(9 14) scale(.14)"
+    fill="none"
+    class="s-chrome2"
+    stroke-width="9"
+  >
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
   <rect x="40" y="12" width="108" height="34" rx="2" class="c-label"></rect>
   <rect x="40" y="40" width="108" height="6" class="c-tomato"></rect>
   <rect x="20" y="72" width="148" height="22" rx="3" class="c-vhs2"></rect>

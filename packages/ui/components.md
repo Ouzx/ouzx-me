@@ -53,16 +53,20 @@ Every piece is a server-rendered drawing coloured by paint classes. Use them as 
 
 The four monoline letters of "ouzx" (196 × 62), stroked in `currentColor` (`o-logo`). No props but `class`. Decorative (`aria-hidden`); give its link a name.
 
-### VHS tape — `Tape.astro`, `Vhs.astro`, `o-vhs-spine`
+### The tape maker — ouzx magnetic
 
-- `Tape` props: `project` (`ProjectSummary`), `href`, `colourway` (1 blue, 2 rose, 3 mustard, 4 midnight; the shelf uses `index % 4 + 1`, keep that order so a project's sleeve and its television accent match), `label` (`m.tape_label`). The whole tape is one link (`o-tape`); its slot renders under the sleeve, inside the link (a ledge, a caption). The sleeve prints the project's logo in its duotone (or the first letter of its title without one), the title (smaller past nine characters), the summary's first sentence and the year. Hover: the sleeve leans, the tape rises out of it.
-- `Vhs` props: `label`. The cassette alone (188 × 104), for drawings and transitions.
-- Spine, for a cabinet: `<span class="o-vhs-spine" aria-hidden="true"><span>VHS</span><b>{title}</b><span>SP</span></span>`, inside the link that names the project.
+The house's tapes and cassettes come from its own maker, **ouzx magnetic**: the station mark (`Logo.astro`, the four monoline letters) is the maker's mark, "Magnetic" its line, lettered as printed (it is a brand, not translated). It is printed across a sleeve's top, on a video cassette's shell, on a cassette's label (right of its window) and first on a spine. No real format or maker marks (VHS, TDK, Maxell…) belong on them.
+
+### Video tape — `Tape.astro`, `Vhs.astro`, `o-vhs-spine`
+
+- `Tape` props: `project` (`ProjectSummary`), `href`, `colourway` (1 blue, 2 rose, 3 mustard, 4 midnight; the den uses `index % 4 + 1` in the API's order, keep that order so a project's sleeve and its television accent match). The whole tape is one link (`o-tape`); its slot renders under the sleeve, inside the link (a key, a caption). The sleeve prints the maker's line (`o-sleeve-top`: the mark, "Magnetic"), the project's logo in its duotone (or the first letter of its title without one), the title (smaller past nine characters, never under large-text size), the summary's first sentence, the running time (`m.sleeve_runtime`) and the year. A logo at least 2.4 times as wide as it is tall prints on a paper band across the whole sleeve (`o-sleeve-art[data-wide]`), so a wordmark reads large; other logos sit in the square window. Hover: the sleeve leans, the tape rises out of it.
+- `Vhs` props: `label`. The cassette alone (188 × 104), the maker's mark on its shell, for drawings and transitions.
+- Spine: `<span class="o-vhs-spine" aria-hidden="true"><Logo /><b>{title}</b><span>SP</span></span>`, inside the link that names the project: the maker's mark first, then the felt-tip label.
 - `Spine.astro` (`modules/portfolio`) is that spine as the cabinet draws it (`cab-spine`: the VHS mark boxed, the label's red line, a brass star when `featured`), and the tape in the VCR's slot.
 
 ### Cassette — `Cassette.astro`, `o-case-spine`
 
-- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The reels also turn when its link is hovered (`a:hover > .o-cassette`). A post's shell and stripe come from `cassetteLook(post.id)` (`shared/set/cassette-look.ts`), so the same post wears the same cassette on the home rack, the blog's rack and in the deck, in both languages.
+- `Cassette` props: `id` (unique), `title` (felt-tip label; none on a blank), `shell` (`smoke | white | teal | amber`), `stripe` (`tomato | mustard | orange`), `strip` (`[m.tv_side_a, "C-60"]`), `rolling` (reels turn: recording or playing). The label carries the maker's mark right of the window. The reels also turn when its link is hovered (`a:hover > .o-cassette`). A post's shell and stripe come from `cassetteLook(post.id)` (`shared/set/cassette-look.ts`), so the same post wears the same cassette in the study and in the deck, in both languages.
 - Case spine, for a rack: `<span class="o-case-spine" data-band="tomato | mustard | orange" aria-hidden="true"><i></i><b>{title}</b><span>C-60</span></span>`, inside the link that names the post.
 
 ### Embossed tag — `LabelTag.astro`, `o-tags`

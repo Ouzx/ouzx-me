@@ -346,7 +346,6 @@
   "tv_side_a": "A YÜZÜ",
   "tv_testcard": "Test kartı",
   "tv_snow": "Karıncalanma",
-  "tape_label": "ouzx.me video",
   "shelf_eyebrow": "Bantta · {count} VHS",
   "shelf_lede": "Her proje raftaki bir bant. Birini çek, ekranda oynat.",
   "shelf_play": "Bandı oynat",
@@ -361,5 +360,6 @@
   "daynight_label": "Gündüz ya da gece",
   "daynight_day": "Gündüz",
   "daynight_night": "Gece",
-  "admin_field_logo": "Logo"
+  "admin_field_logo": "Logo",
+  "sleeve_runtime": "{count} dk"
 }
