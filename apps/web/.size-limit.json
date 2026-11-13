@@ -1,8 +1,8 @@
 [
   {
-    "name": "The room at rest: the clock (home page only)",
+    "name": "The room at rest: the clock and the television's slider (home page only)",
     "path": "dist/client/_astro/Room.astro_*.js",
-    "limit": "1 kB"
+    "limit": "2 kB"
   },
   {
     "name": "The television (after first paint, only where a set is shown)",
@@ -11,7 +11,7 @@
       "dist/client/_astro/station.*.js",
       "dist/client/_astro/tv.*.js"
     ],
-    "limit": "12 kB"
+    "limit": "10.5 kB"
   },
   {
     "name": "The off-air set: the television and its knob (404 and 500, after first paint)",

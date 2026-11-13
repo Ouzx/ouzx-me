@@ -1,8 +1,10 @@
 ---
 import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
 import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
 import type { SiteContent } from "@orkide/validators/site";
 
+import StillFrame from "@/shared/set/StillFrame.astro";
 import TvScreen from "@/shared/set/TvScreen.astro";
 import { owner } from "@/shared/site.ts";
 import type { Station } from "@/shared/tv/station.ts";
@@ -17,50 +19,55 @@ import "./room/room.css";
 
 interface Props {
   hero: SiteContent["hero"];
-  /** The tapes on the shelf, in shelf order (their colourways follow it). */
+  /** The projects on tape, in shelf order (their colourways follow it). */
   projects: readonly ProjectSummary[];
   posts: readonly PostSummary[];
 }
 
 /*
- * The living room: the set drawn on a 1600 × 1000 stage that fits the hero, the television in it
- * (its still frame at rest; `room.ts` warms it up after first paint when motion is allowed), and
- * the programme note with the hero's words (site content, ADR-030).
+ * The living room: the set drawn on a 1600 × 1000 stage that fits the hero, and the programme note
+ * with the hero's words (site content, ADR-030). The television is a slider of programmes: the
+ * station, one per project (a link to it) and the latest posts' J-card. Each is a still in a
+ * native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's keys, arrow
+ * keys, dragging and the lamps, and after first paint, while motion is allowed, the live picture.
  */
 const { hero, projects, posts } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 
+const firstLine = (text: string) => text.split(/(?<=[.!?])\s/u)[0] ?? text;
+const tapes = projects.map((project, index) => ({
+  colourway: (index % 4) + 1,
+  href: localizeHref(`/portfolio/${project.slug}`, options),
+  line: firstLine(project.summary),
+  logo: project.logo,
+  onTape: m.tv_on_tape(
+    { count: projects.length.toString(), index: (index + 1).toString() },
+    options
+  ),
+  title: project.title,
+}));
 const station: Station = {
   owner: owner.name,
   posts: posts.map((post) => ({ title: post.title })),
-  projects: projects.map((project, index) => ({
-    colourway: (index % 4) + 1,
-    line: project.summary.split(/(?<=[.!?])\s/u)[0] ?? project.summary,
-    logo: project.logo?.url ?? null,
-    onTape: m.tv_on_tape(
-      { count: projects.length.toString(), index: (index + 1).toString() },
-      options
-    ),
-    title: project.title,
+  projects: tapes.map(({ colourway, line, logo, onTape, title }) => ({
+    colourway,
+    line,
+    logo: logo?.url ?? null,
+    onTape,
+    title,
   })),
   text: {
     blogAndPortfolio: m.tv_blog_and_portfolio({}, options),
     channel: m.tv_channel({}, options),
-    channelShort: m.tv_channel_short({}, options),
     ident: m.tv_ident({}, options),
-    lines: m.testcard_lines({}, options),
-    sideA: m.tv_side_a({}, options),
-    snow: m.tv_snow({}, options),
-    testcard: m.tv_testcard({}, options),
-    tonight: m.tv_tonight({}, options),
-    tonightHead: m.tv_tonight_head({}, options),
     writing: m.tv_writing({}, options),
     writingHead: m.tv_writing_head({}, options),
   },
 };
 // A JSON island: `<` is escaped so no title can close the script element.
 const island = JSON.stringify(station).replaceAll("<", "\\u003c");
+const programmes = 1 + tapes.length + (posts.length > 0 ? 1 : 0);
 const motes = [
   [1226, 412],
   [1262, 640],
@@ -88,12 +95,83 @@ const motes = [
       <RoomCouch />
       <div class="room-day" aria-hidden="true"></div>
       <div class="room-dusk" aria-hidden="true"></div>
-      <TvScreen class="room-at room-screen" />
+      <TvScreen class="room-at room-screen">
+        <ol
+          class="room-slides"
+          aria-label={m.room_programmes({}, options)}
+          tabindex="0"
+          data-slides
+        >
+          <li class="room-slide" data-label={m.tv_ident({}, options)}>
+            <div class="room-still">
+              <StillFrame />
+            </div>
+          </li>
+          {tapes.map((tape) => (
+            <li class="room-slide" data-label={tape.title}>
+              <a
+                class="room-still room-preview"
+                href={tape.href}
+                draggable="false"
+                data-colourway={tape.colourway}
+              >
+                <span class="room-preview-art">
+                  {tape.logo ? (
+                    <img
+                      src={`${tape.logo.url}?w=640`}
+                      alt=""
+                      width={tape.logo.width ?? undefined}
+                      height={tape.logo.height ?? undefined}
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                    />
+                  ) : (
+                    <b aria-hidden="true">{Array.from(tape.title)[0]}</b>
+                  )}
+                </span>
+                <span class="room-preview-third">
+                  <span class="room-preview-tape">{tape.onTape}</span>
+                  <span class="room-preview-title">{tape.title}</span>
+                  <span class="room-preview-line">{tape.line}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+          {posts.length > 0 && (
+            <li class="room-slide" data-label={m.tv_writing({}, options)}>
+              <a
+                class="room-still room-jcard"
+                href="#writing"
+                draggable="false"
+              >
+                <span class="room-jcard-card">
+                  <span class="room-jcard-head">
+                    <span>{m.tv_writing_head({}, options)}</span>
+                    <b aria-hidden="true">C-60</b>
+                  </span>
+                  {posts.map((post, index) => (
+                    <span class="room-jcard-track">
+                      <b aria-hidden="true">A{index + 1}</b>
+                      <span>{post.title}</span>
+                    </span>
+                  ))}
+                </span>
+              </a>
+            </li>
+          )}
+        </ol>
+      </TvScreen>
       <span class="room-at room-vfd o-vfd" aria-hidden="true">
         <span>12:00</span>
       </span>
       <span class="room-at room-led" aria-hidden="true"></span>
       <span class="room-at room-bulb" aria-hidden="true"></span>
+      <span class="room-at room-lamps" aria-hidden="true" hidden data-lamps>
+        {Array.from({ length: programmes }, () => (
+          <i />
+        ))}
+      </span>
       <RoomNight />
       <div class="room-light" aria-hidden="true">
         <span class="room-at room-beam"></span>
@@ -105,13 +183,28 @@ const motes = [
           ))}
         </svg>
       </div>
-      <button
-        type="button"
-        class="room-at room-hot room-hot-channel"
-        aria-label={m.room_channel({}, options)}
-        hidden
-        data-channel
-      ></button>
+      <div class="room-at room-keys" hidden data-keys>
+        <button
+          type="button"
+          class="room-key"
+          aria-label={m.room_previous({}, options)}
+          data-step="-1"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path d="M8.5 1.5 2.5 6l6 4.5z"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="room-key"
+          aria-label={m.room_next({}, options)}
+          data-step="1"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path d="M3.5 1.5 9.5 6l-6 4.5z"></path>
+          </svg>
+        </button>
+      </div>
       <a
         class="room-at room-hot room-hot-tapes"
         href="#projects"
@@ -149,7 +242,12 @@ const motes = [
     <p class="room-now">
       <span class="room-onair" aria-hidden="true"></span>
       <span>{m.room_now({}, options)}</span>
-      <b data-now>{m.tv_ident({}, options)}</b>
+      <span data-now>
+        <b>{m.tv_ident({}, options)}</b>
+        <span class="room-count" hidden data-count>
+          1/{programmes}
+        </span>
+      </span>
     </p>
   </div>
   <script type="application/json" data-station set:html={island}></script>
