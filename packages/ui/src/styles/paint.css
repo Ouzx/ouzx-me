@@ -1,0 +1,317 @@
+/*
+ * Paint for the drawings (packages/ui/components.md · Drawings). Every object in the room is a
+ * server-rendered SVG coloured through these classes, never through fill attributes: `c-*` sets a
+ * fill, `s-*` a stroke. The paint is the same in both lights; the room's lighting layers make it
+ * evening. Text classes (`t-*`) letter the objects.
+ */
+@layer components {
+  .c-wall {
+    fill: var(--o-paint-wall);
+  }
+
+  .c-wall2 {
+    fill: var(--o-paint-wall-2);
+  }
+
+  .c-wall3 {
+    fill: var(--o-paint-wall-3);
+  }
+
+  .c-floor {
+    fill: var(--o-paint-floor);
+  }
+
+  .s-floor2 {
+    stroke: var(--o-paint-floor-2);
+  }
+
+  .c-wood {
+    fill: var(--o-paint-wood);
+  }
+
+  .c-wood2 {
+    fill: var(--o-paint-wood-2);
+  }
+
+  .c-wood3 {
+    fill: var(--o-paint-wood-3);
+  }
+
+  .c-wood4 {
+    fill: var(--o-paint-wood-4);
+  }
+
+  .s-wood2 {
+    stroke: var(--o-paint-wood-2);
+  }
+
+  .c-brass {
+    fill: var(--o-paint-brass);
+  }
+
+  .c-brass2 {
+    fill: var(--o-paint-brass-2);
+  }
+
+  .c-chrome {
+    fill: var(--o-paint-chrome);
+  }
+
+  .s-chrome {
+    stroke: var(--o-paint-chrome);
+  }
+
+  .s-chrome2 {
+    stroke: var(--o-paint-chrome-2);
+  }
+
+  .c-steel {
+    fill: var(--o-paint-steel);
+  }
+
+  .c-steel2 {
+    fill: var(--o-paint-steel-2);
+  }
+
+  .c-ink {
+    fill: var(--o-paint-ink);
+  }
+
+  .c-ink2 {
+    fill: var(--o-paint-ink-2);
+  }
+
+  .s-ink {
+    stroke: var(--o-paint-ink);
+  }
+
+  .c-char {
+    fill: var(--o-paint-char);
+  }
+
+  .c-orange {
+    fill: var(--o-paint-orange);
+  }
+
+  .c-orange2 {
+    fill: var(--o-paint-orange-2);
+  }
+
+  .s-orange2 {
+    stroke: var(--o-paint-orange-2);
+  }
+
+  .c-tomato {
+    fill: var(--o-paint-tomato);
+  }
+
+  .s-tomato {
+    stroke: var(--o-paint-tomato);
+  }
+
+  .c-mustard {
+    fill: var(--o-paint-mustard);
+  }
+
+  .c-leaf {
+    fill: var(--o-paint-leaf);
+  }
+
+  .c-leaf2 {
+    fill: var(--o-paint-leaf-2);
+  }
+
+  .s-leaf2 {
+    stroke: var(--o-paint-leaf-2);
+  }
+
+  .c-cloth {
+    fill: var(--o-paint-cloth);
+  }
+
+  .c-cloth2 {
+    fill: var(--o-paint-cloth-2);
+  }
+
+  .c-ivory {
+    fill: var(--o-paint-ivory);
+  }
+
+  .c-ivory2 {
+    fill: var(--o-paint-ivory-2);
+  }
+
+  .c-label {
+    fill: var(--o-paint-label);
+  }
+
+  .c-label2 {
+    fill: var(--o-paint-label-2);
+  }
+
+  .c-frame {
+    fill: var(--o-paint-frame);
+  }
+
+  .c-slat {
+    fill: var(--o-paint-slat);
+  }
+
+  .c-slat2 {
+    fill: var(--o-paint-slat-2);
+  }
+
+  .c-curtain {
+    fill: var(--o-paint-curtain);
+  }
+
+  .c-curtain2 {
+    fill: var(--o-paint-curtain-2);
+  }
+
+  .c-rug1 {
+    fill: var(--o-paint-rug);
+  }
+
+  .c-rug2 {
+    fill: var(--o-paint-rug-2);
+  }
+
+  .c-rug3 {
+    fill: var(--o-paint-rug-3);
+  }
+
+  .c-pot {
+    fill: var(--o-paint-pot);
+  }
+
+  .c-pot2 {
+    fill: var(--o-paint-pot-2);
+  }
+
+  .c-lampshade {
+    fill: var(--o-paint-lampshade);
+  }
+
+  .c-lampshade2 {
+    fill: var(--o-paint-lampshade-2);
+  }
+
+  .c-vhs {
+    fill: var(--o-paint-vhs);
+  }
+
+  .c-vhs2 {
+    fill: var(--o-paint-vhs-2);
+  }
+
+  .c-case {
+    fill: var(--o-paint-case);
+  }
+
+  .c-paper {
+    fill: var(--o-paint-paper);
+  }
+
+  .c-saucer {
+    fill: var(--o-paint-saucer);
+  }
+
+  .c-tea {
+    fill: var(--o-paint-tea);
+    opacity: 0.92;
+  }
+
+  .c-glass {
+    fill: var(--o-paint-glass);
+    stroke: var(--o-paint-glass-edge);
+    stroke-width: 1.2;
+  }
+
+  .s-glint {
+    stroke: var(--o-paint-glint);
+  }
+
+  .c-cloud {
+    fill: var(--o-paint-cloud);
+    opacity: 0.9;
+  }
+
+  .c-reel {
+    fill: var(--o-paint-reel);
+  }
+
+  .c-tape {
+    fill: var(--o-paint-tape);
+  }
+
+  .c-window {
+    fill: var(--o-paint-window);
+  }
+
+  .c-screw {
+    fill: var(--o-paint-screw);
+  }
+
+  .c-shell-smoke {
+    fill: var(--o-paint-shell-smoke);
+  }
+
+  .c-shell-smoke-2 {
+    fill: var(--o-paint-shell-smoke-2);
+  }
+
+  .c-shell-white {
+    fill: var(--o-paint-shell-white);
+  }
+
+  .c-shell-white-2 {
+    fill: var(--o-paint-shell-white-2);
+  }
+
+  .c-shell-amber {
+    fill: var(--o-paint-shell-amber);
+  }
+
+  .c-shell-amber-2 {
+    fill: var(--o-paint-shell-amber-2);
+  }
+
+  .c-shell-teal {
+    fill: var(--o-paint-shell-teal);
+  }
+
+  .c-shell-teal-2 {
+    fill: var(--o-paint-shell-teal-2);
+  }
+
+  /* Lettering on the objects (SVG text, in drawing units). */
+  .t-dial {
+    fill: var(--o-paint-chrome);
+    font: var(--font-weight-bold) 8.5px var(--o-font-display);
+    text-anchor: middle;
+  }
+
+  .t-label {
+    fill: var(--o-paint-chrome-2);
+    font: var(--font-weight-regular) 6.2px var(--o-font-label);
+    letter-spacing: 0.06em;
+    text-anchor: middle;
+  }
+
+  .t-micro {
+    fill: var(--o-paint-ink-2);
+    font: var(--font-weight-regular) 5.5px var(--o-font-label);
+  }
+
+  .t-side {
+    fill: var(--o-paint-ink);
+    font: var(--font-weight-extrabold) 15px var(--o-font-display);
+  }
+
+  .t-hand {
+    fill: var(--o-paint-label-ink);
+    font: var(--font-weight-regular) 15px var(--o-font-hand);
+    text-anchor: middle;
+  }
+}
