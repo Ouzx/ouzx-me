@@ -5,12 +5,15 @@ import { env } from "cloudflare:workers";
 
 import { ContactForm } from "@/modules/contact/contact-form.tsx";
 import { contactLabels } from "@/modules/contact/labels.ts";
-import PageHeader from "@/shared/components/PageHeader.astro";
+import Telephone from "@/modules/contact/Telephone.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { cachePage } from "@/shared/lib/cache.ts";
 import { getFlags } from "@/shared/lib/flags.ts";
 import { pageAlternates } from "@/shared/lib/i18n.ts";
 import { breadcrumbNode, graph } from "@/shared/seo/json-ld.ts";
+import { owner } from "@/shared/site.ts";
+
+import "@/modules/contact/contact.css";
 
 const { locale } = Astro.locals;
 const options = { locale };
@@ -32,36 +35,37 @@ cachePage(Astro);
     ])
   )}
 >
-  <PageHeader
-    section={3}
-    name={m.contact_title({}, options)}
-    title={m.contact_title({}, options)}
-    lead={m.contact_description({}, options)}
-  />
-  <div class="o-wrap pt-10 pb-24 md:pb-32">
-    <div class="o-panel max-w-3xl">
-      <span class="o-screw o-screw-tl" aria-hidden="true"></span>
-      <span class="o-screw o-screw-tr" aria-hidden="true"></span>
-      {flags["contact-form"] ? (
-        <ContactForm
-          client:visible
-          locale={locale}
-          siteKey={env.TURNSTILE_SITE_KEY}
-          labels={contactLabels(locale)}
-        />
-      ) : (
-        <div>
-          <div class="o-status">
-            <span class="o-lamp" data-tone="warn" aria-hidden="true" />
-            <span class="o-mini" aria-hidden="true">
-              {m.contact_offline({}, options)}
-            </span>
+  <!-- The telephone bench: the drawing is decoration, the pad beside it is the form. -->
+  <div class="contact-page">
+    <div class="o-wrap">
+      <header class="contact-head">
+        <p class="o-eyebrow">{m.contact_eyebrow({}, options)}</p>
+        <h1 class="o-page-title">{m.contact_heading({}, options)}</h1>
+        <p class="o-summary">{m.contact_description({}, options)}</p>
+      </header>
+      <div class="contact" data-call="idle">
+        <Telephone />
+        {flags["contact-form"] ? (
+          <ContactForm
+            client:visible
+            locale={locale}
+            siteKey={env.TURNSTILE_SITE_KEY}
+            labels={contactLabels(locale)}
+          />
+        ) : (
+          <div class="o-pad">
+            <p role="status" class="o-pad-sheet">
+              {m.contact_disabled({}, options)}
+            </p>
           </div>
-          <p role="status" class="m-0 text-ink-2">
-            {m.contact_disabled({}, options)}
-          </p>
-        </div>
-      )}
+        )}
+      </div>
+      <p class="contact-else">
+        {m.contact_elsewhere({}, options)}{" "}
+        <a href={owner.github} rel="me noopener" target="_blank">
+          {owner.github.replace("https://", "")}
+        </a>
+      </p>
     </div>
   </div>
 </BaseLayout>

@@ -33,15 +33,16 @@ export const Layout = ({ locale, preview, siteUrl, children }: LayoutProps) => (
         presets: [pixelBasedPreset],
         theme: {
           extend: {
-            // The skin's light theme (packages/ui/src/tokens/tokens.json): email clients take
-            // no custom properties, so the values are copied here.
+            // The skin's paper in the afternoon (packages/ui/src/tokens/tokens.json: case, panel,
+            // ink, ink-2, signal-ink, and the line over white): email clients take no custom
+            // properties, so the values are copied here.
             colors: {
-              accent: "#725300",
-              canvas: "#e7e3d9",
-              ink: "#1d1d1b",
-              muted: "#5b574f",
-              panel: "#dcd7cb",
-              rule: "#ccc6b8",
+              accent: "#a63c1a",
+              canvas: "#f3f0e7",
+              ink: "#1c2220",
+              muted: "#4f5955",
+              panel: "#e8e2d4",
+              rule: "#dddede",
             },
           },
         },

@@ -1,0 +1,219 @@
+/*
+ * The off-air pages (404, 500): the set in the darkened room, the words beside it, and the knob
+ * that tunes it once it is warm. The set is the television's cabinet (620 × 432) with its tube over
+ * the screen (36, 44, 460 × 345).
+ */
+.offair {
+  min-height: calc(100svh - var(--o-header));
+  background: radial-gradient(
+    1000px 600px at 30% 30%,
+    var(--o-cinema-2),
+    var(--o-cinema) 70%
+  );
+}
+
+.offair-grid {
+  display: grid;
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  padding-block: clamp(28px, 5vw, 72px) 100px;
+}
+
+@media (width >= 54rem) {
+  .offair-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+.offair-set {
+  position: relative;
+  aspect-ratio: 620 / 432;
+  filter: drop-shadow(
+    0 26px 30px color-mix(in srgb, var(--o-shade) 90%, transparent)
+  );
+}
+
+.offair-set > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.offair-screen {
+  position: absolute;
+  top: 10.185%;
+  left: 5.806%;
+  width: 74.194%;
+  height: 79.861%;
+  border-radius: 7% / 9.4%;
+}
+
+/* Once the set is warm the canvas is the picture. Hidden is not enough for the snow still: its
+   turbulence filter draws without a source, so it would still paint over the canvas. */
+.offair-screen > canvas ~ svg {
+  display: none;
+}
+
+/* Channel 13 for the empty channel; the station's own (2) when it is the station that broke. */
+[data-offair="404"] .tv-knob {
+  transform: rotate(135deg);
+}
+
+.offair-text {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+/* Smaller than a page title: the 500's sentence is long, in Turkish especially. */
+.offair-text .o-page-title {
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
+}
+
+/* ── The knob ────────────────────────────────────────────────────────────────────────── */
+.offair-knob {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 32rem;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--o-line);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--o-shade) 40%, transparent);
+}
+
+.offair-knob[hidden] {
+  display: none;
+}
+
+.offair-range {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  appearance: none;
+}
+
+.offair-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-dial-ink) 55%, transparent) 0 1px,
+      transparent 1px 4%
+    ),
+    linear-gradient(var(--o-paint-dial-dark), var(--o-paint-wood-2));
+  box-shadow: var(--o-shadow-recess);
+}
+
+.offair-range::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-dial-ink) 55%, transparent) 0 1px,
+      transparent 1px 4%
+    ),
+    linear-gradient(var(--o-paint-dial-dark), var(--o-paint-wood-2));
+}
+
+.offair-range::-webkit-slider-thumb {
+  width: 34px;
+  height: 34px;
+  margin-top: -12px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 35%,
+    var(--o-paint-chrome),
+    var(--o-paint-chrome-2) 70%
+  );
+  box-shadow:
+    0 0 0 4px var(--o-paint-char),
+    0 6px 10px var(--o-shade);
+  appearance: none;
+}
+
+.offair-range::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 35%,
+    var(--o-paint-chrome),
+    var(--o-paint-chrome-2) 70%
+  );
+  box-shadow:
+    0 0 0 4px var(--o-paint-char),
+    0 6px 10px var(--o-shade);
+}
+
+.offair-range:focus-visible {
+  border-radius: var(--radius-md);
+  outline-offset: 4px;
+}
+
+/* The lamp under the knob: lit when the station is found or the picture holds. */
+.offair-lock {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--o-chalk-2);
+  font: var(--font-weight-regular) var(--text-2xs) / 1.4 var(--o-font-label);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.offair-lock .o-lamp {
+  --lamp: var(--o-paint-char);
+}
+
+.offair-lock .o-lamp[data-tone] {
+  --lamp: var(--o-ok);
+}
+
+.offair-lock:has([data-tone]) {
+  color: var(--o-chalk);
+}
+
+.offair-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── What the stills are painted with ────────────────────────────────────────────────── */
+.offair-teal {
+  fill: var(--o-picture-teal);
+}
+
+.offair-cream {
+  fill: var(--o-picture-cream);
+}
+
+.offair-ink {
+  stroke: var(--o-picture-cream);
+}
+
+.offair-osd {
+  font: var(--font-weight-regular) 50px var(--o-font-led);
+}
+
+.offair-bug {
+  font: var(--font-weight-regular) 40px var(--o-font-led);
+}
+
+.offair-label {
+  font: var(--font-weight-regular) 14px var(--o-font-label);
+}
+
+.offair-title {
+  font: var(--font-weight-extrabold) 46px var(--o-font-display);
+}

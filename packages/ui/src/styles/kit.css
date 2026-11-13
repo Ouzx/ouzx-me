@@ -260,51 +260,6 @@
     animation: o-pulse var(--o-dur-pulse) var(--o-ease-breathe) infinite;
   }
 
-  /* ── Screw (decoration) ────────────────────────────────────────────────────────────── */
-  .o-screw {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 35% 30%,
-      var(--o-paint-brass),
-      var(--o-paint-brass-2)
-    );
-    box-shadow: 0 1px 0 var(--o-shade);
-    pointer-events: none;
-  }
-
-  .o-screw::after {
-    position: absolute;
-    inset: 4px 1px;
-    border-radius: 1px;
-    content: "";
-    background: var(--o-paint-wood-2);
-    opacity: 0.7;
-    transform: rotate(30deg);
-  }
-
-  .o-screw-tl {
-    top: 14px;
-    left: 14px;
-  }
-
-  .o-screw-tr {
-    top: 14px;
-    right: 14px;
-  }
-
-  .o-screw-bl {
-    bottom: 14px;
-    left: 14px;
-  }
-
-  .o-screw-br {
-    right: 14px;
-    bottom: 14px;
-  }
-
   /* ── Key ───────────────────────────────────────────────────────────────────────────── */
   /* A piano key: lettered caps, a ring on its surface; the signal key stands proud of it. */
   .o-key {
@@ -1369,38 +1324,10 @@
     text-transform: uppercase;
   }
 
-  /* ── Device, display and readout (sign-in, error panels, empty states) ─────────────── */
-  .o-stage {
-    position: relative;
-  }
-
+  /* ── Display and readout (empty states, the admin's screens) ───────────────────────── */
   .o-mount {
     position: relative;
     border-radius: var(--radius-device);
-  }
-
-  /* A teak cabinet with a screen in it: ivory lettering on dark teak. */
-  .o-device {
-    --o-ink: var(--o-paint-ivory);
-    --o-ink-2: var(--o-paint-ivory-2);
-    --o-line: color-mix(in srgb, var(--o-paint-ivory) 22%, transparent);
-    --o-signal-ink: var(--o-gold-ink);
-    --o-focus: var(--o-gold);
-    position: relative;
-    padding: 30px;
-    border-radius: var(--radius-device);
-    background:
-      repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--o-shade) 14%, transparent) 0 3px,
-        transparent 3px 11px
-      ),
-      linear-gradient(180deg, var(--o-paint-wood), var(--o-paint-wood-2) 30%);
-    box-shadow:
-      inset 0 2px 0 color-mix(in srgb, var(--o-paint-wood-4) 60%, transparent),
-      inset 0 -10px 0 color-mix(in srgb, var(--o-shade) 30%, transparent),
-      0 30px 60px -20px var(--o-shade);
-    color: var(--o-ink);
   }
 
   .o-display {
@@ -1425,33 +1352,6 @@
       transparent 1px 3px
     );
     pointer-events: none;
-  }
-
-  .o-display-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    font: var(--font-weight-regular) var(--text-lg) / 1 var(--o-font-led);
-    letter-spacing: var(--tracking-wide);
-    opacity: 0.85;
-  }
-
-  .o-display-title {
-    min-height: 1.5em;
-    margin: 14px 0;
-    font: var(--font-weight-regular) clamp(2.4rem, 1.4rem + 3.6vw, 4.4rem) /
-      0.95 var(--o-font-led);
-    text-shadow: 0 0 14px var(--o-led-glow);
-  }
-
-  .o-caret {
-    display: inline-block;
-    width: 0.5em;
-    height: 0.8em;
-    margin-left: 0.06em;
-    background: var(--o-led);
-    vertical-align: -0.06em;
-    animation: o-blink var(--o-dur-caret) var(--o-ease-blink) infinite;
   }
 
   .o-readout {
@@ -1582,19 +1482,6 @@
     box-shadow: var(--o-shadow-unit);
   }
 
-  .o-panel > .o-screw-tl,
-  .o-panel > .o-screw-tr {
-    top: 10px;
-  }
-
-  .o-panel > .o-screw-tl {
-    left: 10px;
-  }
-
-  .o-panel > .o-screw-tr {
-    right: 10px;
-  }
-
   .o-status {
     display: flex;
     gap: 10px;
@@ -1674,13 +1561,127 @@
   }
 
   /* On the set and on teak, errors read in gold (danger red is a paper colour). */
-  .o-set .o-error,
-  .o-device .o-error {
+  .o-set .o-error {
     color: var(--o-gold-ink);
   }
 
   .o-set .o-paper .o-error {
     color: var(--o-danger);
+  }
+
+  /* ── Message pad (the telephone's form: its own paint, the same in both lights) ────── */
+  .o-pad {
+    display: grid;
+    gap: 20px;
+  }
+
+  .o-pad-sheet {
+    --o-ink: var(--o-paint-biro);
+    --o-focus: var(--o-paint-biro);
+    position: relative;
+    display: grid;
+    gap: 16px;
+    margin: 10px 0 0;
+    padding: clamp(18px, 2.6vw, 30px);
+    border-radius: 3px;
+    background: var(--o-paint-pad);
+    box-shadow:
+      0 1px 0 var(--o-paint-pad-2),
+      0 3px 0 var(--o-paint-pad),
+      0 4px 0 var(--o-paint-pad-2),
+      0 24px 40px -22px var(--o-shade);
+    color: var(--o-paint-biro);
+  }
+
+  /* The perforated edge it was torn along. */
+  .o-pad-sheet::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 10px;
+    content: "";
+    background: radial-gradient(
+        circle at 6px 0,
+        transparent 4px,
+        var(--o-paint-pad) 4.5px
+      )
+      0 0 / 14px 10px repeat-x;
+    transform: translateY(-9px);
+  }
+
+  .o-pad-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--o-paint-pad-print);
+  }
+
+  .o-pad-head b,
+  .o-pad-sheet h2 {
+    margin: 0;
+    color: var(--o-paint-pad-print);
+    font: var(--font-weight-extrabold) clamp(1.3rem, 1rem + 1.2vw, 1.7rem) / 1
+      var(--o-font-display);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+  }
+
+  .o-pad-head span,
+  .o-pad-row label {
+    color: var(--o-paint-pad-ink);
+    font: var(--font-weight-regular) var(--text-2xs) / 1.3 var(--o-font-label);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+  }
+
+  .o-pad-row {
+    display: grid;
+    gap: 8px;
+  }
+
+  .o-pad-row input,
+  .o-pad-row textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 2px 0 4px;
+    border: 0;
+    border-bottom: 1.5px solid var(--o-paint-pad-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--o-paint-biro);
+    font: var(--font-weight-regular) 1.55rem / 1.25 var(--o-font-hand);
+  }
+
+  /* Ruled lines to write on; the last one is the line's own. */
+  .o-pad-row textarea {
+    min-height: 7.5em;
+    border-bottom: 0;
+    line-height: 1.25em;
+    resize: vertical;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(1.25em - 1.5px),
+      color-mix(in srgb, var(--o-paint-pad-ink) 55%, transparent)
+        calc(1.25em - 1.5px) 1.25em
+    );
+  }
+
+  .o-pad-row [aria-invalid="true"] {
+    border-bottom: 2px solid var(--o-paint-pad-print);
+  }
+
+  .o-pad-sheet .o-error {
+    color: var(--o-paint-pad-print);
+    font: var(--font-weight-regular) var(--text-md) / 1.4 var(--o-font-mono);
+  }
+
+  .o-pad-sheet p {
+    margin: 0;
   }
 
   /* ── Document pages (post, project, listings) ──────────────────────────────────────── */
@@ -2186,11 +2187,6 @@
     .o-langsw {
       gap: 4px;
       padding: 0 6px;
-    }
-
-    .o-device {
-      padding: 20px 16px;
-      border-radius: var(--radius-3xl);
     }
 
     .o-display {

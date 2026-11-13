@@ -1,9 +1,10 @@
 /**
  * Draws the brand originals from the skin (packages/ui tokens and fonts) into `design/incoming/`:
- * the favicon and app icon (a knob seen from above), the link-preview images (the front panel)
- * and the email header (the device's top edge). `pnpm --filter @orkide/web media` then turns them
- * into the served files. A product with its own skin edits the markup below, or drops its own
- * originals into `design/incoming/` instead.
+ * the favicon and app icon (the station mark's four letters stacked on the papered wall), the
+ * link-preview images (the television on the wall, showing the station ident) and the email
+ * header (the mark on the masthead). `pnpm --filter @orkide/web media` then turns them into the
+ * served files. A product with its own skin edits the markup below, or drops its own originals
+ * into `design/incoming/` instead.
  *
  * Run: `pnpm --filter @orkide/web brand` (renders with Playwright's Chromium; fonts come from
  * Google Fonts, so it needs the network).
@@ -16,70 +17,86 @@ import { chromium } from "@playwright/test";
 
 const incoming = path.resolve(import.meta.dirname, "../../../design/incoming");
 const { light } = tokens.color;
-const { dark } = tokens.color;
+const { paint, picture } = tokens;
 
-/** A knob from above: graphite skirt, signal cap, ink pointer. Reads at 16 px. */
-const knob = (size: number, ticks: boolean) => {
-  const marks = ticks
-    ? Array.from({ length: 28 }, (_, step) => {
-        const angle = ((-135 + step * 10) * Math.PI) / 180;
-        const inner = step % 9 === 0 ? 40 : 43;
-        const lit = step <= 9;
-        return `<line x1="${50 + Math.sin(angle) * inner}" y1="${50 - Math.cos(angle) * inner}" x2="${50 + Math.sin(angle) * 47}" y2="${50 - Math.cos(angle) * 47}" stroke="${lit ? light.signal : light["ink-2"]}" stroke-width="1.6" stroke-linecap="round"/>`;
-      }).join("")
-    : "";
-  const skirt = ticks ? 36 : 48;
-  const cap = ticks ? 25 : 33;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
-  <defs><radialGradient id="cap" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="${light["signal-hi"]}"/><stop offset="0.6" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
-  ${marks}
-  <circle cx="50" cy="50" r="${skirt}" fill="${dark.case}"/>
-  <circle cx="50" cy="50" r="${cap}" fill="url(#cap)"/>
-  <rect x="${50 - cap * 0.12}" y="${50 - cap * 0.92}" width="${cap * 0.24}" height="${cap * 0.62}" rx="${cap * 0.12}" fill="${light["on-signal"]}" transform="rotate(-40 50 50)"/>
-</svg>`;
-};
+/** The station mark's strokes (`shared/set/Logo.astro`), 196 × 62 units. */
+const LETTERS = [
+  `<circle cx="27" cy="33" r="18"/>`,
+  `<path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"/>`,
+  `<path d="M106 15h34l-34 36h34"/>`,
+  `<path d="M152 15l36 36M188 15l-36 36"/>`,
+];
 
 /**
- * The favicon: the knob drawn for 16 px. A bigger cap and a longer pointer than the panel's knob,
- * and a hairline rim in the case colour so it stays visible on dark tab bars.
+ * "ou" over "zx": the mark folded into a square for icons (100 × 100 units around 53.5, 60.5, the
+ * letters spaced for the heavier stroke), chalk on the wall's teal.
  */
-const favicon = (
-  size: number
-) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">
-  <defs><radialGradient id="cap" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="${light["signal-hi"]}"/><stop offset="0.55" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
-  <circle cx="32" cy="32" r="31" fill="${dark.case}" stroke="${light.case}" stroke-width="2"/>
-  <circle cx="32" cy="32" r="22.5" fill="url(#cap)"/>
-  <rect x="28.75" y="11.5" width="6.5" height="18" rx="3.25" fill="${light["on-signal"]}" transform="rotate(-40 32 32)"/>
+const icon = (size: number, radius: number) => {
+  const scale = 0.42;
+  const [o, u, z, x] = LETTERS;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">
+  <rect width="64" height="64" rx="${radius}" fill="${light.wall}"/>
+  <g transform="translate(${32 - 53.5 * scale} ${32 - 60.5 * scale}) scale(${scale})" fill="none" stroke="${light.chalk}" stroke-width="11" stroke-linejoin="miter">
+    ${o}<g transform="translate(4 0)">${u}</g><g transform="translate(-97 54)">${z}</g><g transform="translate(-93 54)">${x}</g>
+  </g>
 </svg>
 `;
+};
 
 const fonts =
-  "https://fonts.googleapis.com/css2?family=Doto:wght,ROND@900,100&family=Saira:wdth,wght@75..125,600..900&display=block";
+  "https://fonts.googleapis.com/css2?family=Jost:wght@800&family=Michroma&family=Newsreader:wght@400&display=block";
 
 const page = (width: number, height: number, body: string) => `<!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="${fonts}"><style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: ${width}px; height: ${height}px; overflow: hidden; background: ${light.case}; color: ${light.ink}; font-family: Saira, sans-serif; }
-  .eng { font-weight: 600; font-stretch: 85%; letter-spacing: 0.16em; text-transform: uppercase; color: ${light["ink-2"]}; }
-  .panel { position: absolute; border-radius: 40px; background: linear-gradient(160deg, ${light.case}, ${light.panel}); box-shadow: inset 0 3px 0 ${light.hl}, inset 0 -4px 0 ${light.deep}, 0 40px 70px -40px ${light.sh}; }
-  .screen { border-radius: 20px; background: ${light.screen}; box-shadow: inset 0 4px 14px ${light.shade}, 0 0 0 8px ${light.deep}; color: ${light.led}; font-family: Doto, monospace; font-weight: 900; text-shadow: 0 0 18px ${light["led-glow"]}; }
-  .lamp { width: 14px; height: 14px; border-radius: 50%; background: ${light.ok}; box-shadow: 0 0 14px ${light.ok}; }
-  .brand { font-weight: 900; font-stretch: 125%; letter-spacing: 0.04em; }
+  body { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; color: ${light.chalk}; font-family: Newsreader, serif;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 46px, rgba(255, 255, 255, 0.03) 46px 50px, transparent 50px 96px), linear-gradient(180deg, ${light.wall}, ${light["wall-deep"]}); }
+  .label { font-family: Michroma, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
+  .title { font-family: Jost, sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
 </style></head><body>${body}</body></html>`;
 
-/** The front panel with a two-line display: the link preview for a section of the site. */
-const preview = (line: string, sub: string) =>
+/** The mark in `colour`, `width` px wide. */
+const mark = (colour: string, width: number) =>
+  `<svg viewBox="0 0 196 62" width="${width}"><g fill="none" stroke="${colour}" stroke-width="9" stroke-linejoin="miter">${LETTERS.join("")}</g></svg>`;
+
+/** The television (620 × 432, as `TvBody.astro`) showing the ident's last frame. */
+const television = `<svg viewBox="0 0 620 432" width="600">
+  <defs>
+    <clipPath id="tube"><rect x="36" y="44" width="460" height="345" rx="40"/></clipPath>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="620" height="432" rx="44" fill="${paint.wood}"/>
+  <path d="M0 380v8a44 44 0 0 0 44 44h532a44 44 0 0 0 44-44v-8z" fill="${paint["wood-2"]}" opacity=".55"/>
+  <rect x="16" y="16" width="588" height="400" rx="32" fill="${paint.char}"/>
+  <rect x="25" y="31" width="482" height="370" rx="43" fill="${paint.ink}" stroke="${paint.chrome}" stroke-width="3"/>
+  <g clip-path="url(#tube)">
+    <svg x="36" y="44" width="460" height="345" viewBox="0 0 640 480">
+      <rect width="640" height="480" fill="${picture.black}"/>
+      <g filter="url(#glow)">
+        <g transform="translate(88 148) scale(2)" fill="none" stroke="${picture.phosphor}" stroke-width="9">${LETTERS.join("")}</g>
+        <text x="490" y="258" fill="${picture.phosphor}" font-family="Michroma" font-size="30">.me</text>
+        <rect x="160" y="300" width="320" height="2" fill="${picture.phosphor}"/>
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(554 0)">
+    <g transform="translate(-21 52) scale(.215)" fill="none" stroke="${paint.chrome}" stroke-width="10">${LETTERS.join("")}</g>
+    <circle cy="127" r="25" fill="${paint.ink}"/><circle cy="127" r="21" fill="${paint["wood-2"]}"/><circle cy="127" r="17" fill="${paint.chrome}"/>
+    <circle cy="212" r="18" fill="${paint.ink}"/><circle cy="212" r="15" fill="${paint["wood-2"]}"/><circle cy="212" r="11" fill="${paint.chrome}"/>
+    ${Array.from({ length: 11 }, (_, index) => `<rect x="-30" y="${252 + index * 12}" width="60" height="4.5" rx="2.2" fill="${paint.ink}"/>`).join("")}
+  </g>
+</svg>`;
+
+/** The link preview: the television on the papered wall, and what the page is beside it. */
+const preview = (eyebrow: string, title: string, sub: string) =>
   page(
     1200,
     630,
-    `<div class="panel" style="inset: 48px">
-      <div style="position:absolute; top:34px; left:44px; display:flex; gap:12px; align-items:center"><span class="lamp"></span><span class="eng" style="font-size:18px">PWR</span></div>
-      <div style="position:absolute; top:30px; right:46px" class="eng" ><span style="font-size:18px">${sub}</span></div>
-      <div class="screen" style="position:absolute; left:44px; top:84px; width:720px; height:400px; padding:40px 44px">
-        <div style="font-size:30px; opacity:.8">OUZX.ME · MODEL 26</div>
-        <div style="font-size:84px; line-height:1.05; margin-top:34px">${line}</div>
-      </div>
-      <div style="position:absolute; right:58px; top:150px">${knob(250, true)}</div>
+    `<div style="position:absolute; left:56px; top:106px; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.45))">${television}</div>
+    <div style="position:absolute; left:716px; right:56px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; gap:22px">
+      ${eyebrow ? `<p class="label" style="font-size:17px; color:${light["gold-ink"]}">${eyebrow}</p>` : ""}
+      <p class="title" style="font-size:74px">${title}</p>
+      <p style="font-size:30px; line-height:1.3; color:${light["chalk-2"]}">${sub}</p>
     </div>`
   );
 
@@ -102,42 +119,35 @@ const shoot = async (
 };
 
 await mkdir(incoming, { recursive: true });
-await writeFile(path.join(incoming, "favicon.svg"), favicon(64));
+await writeFile(path.join(incoming, "favicon.svg"), icon(64, 14));
 await shoot(
   "favicon.png",
-  page(1024, 1024, favicon(1024)).replace(
-    `background: ${light.case}`,
-    "background: transparent"
-  ),
+  `<style>body { margin: 0; background: transparent; }</style>${icon(1024, 14)}`,
   1024,
   1024,
   true
 );
 await shoot(
   "app-icon.png",
-  page(
-    1024,
-    1024,
-    `<div style="display:grid; place-items:center; width:1024px; height:1024px">${knob(900, true)}</div>`
-  ),
+  `<style>body { margin: 0; }</style>${icon(1024, 0)}`,
   1024,
   1024
 );
 await shoot(
   "og-default.png",
-  preview("OĞUZHAN<br>KANDAKOĞLU", "Full-stack developer · Bielefeld"),
+  preview("", "Oğuzhan Kandakoğlu", "Full-stack developer · Bielefeld"),
   1200,
   630
 );
 await shoot(
   "og-blog.png",
-  preview("§1 BLOG", "Notes from my projects"),
+  preview("Oğuzhan Kandakoğlu", "Blog", "Notes from my projects"),
   1200,
   630
 );
 await shoot(
   "og-portfolio.png",
-  preview("§2 WORK", "Selected projects"),
+  preview("Oğuzhan Kandakoğlu", "Portfolio", "Selected projects"),
   1200,
   630
 );
@@ -146,10 +156,9 @@ await shoot(
   page(
     1200,
     300,
-    `<div class="panel" style="inset: 30px 40px">
-      <div style="position:absolute; left:46px; top:50%; transform:translateY(-50%); display:flex; align-items:baseline; gap:18px"><span class="brand" style="font-size:64px">OUZX.ME</span><span class="eng" style="font-size:20px">MODEL 26</span></div>
-      <div style="position:absolute; right:150px; top:50%; transform:translateY(-50%); display:flex; gap:12px; align-items:center"><span class="lamp"></span><span class="eng" style="font-size:18px">PWR</span></div>
-      <div style="position:absolute; right:30px; top:50%; transform:translateY(-50%)">${knob(110, false)}</div>
+    `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 72px; background:${light["wall-deep"]}cc">
+      <div style="display:flex; align-items:baseline; gap:10px">${mark(light.chalk, 300)}<span class="label" style="font-size:40px; letter-spacing:0.04em; text-transform:none; color:${light["gold-ink"]}">.me</span></div>
+      <p class="label" style="font-size:24px; color:${light["chalk-2"]}">Oğuzhan Kandakoğlu</p>
     </div>`
   ),
   1200,

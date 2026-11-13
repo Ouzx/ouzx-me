@@ -8,11 +8,14 @@ interface Props {
 /*
  * A television's picture tube: the still frame under glass. A page that shows a television mounts
  * the set's canvas into it (`[data-tv]`, `shared/tv/tv.ts`); the still stays as the resting state.
+ * The default slot replaces the station ident's still with another picture (an `<svg>`).
  */
 const { class: className } = Astro.props;
 ---
 
 <div class:list={["o-tube", className]} data-tv>
-  <StillFrame />
+  <slot>
+    <StillFrame />
+  </slot>
   <div class="o-glass" aria-hidden="true"></div>
 </div>
