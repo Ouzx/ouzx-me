@@ -260,8 +260,8 @@
 
 /*
  * Each door wears the rooms on its two sides: its wall is the room the visitor leaves, the doorway
- * shows the next one by day (after dark the doorway is lamplight, as above). After dark the den's
- * and the study's walls take their dusk, as the rooms do with their multiply layer.
+ * shows the next one by day (after dark the doorway is lamplight, as above). After dark a room's
+ * wall is about a quarter of its paint: what its dusk layer (multiply, ~0.9) leaves of it.
  */
 .door-to-den {
   --door-room: var(--o-paint-den);
@@ -273,7 +273,7 @@
 }
 
 .dark .door-to-study {
-  --door-wall: color-mix(in srgb, var(--o-paint-den) 22%, var(--o-paint-dusk));
+  --door-wall: color-mix(in srgb, var(--o-paint-den) 26%, black);
 }
 
 .door-to-records {
@@ -282,11 +282,7 @@
 }
 
 .dark .door-to-records {
-  --door-wall: color-mix(
-    in srgb,
-    var(--o-paint-study) 22%,
-    var(--o-paint-dusk)
-  );
+  --door-wall: color-mix(in srgb, var(--o-paint-study) 26%, black);
 }
 
 /* The front door, seen from inside: the record room's paper, and the teal it shows outside. */
@@ -296,9 +292,5 @@
 }
 
 .dark .door-out {
-  --door-wall: color-mix(
-    in srgb,
-    var(--o-paint-mustard) 22%,
-    var(--o-paint-dusk)
-  );
+  --door-wall: color-mix(in srgb, var(--o-paint-mustard) 26%, black);
 }
