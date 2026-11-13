@@ -44,8 +44,14 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
   const marks = [...doc.querySelectorAll<HTMLElement>(".vcr-tc")];
   const end = page.querySelector<HTMLElement>("[data-tape-end]");
   const mode = page.querySelector<HTMLElement>("[data-mode]");
-  const count = page.querySelector<HTMLElement>("[data-counter]");
-  const playKey = page.querySelector<HTMLButtonElement>('[data-key="play"]');
+  const counts = page.querySelectorAll<HTMLElement>("[data-counter]");
+  const title = page.querySelector<HTMLElement>("[data-chapter-title]");
+  const playKeys = page.querySelectorAll<HTMLElement>('[data-key="play"]');
+  const pressPlay = (on: boolean) => {
+    for (const key of playKeys) {
+      key.setAttribute("aria-pressed", String(on));
+    }
+  };
   const { runtime } = programme;
   /** Where the reading line is on the tape in seconds, and how many px a second pass there. */
   const position = (): { seconds: number; pace: number } => {
@@ -82,7 +88,7 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
   const stopRolling = () => {
     cancelAnimationFrame(rolling);
     rolling = 0;
-    playKey?.setAttribute("aria-pressed", "false");
+    pressPlay(false);
   };
   const roll = (now: number) => {
     const dt = Math.min(0.1, (now - rollAt) / 1000);
@@ -108,7 +114,7 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     rollAt = performance.now();
     rolled = 0;
     rolling = requestAnimationFrame(roll);
-    playKey?.setAttribute("aria-pressed", "true");
+    pressPlay(true);
     motor(1);
   };
   // Any other hand on the page stops the tape.
@@ -158,6 +164,27 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     key.addEventListener("click", press);
   }
 
+  /* ── On phones, a bar keeps the keys once the set has scrolled away ──────── */
+  const mini = page.querySelector<HTMLElement>("[data-mini]");
+  const player = page.querySelector<HTMLElement>(".vcr-player");
+  if (mini && player) {
+    const narrow = matchMedia("(width < 62rem)");
+    let away = false;
+    let reading = false;
+    const show = () => {
+      mini.hidden = !(narrow.matches && away && reading);
+    };
+    new IntersectionObserver(([entry]) => {
+      away = !entry?.isIntersecting;
+      show();
+    }).observe(player);
+    new IntersectionObserver(([entry]) => {
+      reading = entry?.isIntersecting ?? false;
+      show();
+    }).observe(doc);
+    narrow.addEventListener("change", show);
+  }
+
   /* ── The display, and the set ────────────────────────────────────────────── */
   let set: TapeSet | undefined;
   let frame = 0;
@@ -187,8 +214,12 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     if (mode) {
       mode.textContent = LABEL[state];
     }
-    if (count) {
+    for (const count of counts) {
       count.textContent = reading.counter;
+    }
+    if (title) {
+      title.textContent =
+        programme.chapters[reading.chapter]?.title ?? programme.title;
     }
     set?.update(reading);
     // Keep reading while the tape winds down, so FF and REW settle back to PLAY.

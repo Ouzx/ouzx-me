@@ -22,6 +22,7 @@ interface Props {
  * picture over it. The deck's slot holds the tape (invisible: it only marks where the tape lands
  * in the transition from the cabinet), its display shows the counter, and its keys work once the
  * deck's script runs; eject is a link back to the tape's shelf. The channel dial is a key too.
+ * On phones, once the set has scrolled away, a bar at the bottom keeps the counter and the keys.
  */
 const { project, ejectHref, remote } = Astro.props;
 const { locale } = Astro.locals;
@@ -38,6 +39,11 @@ const effects = [
   ["lava", m.hs_fx_lava({}, options)],
   ["police", m.hs_fx_police({}, options)],
   ["plasma", m.hs_fx_plasma({}, options)],
+] as const;
+const transport = [
+  ["prev", m.vcr_prev({}, options), "M12 0v12L3 6zm9 0v12l-9-6z"],
+  ["play", m.vcr_play({}, options), "M8 0v12l10-6z"],
+  ["next", m.vcr_next({}, options), "M3 0v12l9-6zm9 0v12l9-6z"],
 ] as const;
 ---
 
@@ -80,40 +86,20 @@ const effects = [
       <span data-counter>0:00:00</span>
     </p>
     <div class="vcr-keys" role="group" aria-label={m.vcr_keys({}, options)}>
-      <button
-        type="button"
-        class="vcr-key"
-        aria-label={m.vcr_prev({}, options)}
-        hidden
-        data-key="prev"
-      >
-        <svg viewBox="0 0 24 12" aria-hidden="true">
-          <path d="M12 0v12L3 6zm9 0v12l-9-6z"></path>
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="vcr-key"
-        aria-label={m.vcr_play({}, options)}
-        aria-pressed="false"
-        hidden
-        data-key="play"
-      >
-        <svg viewBox="0 0 24 12" aria-hidden="true">
-          <path d="M8 0v12l10-6z"></path>
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="vcr-key"
-        aria-label={m.vcr_next({}, options)}
-        hidden
-        data-key="next"
-      >
-        <svg viewBox="0 0 24 12" aria-hidden="true">
-          <path d="M3 0v12l9-6zm9 0v12l9-6z"></path>
-        </svg>
-      </button>
+      {transport.map(([key, label, icon]) => (
+        <button
+          type="button"
+          class="vcr-key"
+          aria-label={label}
+          aria-pressed={key === "play" ? "false" : undefined}
+          hidden
+          data-key={key}
+        >
+          <svg viewBox="0 0 24 12" aria-hidden="true">
+            <path d={icon} />
+          </svg>
+        </button>
+      ))}
       <a
         class="vcr-key vcr-eject"
         href={ejectHref}
@@ -145,6 +131,34 @@ const effects = [
       </div>
     </div>
   )}
+  <div
+    class="vcr-mini"
+    role="group"
+    aria-label={m.vcr_keys({}, options)}
+    hidden
+    data-mini
+  >
+    <span class="vcr-mini-counter o-vfd" aria-hidden="true" data-counter>
+      0:00:00
+    </span>
+    <span class="vcr-mini-title" aria-hidden="true" data-chapter-title>
+      {project.title}
+    </span>
+    {transport.map(([key, label, icon]) => (
+      <button
+        type="button"
+        class="vcr-key"
+        aria-label={label}
+        aria-pressed={key === "play" ? "false" : undefined}
+        hidden
+        data-key={key}
+      >
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d={icon} />
+        </svg>
+      </button>
+    ))}
+  </div>
 </div>
 
 <script>

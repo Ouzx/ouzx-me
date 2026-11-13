@@ -775,6 +775,37 @@
   --swatch: var(--o-paint-sleeve-2-title);
 }
 
+/* On phones: the counter, the chapter and the keys, kept at hand once the set scrolls away. */
+.vcr-mini {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: max(10px, env(safe-area-inset-left, 0px));
+  z-index: var(--o-z-float);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(var(--o-paint-char), var(--o-paint-ink));
+  box-shadow: var(--o-shadow-cast);
+}
+
+.vcr-mini-counter {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.vcr-mini-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--o-paint-ivory);
+  font: var(--font-weight-medium) 0.85rem / 1.2 var(--o-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The tape's document: a counter reading above each chapter. */
 .vcr-doc {
   grid-area: doc;
@@ -880,13 +911,44 @@
     grid-column: 1 / -1;
   }
 
-  .vcr-key {
+  .vcr-keys .vcr-key {
     flex: 1;
   }
 
   .vcr-fxs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Reduced motion: tapes and keys answer with light instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  .cab-tape:hover,
+  .cab-shelf:has(.cab-title a:hover, .cab-title a:focus-visible) .cab-tape {
+    filter: brightness(1.2);
+    transform: none;
+  }
+
+  .vcr-key:active,
+  .vcr-key[aria-pressed="true"],
+  .vcr-fx:active,
+  .vcr-fx[aria-pressed="true"] {
+    transform: none;
+  }
+}
+
+:root.calm .cab-tape:hover,
+:root.calm
+  .cab-shelf:has(.cab-title a:hover, .cab-title a:focus-visible)
+  .cab-tape {
+  filter: brightness(1.2);
+  transform: none;
+}
+
+:root.calm .vcr-key:active,
+:root.calm .vcr-key[aria-pressed="true"],
+:root.calm .vcr-fx:active,
+:root.calm .vcr-fx[aria-pressed="true"] {
+  transform: none;
 }
 
 /* ── The tape between the cabinet and the deck (cross-document View Transitions) ──────── */
