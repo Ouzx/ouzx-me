@@ -36,11 +36,8 @@ const station: Station = {
   posts: posts.map((post) => ({ title: post.title })),
   projects: projects.map((project, index) => ({
     colourway: (index % 4) + 1,
-    cover:
-      project.cover && project.cover.mimeType.startsWith("image/")
-        ? project.cover.url
-        : null,
     line: project.summary.split(/(?<=[.!?])\s/u)[0] ?? project.summary,
+    logo: project.logo?.url ?? null,
     onTape: m.tv_on_tape(
       { count: projects.length.toString(), index: (index + 1).toString() },
       options

@@ -1,7 +1,6 @@
 ---
 import type { ProjectSummary } from "@orkide/validators/content";
 
-import Logo from "./Logo.astro";
 import Vhs from "./Vhs.astro";
 
 interface Props {
@@ -14,17 +13,14 @@ interface Props {
 }
 
 /*
- * A project as a VHS tape in its sleeve: the cover printed in the sleeve's duotone, the title, the
+ * A project as a VHS tape in its sleeve: the logo printed in the sleeve's duotone, the title, the
  * summary's first sentence and the year. The tape inside rises out of the sleeve on hover. The
  * whole piece is the link to the project; what the caller puts in the slot (a shelf's ledge, a
  * caption) goes under the sleeve, inside the link.
  */
 const { project, href, colourway, label } = Astro.props;
 const year = project.publishedAt?.slice(0, 4);
-const cover =
-  project.cover && project.cover.mimeType.startsWith("image/")
-    ? project.cover
-    : undefined;
+const { logo } = project;
 ---
 
 <a class="o-tape" href={href}>
@@ -38,17 +34,27 @@ const cover =
         <span>{label}</span>
       </div>
       <div class="o-sleeve-art">
-        {cover ? (
+        {logo ? (
           <img
-            src={`${cover.url}?w=480`}
+            src={`${logo.url}?w=480`}
             alt=""
-            width={cover.width ?? undefined}
-            height={cover.height ?? undefined}
+            width={logo.width ?? undefined}
+            height={logo.height ?? undefined}
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <Logo />
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <text
+              x="8"
+              y="8"
+              class="t-side"
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {Array.from(project.title)[0]}
+            </text>
+          </svg>
         )}
       </div>
       <h3

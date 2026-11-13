@@ -1,5 +1,5 @@
 import {
-  cover,
+  drawLogo,
   drawMark,
   ease,
   font,
@@ -8,6 +8,7 @@ import {
   picture,
   rgba,
   seg,
+  SLEEVES,
   spaced,
   W,
   wrap,
@@ -24,8 +25,8 @@ export interface Station {
   readonly projects: readonly {
     readonly title: string;
     readonly line: string;
-    /** A cover image (same origin), or none: the set shows itself. */
-    readonly cover: string | null;
+    /** The project's logo (same origin), or none: the first letter of its title. */
+    readonly logo: string | null;
     /** The sleeve's colourway on the shelf: its accent on screen. */
     readonly colourway: number;
     /** "On tape · 1 of 2", translated. */
@@ -359,65 +360,36 @@ const nameCard = (station: Station): Scene => {
   };
 };
 
-/** A set showing a set showing a set: the picture for a project without a cover. */
-const drawSetInSet = (ctx: CanvasRenderingContext2D, t: number) => {
-  let [x, y, w, h] = [0, 0, W, H];
-  const sway = Math.sin(t * 0.5) * 6;
-  for (let depth = 0; depth < 6; depth += 1) {
-    ctx.fillStyle = depth % 2 ? paint["wall-3"] : paint.wall;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = paint.floor;
-    ctx.fillRect(x, y + h * 0.84, w, h * 0.16);
-    const tw = w * 0.78;
-    const th = h * 0.62;
-    const tx = x + (w - tw) / 2 + (depth ? 0 : sway);
-    const ty = y + h * 0.13;
-    ctx.fillStyle = paint.wood;
-    ctx.beginPath();
-    ctx.roundRect(tx, ty, tw, th, tw * 0.07);
-    ctx.fill();
-    ctx.fillStyle = paint.chrome;
-    ctx.beginPath();
-    ctx.arc(tx + tw * 0.9, ty + th * 0.25, tw * 0.035, 0, Math.PI * 2);
-    ctx.fill();
-    [x, y, w, h] = [tx + tw * 0.06, ty + th * 0.09, tw * 0.74, th * 0.82];
-  }
-  ctx.fillStyle = rgba(picture.white, 0.85);
-  ctx.fillRect(x, y, w, h);
-};
-
-/** A project's preview: its cover, slowly panned, with the title on a lower third. */
+/** A project's preview: its logo on the sleeve's paper, nearing, with the title on a lower third. */
 const preview = (
   project: Station["projects"][number],
   index: number
 ): Scene => {
   let image: HTMLImageElement | undefined;
-  if (project.cover) {
+  if (project.logo) {
     image = new Image();
     image.decoding = "async";
-    image.src = `${project.cover}?w=640`;
+    image.src = `${project.logo}?w=640`;
   }
   // The sleeve's colour as the lower third's stripe; the midnight sleeve's is mustard.
   const accent =
     [paint["sleeve-1"], paint["sleeve-2"], paint["sleeve-3"]][
       project.colourway - 1
     ] ?? paint.mustard;
+  const sleeve = SLEEVES[project.colourway - 1] ?? SLEEVES[0];
   return {
     draw: (ctx, t) => {
-      ctx.fillStyle = picture.black;
+      ctx.fillStyle = sleeve.light;
       ctx.fillRect(0, 0, W, H);
-      if (image) {
-        cover(
-          ctx,
-          image,
-          [0, 0, W, H],
-          1.06 + t * 0.03,
-          0.5 + 0.08 * Math.sin(t * 0.4 + index),
-          0.15
-        );
-      } else {
-        drawSetInSet(ctx, t);
-      }
+      const near = 1 + t * 0.02;
+      const sway = 8 * Math.sin(t * 0.4 + index);
+      drawLogo(
+        ctx,
+        image,
+        project.title,
+        [320 - 240 * near + sway, 130 - 80 * near, 480 * near, 160 * near],
+        sleeve.dark
+      );
       const shade = ctx.createLinearGradient(0, 170, 0, H);
       shade.addColorStop(0, rgba(picture.black, 0));
       shade.addColorStop(0.42, rgba(picture.black, 0.82));
