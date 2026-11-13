@@ -69,8 +69,10 @@ if (room && list) {
     Math.round(list.scrollLeft / Math.max(1, list.clientWidth));
 
   /** Puts programme `index` on: the slider, the lamps, the dial and the words follow. */
-  const show = (index: number, behavior: ScrollBehavior = "instant") => {
-    current = (index + slides.length) % slides.length;
+  const show = (index: number, behavior: ScrollBehavior = "auto") => {
+    const next = (index + slides.length) % slides.length;
+    const changed = next !== current;
+    current = next;
     for (const [at, slide] of slides.entries()) {
       slide.inert = at !== current;
     }
@@ -92,10 +94,10 @@ if (room && list) {
       heading = current;
       list.scrollTo({ behavior, left });
     }
-    resting = false;
-    clearTimeout(dwell);
     const slide = slides[current];
-    if (set && slide) {
+    if (changed && set && slide) {
+      resting = false;
+      clearTimeout(dwell);
       set.tune(current, slide);
     }
   };
@@ -112,7 +114,7 @@ if (room && list) {
     const to = current + by;
     show(
       to,
-      motionAllowed() && to >= 0 && to < slides.length ? "smooth" : "instant"
+      motionAllowed() && to >= 0 && to < slides.length ? "smooth" : "auto"
     );
   };
 
@@ -188,6 +190,10 @@ if (room && list) {
     if (drag?.id !== event.pointerId) {
       return;
     }
+    if (event.buttons % 2 === 0) {
+      drag = undefined;
+      return;
+    }
     const dx = event.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) > 6) {
       drag.moved = true;
@@ -216,7 +222,7 @@ if (room && list) {
     const by = Math.abs(dx) > list.clientWidth / 8 ? -Math.sign(dx) : 0;
     show(
       Math.min(slides.length - 1, Math.max(0, current + by)),
-      motionAllowed() ? "smooth" : "instant"
+      motionAllowed() ? "smooth" : "auto"
     );
     if (heading === undefined) {
       delete list.dataset.dragging;
