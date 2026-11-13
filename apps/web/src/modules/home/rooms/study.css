@@ -204,6 +204,11 @@
   height: calc(var(--h) / var(--sh) * 100%);
 }
 
+/* Only the pokeable things take the pointer; the rest of the drawing lets it through. */
+.st-at:not(.st-poke) {
+  pointer-events: none;
+}
+
 .st-desk-brackets {
   display: none;
 }
@@ -301,6 +306,34 @@
 
 .st-scene:has(.st-lamp-at[aria-pressed="false"]) :is(.st-pool, .st-lamp-motes) {
   opacity: 0;
+}
+
+/* After dark the corner falls into shadow away from the lamp; with the lamp off, all of it. */
+.st-scene::after {
+  position: absolute;
+  inset: -14% -18%;
+  content: "";
+  background: var(--o-paint-dusk);
+  mask-image:
+    radial-gradient(
+      46% 34% at 21% 62%,
+      transparent 30%,
+      var(--o-paint-ink) 100%
+    ),
+    radial-gradient(closest-side, var(--o-paint-ink) 70%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.5);
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-scene:has(.st-lamp-at[aria-pressed="false"])::after {
+  mask-image: radial-gradient(
+    closest-side,
+    var(--o-paint-ink) 70%,
+    transparent
+  );
 }
 
 /* ── Pokeable things: the object is the button ────────────────────────────────────────── */
@@ -1182,7 +1215,7 @@ a.st-key:is(:hover, :focus-visible) {
   .st-scene {
     --sh: 504;
     justify-self: end;
-    width: min(100%, calc(440 * var(--k)));
+    width: min(100%, calc(310 * var(--k)));
   }
 
   .st-desk-base {
@@ -1194,6 +1227,7 @@ a.st-key:is(:hover, :focus-visible) {
   }
 
   .st-cabinet {
+    --lower: calc(3 * var(--slot));
     justify-self: center;
   }
 }
