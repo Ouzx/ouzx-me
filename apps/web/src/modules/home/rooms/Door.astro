@@ -254,7 +254,11 @@ const stars = [
           </div>
         </div>
       </div>
-      <span class="door-glow"></span>
+      <span class="door-glow">
+        {Array.from({ length: 9 }, () => (
+          <i />
+        ))}
+      </span>
       <span class="door-spill"></span>
     </div>
     <div class="door-flood">

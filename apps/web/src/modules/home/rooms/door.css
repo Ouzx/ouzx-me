@@ -330,11 +330,13 @@
 .door-shade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    75% 70% at 50% 45%,
-    var(--o-paint-cloud) 35%,
-    var(--o-paint-lampshade-2) 100%
-  );
+  background:
+    linear-gradient(var(--o-paint-lampshade-2), transparent 9cqh),
+    radial-gradient(
+      75% 70% at 50% 45%,
+      var(--o-paint-cloud) 35%,
+      var(--o-paint-lampshade-2) 100%
+    );
   mix-blend-mode: multiply;
 }
 
@@ -356,6 +358,103 @@
     color-mix(in srgb, var(--door-light) 22%, transparent)
   );
   mix-blend-mode: screen;
+}
+
+/* Dust turns in the light through the door, while motion is allowed. */
+.door-glow i {
+  position: absolute;
+  width: calc(var(--dh) * 0.009);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--o-paint-dust);
+  opacity: 0;
+}
+
+.door-glow i:nth-child(3n) {
+  width: calc(var(--dh) * 0.006);
+}
+
+.door-glow i:nth-child(1) {
+  top: 78%;
+  left: 18%;
+}
+
+.door-glow i:nth-child(2) {
+  top: 62%;
+  left: 64%;
+  animation-delay: -2s;
+}
+
+.door-glow i:nth-child(3) {
+  top: 44%;
+  left: 36%;
+  animation-delay: -4.5s;
+}
+
+.door-glow i:nth-child(4) {
+  top: 86%;
+  left: 52%;
+  animation-delay: -6s;
+}
+
+.door-glow i:nth-child(5) {
+  top: 30%;
+  left: 76%;
+  animation-delay: -1s;
+}
+
+.door-glow i:nth-child(6) {
+  top: 54%;
+  left: 12%;
+  animation-delay: -7.5s;
+}
+
+.door-glow i:nth-child(7) {
+  top: 70%;
+  left: 84%;
+  animation-delay: -3.2s;
+}
+
+.door-glow i:nth-child(8) {
+  top: 38%;
+  left: 56%;
+  animation-delay: -8.4s;
+}
+
+.door-glow i:nth-child(9) {
+  top: 92%;
+  left: 30%;
+  animation-delay: -5.4s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm) .door-glow i {
+    animation: door-mote 10s linear infinite;
+  }
+
+  :root:not(.calm) .door-glow i:nth-child(2n) {
+    animation-duration: 13s;
+  }
+}
+
+@keyframes door-mote {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  80% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    translate: calc(var(--dh) * 0.04) calc(var(--dh) * -0.22);
+  }
 }
 
 /* The light on the leaving room's floor, as wide as the door is open. */
