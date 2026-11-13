@@ -33,37 +33,6 @@
   }
 }
 
-/* A picture tube switching off: the picture folds to a line, then to a dot. */
-@keyframes o-crt-off {
-  45% {
-    filter: brightness(4);
-    transform: scale(1, 0.006);
-  }
-
-  75% {
-    filter: brightness(6);
-    transform: scale(0.02, 0.006);
-  }
-
-  100% {
-    filter: brightness(8);
-    transform: scale(0, 0);
-  }
-}
-
-/* And on: a line opening into the picture. */
-@keyframes o-crt-on {
-  0% {
-    filter: brightness(6);
-    transform: scale(0, 0.006);
-  }
-
-  40% {
-    filter: brightness(4);
-    transform: scale(1, 0.006);
-  }
-}
-
 /* ── Page changes: cross-document View Transitions (`apps/web/src/shared/transitions`) ── */
 /*
  * Turning the channel: the old picture folds into a bright line and the new one opens out of it,

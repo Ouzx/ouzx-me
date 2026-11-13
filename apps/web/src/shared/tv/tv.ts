@@ -44,10 +44,6 @@ export interface Television {
   burst: (ms?: number) => void;
   /** Warms the tube up (the picture opens from a line) or switches it off. */
   power: (on: boolean, options?: { instant?: boolean; speed?: number }) => void;
-  /** Snow that stays (0–1): a channel with no station. */
-  setSnow: (level: number) => void;
-  /** Vertical roll in screens a second: a set that has lost its hold. */
-  setHold: (speed: number) => void;
   /** Tape faults: tracking noise and the head-switching band (0–1 each). */
   setFx: (fx: { readonly track?: number; readonly vhs?: number }) => void;
   setOsd: (osd: Osd | undefined) => void;
@@ -234,27 +230,6 @@ export const drawLogo = (
   const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
   const [dw, dh] = [image.naturalWidth * scale, image.naturalHeight * scale];
   ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-};
-
-/** The station mark (196 × 62 units) at (`x`, `y`), `scale` times, stroked in `colour`. */
-export const drawMark = (
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  scale: number,
-  colour: string
-): void => {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.strokeStyle = colour;
-  ctx.lineWidth = 9;
-  ctx.lineJoin = "miter";
-  ctx.stroke(new Path2D("M45 33a18 18 0 1 1-36 0a18 18 0 1 1 36 0"));
-  ctx.stroke(new Path2D("M58 10.5V33a18 18 0 0 0 36 0V10.5"));
-  ctx.stroke(new Path2D("M106 15h34l-34 36h34"));
-  ctx.stroke(new Path2D("M152 15l36 36M188 15l-36 36"));
-  ctx.restore();
 };
 
 const canvasOf = (width: number, height: number): HTMLCanvasElement => {
@@ -715,9 +690,6 @@ export const mountTelevision = (
         state.vhs = clamp01(vhs);
       }
     },
-    setHold: (speed) => {
-      state.hold = speed;
-    },
     setOsd: (osd) => {
       state.osd = osd && {
         ...osd,
@@ -726,9 +698,6 @@ export const mountTelevision = (
             ? state.osd.since
             : performance.now(),
       };
-    },
-    setSnow: (level) => {
-      state.snowBase = clamp01(level);
     },
   };
 };

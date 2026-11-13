@@ -15,6 +15,7 @@ const options = { locale };
  * The rooms of the house, on the home page. A project's page belongs to the projects room and a
  * post's to the writing room, so their room is marked (`aria-current="true"`: it is where the page
  * lives, not the page itself). The middleware rewrote the localized URL to its de-localized path.
+ * Contact is the garden in every page's footer, so it stays on the page.
  */
 const path = Astro.url.pathname;
 const links: { room: Room; label: string; section?: string }[] = [
@@ -51,7 +52,11 @@ const [track] = playlist;
         {links.map((link) => (
           <li>
             <a
-              href={roomHref(link.room, locale)}
+              href={
+                link.room === "contact"
+                  ? "#contact"
+                  : roomHref(link.room, locale)
+              }
               aria-current={
                 link.section && path.startsWith(link.section)
                   ? "true"

@@ -62,7 +62,7 @@ test("the motion switch turns motion off before the next paint", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en");
-  const toggle = page.getByRole("button", { name: /Switch the set off/u });
+  const toggle = page.getByRole("button", { name: /Stop the motion/u });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveClass(/\bcalm\b/u);

@@ -13,9 +13,9 @@ The site is a 1960s living-room set (ADR-036), grown into a house. The home page
 | `scripts/tokens.ts` | Builds the two files below and the contrast table in this document: `pnpm --filter @orkide/ui tokens`. |
 | `src/styles/tokens.css` | Generated. Custom properties (`--o-*`) for `:root` and `.dark`, `--o-paint-*` and `--o-picture-*`, and the Tailwind `@theme` blocks. |
 | `src/tokens/tokens.ts` | Generated. The same values, typed, for scripts: the television draws with `tokens.paint` and `tokens.picture`. |
-| `src/styles/kit.css` | The component classes (`o-key`, `o-langsw`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-closedown`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
+| `src/styles/kit.css` | The component classes (`o-key`, `o-langsw`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
 | `src/styles/paint.css` | The drawings' paint: `c-*` fills, `s-*` strokes and `t-*` lettering for SVG. |
-| `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-crt-off`, `o-crt-on`, `o-channel-out`, `o-fade`) and the page-change transition. |
+| `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-channel-out`, `o-fade`) and the page-change transition. |
 | `src/effects/*.ts` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
 | `src/kit/*.tsx` | The React kit for islands and the admin: the shadcn APIs the admin used, on Base UI behaviour and the kit classes. |
 | `src/styles/globals.css` | Imports the above; maps shadcn's names (`--background`, `--primary`…) onto the skin for the parked components; the prose of documents. |
@@ -91,7 +91,7 @@ The two lights are the two themes, and the day/night switch in the footer picks 
 - **Doors:** each door between the rooms is a passage the visitor scrolls through: in a tall section its stage stays on screen while a CSS view timeline brings the leaving room's wall closer, opens the door onto the next room's light and passes through into its paper. The page keeps its own scroll; nothing is hijacked. At rest (no support, reduced motion, `html.calm`) a door is a short band standing open.
 - **Press:** a key drops 1 px on hover and 2 px on press (the primary key 4 px, losing its side); a tape leans and its cassette rises out of the sleeve; a cassette's reels turn under the pointer.
 - **Page changes:** cross-document View Transitions (`components.md` · Page transitions): a channel change (the old picture folds into a line, the new one opens out of it) and, between the house and a project or a post, the tape or the cassette flying between its room and the player while the light dips.
-- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); pages change without a transition. Switching the set off stops the motion; switching it on brings everything back without a reload.
+- **Reduced motion:** the system setting and the motion key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); pages change without a transition. Switching the set off stops the motion; switching it on brings everything back without a reload.
 
 ## Contrast
 

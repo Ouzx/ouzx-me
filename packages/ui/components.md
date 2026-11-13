@@ -29,7 +29,7 @@
 | Slide | `o-langsw` with links or buttons and `o-langsw-track`, in the footer's `o-switches` | The language (`LocaleSwitch.astro`): each language is a link to this page's alternate; the knob sits on the current side (`data-position`). Day and night (`ThemeSwitch.astro`, `data-daynight`): two buttons with `aria-pressed`; the knob follows `.dark`. |
 | Switch | `o-switch` > `o-slot` > `o-thumb` | The admin's slide switches (Base UI `data-checked`). |
 | Lamp | `o-lamp`, `data-tone="ok \| warn \| signal \| hot"`, `o-lamp-pulse`; `o-lampline` | A state, never decoration. |
-| Power key | `o-power` > `o-lamp`, label | The set's off switch in the footer (`MotionSwitch.astro`): `aria-pressed` true is the set off, `html.calm` (ADR-029). Hidden when the system already reduces motion. |
+| Motion key | `o-power` > `o-lamp`, label | The motion switch in the footer (`MotionSwitch.astro`, "Stop the motion"): `aria-pressed` true is the house holding still, `html.calm` (ADR-029). Hidden when the system already reduces motion. |
 | Eyebrow, section head, more | `o-eyebrow` (+ `o-badge` for a channel number), `o-shead` > `o-shead-title`, `o-shead-lede`; `o-more` | Michroma caps in the accent text colour; Jost titles; a "see all" with an arrow on a rule. |
 | VFD | `o-vfd`, `o-mini` | Cyan readout on glass (`led` on `screen`). |
 | Display | `o-display`, `o-readout` | A screen on glass: the admin's screens, the empty states. |
@@ -90,8 +90,6 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`); the device l
 | `play(scenes, { at, burst, once, silent })` | Plays a list of scenes in a loop; a burst of snow first unless `silent`; `once` plays them through and holds the last at its `rest` |
 | `burst(ms)` | Snow and a rolling picture, as when the channel turns |
 | `power(on, { instant, speed })` | Warms the tube up (the picture opens from a line) or switches it off |
-| `setSnow(0–1)` | Snow that stays: a channel with no station (404) |
-| `setHold(speed)` | Vertical roll in screens a second: a set that lost its hold (500) |
 | `setFx({ track, vhs })` | Tape faults: tracking noise, the head-switching band (the VCR) |
 | `setOsd({ mode, counter, sticky })` | The on-screen display: `PLAY`, `FF`, `REW`, `STOP`, `PAUSE`, `LOAD` and the tape counter |
 | `destroy()` | Stops the set and removes its canvas |
@@ -100,7 +98,7 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`); the device l
 | `onRest()` | A programme played `once` has come to rest |
 
 - **Scenes.** A scene is `{ label, dur, rest?, enter?, draw(ctx, t) }` (`rest`: when its picture is complete), drawn on the 640 × 480 signal every frame at `t` seconds. Draw with the helpers `tv.ts` exports: `W`, `H`, `seg`, `ease`, `rgba`, `paint`, `picture`, `font.display/label/led/mono`, `spaced`, `wrap`, `drawLogo`, `drawMark`, `SLEEVES`. Colours from `paint` and `picture` only.
-- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds `programmes`, one per slide of the living room's set: the station (the ident, then the name), a preview per tape, the posts' J-card when there are posts. The VCR page adds its chapter scenes. `testcard` is exported on its own: the off-air 404 tunes to it.
+- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds `programmes`, one per slide of the living room's set: the station (the ident, then the name), a preview per tape, the posts' J-card when there are posts. The VCR page adds its chapter scenes.
 
 ### The living room's set — `modules/home/Room.astro`, `room/*`
 
@@ -183,7 +181,7 @@ Cross-document View Transitions, as an enhancement: browsers without them just n
 
 - **The house** (`house`): leaving the home page through a tape or a cassette that is on screen, the piece flies to the page's player: the tape (`.o-sleeve-tape` inside the `o-tape` link) is pulled from its sleeve, turns flat and slides into the VCR's slot; the cassette (`o-cassette` inside the link) drops into the deck. Coming back to the home page (eject, the masthead, the back button), the piece flies back to its place, scrolled into view in its row when the URL names its room. The room's light dips around the flying piece. About half a second.
 - **Any other page change** (`channel`): the old picture folds into a bright line and the new one opens out of it, over the dark of a set between stations (about 0.45 s). The masthead (`view-transition-name: masthead`) stays put.
-- **No motion:** the system setting turns transitions off in CSS; the set's power key (`html.calm`) skips them in the script.
+- **No motion:** the system setting turns transitions off in CSS; the motion key (`html.calm`) skips them in the script.
 - The rooms keep the roots the script looks for: `o-tape` (with `o-sleeve-tape` inside) on the tape's link, `o-cassette` inside the cassette's link (the study's rack spines carry it too, so a spine flies into the deck); the players carry `data-piece`.
 
 ## The record room — `apps/web/src/modules/home/rooms`
