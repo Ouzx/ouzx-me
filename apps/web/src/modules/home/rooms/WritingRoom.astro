@@ -1,0 +1,183 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostSummary } from "@orkide/validators/content";
+
+import { cassetteLook } from "@/shared/set/cassette-look.ts";
+import Cassette from "@/shared/set/Cassette.astro";
+import LabelTag from "@/shared/set/LabelTag.astro";
+
+import Floor from "./Floor.astro";
+import ShelfKeys from "./ShelfKeys.astro";
+import Books from "./study/Books.astro";
+import DeskLamp from "./study/DeskLamp.astro";
+
+import "./rooms.css";
+import "./study.css";
+
+interface Props {
+  /** Every published post, newest first. */
+  posts: readonly PostSummary[];
+}
+
+/*
+ * The study: the writing room. A built-in teak bookcase against the oxblood wallpaper, one bay
+ * per post: its cassette on the upper shelf, below it the title, the summary, the running time,
+ * the labels and the play key. Books fill the bays at both ends, with a banker's lamp and a blank
+ * cassette recording the next post (its reels turn while motion is allowed). The bookcase scrolls
+ * sideways (`sideways.ts`). Afternoon light falls from the right; after dark a picture light over
+ * each bay lights it. Each bay is `#cassette-<slug>`. With no posts, the blank cassette records in
+ * the only bay, with the feed beside it.
+ */
+const { posts } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const strip = [m.tv_side_a({}, options), "C-60"] as const;
+---
+
+<section id="writing" class="study" aria-labelledby="writing-title">
+  <div class="study-back" aria-hidden="true">
+    <span class="study-dado"></span>
+    <Floor class="study-floor" rug={["c-rug3", "c-rug2", "c-rug3"]} />
+    <span class="study-day"></span>
+    <span class="study-dusk"></span>
+    <span class="study-lamplight"></span>
+  </div>
+
+  <header class="study-head o-wrap">
+    <p class="o-eyebrow">{m.study_eyebrow({}, options)}</p>
+    <h2 id="writing-title" class="o-shead-title">
+      {m.study_title({}, options)}
+    </h2>
+    <p class="o-shead-lede">{m.rack_lede({}, options)}</p>
+    <ShelfKeys
+      controls="writing-shelf"
+      previous={m.study_prev({}, options)}
+      next={m.study_next({}, options)}
+      class="study-keys"
+    />
+  </header>
+
+  <div id="writing-shelf" class="study-shelf sideways" data-sideways>
+    <div class="study-case">
+      <div class="study-bay study-end" aria-hidden="true">
+        <div class="study-niche">
+          <Books class="study-books" />
+        </div>
+        <div class="study-board"></div>
+        <div class="study-niche">
+          <Books class="study-books" />
+        </div>
+      </div>
+      {posts.length > 0 ? (
+        <ol class="study-bays">
+          {posts.map((post) => (
+            <li class="study-bay" id={`cassette-${post.slug}`}>
+              <a
+                class="study-link"
+                href={localizeHref(`/blog/${post.slug}`, options)}
+                aria-labelledby={`study-title-${post.slug} study-key-${post.slug}`}
+                aria-describedby={`study-summary-${post.slug}`}
+              >
+                <div class="study-niche">
+                  <Cassette
+                    id={`study-${post.slug}`}
+                    title={post.title}
+                    {...cassetteLook(post.id)}
+                    strip={strip}
+                  />
+                </div>
+                <div class="study-board"></div>
+                <div class="study-label">
+                  <h3 id={`study-title-${post.slug}`} class="study-title">
+                    {post.title}
+                  </h3>
+                  <p id={`study-summary-${post.slug}`} class="study-summary">
+                    {post.summary}
+                  </p>
+                  <p class="study-meta">
+                    {m.blog_reading_time(
+                      { minutes: post.readingTimeMinutes.toString() },
+                      options
+                    )}
+                  </p>
+                  {post.tags.length > 0 && (
+                    <p class="o-tags study-tags">
+                      {post.tags.map((tag) => (
+                        <LabelTag text={tag.name} colourKey={tag.slug} />
+                      ))}
+                    </p>
+                  )}
+                  <span
+                    id={`study-key-${post.slug}`}
+                    class="room-key study-key"
+                  >
+                    <svg
+                      viewBox="0 0 10 12"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M0 0v12l10-6z" />
+                    </svg>
+                    {m.study_play({}, options)}
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class="study-bay study-blank">
+          <div class="study-niche" aria-hidden="true">
+            <Cassette
+              id="study-blank"
+              title={m.rack_empty_label({}, options)}
+              shell="white"
+              stripe="tomato"
+              strip={strip}
+              rolling
+            />
+          </div>
+          <div class="study-board"></div>
+          <div class="study-label">
+            <p class="study-meta" aria-hidden="true">
+              <span class="o-lamp o-lamp-pulse" data-tone="hot" />
+              REC
+            </p>
+            <h3 class="study-title">{m.rack_empty_title({}, options)}</h3>
+            <p class="study-summary">{m.rack_empty_body({}, options)}</p>
+            <a
+              class="room-key study-key"
+              href={`/${locale}/rss.xml`}
+              data-astro-prefetch="false"
+            >
+              {m.rack_empty_feed({}, options)}
+            </a>
+          </div>
+        </div>
+      )}
+      <div class="study-bay study-end" aria-hidden="true">
+        <div class="study-niche">
+          <DeskLamp />
+        </div>
+        <div class="study-board"></div>
+        <div class="study-niche study-next">
+          {posts.length > 0 && (
+            <Cassette
+              id="study-next"
+              title={m.rack_empty_label({}, options)}
+              shell="white"
+              stripe="mustard"
+              strip={strip}
+              rolling
+            />
+          )}
+          <Books class="study-books study-books-flip" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <span class="study-sun" aria-hidden="true"></span>
+  <span class="study-night" aria-hidden="true"></span>
+</section>

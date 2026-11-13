@@ -1,0 +1,121 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { ProjectSummary } from "@orkide/validators/content";
+
+import Tape from "@/shared/set/Tape.astro";
+
+import FloorLamp from "./den/FloorLamp.astro";
+import LavaLamp from "./den/LavaLamp.astro";
+import Plant from "./den/Plant.astro";
+import Floor from "./Floor.astro";
+import ShelfKeys from "./ShelfKeys.astro";
+
+import "./rooms.css";
+import "./den.css";
+
+interface Props {
+  /** Every published project, in the API's order (their colourways follow it). */
+  projects: readonly ProjectSummary[];
+}
+
+/*
+ * The den: the projects room. Every project is a tape standing on a long teak credenza against
+ * the avocado wallpaper, with its own play key on the credenza's front; the credenza scrolls
+ * sideways (`sideways.ts`). A snake plant and a tripod lamp stand in front, a lava lamp on the
+ * credenza's end; afternoon light falls through a blind, and after dark the lamps light the room.
+ * Each tape is `#tape-<slug>`, so a link can bring a visitor back to it.
+ */
+const { projects } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+---
+
+<section id="projects" class="den" aria-labelledby="projects-title">
+  <div class="den-back" aria-hidden="true">
+    <svg class="den-paper">
+      <defs>
+        <pattern
+          id="den-paper"
+          width="64"
+          height="64"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle cx="32" cy="32" r="15"></circle>
+          <circle cx="32" cy="32" r="4"></circle>
+          <circle r="3"></circle>
+          <circle cx="64" r="3"></circle>
+          <circle cy="64" r="3"></circle>
+          <circle cx="64" cy="64" r="3"></circle>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#den-paper)"></rect>
+    </svg>
+    <span class="den-dado"></span>
+    <Floor class="den-floor" rug={["c-rug2", "c-rug1", "c-rug2"]} />
+    <span class="den-day"></span>
+    <span class="den-dusk"></span>
+    <span class="den-lamplight"></span>
+  </div>
+
+  <header class="den-head o-wrap">
+    <p class="o-eyebrow">{m.den_eyebrow({}, options)}</p>
+    <h2 id="projects-title" class="o-shead-title">
+      {m.home_featured_projects({}, options)}
+    </h2>
+    <p class="o-shead-lede">{m.shelf_lede({}, options)}</p>
+    <ShelfKeys
+      controls="projects-shelf"
+      previous={m.den_prev({}, options)}
+      next={m.den_next({}, options)}
+      class="den-keys"
+    />
+  </header>
+
+  <div id="projects-shelf" class="den-shelf sideways" data-sideways>
+    <div class="den-run">
+      <Plant />
+      <div class="den-credenza">
+        <span class="den-dusk-wood" aria-hidden="true"></span>
+        <span class="den-lava-stand" aria-hidden="true">
+          <span class="den-lava-glow"></span>
+          <LavaLamp />
+        </span>
+        {projects.length > 0 ? (
+          <ol class="den-tapes">
+            {projects.map((project, index) => (
+              <li class="den-slot" id={`tape-${project.slug}`}>
+                <Tape
+                  project={project}
+                  href={localizeHref(`/portfolio/${project.slug}`, options)}
+                  colourway={(index % 4) + 1}
+                >
+                  <span class="den-door">
+                    <span class="room-key">
+                      <svg
+                        viewBox="0 0 10 12"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M0 0v12l10-6z" />
+                      </svg>
+                      {m.shelf_play({}, options)}
+                    </span>
+                  </span>
+                </Tape>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="den-empty">{m.den_empty({}, options)}</p>
+        )}
+      </div>
+      <span class="den-lamp-stand" aria-hidden="true">
+        <FloorLamp />
+      </span>
+    </div>
+  </div>
+
+  <span class="den-sun" aria-hidden="true"></span>
+  <span class="den-night" aria-hidden="true"></span>
+</section>

@@ -1,0 +1,529 @@
+/*
+ * The den (`ProjectsRoom.astro`): avocado wallpaper over walnut panelling, the floor, a teak
+ * credenza of tapes that scrolls sideways, a plant and a tripod lamp in front. Sizes follow one
+ * length, `--tape` (a sleeve's width), so the room keeps its proportions from a phone to a wall.
+ * Light works as in the living room: blend layers over the drawing, `--shade-on` after dark.
+ */
+.den {
+  --shade-on: 0;
+  --tape: max(
+    150px,
+    min(16vw + 100px, max(240px, 13.5vw), (100svh - 350px) * 0.366)
+  );
+  --gap: calc(var(--tape) * 0.22);
+  --top: max(8px, calc(var(--tape) * 0.05));
+  --cab: max(72px, calc(var(--tape) * 0.36));
+  --legs: calc(var(--tape) * 0.15);
+  --floor: clamp(60px, 11svh, 128px);
+  --into: calc(var(--floor) * 0.32);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) var(--floor);
+  min-height: calc(100svh - var(--o-header));
+  overflow: clip;
+  isolation: isolate;
+  background: var(--o-paint-den);
+  color: var(--o-chalk);
+}
+
+.dark .den {
+  --shade-on: 1;
+}
+
+/* ── The room behind the credenza ─────────────────────────────────────────────────────── */
+/* No stacking context of its own: its light layers blend with the wall's colour. */
+.den-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.den-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.den-paper circle {
+  fill: none;
+  stroke: var(--o-paint-den-2);
+  stroke-width: 3;
+}
+
+.den-paper circle:nth-child(n + 2) {
+  fill: var(--o-paint-den-2);
+  stroke: none;
+}
+
+/* Walnut panelling from the chair rail down, a little above the credenza's top. */
+.den-dado {
+  position: absolute;
+  right: 0;
+  bottom: var(--floor);
+  left: 0;
+  height: calc(var(--legs) + var(--cab) + var(--top) + var(--tape) * 0.22);
+  border-top: max(6px, calc(var(--tape) * 0.035)) solid var(--o-paint-wood-3);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-shade) 35%, transparent),
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--o-paint-wood-2) 0 calc(var(--tape) * 0.3),
+      color-mix(in srgb, var(--o-paint-wood-2) 70%, var(--o-paint-ink))
+        calc(var(--tape) * 0.3) calc(var(--tape) * 0.3 + 3px)
+    );
+  box-shadow: 0 -2px 0 var(--o-paint-wood-4);
+}
+
+.den-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--floor);
+}
+
+/* The afternoon: daylight falls off toward the corners. */
+.den-day {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    80% 90% at 30% 30%,
+    var(--o-paint-cloud) 45%,
+    var(--o-paint-lampshade-2) 100%
+  );
+  mix-blend-mode: multiply;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* The evening: dusk on the walls; the lamps light what is near them. */
+.den-dusk {
+  position: absolute;
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.9);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* ── The heading on the wall, with the shelf's keys ──────────────────────────────────── */
+.den-head {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 24px;
+  align-items: end;
+  padding-top: clamp(40px, 7svh, 96px);
+  text-shadow: 0 2px 18px var(--o-shade);
+}
+
+.den-head > :not(.den-keys) {
+  grid-column: 1;
+}
+
+.den-keys {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+}
+
+/* ── The credenza: teak, its top catching the light, a door and a play key per tape ──────── */
+/* Positioned, so it paints over the room behind it. */
+.den-shelf {
+  position: relative;
+  grid-row: 2;
+  align-self: end;
+  margin-bottom: calc(var(--into) * -1);
+  padding: calc(var(--tape) * 0.38) var(--o-gutter) 0;
+  scroll-padding-inline: max(var(--o-gutter), calc(var(--tape) * 0.3));
+}
+
+/* What scrolls: the plant on the floor, the credenza, the tripod lamp. Both ends snap, so the
+   shelf can rest showing the plant or the lamp. */
+.den-run {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.den-run > :first-child {
+  scroll-snap-align: start;
+}
+
+.den-run > :last-child {
+  scroll-snap-align: end;
+}
+
+.den-credenza {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 calc(var(--tape) * 0.3) var(--legs);
+  background:
+    linear-gradient(
+        180deg,
+        var(--o-paint-wood-4),
+        var(--o-paint-wood-3) 55%,
+        var(--o-paint-wood)
+      )
+      0 calc(100% - var(--legs) - var(--cab)) / 100% var(--top) no-repeat,
+    linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--o-paint-wood-2) 75%, transparent),
+        transparent 22%,
+        transparent calc(100% - 9px),
+        var(--o-paint-wood-2) calc(100% - 9px)
+      )
+      0 calc(100% - var(--legs)) / 100% var(--cab) no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--o-paint-wood-2) 26%, transparent) 0 2px,
+        transparent 2px 9px,
+        color-mix(in srgb, var(--o-paint-wood-4) 12%, transparent) 9px 10px,
+        transparent 10px 23px
+      )
+      0 calc(100% - var(--legs)) / 100% var(--cab) no-repeat,
+    linear-gradient(var(--o-paint-wood), var(--o-paint-wood)) 0
+      calc(100% - var(--legs)) / 100% var(--cab) no-repeat,
+    radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--o-shade) 70%, transparent),
+        transparent
+      )
+      50% 100% / 104% calc(var(--legs) * 0.7) no-repeat;
+}
+
+/* Splayed legs at both ends, brass at the foot. */
+.den-credenza::before,
+.den-credenza::after {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--tape) * 0.22);
+  width: max(9px, calc(var(--tape) * 0.06));
+  height: var(--legs);
+  content: "";
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-wood-2),
+    var(--o-paint-wood-3) 30% 80%,
+    var(--o-paint-brass) 80%
+  );
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  filter: brightness(calc(1 - var(--shade-on) * 0.5));
+  transform: rotate(9deg);
+  transform-origin: 50% 0;
+  transition: filter var(--o-dur-light) var(--o-ease-out);
+}
+
+.den-credenza::after {
+  right: calc(var(--tape) * 0.22);
+  left: auto;
+  transform: rotate(-9deg);
+}
+
+/* After dark the teak is in the evening too (the wood only: inside the scroller a blend has
+   nothing else to blend with); the tapes stand in the lamps' light. */
+.den-dusk-wood {
+  position: absolute;
+  right: 0;
+  bottom: var(--legs);
+  left: 0;
+  z-index: 1;
+  height: calc(var(--cab) + var(--top));
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.55);
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.den-tapes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.den-slot {
+  flex: none;
+  width: var(--tape);
+  margin-inline: calc(var(--gap) / 2);
+  scroll-snap-align: start;
+}
+
+/* The door under each tape: a seam between doors, the play key in the middle. */
+.den-door {
+  position: relative;
+  display: grid;
+  height: calc(var(--top) + var(--cab));
+  padding-top: var(--top);
+  place-items: center;
+}
+
+.den-slot + .den-slot .den-door::before {
+  position: absolute;
+  top: var(--top);
+  bottom: 9px;
+  left: calc(var(--gap) / -2 - 1px);
+  width: 2px;
+  content: "";
+  background: var(--o-paint-wood-2);
+}
+
+/* The tape casts its shadow on the wall behind it, away from the window. */
+.den .o-sleeve-box {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--o-paint-glint) 30%, transparent),
+    calc(var(--tape) * 0.06) calc(var(--tape) * -0.02) calc(var(--tape) * 0.08)
+      color-mix(in srgb, var(--o-shade) 45%, transparent),
+    0 2px 0 var(--o-shade);
+}
+
+/* The tape rises less far out of its sleeve than on its own: the shelf has a ceiling. */
+.den .o-tape:hover .o-sleeve-tape,
+.den .o-tape:focus-visible .o-sleeve-tape {
+  transform: translateY(-20%);
+}
+
+.den-empty {
+  align-self: flex-end;
+  max-width: min(22em, 64vw);
+  margin: 0 0 calc(var(--top) + var(--cab) + 24px);
+  color: var(--o-chalk);
+  font: var(--font-weight-regular) var(--text-xl) / 1.2 var(--o-font-hand);
+  transform: rotate(-1.5deg);
+}
+
+/* ── The lava lamp on the credenza's left end ─────────────────────────────────────────── */
+/* The lava lamp stays lit above the evening; its halo glows around it. */
+.den-lava-stand {
+  position: relative;
+  flex: none;
+  width: calc(var(--tape) * 0.34);
+  margin: 0 calc(var(--gap) * 0.5) calc(var(--top) + var(--cab) - 2px) 0;
+}
+
+.den-lava {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(
+    calc(var(--tape) * 0.05) 0 calc(var(--tape) * 0.05)
+      color-mix(in srgb, var(--o-shade) 50%, transparent)
+  );
+}
+
+.den-water {
+  fill: color-mix(in srgb, var(--o-paint-label-2) 85%, var(--o-paint-orange));
+  transition: fill var(--o-dur-light);
+}
+
+.dark .den-water {
+  fill: var(--o-paint-bulb);
+}
+
+.den-wax {
+  fill: var(--o-paint-tomato);
+}
+
+/* The glass is round: its far side is in shadow. */
+.den-glass-shade {
+  fill: color-mix(in srgb, var(--o-shade) 22%, transparent);
+}
+
+.den-blob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: den-blob 19s var(--o-ease-breathe) infinite;
+}
+
+.den-blob:nth-child(3) {
+  animation-duration: 23s;
+  animation-delay: -9s;
+}
+
+.den-blob:nth-child(4) {
+  animation-duration: 27s;
+  animation-delay: -15s;
+}
+
+.den-lava-glow {
+  position: absolute;
+  z-index: 1;
+  inset: -30% -160% -10%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-orange) 60%, transparent),
+    color-mix(in srgb, var(--o-paint-tomato) 22%, transparent) 50%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: var(--shade-on);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+@keyframes den-blob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  45% {
+    transform: translateY(-46px) scale(0.86, 1.18);
+  }
+
+  70% {
+    transform: translateY(-20px) scale(1.1, 0.92);
+  }
+}
+
+/* ── At the ends of the run: the plant, the tripod lamp. The light; the evening ───────── */
+.den-plant {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: auto;
+  height: calc(var(--tape) * 1.5);
+  margin-right: calc(var(--tape) * -0.26);
+  filter: drop-shadow(
+    calc(var(--tape) * 0.06) calc(var(--tape) * 0.02) calc(var(--tape) * 0.06)
+      color-mix(in srgb, var(--o-shade) 55%, transparent)
+  );
+}
+
+.den-lamp-stand {
+  position: relative;
+  flex: none;
+  height: calc(var(--tape) * 2.5);
+  margin-left: calc(var(--tape) * -0.14);
+  aspect-ratio: 140 / 440;
+}
+
+.den-lamp {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.den-shade {
+  fill: var(--o-paint-lampshade);
+  transition: fill var(--o-dur-light);
+}
+
+.dark .den-shade {
+  fill: var(--o-paint-bulb);
+}
+
+/* After dark the tripod lamp, at the run's right end, lights the wall around it. */
+.den-lamplight {
+  position: absolute;
+  top: 8%;
+  right: -6%;
+  width: 46%;
+  height: 84%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-lamplight) 58%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 20%, transparent) 50%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: var(--shade-on);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* The afternoon through a venetian blind, across the wall and the tapes. */
+.den-sun,
+.den-night {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.den-sun {
+  top: 0;
+  left: 12%;
+  width: 52%;
+  height: 92%;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--o-paint-sunlight) 0 calc(var(--tape) * 0.07),
+    transparent calc(var(--tape) * 0.07) calc(var(--tape) * 0.11)
+  );
+  clip-path: polygon(18% 0, 74% 0, 100% 100%, 34% 100%);
+  filter: blur(1.5px);
+  mask-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--o-paint-ink) 35%, transparent),
+    var(--o-paint-ink) 40%
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* After dark the shelf is in the evening too, a little lighter than the walls. */
+.den-night {
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.3);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* Phones: a smaller plant and lamp, so the first tape is whole at rest. */
+@media (width < 40rem) {
+  .den-plant {
+    height: calc(var(--tape) * 1.15);
+    margin-right: calc(var(--tape) * -0.2);
+  }
+
+  .den-credenza {
+    padding-inline: calc(var(--tape) * 0.14);
+  }
+
+  .den-lava-stand {
+    width: calc(var(--tape) * 0.26);
+  }
+}
+
+/* Short and wide windows: the heading on the wall beside the credenza, so the room fits. */
+@media (min-aspect-ratio: 2/1) and (width >= 64rem) {
+  .den {
+    --tape: clamp(130px, (100svh - 150px) * 0.36, 240px);
+    grid-template-rows: minmax(0, 1fr) var(--floor);
+    grid-template-columns: minmax(17rem, 28%) minmax(0, 1fr);
+  }
+
+  .den-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+    padding-top: 0;
+    padding-right: 0;
+  }
+
+  .den-keys {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .den-shelf {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
