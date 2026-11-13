@@ -52,7 +52,7 @@
   background:
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--o-paint-floor-2) 70%, transparent),
+      color-mix(in srgb, var(--o-paint-floor-2) 70%, var(--o-paint-floor)),
       var(--o-paint-floor) calc(0.3 * var(--lp)),
       var(--o-paint-floor) calc(0.62 * var(--lp)),
       var(--o-paint-wood-2) calc(0.62 * var(--lp)) calc(0.66 * var(--lp)),
@@ -654,6 +654,15 @@
   opacity: calc(1 - var(--shade-on));
   pointer-events: none;
   transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* After dark, the dust turns in the lamp's light instead. */
+.rr-dust-lamp {
+  bottom: calc((var(--surface) + var(--lamp-y) - 0.2) * var(--lp));
+  left: calc((var(--lamp-x) + 0.28 - 1.2) * var(--lp));
+  width: calc(2.4 * var(--lp));
+  height: calc(1.6 * var(--lp));
+  opacity: var(--shade-on);
 }
 
 .rr-dust circle {

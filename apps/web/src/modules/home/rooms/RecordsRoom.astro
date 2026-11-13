@@ -31,20 +31,28 @@ const date = new Intl.DateTimeFormat(languageTag[locale], {
 });
 /** How many of the newest records face out of the sideboard. */
 const facing = 3;
-/** The ledge's keys: chevrons drawn in the key's own colour. */
+/** The sideboard's keys: chevrons drawn in the key's own colour. */
 const chevron = { next: "M9 5l7 7-7 7", previous: "M15 5l-7 7 7 7" };
-/** Dust in the afternoon beam (x, y in the beam's 100 × 100 box). */
+/** Dust in the light (x, y in a 100 × 100 box): the afternoon beam's, then the lamp's. */
 const motes = [
+  [12, 40],
   [18, 22],
+  [22, 70],
   [26, 48],
+  [30, 86],
   [34, 30],
+  [38, 12],
   [41, 62],
   [47, 18],
+  [49, 80],
   [52, 44],
+  [56, 8],
   [58, 70],
   [63, 34],
+  [66, 90],
   [69, 56],
   [74, 24],
+  [77, 66],
   [79, 78],
   [84, 42],
   [88, 64],
@@ -217,16 +225,18 @@ const motes = [
         <Plant />
       </span>
       <span class="rr-beam" aria-hidden="true"></span>
-      <svg
-        class="rr-dust"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {motes.map(([x, y]) => (
-          <circle cx={x} cy={y} r=".7" />
-        ))}
-      </svg>
+      {["rr-dust", "rr-dust rr-dust-lamp"].map((name) => (
+        <svg
+          class={name}
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {motes.map(([x, y]) => (
+            <circle cx={x} cy={y} r=".7" />
+          ))}
+        </svg>
+      ))}
       <span class="rr-glow rr-glow-pool" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-shade" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-dial" aria-hidden="true"></span>
