@@ -361,5 +361,13 @@
   "daynight_label": "Gündüz ya da gece",
   "daynight_day": "Gündüz",
   "daynight_night": "Gece",
-  "admin_field_logo": "Logo"
+  "admin_field_logo": "Logo",
+  "records_eyebrow": "Plakta · {count} LP",
+  "records_title": "Plaklar",
+  "records_lede": "Bu site ve Orkide için yapıp kullanmadığım tasarımlar. Birini pikaba koy, sonra aç.",
+  "records_pick": "Pikaba koymak için bir plak seç",
+  "records_open": "Tasarımı aç",
+  "records_new_tab": "(yeni sekmede açılır)",
+  "records_previous": "Önceki plaklar",
+  "records_next": "Sonraki plaklar"
 }
