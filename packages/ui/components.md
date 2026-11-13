@@ -83,11 +83,11 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`); the device l
 
 - **Markup.** `TvScreen` renders the picture tube (`o-tube`, `[data-tv]`) with the station ident's last frame as its still (`StillFrame.astro`) under glass (`o-glass`). A page can put its own still in the default slot instead (the VCR slots the project's cover; the off-air pages an `<svg>` of 640 × 480 with the no-signal and stand-by cards); hide it under the canvas with `.o-tube > canvas ~ <its class>`. Place it on a cabinet (`TvBody.astro`'s screen is 36, 44, 460 × 345 of 620 × 432) with a class that sets its box and corner radius. At rest, and for every visitor without motion, that still is the picture.
 - **Loading.** Only pages that show a set import the television, from a script that runs `afterFirstPaint` and checks `motionAllowed()`; on `motionchange` to calm, `destroy()` it. The home page's loader is `modules/home/room/room.ts`.
-- **API.** `mountTelevision(slot, { onGlow, onScene })` puts the canvas over the still and returns:
+- **API.** `mountTelevision(slot, { onGlow, onRest, onScene })` puts the canvas over the still and returns:
 
 | Member | Does |
 | --- | --- |
-| `play(scenes, { at, burst, silent })` | Plays a list of scenes in a loop; a burst of snow first unless `silent` |
+| `play(scenes, { at, burst, once, silent })` | Plays a list of scenes in a loop; a burst of snow first unless `silent`; `once` plays them through and holds the last at its `rest` |
 | `burst(ms)` | Snow and a rolling picture, as when the channel turns |
 | `power(on, { instant, speed })` | Warms the tube up (the picture opens from a line) or switches it off |
 | `setSnow(0–1)` | Snow that stays: a channel with no station (404) |
@@ -96,10 +96,21 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`); the device l
 | `setOsd({ mode, counter, sticky })` | The on-screen display: `PLAY`, `FF`, `REW`, `STOP`, `PAUSE`, `LOAD` and the tape counter |
 | `destroy()` | Stops the set and removes its canvas |
 | `onGlow([r, g, b])` | About 15 times a second: the picture's average colour, for lighting a room |
-| `onScene(label)` | Each scene's label as it starts ("On the set now:") |
+| `onScene(label)` | Each scene's label as it starts |
+| `onRest()` | A programme played `once` has come to rest |
 
-- **Scenes.** A scene is `{ label, dur, enter?, draw(ctx, t) }`, drawn on the 640 × 480 signal every frame at `t` seconds. Draw with the helpers `tv.ts` exports: `W`, `H`, `seg`, `ease`, `rgba`, `paint`, `picture`, `font.display/label/led/mono`, `spaced`, `wrap`, `drawLogo`, `drawMark`, `SLEEVES`. Colours from `paint` and `picture` only.
-- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds the programmes: `showreel` (ident, name, a preview per tape, the posts' J-card when there are posts), `tonight`, `testcard`, `snow`. The VCR page adds its chapter scenes. `testcard` is exported on its own: the off-air 404 tunes to it.
+- **Scenes.** A scene is `{ label, dur, rest?, enter?, draw(ctx, t) }` (`rest`: when its picture is complete), drawn on the 640 × 480 signal every frame at `t` seconds. Draw with the helpers `tv.ts` exports: `W`, `H`, `seg`, `ease`, `rgba`, `paint`, `picture`, `font.display/label/led/mono`, `spaced`, `wrap`, `drawLogo`, `drawMark`, `SLEEVES`. Colours from `paint` and `picture` only.
+- **The station.** `station.ts` reads the page's JSON island (`<script type="application/json" data-station>`, words as Paraglide messages, `<` escaped) and builds `programmes`, one per slide of the living room's set: the station (the ident, then the name), a preview per tape, the posts' J-card when there are posts. The VCR page adds its chapter scenes. `testcard` is exported on its own: the off-air 404 tunes to it.
+
+### The living room's set — `modules/home/Room.astro`, `room/*`
+
+- **The stage fits the screen.** The room is drawn on a 1600 × 1000 stage; what must stay in view (the television, the table, the couch with the cat) is a box on it that the stage is scaled to fit in the free part of the frame (beside the words on wide screens, above them on narrow ones), and the wall and the floor are drawn far past the stage, so nothing important is ever cropped. Everything on the stage is placed in stage units with `--u` (`room.css`). On phones the couch comes forward beside the table so the television stays large.
+- **Drawings.** `RoomBack` (wall, floor, rug, window, clock), `RoomMid` (sideboard with a vase, books and the lamp; the television on its stand), `RoomFront` (the coffee table in the room's perspective, `perspective.ts`, with the coffee and the films on tape; their titles are Paraglide messages), `RoomCouch` (the couch, built from boxes turned 45°, and the cat: its tail sways and it breathes while motion is allowed), `RoomNight`.
+- **The television is a slider.** Its programmes are stills in a native scroll-snap list inside the tube (`room-slides`; one `li` per programme with `data-label`): the station's ident, a project per tape (its logo on the sleeve's paper and a lower third; the whole picture links to the project), the posts' J-card (links to `#writing`). It swipes and scrolls without JavaScript. `room.ts` adds, for every visitor: the set's keys under the dial (previous and next, round the dial), the arrow keys, Home and End while it has focus, dragging with a mouse, the lamps under the screen (one per programme), the dial and the eyebrow's channel number, and the words under the title (`data-now`: the programme and `n/N`, announced once the visitor drives). Programmes off screen are `inert`. While motion is allowed the live picture (`room-tv.ts`) plays the programme inside its slide (a swipe carries it away) and moves on a few seconds after each comes to rest; it stops for good once the visitor uses a control or focuses the set, and pauses under the pointer.
+
+### Door — `modules/home/rooms/Door.astro`
+
+A threshold between two rooms of the house: a band of wall (`clamp(300px, 54svh, 540px)`) with a doorway standing on the floor, a light switch beside it. Props: `variant` (`inside`, a teak door with two panels; `front`, the mustard front door with three staggered windows and a letter slot, opening onto the sky, the lawn and the path), `class`. As the doorway comes up the screen the door swings open (a CSS view timeline, `entry 20%` to `cover 50%`) and the next room's light spills onto the floor; scrolling back closes it. No JavaScript, no pinning: the page scrolls as it always does. Without scroll-driven animations, with reduced motion or `html.calm`, the door stands open. A room sets the colours on it or an ancestor: `--door-wall`, `--door-floor` (the room being left), `--door-room`, `--door-room-floor`, `--door-light` (the next room and its light), `--door-paint` (the front door). Decorative (`aria-hidden`).
 
 ### Cabinets — `TvBody.astro`, `VcrBody.astro`
 

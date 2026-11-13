@@ -3,6 +3,7 @@ import { m } from "@orkide/i18n/messages";
 
 import { listPosts } from "@/modules/blog/blog.data.ts";
 import Room from "@/modules/home/Room.astro";
+import Door from "@/modules/home/rooms/Door.astro";
 import ProjectsRoom from "@/modules/home/rooms/ProjectsRoom.astro";
 import WritingRoom from "@/modules/home/rooms/WritingRoom.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
@@ -13,8 +14,9 @@ import { pageAlternates } from "@/shared/lib/i18n.ts";
 import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
- * The house (ADR-036): the living room with its television, the den with every project on tape,
- * the study with every post on cassette. The close-down test card is the site's footer.
+ * The house (ADR-036): the living room with its television, then, through a door each, the den
+ * with every project on tape and the study with every post on cassette; the front door leads
+ * out. The close-down test card is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -37,6 +39,9 @@ cachePage(Astro, "posts", "projects", "site");
   jsonLd={graph(locale)}
 >
   <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
+  <Door />
   <ProjectsRoom projects={projects} />
+  <Door />
   <WritingRoom posts={posts.items} />
+  <Door variant="front" />
 </BaseLayout>

@@ -1,0 +1,201 @@
+---
+import { points } from "./perspective.ts";
+
+/*
+ * The couch, turned 45° to face the television, with the cat asleep on it (its tail sways and it
+ * breathes while motion is allowed). The couch is built from boxes in its own units (u along it
+ * from the near end, v from its front to its back, h up from the floor) and drawn looking down on
+ * it a little more than the room's eye does, so its cushions read; the far end shrinks a little.
+ */
+const ORIGIN = [1450, 944] as const;
+const SCALE = 1.1;
+const [down, upright] = [Math.sin(0.5), Math.cos(0.5)];
+const half = Math.SQRT1_2;
+const place = (u: number, v: number, h: number): [number, number] => {
+  const depth = (u + v) * half;
+  const near = SCALE * (1 - (0.1 * depth) / 400);
+  return [
+    ORIGIN[0] + near * (v - u) * half,
+    ORIGIN[1] - near * (depth * down + h * upright),
+  ];
+};
+type Point = readonly [u: number, v: number, h: number];
+
+/** A polygon through the corners with each corner rounded by `r` (a soft cushion's outline). */
+const soft = (r: number, ...corners: Point[]) => {
+  const at = corners.map(([u, v, h]) => place(u, v, h));
+  const towards = (
+    [x0, y0]: readonly [number, number],
+    [x1, y1]: readonly [number, number]
+  ) => {
+    const length = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const k = Math.min(r, length / 2) / length;
+    return `${(x0 + (x1 - x0) * k).toFixed(1)} ${(y0 + (y1 - y0) * k).toFixed(1)}`;
+  };
+  return `${at
+    .map((corner, index) => {
+      const previous = at[(index + at.length - 1) % at.length] ?? corner;
+      const next = at[(index + 1) % at.length] ?? corner;
+      const [x, y] = corner;
+      return `${index ? "L" : "M"}${towards(corner, previous)}Q${x.toFixed(1)} ${y.toFixed(1)} ${towards(corner, next)}`;
+    })
+    .join("")}Z`;
+};
+
+/** The faces of a box the eye can see: its top, its front (v0) and its near end (u0). */
+const box = (
+  [u0, u1]: readonly [number, number],
+  [v0, v1]: readonly [number, number],
+  [h0, h1]: readonly [number, number],
+  r = 7
+) => ({
+  end: soft(r, [u0, v0, h0], [u0, v1, h0], [u0, v1, h1], [u0, v0, h1]),
+  front: soft(r, [u0, v0, h0], [u1, v0, h0], [u1, v0, h1], [u0, v0, h1]),
+  top: soft(r, [u0, v0, h1], [u1, v0, h1], [u1, v1, h1], [u0, v1, h1]),
+});
+
+const frame = box([0, 400], [10, 196], [34, 58], 3);
+const back = box([0, 400], [156, 200], [58, 194], 10);
+const farArm = box([360, 400], [0, 200], [58, 152], 9);
+const nearArm = box([0, 40], [0, 200], [58, 152], 9);
+const seats = [
+  box([202, 358], [2, 156], [58, 110], 9),
+  box([42, 198], [2, 156], [58, 110], 9),
+];
+const cushions = [
+  box([204, 356], [116, 156], [110, 186], 12),
+  box([44, 196], [116, 156], [110, 186], 12),
+];
+const tufts = [280, 120].flatMap((u) =>
+  [-34, 34].map((du) => place(u + du, 116, 152))
+);
+/** A tapered leg from under the frame to the floor, splayed outwards. */
+const leg = (u: number, v: number, du: number, dv: number, width: number) => {
+  const [x0, y0] = place(u, v, 36);
+  const [x1, y1] = place(u + du, v + dv, 0);
+  return points([
+    [x0 - width / 2, y0],
+    [x0 + width / 2, y0],
+    [x1 + width / 4, y1],
+    [x1 - width / 4, y1],
+  ]);
+};
+const [shadowX, shadowY] = place(200, 100, 0);
+const [rimX0, rimY0] = place(0, 10, 58);
+const [rimX1, rimY1] = place(400, 10, 58);
+// The cat sleeps on the near seat; its tail hangs over the seat's front edge.
+const [catX, catY] = place(196, 70, 110);
+const [tailX, tailY] = place(150, 2, 104);
+---
+
+<svg
+  class="room-layer room-couch"
+  viewBox="0 0 1600 1000"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse
+    cx={shadowX}
+    cy={shadowY + 10}
+    rx="236"
+    ry="40"
+    class="room-shadow"
+  ></ellipse>
+  <polygon points={leg(376, 182, 6, 10, 12)} class="c-wood2"></polygon>
+  <polygon points={leg(24, 182, -10, 8, 13)} class="c-wood2"></polygon>
+  <path d={frame.front} class="c-wood"></path>
+  <path d={frame.end} class="c-wood3"></path>
+  <line
+    x1={rimX0}
+    y1={rimY0}
+    x2={rimX1}
+    y2={rimY1}
+    class="room-rim"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  ></line>
+  <polygon points={leg(376, 20, 8, -12, 15)} class="c-wood"></polygon>
+  <polygon points={leg(24, 20, -12, -12, 17)} class="c-wood"></polygon>
+  <g class="room-upholstery">
+    <path d={back.top} class="room-lit"></path>
+    <path d={back.front} class="c-orange2"></path>
+    <path d={farArm.end} class="c-orange"></path>
+    <path d={farArm.front} class="c-orange2"></path>
+    <path d={farArm.top} class="room-lit"></path>
+    {seats.map((seat) => (
+      <Fragment>
+        <path d={seat.front} class="c-orange2" />
+        <path d={seat.top} class="room-lit" />
+      </Fragment>
+    ))}
+    {cushions.map((cushion) => (
+      <Fragment>
+        <path d={cushion.front} class="c-orange" />
+        <path d={cushion.top} class="room-lit" />
+        <path d={cushion.end} class="c-orange" />
+      </Fragment>
+    ))}
+  </g>
+  {tufts.map(([x, y]) => (
+    <circle cx={x} cy={y} r="3.2" class="room-tuft" />
+  ))}
+  <g
+    class="room-tail"
+    transform={`translate(${tailX.toFixed(1)} ${tailY.toFixed(1)})`}
+  >
+    <path
+      class="room-tail-sway"
+      d="M2-16c-1 18 0 34-5 46-4 10-1 19 9 21"
+      fill="none"
+      stroke-width="10"
+      stroke-linecap="round"
+    ></path>
+  </g>
+  <g
+    class="room-cat"
+    transform={`translate(${catX.toFixed(1)} ${catY.toFixed(1)}) rotate(18) scale(-1 1)`}
+  >
+    <g class="room-cat-breath">
+      <path
+        class="c-ink"
+        d="M-62 8c-6-24 20-44 58-46 38-2 66 14 68 36 2 20-22 32-62 34-36 2-60-6-64-24z"
+      ></path>
+      <path
+        d="M-30-30c26-8 58-4 76 12"
+        fill="none"
+        class="room-cat-sheen"
+        stroke-width="3.4"
+        stroke-linecap="round"
+      ></path>
+      <path
+        class="c-ink"
+        d="M-58 22c-10 4-12 12-4 16 14 6 46 6 66 0 8-3 6-10-2-12-18 4-42 4-60-4z"
+      ></path>
+    </g>
+    <ellipse cx="34" cy="28" rx="12" ry="6.5" class="c-label"></ellipse>
+    <ellipse cx="54" cy="25" rx="11" ry="6" class="c-label"></ellipse>
+    <path
+      class="c-ink"
+      d="M28 8c0-16 12-27 27-27s27 11 27 27c0 13-12 21-27 21S28 21 28 8z"
+    ></path>
+    <path class="c-ink" d="M34-8l-6-22 20 13zM74-10l9-21 1 24z"></path>
+    <path class="room-cat-ear" d="M35-12l-3-12 10 8zM74-13l5-12 1 13z"></path>
+    <path
+      class="c-label"
+      d="M55-6c-5 0-8 6-8 12-4 2-7 6-6 10 2 6 9 8 14 8s12-2 14-8c1-4-2-8-6-10 0-6-3-12-8-12z"
+    ></path>
+    <path class="room-cat-nose" d="M52 7h6l-3 3.4z"></path>
+    <path
+      d="M38 2c3 3 7 3 10 0M62 2c3 3 7 3 10 0"
+      fill="none"
+      class="room-cat-lid"
+      stroke-width="2"
+      stroke-linecap="round"
+    ></path>
+  </g>
+  <g class="room-upholstery">
+    <path d={nearArm.front} class="c-orange2"></path>
+    <path d={nearArm.end} class="c-orange"></path>
+    <path d={nearArm.top} class="room-lit"></path>
+  </g>
+</svg>

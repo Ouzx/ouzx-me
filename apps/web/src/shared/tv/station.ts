@@ -39,13 +39,6 @@ export interface Station {
     readonly channel: string;
     readonly writing: string;
     readonly writingHead: string;
-    readonly tonight: string;
-    readonly tonightHead: string;
-    readonly channelShort: string;
-    readonly sideA: string;
-    readonly testcard: string;
-    readonly lines: string;
-    readonly snow: string;
   };
 }
 
@@ -286,6 +279,7 @@ const ident = (station: Station): Scene => {
       }
     },
     label: station.text.ident,
+    rest: 7.9,
   };
 };
 
@@ -357,6 +351,7 @@ const nameCard = (station: Station): Scene => {
     },
     dur: 6.6,
     label: station.owner,
+    rest: 4.2,
   };
 };
 
@@ -420,6 +415,7 @@ const preview = (
     },
     dur: 4.8,
     label: project.title,
+    rest: 2.6,
   };
 };
 
@@ -473,59 +469,12 @@ const writing = (station: Station): Scene => ({
   },
   dur: 7.2,
   label: station.text.writing,
+  rest: 6.2,
 });
-
-/** Tonight's listings: every tape and cassette, one highlighted at a time. */
-const tonight = (station: Station): Scene => {
-  const rows = [
-    ...station.projects.map((project) => ["VHS", project.title] as const),
-    ...station.posts.map((post) => [station.text.sideA, post.title] as const),
-  ];
-  return {
-    draw: (ctx, t) => {
-      ctx.fillStyle = picture.listing;
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = mustard;
-      ctx.fillRect(0, 0, W, 74);
-      ctx.fillStyle = picture.dark;
-      ctx.font = font.label(16);
-      spaced(ctx, station.text.tonightHead, 40, 46, 5);
-      ctx.font = font.display(800, 24);
-      ctx.textAlign = "right";
-      ctx.fillText(station.text.channelShort, 600, 47);
-      ctx.textAlign = "left";
-      const lit = Math.floor(t / 1.4) % Math.max(1, rows.length);
-      for (const [index, [format, title]] of rows.slice(0, 8).entries()) {
-        const y = 94 + index * 48;
-        const rise = ease.out(seg(t, 0.1 + index * 0.08, 0.5 + index * 0.08));
-        ctx.save();
-        ctx.globalAlpha = rise;
-        ctx.translate((1 - rise) * 40, 0);
-        if (index === lit) {
-          ctx.fillStyle = rgba(mustard, 0.16);
-          ctx.fillRect(28, y, 584, 42);
-        }
-        ctx.fillStyle = format === "VHS" ? mustard : picture["listing-2"];
-        ctx.font = font.label(11);
-        spaced(ctx, format, 44, y + 29, 2);
-        ctx.fillStyle = picture["listing-ink"];
-        ctx.font = font.display(600, 21);
-        let shown = title;
-        while (ctx.measureText(shown).width > 470 && shown.length > 4) {
-          shown = shown.slice(0, -2);
-        }
-        ctx.fillText(shown === title ? shown : `${shown.trim()}…`, 130, y + 30);
-        ctx.restore();
-      }
-    },
-    dur: 9999,
-    label: station.text.tonight,
-  };
-};
 
 /** The station's test card, drawn once, with the time in the box (the off-air 404 tunes to it). */
 export const testcard = (station: {
-  readonly text: Pick<Station["text"], "lines" | "testcard">;
+  readonly text: { readonly lines: string; readonly testcard: string };
 }): Scene => {
   const base = document.createElement("canvas");
   base.width = W;
@@ -641,52 +590,12 @@ export const testcard = (station: {
   };
 };
 
-/** Snow: a channel with nothing on it. */
-const snow = (station: Station): Scene => {
-  const frames = Array.from({ length: 4 }, () => {
-    const frame = document.createElement("canvas");
-    frame.width = 160;
-    frame.height = 120;
-    const c = frame.getContext("2d");
-    if (c) {
-      const image = c.createImageData(160, 120);
-      for (let index = 0; index < image.data.length; index += 4) {
-        const grey = Math.random() * 255;
-        image.data[index] = grey;
-        image.data[index + 1] = grey;
-        image.data[index + 2] = grey;
-        image.data[index + 3] = 255;
-      }
-      c.putImageData(image, 0, 0);
-    }
-    return frame;
-  });
-  return {
-    draw: (ctx) => {
-      const frame = frames[Math.floor(Math.random() * frames.length)];
-      if (frame) {
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(frame, 0, 0, W, H);
-        ctx.imageSmoothingEnabled = true;
-      }
-    },
-    dur: 9999,
-    label: station.text.snow,
-  };
-};
-
-/** The programmes the home page's set can be turned to, in channel order. */
-export const programmes = (station: Station) => {
-  const showreel = [
-    ident(station),
-    nameCard(station),
-    ...station.projects.map((project, index) => preview(project, index)),
-    ...(station.posts.length > 0 ? [writing(station)] : []),
-  ];
-  return {
-    showreel,
-    snow: [snow(station)],
-    testcard: [testcard(station)],
-    tonight: [tonight(station)],
-  };
-};
+/**
+ * The programmes the home page's set plays, one for each of its slides: the station (the ident,
+ * then the owner's name), a preview for each tape, and the posts' J-card when there are posts.
+ */
+export const programmes = (station: Station): readonly (readonly Scene[])[] => [
+  [ident(station), nameCard(station)],
+  ...station.projects.map((project, index) => [preview(project, index)]),
+  ...(station.posts.length > 0 ? [[writing(station)]] : []),
+];

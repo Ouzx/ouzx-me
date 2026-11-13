@@ -17,6 +17,8 @@ export interface Scene {
   readonly label: string;
   /** Seconds before the programme moves on (ignored when it has one scene). */
   readonly dur: number;
+  /** When its picture is complete: a programme played `once` stops there (default `dur`). */
+  readonly rest?: number;
   readonly enter?: () => void;
   readonly draw: (ctx: CanvasRenderingContext2D, t: number) => void;
 }
@@ -30,10 +32,13 @@ export interface Osd {
 
 export interface Television {
   readonly canvas: HTMLCanvasElement;
-  /** Plays scenes in a loop, from `at` seconds, after a burst of snow (unless `silent`). */
+  /**
+   * Plays scenes in a loop, from `at` seconds, after a burst of snow (unless `silent`); `once`
+   * plays them through and holds the last one at its rest.
+   */
   play: (
     scenes: readonly Scene[],
-    options?: { at?: number; burst?: number; silent?: boolean }
+    options?: { at?: number; burst?: number; once?: boolean; silent?: boolean }
   ) => void;
   /** Snow and a rolling picture for `ms`, as when the channel is turned. */
   burst: (ms?: number) => void;
@@ -54,6 +59,8 @@ export interface TelevisionOptions {
   readonly onGlow?: (rgb: readonly [number, number, number]) => void;
   /** Called with the label of each scene as it starts. */
   readonly onScene?: (label: string) => void;
+  /** Called when a programme played `once` comes to rest. */
+  readonly onRest?: () => void;
 }
 
 /* ── Drawing helpers for scenes ──────────────────────────────────────────────────────── */
@@ -424,7 +431,7 @@ const OSD_LABEL: Record<Osd["mode"], string> = {
 /** Switches a television on in `slot` (a `[data-tv]` tube): mounts its canvas over the still. */
 export const mountTelevision = (
   slot: HTMLElement,
-  { onGlow, onScene }: TelevisionOptions = {}
+  { onGlow, onRest, onScene }: TelevisionOptions = {}
 ): Television => {
   const signal = canvasOf(W, H);
   const g = context2d(signal);
@@ -441,10 +448,12 @@ export const mountTelevision = (
     hold: 0,
     index: 0,
     last: performance.now(),
+    once: false,
     osd: undefined as (Osd & { since: number }) | undefined,
     power: 0,
     powerSpeed: 1.5,
     powerTo: 0,
+    rested: false,
     roll: 0,
     running: true,
     scenes: [] as readonly Scene[],
@@ -613,7 +622,16 @@ export const mountTelevision = (
       return;
     }
     state.t += dt;
-    if (state.t > scene.dur && state.scenes.length > 1) {
+    const rest = scene.rest ?? scene.dur;
+    if (state.once && state.index === state.scenes.length - 1) {
+      if (state.t >= rest) {
+        state.t = rest;
+        if (!state.rested) {
+          state.rested = true;
+          onRest?.();
+        }
+      }
+    } else if (state.t > scene.dur && state.scenes.length > 1) {
       state.index = (state.index + 1) % state.scenes.length;
       state.t = 0;
       enter();
@@ -668,10 +686,15 @@ export const mountTelevision = (
       gl?.gl.getExtension("WEBGL_lose_context")?.loseContext();
       out.remove();
     },
-    play: (scenes, { at = 0, burst: ms = 260, silent = false } = {}) => {
+    play: (
+      scenes,
+      { at = 0, burst: ms = 260, once = false, silent = false } = {}
+    ) => {
       state.scenes = scenes;
       state.index = 0;
       state.t = at;
+      state.once = once;
+      state.rested = false;
       enter();
       if (!silent) {
         burst(ms);

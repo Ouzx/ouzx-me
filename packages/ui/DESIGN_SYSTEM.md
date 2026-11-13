@@ -86,8 +86,9 @@ The two lights are the two themes, and the day/night switch in the footer picks 
 
 ## Motion
 
-- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card.
-- **Ambient:** clouds drift past the window, steam rises from the tea, the pothos sways, dust turns in the afternoon beam, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
+- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the programme on its slider (the ident and the name, a preview per tape, the cassettes' J-card), moving on by itself until the visitor takes the controls.
+- **Ambient:** clouds drift past the window, steam rises from the coffee, the pothos sways, the cat breathes and sways its tail in the afternoon beam, dust turns in the light, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
+- **Doors:** between the rooms, each door opens as its doorway comes up the screen and closes on the way back: a CSS view timeline, never a pinned or hijacked scroll. At rest (no support, reduced motion) it stands open.
 - **Press:** a key drops 1 px on hover and 2 px on press (the primary key 4 px, losing its side); a tape leans and its cassette rises out of the sleeve; a cassette's reels turn under the pointer.
 - **Page changes:** cross-document View Transitions (`components.md` · Page transitions): a channel change (the old picture folds into a line, the new one opens out of it) and, between the house and a project or a post, the tape or the cassette flying between its room and the player while the light dips.
 - **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); pages change without a transition. Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
