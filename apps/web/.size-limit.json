@@ -1,6 +1,6 @@
 [
   {
-    "name": "The room at rest: clock and lamp (home page only)",
+    "name": "The room at rest: the clock (home page only)",
     "path": "dist/client/_astro/Room.astro_*.js",
     "limit": "2.2 kB"
   },

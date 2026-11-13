@@ -325,8 +325,6 @@
   "admin_site_f_unit": "Unit",
   "admin_site_f_url": "Link",
   "admin_site_f_value": "Value",
-  "lamp_label": "Lamp",
-  "lamp_hint": "evening light",
   "closedown_eyebrow": "Close down",
   "closedown_title": "That’s all for tonight.",
   "closedown_text": "ouzx.me is the blog and portfolio of {name}, built on Orkide and Cloudflare Workers.",
@@ -337,7 +335,6 @@
   "testcard_lines": "OUZX.ME · 625 LINES",
   "room_now": "On the set now:",
   "room_channel": "Turn the channel dial",
-  "room_lamp": "Switch the lamp",
   "tv_ident": "Station ident",
   "tv_blog_and_portfolio": "BLOG AND PORTFOLIO",
   "tv_channel": "OUZX.ME · CHANNEL 2",
@@ -361,5 +358,8 @@
   "rack_empty_title": "Nothing on tape yet",
   "rack_empty_body": "The first cassettes are still being recorded. The rack fills up as they come out.",
   "rack_empty_label": "Side A · recording",
-  "rack_empty_feed": "Hear the first one by RSS"
+  "rack_empty_feed": "Hear the first one by RSS",
+  "daynight_label": "Day or night",
+  "daynight_day": "Day",
+  "daynight_night": "Night"
 }

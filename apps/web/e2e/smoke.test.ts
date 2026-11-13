@@ -44,17 +44,21 @@ test("the motion switch turns motion off before the next paint", async ({
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the lamp switches to evening and keeps it", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("the site is day until night is chosen, and keeps the choice", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/en");
-  const lamp = page.getByRole("button", { name: /^Lamp/u });
-  await lamp.click();
-  await expect(lamp).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/\bdark\b/u);
+  const night = page.getByRole("button", { exact: true, name: "Night" });
+  await night.click();
+  await expect(night).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveClass(/\bdark\b/u);
 
   await page.reload();
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
-  await expect(lamp).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveClass(/\bdark\b/u);
+  await expect(night).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the admin sign-in page is reachable without a session", async ({

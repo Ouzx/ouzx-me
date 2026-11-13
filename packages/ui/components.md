@@ -26,8 +26,7 @@
 | Part | Classes | Notes |
 | --- | --- | --- |
 | Key | `o-key`, `o-key-signal`, `o-key-ghost`, `o-key-danger`, `o-key-sm`, `o-key-lg`, `o-key-icon`; `o-link` | A piano key lettered in Michroma caps. Labels wrap (balanced) rather than widen a form. `[aria-pressed]`/`[aria-current]` light its `o-lamp`. React: `Button` (`default` is the signal key). |
-| Toggle | `o-toggle` > `o-toggle-lamp`, an icon, `o-toggle-text` | The masthead's lamp (`ThemeSwitch.astro`, `aria-pressed`, pressed is the evening). The text hides on phones; the name stays. |
-| Language slide | `o-langsw` with links and `o-langsw-track` | `LocaleSwitch.astro`. Each language is a link to this page's alternate; the knob sits on the current side (`data-position`). |
+| Slide | `o-langsw` with links or buttons and `o-langsw-track`, in the footer's `o-switches` | The language (`LocaleSwitch.astro`): each language is a link to this page's alternate; the knob sits on the current side (`data-position`). Day and night (`ThemeSwitch.astro`, `data-daynight`): two buttons with `aria-pressed`; the knob follows `.dark`. |
 | Switch | `o-switch` > `o-slot` > `o-thumb` | The admin's slide switches (Base UI `data-checked`). |
 | Lamp | `o-lamp`, `data-tone="ok \| warn \| signal \| hot"`, `o-lamp-pulse`; `o-lampline` | A state, never decoration. |
 | Power key | `o-power` > `o-lamp`, label | The set's off switch in the footer (`MotionSwitch.astro`): `aria-pressed` true is the set off, `html.calm` (ADR-029). Hidden when the system already reduces motion. |

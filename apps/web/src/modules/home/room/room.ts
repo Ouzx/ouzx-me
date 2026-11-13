@@ -1,10 +1,9 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
-import { isNight, setNight } from "@/shared/theme/theme.ts";
 
 /**
- * The room at rest: the clock shows the visitor's time and the lamp switches the light. The set's
- * motion (the television) arrives after first paint from `room-tv.ts`, only while
- * motion is allowed, and stops when the visitor switches the set off.
+ * The room at rest: the clock shows the visitor's time. The set's motion (the television) arrives
+ * after first paint from `room-tv.ts`, only while motion is allowed, and stops when the visitor
+ * switches the set off.
  */
 const room = document.querySelector<HTMLElement>("[data-room]");
 
@@ -34,12 +33,6 @@ if (room) {
       ticking = setInterval(setClock, 1000);
     }
   }).observe(room);
-
-  const lamp = room.querySelector<HTMLButtonElement>("[data-room-lamp]");
-  if (lamp) {
-    lamp.hidden = false;
-    lamp.addEventListener("click", () => setNight(!isNight()));
-  }
 
   let set: { stop: () => void } | undefined;
   let loading = false;

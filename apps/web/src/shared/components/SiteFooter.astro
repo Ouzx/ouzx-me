@@ -2,10 +2,19 @@
 import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 
+import type { Alternates } from "@/shared/lib/i18n.ts";
 import MotionSwitch from "@/shared/motion/MotionSwitch.astro";
 import TestCard from "@/shared/set/TestCard.astro";
 import { owner } from "@/shared/site.ts";
+import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
 
+import LocaleSwitch from "./LocaleSwitch.astro";
+
+interface Props {
+  alternates: Alternates;
+}
+
+const { alternates } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 const feeds = [
@@ -21,8 +30,9 @@ const agents = [
 ---
 
 <!--
-  Close-down: the station's test card on a little set, the sign-off, and the set's power key
-  (the motion switch). Feeds and the files for agents are the last channels on the list.
+  Close-down: the station's test card on a little set, the sign-off, the set's power key (the
+  motion switch) and the switches the visitor keeps in the browser (day or night, language). Feeds
+  and the files for agents are the last channels on the list.
 -->
 <footer class="o-closedown o-cinema" aria-labelledby="closedown-title">
   <div class="o-wrap o-closedown-grid">
@@ -49,6 +59,10 @@ const agents = [
         </li>
       </ul>
       <MotionSwitch />
+      <div class="o-switches">
+        <ThemeSwitch />
+        <LocaleSwitch alternates={alternates} />
+      </div>
       <div class="grid gap-x-10 gap-y-4 sm:grid-cols-2">
         <nav aria-labelledby="footer-feeds">
           <h3 id="footer-feeds" class="o-small m-0 font-label">

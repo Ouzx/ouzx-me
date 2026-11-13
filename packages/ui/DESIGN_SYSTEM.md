@@ -13,7 +13,7 @@ The site is a 1960s living-room set (ADR-036). The home page is the room: a tele
 | `scripts/tokens.ts` | Builds the two files below and the contrast table in this document: `pnpm --filter @orkide/ui tokens`. |
 | `src/styles/tokens.css` | Generated. Custom properties (`--o-*`) for `:root` and `.dark`, `--o-paint-*` and `--o-picture-*`, and the Tailwind `@theme` blocks. |
 | `src/tokens/tokens.ts` | Generated. The same values, typed, for scripts: the television draws with `tokens.paint` and `tokens.picture`. |
-| `src/styles/kit.css` | The component classes (`o-key`, `o-toggle`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-closedown`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
+| `src/styles/kit.css` | The component classes (`o-key`, `o-langsw`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-closedown`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
 | `src/styles/paint.css` | The drawings' paint: `c-*` fills, `s-*` strokes and `t-*` lettering for SVG. |
 | `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-crt-off`, `o-crt-on`, `o-channel-out`, `o-fade`) and the page-change transition. |
 | `src/effects/*.ts` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
@@ -81,7 +81,7 @@ Headings take `text-wrap: balance`, paragraphs `text-wrap: pretty`. Running text
 
 ## Light
 
-The two lights are the two themes, and the lamp in the masthead switches them (`ThemeSwitch.astro`): afternoon is light and the default, evening dark; the visitor's choice is stored in the browser. On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
+The two lights are the two themes, and the day/night switch in the footer picks them (`ThemeSwitch.astro`): afternoon (day) is light and the default, evening (night) dark; the visitor's choice is stored in the browser. On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
 
 ## Motion
 

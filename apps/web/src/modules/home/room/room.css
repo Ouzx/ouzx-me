@@ -405,7 +405,7 @@
   }
 }
 
-/* ── Hot spots: the channel knob, the lamp; shortcuts to the tapes and cassettes ─────────── */
+/* ── Hot spots: the channel knob; shortcuts to the tapes and cassettes ──────────────────── */
 .room-hot {
   position: absolute;
   padding: 0;
@@ -428,14 +428,6 @@
   left: 72.875%;
   width: 3.5%;
   aspect-ratio: 1;
-}
-
-.room-hot-lamp {
-  top: 40.8%;
-  left: 95.5%;
-  width: 5.375%;
-  height: 15%;
-  border-radius: 0.9cqw;
 }
 
 .room-hot-tapes {

@@ -325,8 +325,6 @@
   "admin_site_f_unit": "Birim",
   "admin_site_f_url": "Bağlantı",
   "admin_site_f_value": "Değer",
-  "lamp_label": "Lamba",
-  "lamp_hint": "akşam ışığı",
   "closedown_eyebrow": "Yayın sonu",
   "closedown_title": "Bu akşamlık bu kadar.",
   "closedown_text": "ouzx.me, {name}’nun blogu ve portfolyosu; Orkide ve Cloudflare Workers üzerine kurulu.",
@@ -337,7 +335,6 @@
   "testcard_lines": "OUZX.ME · 625 SATIR",
   "room_now": "Şu an ekranda:",
   "room_channel": "Kanal düğmesini çevir",
-  "room_lamp": "Lambayı yak ya da söndür",
   "tv_ident": "İstasyon jeneriği",
   "tv_blog_and_portfolio": "BLOG VE PORTFOLYO",
   "tv_channel": "OUZX.ME · 2. KANAL",
@@ -361,5 +358,8 @@
   "rack_empty_title": "Henüz kayıt yok",
   "rack_empty_body": "İlk kasetler hâlâ kaydediliyor. Çıktıkça raf dolacak.",
   "rack_empty_label": "A yüzü · kayıtta",
-  "rack_empty_feed": "İlkini RSS ile duy"
+  "rack_empty_feed": "İlkini RSS ile duy",
+  "daynight_label": "Gündüz ya da gece",
+  "daynight_day": "Gündüz",
+  "daynight_night": "Gece"
 }

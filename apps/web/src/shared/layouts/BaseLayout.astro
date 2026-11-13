@@ -56,11 +56,11 @@ const { locale } = Astro.locals;
     >
       {m.a11y_skip_to_content({}, { locale })}
     </a>
-    <SiteHeader alternates={Astro.props.alternates} />
+    <SiteHeader />
     <main id="main" tabindex="-1" class="flex-1 outline-none">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter alternates={Astro.props.alternates} />
     <script>
       import { startBeacon } from "@/shared/analytics/beacon.ts";
       import { joinPresence } from "@/shared/analytics/presence.ts";
