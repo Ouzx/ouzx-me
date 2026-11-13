@@ -36,7 +36,7 @@ const toFieldErrors = (problem: Problem): FormState["fieldErrors"] =>
  * Contact form island: the message pad beside the telephone. Constraint attributes mirror
  * `contactInputSchema`, so the browser validates (in the visitor's language) before anything is
  * sent; the API re-validates and answers with a localized RFC 9457 problem when something still
- * fails. While a message is on its way the telephone dials (`data-call` on the page's `.contact`).
+ * fails. Its state goes to the closest `[data-call]` (the outdoors), which the mailbox follows.
  */
 export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
   const pad = useRef<HTMLDivElement>(null);
