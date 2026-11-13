@@ -5,7 +5,7 @@
     "limit": "2.2 kB"
   },
   {
-    "name": "The television and the camera (after first paint, only where a set is shown)",
+    "name": "The television (after first paint, only where a set is shown)",
     "path": [
       "dist/client/_astro/room-tv.*.js",
       "dist/client/_astro/station.*.js",

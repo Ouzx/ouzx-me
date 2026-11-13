@@ -46,8 +46,6 @@ export interface Television {
   /** Tape faults: tracking noise and the head-switching band (0–1 each). */
   setFx: (fx: { readonly track?: number; readonly vhs?: number }) => void;
   setOsd: (osd: Osd | undefined) => void;
-  /** Matches the canvas to the tube's size; `zoom` raises the resolution for a close camera. */
-  resize: (zoom?: number) => void;
   destroy: () => void;
 }
 
@@ -421,7 +419,6 @@ export const mountTelevision = (
     vhs: 0,
     visible: true,
     vroll: 0,
-    zoom: 1,
   };
   const glow = [0, 0, 0] as [number, number, number];
 
@@ -439,15 +436,12 @@ export const mountTelevision = (
     }
   };
 
-  const resize = (zoom = state.zoom) => {
-    state.zoom = zoom;
+  /** Matches the canvas to the tube's size. */
+  const resize = () => {
     const box = slot.getBoundingClientRect();
     const width = Math.max(
       64,
-      Math.min(
-        1600,
-        Math.round(box.width * Math.min(2, devicePixelRatio || 1) * zoom)
-      )
+      Math.min(1600, Math.round(box.width * Math.min(2, devicePixelRatio || 1)))
     );
     const height = Math.round((width * 3) / 4);
     if (out.width !== width || out.height !== height) {
@@ -455,7 +449,6 @@ export const mountTelevision = (
       out.height = height;
     }
   };
-  const onResize = () => resize();
 
   const drawOsd = (now: number) => {
     const { osd } = state;
@@ -625,7 +618,7 @@ export const mountTelevision = (
   slot.prepend(out);
   resize();
   visibility.observe(slot);
-  addEventListener("resize", onResize);
+  addEventListener("resize", resize);
   requestAnimationFrame(loop);
 
   return {
@@ -634,7 +627,7 @@ export const mountTelevision = (
     destroy: () => {
       state.running = false;
       visibility.disconnect();
-      removeEventListener("resize", onResize);
+      removeEventListener("resize", resize);
       gl?.gl.getExtension("WEBGL_lose_context")?.loseContext();
       out.remove();
     },
@@ -654,7 +647,6 @@ export const mountTelevision = (
         state.power = state.powerTo;
       }
     },
-    resize,
     setFx: ({ track, vhs }) => {
       if (track !== undefined) {
         state.track = clamp01(track);

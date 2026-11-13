@@ -67,102 +67,97 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
 ---
 
 <section class="room" aria-labelledby="room-title" data-room>
-  <div class="room-pin">
-    <div class="room-frame">
-      <div class="room-stage">
-        <RoomBack />
-        <RoomMid />
-        <RoomFront />
-        <div class="room-day" aria-hidden="true"></div>
-        <div class="room-dusk" aria-hidden="true"></div>
-        <TvScreen class="room-screen" />
-        <span class="room-vfd o-vfd" aria-hidden="true">
-          <span>12:00</span>
-        </span>
-        <span class="room-led" aria-hidden="true"></span>
-        <span class="room-bulb" aria-hidden="true"></span>
-        <RoomNight />
-        <div class="room-light" aria-hidden="true">
-          <span class="room-beam"></span>
-          <span class="room-glow"></span>
-          <span class="room-lamplight"></span>
-          <svg class="room-dust" viewBox="0 0 1600 1000">
-            {[
-              [1226, 412],
-              [1262, 640],
-              [1290, 512],
-              [1318, 708],
-              [1344, 430],
-              [1371, 590],
-              [1398, 760],
-              [1420, 470],
-              [1452, 655],
-              [1477, 540],
-              [1502, 735],
-              [1530, 400],
-              [1556, 610],
-              [1574, 690],
-            ].map(([x, y]) => (
-              <circle cx={x} cy={y} r="1.6" />
-            ))}
-          </svg>
-        </div>
-        <button
-          type="button"
-          class="room-hot room-hot-channel"
-          aria-label={m.room_channel({}, options)}
-          hidden
-          data-channel
-        ></button>
-        <button
-          type="button"
-          class="room-hot room-hot-lamp"
-          aria-label={m.room_lamp({}, options)}
-          hidden
-          data-room-lamp
-        ></button>
-        <a
-          class="room-hot room-hot-tapes"
-          href={localizeHref("/portfolio", options)}
-          tabindex="-1"
-          aria-hidden="true"
-        ></a>
-        <a
-          class="room-hot room-hot-cassettes"
-          href={localizeHref("/blog", options)}
-          tabindex="-1"
-          aria-hidden="true"
-        ></a>
+  <div class="room-frame">
+    <div class="room-stage">
+      <RoomBack />
+      <RoomMid />
+      <RoomFront />
+      <div class="room-day" aria-hidden="true"></div>
+      <div class="room-dusk" aria-hidden="true"></div>
+      <TvScreen class="room-screen" />
+      <span class="room-vfd o-vfd" aria-hidden="true">
+        <span>12:00</span>
+      </span>
+      <span class="room-led" aria-hidden="true"></span>
+      <span class="room-bulb" aria-hidden="true"></span>
+      <RoomNight />
+      <div class="room-light" aria-hidden="true">
+        <span class="room-beam"></span>
+        <span class="room-glow"></span>
+        <span class="room-lamplight"></span>
+        <svg class="room-dust" viewBox="0 0 1600 1000">
+          {[
+            [1226, 412],
+            [1262, 640],
+            [1290, 512],
+            [1318, 708],
+            [1344, 430],
+            [1371, 590],
+            [1398, 760],
+            [1420, 470],
+            [1452, 655],
+            [1477, 540],
+            [1502, 735],
+            [1530, 400],
+            [1556, 610],
+            [1574, 690],
+          ].map(([x, y]) => (
+            <circle cx={x} cy={y} r="1.6" />
+          ))}
+        </svg>
       </div>
+      <button
+        type="button"
+        class="room-hot room-hot-channel"
+        aria-label={m.room_channel({}, options)}
+        hidden
+        data-channel
+      ></button>
+      <button
+        type="button"
+        class="room-hot room-hot-lamp"
+        aria-label={m.room_lamp({}, options)}
+        hidden
+        data-room-lamp
+      ></button>
+      <a
+        class="room-hot room-hot-tapes"
+        href={localizeHref("/portfolio", options)}
+        tabindex="-1"
+        aria-hidden="true"
+      ></a>
+      <a
+        class="room-hot room-hot-cassettes"
+        href={localizeHref("/blog", options)}
+        tabindex="-1"
+        aria-hidden="true"
+      ></a>
     </div>
-    <div class="room-programme">
-      <p class="o-eyebrow">
-        <span class="o-badge" aria-hidden="true" data-channel-number>
-          2
-        </span>
-        <span>{hero.eyebrow}</span>
-      </p>
-      <h1 id="room-title" class="room-title">
-        {hero.title}
-      </h1>
-      <p class="room-lede">{hero.lead}</p>
-      <div class="room-actions">
-        <a class="o-key o-key-lg o-key-signal" href="#tapes">
-          <span aria-hidden="true">▶</span>
-          {hero.workCta}
-        </a>
-        <a class="o-key o-key-lg" href={localizeHref("/contact", options)}>
-          {hero.contactCta}
-        </a>
-      </div>
-      <p class="room-now">
-        <span class="room-onair" aria-hidden="true"></span>
-        <span>{m.room_now({}, options)}</span>
-        <b data-now>{m.tv_ident({}, options)}</b>
-      </p>
+  </div>
+  <div class="room-programme">
+    <p class="o-eyebrow">
+      <span class="o-badge" aria-hidden="true" data-channel-number>
+        2
+      </span>
+      <span>{hero.eyebrow}</span>
+    </p>
+    <h1 id="room-title" class="room-title">
+      {hero.title}
+    </h1>
+    <p class="room-lede">{hero.lead}</p>
+    <div class="room-actions">
+      <a class="o-key o-key-lg o-key-signal" href="#tapes">
+        <span aria-hidden="true">▶</span>
+        {hero.workCta}
+      </a>
+      <a class="o-key o-key-lg" href={localizeHref("/contact", options)}>
+        {hero.contactCta}
+      </a>
     </div>
-    <p class="room-cue" aria-hidden="true">
-      {m.room_cue({}, options)}
+    <p class="room-now">
+      <span class="room-onair" aria-hidden="true"></span>
+      <span>{m.room_now({}, options)}</span>
+      <b data-now>{m.tv_ident({}, options)}</b>
     </p>
   </div>
   <script type="application/json" data-station set:html={island}></script>

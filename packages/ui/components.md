@@ -95,7 +95,6 @@ Styles in `blog.css`; every word is a Paraglide message (`blog_*`, `rack_*`); th
 | `setHold(speed)` | Vertical roll in screens a second: a set that lost its hold (500) |
 | `setFx({ track, vhs })` | Tape faults: tracking noise, the head-switching band (the VCR) |
 | `setOsd({ mode, counter, sticky })` | The on-screen display: `PLAY`, `FF`, `REW`, `STOP`, `PAUSE`, `LOAD` and the tape counter |
-| `resize(zoom)` | Matches the canvas to the tube; `zoom` raises the resolution for a close camera |
 | `destroy()` | Stops the set and removes its canvas |
 | `onGlow([r, g, b])` | About 15 times a second: the picture's average colour, for lighting a room |
 | `onScene(label)` | Each scene's label as it starts ("On the set now:") |

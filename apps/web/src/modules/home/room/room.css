@@ -24,10 +24,6 @@
   --shade-on: 1;
 }
 
-.room-pin {
-  position: relative;
-}
-
 .room-frame {
   --fx: 0.5;
   --fy: 0.46;
@@ -56,7 +52,6 @@
   aspect-ratio: 16 / 10;
   background: var(--o-paint-wall);
   container-type: inline-size;
-  transform-origin: 56.625% 43.4%;
 }
 
 .room-layer {
@@ -410,21 +405,6 @@
   }
 }
 
-@keyframes room-cue {
-  0% {
-    transform: scaleY(0);
-  }
-
-  60% {
-    transform: scaleY(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scaleY(1);
-  }
-}
-
 /* ── Hot spots: the channel knob, the lamp; shortcuts to the tapes and cassettes ─────────── */
 .room-hot {
   position: absolute;
@@ -532,13 +512,9 @@
   animation: o-blink 1.6s var(--o-ease-blink) infinite;
 }
 
-.room-cue {
-  display: none;
-}
-
 /* Wide screens: the frame fills the screen and the programme stands on the wall, left of the set. */
 @media (width >= 1000px) and (min-aspect-ratio: 5/4) {
-  .room-pin {
+  .room {
     height: calc(100svh - var(--o-header));
     overflow: hidden;
   }
@@ -563,41 +539,6 @@
 
   .room-lede {
     color: var(--o-chalk);
-  }
-
-  /* With motion: the room is pinned while the camera moves in on the screen. */
-  .room[data-dolly] {
-    height: calc(100svh - var(--o-header) + 55vh);
-  }
-
-  .room[data-dolly] .room-pin {
-    position: sticky;
-    top: calc(var(--o-header) + env(safe-area-inset-top, 0px));
-  }
-
-  .room[data-dolly] .room-cue {
-    position: absolute;
-    bottom: 18px;
-    left: 50%;
-    z-index: 1;
-    display: block;
-    margin: 0;
-    color: var(--o-chalk-2);
-    font: var(--font-weight-regular) 0.5625rem / 1 var(--o-font-label);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    transform: translateX(-50%);
-  }
-
-  .room[data-dolly] .room-cue::after {
-    display: block;
-    width: 1px;
-    height: 26px;
-    margin: 8px auto 0;
-    content: "";
-    background: linear-gradient(currentColor, transparent);
-    transform-origin: top;
-    animation: room-cue 1.8s var(--o-ease-out) infinite;
   }
 }
 

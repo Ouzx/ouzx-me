@@ -55,7 +55,7 @@ Tokens surface as Tailwind utilities and as custom properties.
 - Use `signal` (burnt orange) for one thing per view: the primary key, the on-air lamp. `gold` marks focus and lit lamps on the set; `gold-ink` is gold as text.
 - Letter devices in `font-label` caps (`tracking-widest`), titles in `font-display`, reading in `font-text`, screens in `font-led`, labels on tapes in `font-hand`.
 - Give every animated part a designed resting state first: its base style is what no-JS, reduced-motion and `html.calm` visitors see, and what axe checks. The global rules end every animation at once, so a keyframe never holds the resting look.
-- Let `ease-spring` carry releases (keys, a tape pulled from the shelf) and `ease-out` carry arrivals (the camera, the light, a page coming in).
+- Let `ease-spring` carry releases (keys, a tape pulled from the shelf) and `ease-out` carry arrivals (the light, a page coming in).
 
 **Don't**
 
@@ -87,11 +87,9 @@ The two lights are the two themes, and the lamp in the masthead switches them (`
 
 - **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card.
 - **Ambient:** clouds drift past the window, steam rises from the tea, the pothos sways, dust turns in the afternoon beam, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
-- **Scroll:** on wide screens the room is pinned for 55 vh while the camera moves in on the screen (up to 1.62×) and the programme note slides away; past 72 % the set turns to tonight's listings.
-- **Pointer:** the back and front layers drift a few pixels against the pointer (mouse only).
 - **Press:** a key drops 1 px on hover and 2 px on press (the primary key 4 px, losing its side); a tape leans and its cassette rises out of the sleeve; a cassette's reels turn under the pointer.
 - **Page changes:** cross-document View Transitions; the old page flares out like a channel being turned (`o-channel-out`), the new one fades up.
-- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts, sways or zooms; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); page changes cross-fade (`--o-reduced-crossfade`). Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
+- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); page changes cross-fade (`--o-reduced-crossfade`). Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
 
 ## Contrast
 
