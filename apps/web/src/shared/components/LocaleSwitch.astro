@@ -23,25 +23,23 @@ const { locale } = Astro.locals;
   data-locale-cookie-max-age={cookieMaxAge}
 >
   <ul class="o-slot m-0 list-none p-0">
-    {
-      locales.map((target, index) => (
-        <li>
-          <a
-            href={alternates[target] ?? localizeHref("/", { locale: target })}
-            hreflang={target}
-            lang={target}
-            title={localeName(target)}
-            aria-current={target === locale ? "true" : undefined}
-            data-locale-link={target}
-            data-astro-prefetch="false"
-            class="o-hit"
-            data-side={index === 0 ? "start" : "end"}
-          >
-            <span class="sr-only">{localeName(target)}</span>
-          </a>
-        </li>
-      ))
-    }
+    {locales.map((target, index) => (
+      <li>
+        <a
+          href={alternates[target] ?? localizeHref("/", { locale: target })}
+          hreflang={target}
+          lang={target}
+          title={localeName(target)}
+          aria-current={target === locale ? "true" : undefined}
+          data-locale-link={target}
+          data-astro-prefetch="false"
+          class="o-hit"
+          data-side={index === 0 ? "start" : "end"}
+        >
+          <span class="sr-only">{localeName(target)}</span>
+        </a>
+      </li>
+    ))}
     <li aria-hidden="true" class="o-thumb"></li>
   </ul>
   <span class="o-eng" aria-hidden="true">

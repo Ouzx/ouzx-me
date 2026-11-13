@@ -42,28 +42,26 @@ cachePage(Astro);
     <div class="o-panel max-w-3xl">
       <span class="o-screw o-screw-tl" aria-hidden="true"></span>
       <span class="o-screw o-screw-tr" aria-hidden="true"></span>
-      {
-        flags["contact-form"] ? (
-          <ContactForm
-            client:visible
-            locale={locale}
-            siteKey={env.TURNSTILE_SITE_KEY}
-            labels={contactLabels(locale)}
-          />
-        ) : (
-          <div>
-            <div class="o-status">
-              <span class="o-lamp" data-tone="warn" aria-hidden="true" />
-              <span class="o-mini" aria-hidden="true">
-                {m.contact_offline({}, options)}
-              </span>
-            </div>
-            <p role="status" class="m-0 text-ink-2">
-              {m.contact_disabled({}, options)}
-            </p>
+      {flags["contact-form"] ? (
+        <ContactForm
+          client:visible
+          locale={locale}
+          siteKey={env.TURNSTILE_SITE_KEY}
+          labels={contactLabels(locale)}
+        />
+      ) : (
+        <div>
+          <div class="o-status">
+            <span class="o-lamp" data-tone="warn" aria-hidden="true" />
+            <span class="o-mini" aria-hidden="true">
+              {m.contact_offline({}, options)}
+            </span>
           </div>
-        )
-      }
+          <p role="status" class="m-0 text-ink-2">
+            {m.contact_disabled({}, options)}
+          </p>
+        </div>
+      )}
     </div>
   </div>
 </BaseLayout>

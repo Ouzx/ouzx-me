@@ -4,13 +4,13 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import { getProject } from "@/modules/portfolio/portfolio.data.ts";
 import DocumentArticle from "@/shared/components/DocumentArticle.astro";
-import { asVisitor } from "@/shared/lib/forward.ts";
 import { cachePage } from "@/shared/lib/cache.ts";
+import { asVisitor } from "@/shared/lib/forward.ts";
+import { languageTag } from "@/shared/lib/i18n.ts";
 import { parseDocumentParam, markdownResponse } from "@/shared/lib/markdown.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
-import { languageTag } from "@/shared/lib/i18n.ts";
-import { absoluteUrl } from "@/shared/site.ts";
 import { breadcrumbNode, graph, projectNode } from "@/shared/seo/json-ld.ts";
+import { absoluteUrl } from "@/shared/site.ts";
 
 const { locale } = Astro.locals;
 const options = { locale };
@@ -55,41 +55,37 @@ Astro.response.headers.set("vary", "accept");
     ])
   )}
 >
-  {
-    project.featured && (
-      <span slot="runhead" class="o-eng">
-        {m.portfolio_featured({}, options)}
-      </span>
-    )
-  }
+  {project.featured && (
+    <span slot="runhead" class="o-eng">
+      {m.portfolio_featured({}, options)}
+    </span>
+  )}
   {timeline && <span slot="meta">{timeline}</span>}
-  {
-    (project.websiteUrl || project.repositoryUrl) && (
-      <div slot="actions" class="mt-2 flex flex-wrap gap-3">
-        {project.websiteUrl && (
-          <a
-            href={project.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="o-key o-key-lg o-key-signal"
-            data-magnet
-          >
-            {m.portfolio_visit({}, options)}
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
-        {project.repositoryUrl && (
-          <a
-            href={project.repositoryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="o-key o-key-lg"
-            data-magnet
-          >
-            {m.portfolio_source({}, options)}
-          </a>
-        )}
-      </div>
-    )
-  }
+  {(project.websiteUrl || project.repositoryUrl) && (
+    <div slot="actions" class="mt-2 flex flex-wrap gap-3">
+      {project.websiteUrl && (
+        <a
+          href={project.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="o-key o-key-lg o-key-signal"
+          data-magnet
+        >
+          {m.portfolio_visit({}, options)}
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {project.repositoryUrl && (
+        <a
+          href={project.repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="o-key o-key-lg"
+          data-magnet
+        >
+          {m.portfolio_source({}, options)}
+        </a>
+      )}
+    </div>
+  )}
 </DocumentArticle>

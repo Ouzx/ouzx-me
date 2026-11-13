@@ -81,19 +81,20 @@ const holes = meters.grille.columns * meters.grille.rows;
 
       <div class="mb-4.5 flex items-center justify-between gap-3 px-2">
         <div class="flex items-center gap-2">
-          <span class="o-lamp o-lamp-pulse" data-tone="ok" aria-hidden="true"
+          <span
+            class="o-lamp o-lamp-pulse"
+            data-tone="ok"
+            aria-hidden="true"
           ></span>
-          <span class="o-eng" aria-hidden="true"
-            >{m.skin_power({}, options)}</span
-          >
+          <span class="o-eng" aria-hidden="true">
+            {m.skin_power({}, options)}
+          </span>
         </div>
-        {
-          dials.length > 0 && (
-            <span class="o-eng hidden sm:inline" aria-hidden="true">
-              {m.home_panel_note({}, options)}
-            </span>
-          )
-        }
+        {dials.length > 0 && (
+          <span class="o-eng hidden sm:inline" aria-hidden="true">
+            {m.home_panel_note({}, options)}
+          </span>
+        )}
       </div>
 
       <div class="grid items-start gap-8.5 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -104,28 +105,25 @@ const holes = meters.grille.columns * meters.grille.rows;
               <span aria-hidden="true">{m.home_channel({}, options)}</span>
             </div>
             <h1 id="hero-title" class="o-display-title relative">
-              <span data-typed>{content.title}</span><span
-                class="o-caret"
-                aria-hidden="true"></span>
+              <span data-typed>{content.title}</span>
+              <span class="o-caret" aria-hidden="true"></span>
             </h1>
-            {
-              dials[0] && (
-                <div class="o-readout relative" aria-live="polite">
-                  <span aria-hidden="true">▶</span>
-                  <span class="o-readout-sel" data-readout-line>
-                    <span>{readout(dials[0], 0)}</span>
-                  </span>
-                  <span
-                    class="o-readout-hint"
-                    aria-hidden="true"
-                    hidden
-                    data-hint
-                  >
-                    {m.home_press({}, options)}
-                  </span>
-                </div>
-              )
-            }
+            {dials[0] && (
+              <div class="o-readout relative" aria-live="polite">
+                <span aria-hidden="true">▶</span>
+                <span class="o-readout-sel" data-readout-line>
+                  <span>{readout(dials[0], 0)}</span>
+                </span>
+                <span
+                  class="o-readout-hint"
+                  aria-hidden="true"
+                  hidden
+                  data-hint
+                >
+                  {m.home_press({}, options)}
+                </span>
+              </div>
+            )}
           </div>
           <p class="mx-1 mt-6 mb-0 max-w-[36em] text-lead">{content.lead}</p>
           <div class="mx-1 mt-7 flex flex-wrap items-center gap-3.5">
@@ -148,48 +146,46 @@ const holes = meters.grille.columns * meters.grille.rows;
         </div>
 
         <div class="o-controls" aria-hidden="true">
-          {
-            dials.map((dial) => (
-              <div class="o-knob-unit">
-                <div class="o-knob-wrap">
-                  <svg viewBox="0 0 132 132">
-                    {ticks(dial.items.length).map((tick) => (
-                      <line
-                        x1={tick.x1.toFixed(2)}
-                        y1={tick.y1.toFixed(2)}
-                        x2={tick.x2.toFixed(2)}
-                        y2={tick.y2.toFixed(2)}
-                        data-degrees={tick.degrees}
-                        data-on={tick.lit ? "" : undefined}
-                      />
-                    ))}
-                  </svg>
-                  <div
-                    class="o-knob"
-                    data-knob={dial.id}
-                    data-label={dial.label}
-                    data-items={JSON.stringify(dial.items)}
-                    data-single={dial.items.length < 2 ? "" : undefined}
-                  />
-                </div>
-                <span class="o-eng">{dial.label}</span>
-                <span class="o-counter" data-counter>
-                  {pad(1)}/{pad(dial.items.length)}
-                </span>
+          {dials.map((dial) => (
+            <div class="o-knob-unit">
+              <div class="o-knob-wrap">
+                <svg viewBox="0 0 132 132">
+                  {ticks(dial.items.length).map((tick) => (
+                    <line
+                      x1={tick.x1.toFixed(2)}
+                      y1={tick.y1.toFixed(2)}
+                      x2={tick.x2.toFixed(2)}
+                      y2={tick.y2.toFixed(2)}
+                      data-degrees={tick.degrees}
+                      data-on={tick.lit ? "" : undefined}
+                    />
+                  ))}
+                </svg>
+                <div
+                  class="o-knob"
+                  data-knob={dial.id}
+                  data-label={dial.label}
+                  data-items={JSON.stringify(dial.items)}
+                  data-single={dial.items.length < 2 ? "" : undefined}
+                />
               </div>
-            ))
-          }
+              <span class="o-eng">{dial.label}</span>
+              <span class="o-counter" data-counter>
+                {pad(1)}/{pad(dial.items.length)}
+              </span>
+            </div>
+          ))}
           <div class="o-grille" data-grille>
-            {Array.from({ length: holes }, () => <i />)}
+            {Array.from({ length: holes }, () => (
+              <i />
+            ))}
           </div>
           <div class="o-ledbar">
             <span class="o-eng">{m.home_page_lamps({}, options)}</span>
             <span data-ledbar>
-              {
-                Array.from({ length: meters.ledBar.count }, () => (
-                  <span class="o-lamp" />
-                ))
-              }
+              {Array.from({ length: meters.ledBar.count }, () => (
+                <span class="o-lamp" />
+              ))}
             </span>
           </div>
         </div>

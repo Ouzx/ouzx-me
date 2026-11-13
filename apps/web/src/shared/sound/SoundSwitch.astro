@@ -17,7 +17,9 @@ const { locale } = Astro.locals;
   class:list={["o-switch", className]}
   data-sound-switch
 >
-  <span class="o-slot" aria-hidden="true"><span class="o-thumb"></span></span>
+  <span class="o-slot" aria-hidden="true">
+    <span class="o-thumb"></span>
+  </span>
   <span class="o-eng">{m.skin_sound({}, { locale })}</span>
 </button>
 

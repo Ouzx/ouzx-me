@@ -62,17 +62,15 @@ const blogPath = alternates[locale] ?? basePath;
     <CategoryNav categories={categories} current={currentCategory} />
   </PageHeader>
   <div class="o-wrap pt-10 pb-24 md:pb-32">
-    {
-      posts.items.length > 0 ? (
-        <ol class="o-entries border-t-2 border-ink">
-          {posts.items.map((post, index) => (
-            <PostEntry post={post} index={index + 1} />
-          ))}
-        </ol>
-      ) : (
-        <EmptyState message={m.blog_empty({}, options)} />
-      )
-    }
+    {posts.items.length > 0 ? (
+      <ol class="o-entries border-t-2 border-ink">
+        {posts.items.map((post, index) => (
+          <PostEntry post={post} index={index + 1} />
+        ))}
+      </ol>
+    ) : (
+      <EmptyState message={m.blog_empty({}, options)} />
+    )}
     <Pagination
       basePath={basePath}
       hasPrevious={cursor !== undefined}

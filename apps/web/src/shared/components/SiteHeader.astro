@@ -54,20 +54,18 @@ const readout =
       class="ml-auto hidden md:block"
     >
       <ul class="flex items-center gap-2">
-        {
-          links.map((link) => (
-            <li>
-              <a
-                href={link.localized}
-                aria-current={link.current ? "page" : undefined}
-                class="o-key"
-              >
-                <span class="o-lamp" aria-hidden="true" />
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.localized}
+              aria-current={link.current ? "page" : undefined}
+              class="o-key"
+            >
+              <span class="o-lamp" aria-hidden="true" />
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
 
@@ -110,21 +108,19 @@ const readout =
       </button>
     </div>
     <ul class="o-wrap grid gap-3 pt-6">
-      {
-        links.map((link, index) => (
-          <li>
-            <a
-              href={link.localized}
-              aria-current={link.current ? "page" : undefined}
-              class="o-key o-key-lg w-full justify-start"
-            >
-              <span class="o-lamp" aria-hidden="true" />
-              <span class="text-ink-2">§{index + 1}</span>
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
+      {links.map((link, index) => (
+        <li>
+          <a
+            href={link.localized}
+            aria-current={link.current ? "page" : undefined}
+            class="o-key o-key-lg w-full justify-start"
+          >
+            <span class="o-lamp" aria-hidden="true" />
+            <span class="text-ink-2">§{index + 1}</span>
+            {link.label}
+          </a>
+        </li>
+      ))}
     </ul>
     <div class="o-wrap mt-8 flex items-center gap-4 sm:hidden">
       <SoundSwitch />

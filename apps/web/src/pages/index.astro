@@ -2,16 +2,16 @@
 import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 
-import PostEntry from "@/modules/blog/PostEntry.astro";
 import { listPosts } from "@/modules/blog/blog.data.ts";
+import PostEntry from "@/modules/blog/PostEntry.astro";
+import TagList from "@/modules/blog/TagList.astro";
 import Derive from "@/modules/home/Derive.astro";
 import Hero from "@/modules/home/Hero.astro";
 import Inside from "@/modules/home/Inside.astro";
-import Stack from "@/modules/home/Stack.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
-import ProjectCard from "@/modules/portfolio/ProjectCard.astro";
+import Stack from "@/modules/home/Stack.astro";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
-import TagList from "@/modules/blog/TagList.astro";
+import ProjectCard from "@/modules/portfolio/ProjectCard.astro";
 import SectionHead from "@/shared/components/SectionHead.astro";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { cachePage } from "@/shared/lib/cache.ts";
@@ -44,120 +44,116 @@ cachePage(Astro, "posts", "projects", "site");
 
   <Inside content={site.inside} />
 
-  {
-    posts.items.length > 0 && (
-      <section
-        id="writing"
-        aria-labelledby="latest-posts"
-        class="o-wrap py-18"
-        data-section
-      >
-        <SectionHead
-          number={1}
-          id="latest-posts"
-          title={m.home_latest_posts({}, options)}
-          action={{
-            href: localizeHref("/blog", options),
-            label: m.home_view_all_posts({}, options),
-          }}
-        />
-        <ol class="o-entries">
-          {posts.items.map((post, index) => (
-            <PostEntry post={post} index={index + 1} headingLevel={3} />
-          ))}
-        </ol>
-      </section>
-    )
-  }
+  {posts.items.length > 0 && (
+    <section
+      id="writing"
+      aria-labelledby="latest-posts"
+      class="o-wrap py-18"
+      data-section
+    >
+      <SectionHead
+        number={1}
+        id="latest-posts"
+        title={m.home_latest_posts({}, options)}
+        action={{
+          href: localizeHref("/blog", options),
+          label: m.home_view_all_posts({}, options),
+        }}
+      />
+      <ol class="o-entries">
+        {posts.items.map((post, index) => (
+          <PostEntry post={post} index={index + 1} headingLevel={3} />
+        ))}
+      </ol>
+    </section>
+  )}
 
-  {
-    lead && (
-      <section
-        id="work"
-        aria-labelledby="selected-work"
-        class="o-wrap py-18"
-        data-section
-      >
-        <SectionHead
-          number={2}
-          id="selected-work"
-          title={m.home_featured_projects({}, options)}
-          action={{
-            href: localizeHref("/portfolio", options),
-            label: m.home_view_all_projects({}, options),
-          }}
-        />
-        <div class="mt-7.5 grid items-center gap-10 lg:grid-cols-2">
-          <ProjectCard project={lead} decorative />
-          <div class="min-w-0">
-            {lead.featured && (
-              <span class="inline-flex items-center gap-2">
-                <span class="o-lamp" data-tone="signal" aria-hidden="true" />
-                <span class="o-eng">{m.portfolio_featured({}, options)}</span>
-              </span>
-            )}
-            <h3 class="o-page-title mt-3 mb-3 normal-case">
+  {lead && (
+    <section
+      id="work"
+      aria-labelledby="selected-work"
+      class="o-wrap py-18"
+      data-section
+    >
+      <SectionHead
+        number={2}
+        id="selected-work"
+        title={m.home_featured_projects({}, options)}
+        action={{
+          href: localizeHref("/portfolio", options),
+          label: m.home_view_all_projects({}, options),
+        }}
+      />
+      <div class="mt-7.5 grid items-center gap-10 lg:grid-cols-2">
+        <ProjectCard project={lead} decorative />
+        <div class="min-w-0">
+          {lead.featured && (
+            <span class="inline-flex items-center gap-2">
+              <span class="o-lamp" data-tone="signal" aria-hidden="true" />
+              <span class="o-eng">{m.portfolio_featured({}, options)}</span>
+            </span>
+          )}
+          <h3 class="o-page-title mt-3 mb-3 normal-case">
+            <a
+              href={localizeHref(`/portfolio/${lead.slug}`, options)}
+              class="text-ink no-underline hover:text-signal-ink"
+            >
+              {lead.title}
+            </a>
+          </h3>
+          <p class="m-0">{lead.summary}</p>
+          {lead.tags.length > 0 && (
+            <dl class="o-spec mt-5">
+              <dt>{m.blog_tags({}, options)}</dt>
+              <dd>
+                <TagList tags={lead.tags} label={m.blog_tags({}, options)} />
+              </dd>
+            </dl>
+          )}
+          <div class="mt-5.5 flex flex-wrap gap-3">
+            <a
+              href={localizeHref(`/portfolio/${lead.slug}`, options)}
+              class="o-key o-key-lg o-key-signal"
+              data-magnet
+            >
+              {m.portfolio_details({}, options)}
+              <span aria-hidden="true">→</span>
+            </a>
+            {lead.websiteUrl && (
               <a
-                href={localizeHref(`/portfolio/${lead.slug}`, options)}
-                class="text-ink no-underline hover:text-signal-ink"
-              >
-                {lead.title}
-              </a>
-            </h3>
-            <p class="m-0">{lead.summary}</p>
-            {lead.tags.length > 0 && (
-              <dl class="o-spec mt-5">
-                <dt>{m.blog_tags({}, options)}</dt>
-                <dd>
-                  <TagList tags={lead.tags} label={m.blog_tags({}, options)} />
-                </dd>
-              </dl>
-            )}
-            <div class="mt-5.5 flex flex-wrap gap-3">
-              <a
-                href={localizeHref(`/portfolio/${lead.slug}`, options)}
-                class="o-key o-key-lg o-key-signal"
+                href={lead.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="o-key o-key-lg"
                 data-magnet
               >
-                {m.portfolio_details({}, options)}
-                <span aria-hidden="true">→</span>
+                {m.portfolio_visit({}, options)}
+                <span aria-hidden="true">↗</span>
               </a>
-              {lead.websiteUrl && (
-                <a
-                  href={lead.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="o-key o-key-lg"
-                  data-magnet
-                >
-                  {m.portfolio_visit({}, options)}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {lead.repositoryUrl && (
-                <a
-                  href={lead.repositoryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="o-key o-key-lg"
-                  data-magnet
-                >
-                  {m.portfolio_source({}, options)}
-                </a>
-              )}
-            </div>
+            )}
+            {lead.repositoryUrl && (
+              <a
+                href={lead.repositoryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="o-key o-key-lg"
+                data-magnet
+              >
+                {m.portfolio_source({}, options)}
+              </a>
+            )}
           </div>
         </div>
-        {rest.length > 0 && (
-          <div class="mt-12 grid gap-8 md:grid-cols-3">
-            {rest.map((project) => (
-              <ProjectCard project={project} headingLevel={3} />
-            ))}
-          </div>
-        )}
-      </section>
-    )
-  }
+      </div>
+      {rest.length > 0 && (
+        <div class="mt-12 grid gap-8 md:grid-cols-3">
+          {rest.map((project) => (
+            <ProjectCard project={project} headingLevel={3} />
+          ))}
+        </div>
+      )}
+    </section>
+  )}
 
   <Derive content={site.derive} />
 

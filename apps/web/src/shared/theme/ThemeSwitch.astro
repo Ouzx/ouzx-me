@@ -17,17 +17,17 @@ const labels: Record<Theme, string> = {
 <theme-switch class="o-switch">
   <fieldset class="o-slot o-slot-3">
     <legend class="sr-only">{m.theme_label({}, options)}</legend>
-    {
-      themes.map((theme) => (
-        <label title={labels[theme]}>
-          <input class="sr-only" type="radio" name="theme" value={theme} />
-          <span class="sr-only">{labels[theme]}</span>
-        </label>
-      ))
-    }
+    {themes.map((theme) => (
+      <label title={labels[theme]}>
+        <input class="sr-only" type="radio" name="theme" value={theme} />
+        <span class="sr-only">{labels[theme]}</span>
+      </label>
+    ))}
     <span class="o-thumb" aria-hidden="true"></span>
   </fieldset>
-  <span class="o-eng" aria-hidden="true">{m.theme_label({}, options)}</span>
+  <span class="o-eng" aria-hidden="true">
+    {m.theme_label({}, options)}
+  </span>
 </theme-switch>
 
 <script>

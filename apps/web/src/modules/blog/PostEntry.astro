@@ -28,57 +28,48 @@ const Heading = `h${headingLevel}` as const;
     {index.toString().padStart(2, "0")}
   </span>
   <div>
-    <Heading class="o-entry-title"><a href={href}>{post.title}</a></Heading>
+    <Heading class="o-entry-title">
+      <a href={href}>{post.title}</a>
+    </Heading>
     <p>{post.summary}</p>
   </div>
   <dl class="o-spec">
-    {
-      post.category && (
-        <>
-          <dt>{m.spec_category({}, options)}</dt>
-          <dd>
-            <a
-              href={localizeHref(
-                `/blog/category/${post.category.slug}`,
-                options
-              )}
-            >
-              {post.category.name}
-            </a>
-          </dd>
-        </>
-      )
-    }
-    {
-      post.tags.length > 0 && (
-        <>
-          <dt>{m.blog_tags({}, options)}</dt>
-          <dd>
-            <TagList tags={post.tags} label={m.blog_tags({}, options)} />
-          </dd>
-        </>
-      )
-    }
+    {post.category && (
+      <>
+        <dt>{m.spec_category({}, options)}</dt>
+        <dd>
+          <a
+            href={localizeHref(`/blog/category/${post.category.slug}`, options)}
+          >
+            {post.category.name}
+          </a>
+        </dd>
+      </>
+    )}
+    {post.tags.length > 0 && (
+      <>
+        <dt>{m.blog_tags({}, options)}</dt>
+        <dd>
+          <TagList tags={post.tags} label={m.blog_tags({}, options)} />
+        </dd>
+      </>
+    )}
     <dt>{m.spec_reading({}, options)}</dt>
     <dd>
-      {
-        m.blog_reading_time(
-          { minutes: post.readingTimeMinutes.toString() },
-          options
-        )
-      }
+      {m.blog_reading_time(
+        { minutes: post.readingTimeMinutes.toString() },
+        options
+      )}
     </dd>
-    {
-      post.publishedAt && (
-        <>
-          <dt>{m.blog_published({}, options)}</dt>
-          <dd>
-            <time datetime={post.publishedAt}>
-              {formatDate(post.publishedAt, locale)}
-            </time>
-          </dd>
-        </>
-      )
-    }
+    {post.publishedAt && (
+      <>
+        <dt>{m.blog_published({}, options)}</dt>
+        <dd>
+          <time datetime={post.publishedAt}>
+            {formatDate(post.publishedAt, locale)}
+          </time>
+        </dd>
+      </>
+    )}
   </dl>
 </li>

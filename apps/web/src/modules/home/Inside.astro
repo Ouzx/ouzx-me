@@ -22,33 +22,29 @@ const { content } = Astro.props;
   <SectionHead number="0.2" id="inside-title" title={content.title} />
   <p class="o-summary mt-6 text-ink-2">{content.lead}</p>
   <dl class="m-0 mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-    {
-      content.meters.map((meter) => (
-        <div class="o-meter">
-          <dt class="flex items-center justify-between gap-2">
-            <span class="o-eng">{meter.label}</span>
-            <span class="o-lamp" data-tone="ok" aria-hidden="true" />
-          </dt>
-          <dd class="o-lcd m-0">
-            <span data-roll>{meter.value}</span>
-            {meter.unit && <small>{meter.unit}</small>}
-          </dd>
-        </div>
-      ))
-    }
+    {content.meters.map((meter) => (
+      <div class="o-meter">
+        <dt class="flex items-center justify-between gap-2">
+          <span class="o-eng">{meter.label}</span>
+          <span class="o-lamp" data-tone="ok" aria-hidden="true" />
+        </dt>
+        <dd class="o-lcd m-0">
+          <span data-roll>{meter.value}</span>
+          {meter.unit && <small>{meter.unit}</small>}
+        </dd>
+      </div>
+    ))}
   </dl>
   <ul class="m-0 mt-8 grid list-none gap-5 p-0 md:grid-cols-2 lg:grid-cols-3">
-    {
-      content.features.map((feature) => (
-        <li class="o-unit p-5">
-          <div class="flex items-center gap-2">
-            <span class="o-lamp" data-tone="signal" aria-hidden="true" />
-            <span class="o-eng">{feature.name}</span>
-          </div>
-          <h3 class="o-entry-title mt-3 text-xl">{feature.title}</h3>
-          <p class="m-0 text-ink-2">{feature.text}</p>
-        </li>
-      ))
-    }
+    {content.features.map((feature) => (
+      <li class="o-unit p-5">
+        <div class="flex items-center gap-2">
+          <span class="o-lamp" data-tone="signal" aria-hidden="true" />
+          <span class="o-eng">{feature.name}</span>
+        </div>
+        <h3 class="o-entry-title mt-3 text-xl">{feature.title}</h3>
+        <p class="m-0 text-ink-2">{feature.text}</p>
+      </li>
+    ))}
   </ul>
 </section>

@@ -17,9 +17,7 @@ const options = { locale };
 <header class="o-wrap pt-9">
   <div class="o-runhead">
     <span class="o-eng">
-      {
-        `${m.skin_manual({ site: m.site_name({}, options) }, options)} · §${section} ${name}`
-      }
+      {`${m.skin_manual({ site: m.site_name({}, options) }, options)} · §${section} ${name}`}
     </span>
     <span class="o-eng">
       {m.skin_page({ n: section.toString().padStart(2, "0") }, options)}

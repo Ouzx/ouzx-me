@@ -22,15 +22,19 @@ const { locale } = Astro.locals;
       <span class="o-screw o-screw-bl" aria-hidden="true"></span>
       <span class="o-screw o-screw-br" aria-hidden="true"></span>
       <div class="mb-4.5 flex items-center gap-2 px-2">
-        <span class="o-lamp o-lamp-pulse" data-tone="hot" aria-hidden="true"
+        <span
+          class="o-lamp o-lamp-pulse"
+          data-tone="hot"
+          aria-hidden="true"
         ></span>
-        <span class="o-eng" aria-hidden="true"
-          >{m.skin_power({}, { locale })}</span
-        >
+        <span class="o-eng" aria-hidden="true">
+          {m.skin_power({}, { locale })}
+        </span>
       </div>
       <div class="o-display">
         <p class="o-display-title relative m-0" aria-hidden="true">
-          {code}<span class="o-caret"></span>
+          {code}
+          <span class="o-caret"></span>
         </p>
         <h1 class="o-readout relative m-0 text-lg">{title}</h1>
       </div>

@@ -26,27 +26,25 @@ const { content } = Astro.props;
   <SectionHead number="0.1" id="stack-title" title={content.title} />
   <ol class="o-chain mt-2" data-chain>
     <li class="o-chain-signal" aria-hidden="true" hidden data-signal></li>
-    {
-      content.stages.map((stage, index) => (
-        <li class="o-chain-step">
-          <i aria-hidden="true" />
-          <div class="o-chain-read">
-            <div>
-              <span class="o-lamp" data-tone="ok" aria-hidden="true" />
-              <span class="o-eng">{stage.name}</span>
-            </div>
-            <span class="o-counter" data-timing={index}>
-              —
-            </span>
-            <span class="o-eng">{stage.timing}</span>
+    {content.stages.map((stage, index) => (
+      <li class="o-chain-step">
+        <i aria-hidden="true" />
+        <div class="o-chain-read">
+          <div>
+            <span class="o-lamp" data-tone="ok" aria-hidden="true" />
+            <span class="o-eng">{stage.name}</span>
           </div>
-          <div class="min-w-0">
-            <h3>{stage.title}</h3>
-            <p>{stage.text}</p>
-          </div>
-        </li>
-      ))
-    }
+          <span class="o-counter" data-timing={index}>
+            —
+          </span>
+          <span class="o-eng">{stage.timing}</span>
+        </div>
+        <div class="min-w-0">
+          <h3>{stage.title}</h3>
+          <p>{stage.text}</p>
+        </div>
+      </li>
+    ))}
   </ol>
   <p class="mt-4 mb-0 font-mono text-xs text-ink-2">{content.note}</p>
 </section>

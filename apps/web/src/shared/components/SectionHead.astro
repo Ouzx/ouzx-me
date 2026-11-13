@@ -10,14 +10,16 @@ const { number, id, title, action } = Astro.props;
 ---
 
 <header class="o-sec-head">
-  <span class="o-sec-no" aria-hidden="true">§{number}</span>
-  <h2 id={id} class="o-sec-title">{title}</h2>
-  {
-    action && (
-      <a href={action.href} class="o-link">
-        {action.label}
-        <span aria-hidden="true">→</span>
-      </a>
-    )
-  }
+  <span class="o-sec-no" aria-hidden="true">
+    §{number}
+  </span>
+  <h2 id={id} class="o-sec-title">
+    {title}
+  </h2>
+  {action && (
+    <a href={action.href} class="o-link">
+      {action.label}
+      <span aria-hidden="true">→</span>
+    </a>
+  )}
 </header>

@@ -19,18 +19,18 @@ const lines = Array.from({ length: ticks }, (_, index) => {
 
 <div class="o-dial" aria-hidden="true" hidden data-reading-dial>
   <svg viewBox="0 0 76 76">
-    {
-      lines.map((line) => (
-        <line
-          x1={line.x1.toFixed(2)}
-          y1={line.y1.toFixed(2)}
-          x2={line.x2.toFixed(2)}
-          y2={line.y2.toFixed(2)}
-          stroke-width={line.width}
-        />
-      ))
-    }
-    <g data-needle><line x1="38" y1="38" x2="38" y2="10"></line></g>
+    {lines.map((line) => (
+      <line
+        x1={line.x1.toFixed(2)}
+        y1={line.y1.toFixed(2)}
+        x2={line.x2.toFixed(2)}
+        y2={line.y2.toFixed(2)}
+        stroke-width={line.width}
+      />
+    ))}
+    <g data-needle>
+      <line x1="38" y1="38" x2="38" y2="10"></line>
+    </g>
     <circle cx="38" cy="38" r="5"></circle>
   </svg>
   <b data-reading-value>0%</b>
