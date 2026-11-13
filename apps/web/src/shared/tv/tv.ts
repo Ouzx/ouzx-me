@@ -254,7 +254,12 @@ const snowFrames = (): HTMLCanvasElement[] =>
 /* ── The picture tube (WebGL) ────────────────────────────────────────────────────────── */
 
 const VERTEX = `attribute vec2 p; varying vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
-const FRAGMENT = `precision mediump float;
+/* highp: the noise hash overflows half floats, and phones run mediump as half floats (a black picture). */
+const FRAGMENT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 v; uniform sampler2D tx; uniform float time, power, snow, track, vhs, roll, vroll, vhold;
 float h(vec2 p){ p = fract(p*vec2(443.897,441.423)); p += dot(p, p.yx+19.19); return fract((p.x+p.y)*p.x); }
 vec3 tap(vec2 p){ return texture2D(tx, p).rgb; }
