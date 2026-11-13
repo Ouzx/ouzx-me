@@ -1,0 +1,38 @@
+---
+/*
+ * A bookshelf speaker seen from the front (68 × 106 drawing units): a walnut box on two brass
+ * feet, an oatmeal grille cloth with the woofer and the tweeter showing through it, a brass badge.
+ * Poked, its cones push and rings of sound spread out (`records.css`, `.rr-thump`).
+ */
+const weave = Array.from({ length: 21 }, (_, index) => 14 + index * 4);
+---
+
+<svg
+  class="rr-speaker"
+  viewBox="0 0 68 106"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g class="rr-rings">
+    <circle cx="34" cy="62" r="30"></circle>
+    <circle cx="34" cy="62" r="30"></circle>
+  </g>
+  <rect x="9" y="100" width="10" height="6" rx="1.5" class="c-brass2"></rect>
+  <rect x="49" y="100" width="10" height="6" rx="1.5" class="c-brass2"></rect>
+  <rect width="68" height="101" rx="5" class="c-wood"></rect>
+  <rect width="68" height="3" rx="1.5" class="c-wood4" opacity=".45"></rect>
+  <rect x="6" y="7" width="56" height="86" rx="3" class="c-lampshade2"></rect>
+  <g class="rr-cones">
+    <circle cx="34" cy="62" r="20" class="rr-ivory2"></circle>
+    <circle cx="34" cy="62" r="17" class="c-lampshade2"></circle>
+    <circle cx="34" cy="62" r="6" class="rr-ivory2"></circle>
+    <circle cx="34" cy="25" r="8" class="rr-ivory2"></circle>
+    <circle cx="34" cy="25" r="5" class="c-lampshade2"></circle>
+  </g>
+  <g class="rr-ivory2" opacity=".55">
+    {weave.map((y) => (
+      <rect x="6" y={y} width="56" height="1" />
+    ))}
+  </g>
+  <rect x="26" y="86" width="16" height="4" rx="1" class="c-brass"></rect>
+</svg>

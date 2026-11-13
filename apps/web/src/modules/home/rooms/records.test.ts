@@ -22,6 +22,11 @@ describe("the record room's records", () => {
     }
   );
 
+  it("lists the newest record first", () => {
+    const dates = records.map(({ date }) => date);
+    expect(dates).toStrictEqual(dates.toSorted().toReversed());
+  });
+
   it("has one record per slug, each with a real date", () => {
     expect(new Set(records.map(({ slug }) => slug)).size).toBe(records.length);
     for (const { date } of records) {

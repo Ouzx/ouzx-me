@@ -298,10 +298,6 @@
   "admin_site_f_unit": "Birim",
   "admin_site_f_url": "Bağlantı",
   "admin_site_f_value": "Değer",
-  "closedown_eyebrow": "Yayın sonu",
-  "closedown_title": "Bu akşamlık bu kadar.",
-  "closedown_text": "ouzx.me, {name}’nun blogu ve portfolyosu; Orkide ve Cloudflare Workers üzerine kurulu.",
-  "closedown_phone": "Mesaj bırak",
   "set_off": "Televizyonu kapat",
   "set_off_hint": "Sitedeki hareketi durdurur",
   "testcard_label": "ouzx.me test kartı",
@@ -367,5 +363,10 @@
   "study_lamp": "Masa lambası",
   "study_mic": "Mikrofonu dene",
   "study_radio": "Radyoyu ayarla",
-  "study_books": "Bir kitap çek"
+  "study_books": "Bir kitap çek",
+  "records_on": "Pikapta",
+  "records_speaker": "Hoparlör",
+  "records_lamp": "Abajur",
+  "records_plant": "Salon sarmaşığı",
+  "outdoor_bird": "Kuş"
 }

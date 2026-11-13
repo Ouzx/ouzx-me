@@ -298,10 +298,6 @@
   "admin_site_f_unit": "Unit",
   "admin_site_f_url": "Link",
   "admin_site_f_value": "Value",
-  "closedown_eyebrow": "Close down",
-  "closedown_title": "That’s all for tonight.",
-  "closedown_text": "ouzx.me is the blog and portfolio of {name}, built on Orkide and Cloudflare Workers.",
-  "closedown_phone": "Leave a message",
   "set_off": "Switch the set off",
   "set_off_hint": "Stops the site’s motion",
   "testcard_label": "The ouzx.me test card",
@@ -339,7 +335,16 @@
   "room_programmes": "Programmes on the television",
   "room_previous": "Previous programme",
   "room_next": "Next programme",
-  "records_eyebrow": "On vinyl · {count} LPs",
+  "records_eyebrow": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "On vinyl · {count} LP",
+        "countPlural=*": "On vinyl · {count} LPs"
+      }
+    }
+  ],
   "records_title": "Records",
   "records_lede": "Designs I made for this site and for Orkide and didn’t use. Put one on the turntable, then open it.",
   "records_pick": "Pick a record for the turntable",
@@ -367,5 +372,10 @@
   "study_lamp": "Desk lamp",
   "study_mic": "Test the microphone",
   "study_radio": "Tune the radio",
-  "study_books": "Pull out a book"
+  "study_books": "Pull out a book",
+  "records_on": "On the turntable",
+  "records_speaker": "The speaker",
+  "records_lamp": "The lamp",
+  "records_plant": "The pothos",
+  "outdoor_bird": "The bird"
 }

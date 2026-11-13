@@ -1,0 +1,45 @@
+---
+/*
+ * A pothos in a white ceramic pot (60 × 112 drawing units; the pot stands on its base at y 62),
+ * its vines trailing over the edge of whatever it stands on. Poked, it sways.
+ */
+const leaves = [
+  [18, 30, -40, "c-leaf"],
+  [30, 20, 10, "c-leaf2"],
+  [42, 28, 40, "c-leaf"],
+  [24, 12, -20, "c-leaf"],
+  [38, 10, 30, "c-leaf2"],
+  [12, 42, -70, "c-leaf2"],
+  [48, 40, 70, "c-leaf2"],
+  [8, 66, -10, "c-leaf"],
+  [5, 80, 20, "c-leaf2"],
+  [9, 94, -15, "c-leaf"],
+  [53, 70, 15, "c-leaf"],
+  [56, 86, -20, "c-leaf2"],
+] as const;
+---
+
+<svg class="rr-plant" viewBox="0 0 60 112" aria-hidden="true" focusable="false">
+  <g class="rr-plant-leaves">
+    <path
+      d="M16 40c-8 10-10 30-8 56M44 40c8 10 12 26 10 48"
+      fill="none"
+      class="s-leaf2"
+      stroke-width="1.6"
+    ></path>
+    {leaves.map(([x, y, angle, paint]) => (
+      <ellipse
+        cx={x}
+        cy={y}
+        rx="8"
+        ry="5.5"
+        transform={`rotate(${angle} ${x} ${y})`}
+        class={paint}
+      />
+    ))}
+  </g>
+  <path d="M12 38h36l-4 24H16z" class="c-pot"></path>
+  <path d="M38 38h10l-4 24h-8z" class="c-pot2"></path>
+  <rect x="10" y="35" width="40" height="6" rx="2" class="c-pot"></rect>
+  <rect x="10" y="39" width="40" height="2" class="c-pot2"></rect>
+</svg>
