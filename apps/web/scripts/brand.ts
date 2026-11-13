@@ -31,7 +31,7 @@ const knob = (size: number, ticks: boolean) => {
   const skirt = ticks ? 36 : 48;
   const cap = ticks ? 25 : 33;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
-  <defs><radialGradient id="cap" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="${light["signal-glint"]}"/><stop offset="0.6" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
+  <defs><radialGradient id="cap" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="${light["signal-hi"]}"/><stop offset="0.6" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
   ${marks}
   <circle cx="50" cy="50" r="${skirt}" fill="${dark.case}"/>
   <circle cx="50" cy="50" r="${cap}" fill="url(#cap)"/>
@@ -46,7 +46,7 @@ const knob = (size: number, ticks: boolean) => {
 const favicon = (
   size: number
 ) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">
-  <defs><radialGradient id="cap" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="${light["signal-glint"]}"/><stop offset="0.55" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
+  <defs><radialGradient id="cap" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="${light["signal-hi"]}"/><stop offset="0.55" stop-color="${light.signal}"/><stop offset="1" stop-color="${light["signal-deep"]}"/></radialGradient></defs>
   <circle cx="32" cy="32" r="31" fill="${dark.case}" stroke="${light.case}" stroke-width="2"/>
   <circle cx="32" cy="32" r="22.5" fill="url(#cap)"/>
   <rect x="28.75" y="11.5" width="6.5" height="18" rx="3.25" fill="${light["on-signal"]}" transform="rotate(-40 32 32)"/>

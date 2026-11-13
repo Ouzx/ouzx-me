@@ -83,24 +83,35 @@ Ratios are computed by `scripts/tokens.ts` from the tokens (WCAG 2.2; translucen
 
 | Pair | Used for | Needs | Light | Dark |
 | --- | --- | --- | --- | --- |
-| `ink` on `case` | Body text, headings | 4.5:1 | 13.18 | 12.21 |
-| `ink` on `panel` | Text on raised panels | 4.5:1 | 11.76 | 13.31 |
-| `ink` on `deep` | Text in field wells | 4.5:1 | 9.92 | 14.52 |
-| `ink-2` on `case` | Secondary text, labels | 4.5:1 | 5.61 | 5.86 |
-| `ink-2` on `panel` | Labels on raised panels | 4.5:1 | 5.01 | 6.39 |
-| `placeholder` on `deep` | Placeholders in field wells | 4.5:1 | 4.78 | 6.97 |
-| `signal-ink` on `case` | Section numbers, hovered indices | 4.5:1 | 5.55 | 10.37 |
-| `signal-ink` on `panel` | Accent text on panels | 4.5:1 | 4.95 | 11.31 |
-| `danger` on `case` | Error messages | 4.5:1 | 5.47 | 5.83 |
-| `danger` on `panel` | Error text on panels (never inside a well) | 4.5:1 | 4.88 | 6.35 |
-| `on-signal` on `signal` | Signal keycaps, NOTE badge | 4.5:1 | 10.88 | 10.88 |
-| `on-signal` on `signal-hi` | Top of a signal keycap | 4.5:1 | 11.95 | 11.95 |
-| `led` on `screen` | Display text | 4.5:1 | 12.93 | 13.86 |
-| `module-ink` on `module-deep` | Text on a cartridge | 4.5:1 | 15.19 | 15.19 |
-| `module-ink-2` on `module` | Secondary text on a cartridge | 4.5:1 | 5.56 | 5.56 |
-| `focus` on `case` | Focus ring on the case (non-text, 3:1) | 3:1 | 5.55 | 9.63 |
-| `focus` on `panel` | Focus ring on panels (non-text, 3:1) | 3:1 | 4.95 | 10.50 |
-| `ink` on `case` | Rules and keycap outlines (non-text, 3:1) | 3:1 | 13.18 | 12.21 |
+| `chalk` on `wall` | Text on the set (public pages) | 4.5:1 | 5.81 | 13.57 |
+| `chalk-2` on `wall` | Secondary text and meta lines on the set | 4.5:1 | 4.88 | 9.83 |
+| `gold-ink` on `wall` | Eyebrows and cues on the set | 4.5:1 | 4.58 | 9.59 |
+| `chalk` on `wall-deep` | The masthead, the radio section | 4.5:1 | 7.97 | 15.02 |
+| `chalk-2` on `wall-deep` | Secondary text in the masthead | 4.5:1 | 6.69 | 10.88 |
+| `gold-ink` on `wall-deep` | Eyebrows on the deep wall | 4.5:1 | 6.29 | 10.61 |
+| `chalk` on `wood` | Text on the tape shelf | 4.5:1 | 7.19 | 12.08 |
+| `chalk-2` on `wood` | Captions on the tape shelf | 4.5:1 | 6.03 | 8.76 |
+| `gold-ink` on `wood` | Eyebrows on the tape shelf | 4.5:1 | 5.67 | 8.54 |
+| `chalk` on `cinema` | Text in the darkened room (footer, project pages) | 4.5:1 | 13.83 | 16.13 |
+| `chalk-2` on `cinema` | Secondary text in the darkened room | 4.5:1 | 11.60 | 11.69 |
+| `gold` on `wall` | Focus ring and lamps on the set (non-text, 3:1) | 3:1 | 3.42 | 9.59 |
+| `gold` on `wood` | Focus ring on the tape shelf (non-text, 3:1) | 3:1 | 4.24 | 8.54 |
+| `ink` on `case` | Text on paper (documents, forms, the admin) | 4.5:1 | 14.19 | 14.07 |
+| `ink` on `panel` | Text on raised paper | 4.5:1 | 12.52 | 12.86 |
+| `ink` on `deep` | Text in field wells | 4.5:1 | 11.07 | 14.80 |
+| `ink-2` on `case` | Secondary text and labels on paper | 4.5:1 | 6.37 | 7.81 |
+| `ink-2` on `panel` | Labels on raised paper | 4.5:1 | 5.62 | 7.14 |
+| `placeholder` on `deep` | Placeholders in field wells | 4.5:1 | 4.97 | 8.22 |
+| `signal-ink` on `case` | The accent as text on paper | 4.5:1 | 5.61 | 7.75 |
+| `signal-ink` on `panel` | Accent text on raised paper | 4.5:1 | 4.95 | 7.09 |
+| `danger` on `case` | Error messages | 4.5:1 | 6.15 | 7.02 |
+| `danger` on `panel` | Error text on raised paper (never inside a well) | 4.5:1 | 5.43 | 6.42 |
+| `on-signal` on `signal` | Primary keys | 4.5:1 | 5.00 | 6.69 |
+| `on-signal` on `signal-hi` | Top of a primary key | 4.5:1 | 4.61 | 7.79 |
+| `led` on `screen` | Readouts on glass (VFD, the admin's screens) | 4.5:1 | 14.71 | 15.69 |
+| `focus` on `case` | Focus ring on paper (non-text, 3:1) | 3:1 | 5.61 | 10.43 |
+| `focus` on `panel` | Focus ring on raised paper (non-text, 3:1) | 3:1 | 4.95 | 9.54 |
+| `ink` on `case` | Rules and key outlines on paper (non-text, 3:1) | 3:1 | 14.19 | 14.07 |
 
 <!-- contrast:end -->
 
