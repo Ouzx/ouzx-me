@@ -66,6 +66,7 @@ const { locale } = Astro.locals;
     <script>
       import { startBeacon } from "@/shared/analytics/beacon.ts";
       import { joinPresence } from "@/shared/analytics/presence.ts";
+      import "@/shared/router/router.ts";
 
       joinPresence();
 
