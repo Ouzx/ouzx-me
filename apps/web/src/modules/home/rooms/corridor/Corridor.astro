@@ -27,7 +27,8 @@ interface Props {
   from: Room;
   /**
    * `things`: what stands and hangs on the wall, under the room's shade; `light`: the corridor's
-   * lamp, the dark when it is switched off and the switch, over the door.
+   * lamp, the dark when it is switched off and the switch, over the door, and the ball of yarn,
+   * which may roll in front of the door.
    */
   part: "light" | "things";
 }
@@ -79,19 +80,6 @@ const lamps = {
           data-reach="2.4"
         >
           <Telephone />
-        </button>
-        <button
-          type="button"
-          class="cor-at cor-poke cor-yarn-at"
-          aria-label={m.corridor_yarn({}, options)}
-          data-poke
-          data-near="roll"
-          data-axis="x"
-          data-home
-          data-max="45"
-          data-reach="1.6"
-        >
-          <Yarn />
         </button>
         <span class="cor-at cor-wide cor-pad-at">
           <PhonePad />
@@ -163,6 +151,22 @@ const lamps = {
   </Fragment>
 ) : (
   <Fragment>
+    {from === "living" && (
+      <button
+        type="button"
+        class="cor-at cor-poke cor-yarn-at"
+        aria-label={m.corridor_yarn({}, options)}
+        data-poke
+        data-near="roll"
+        data-axis="x"
+        data-home
+        data-span="-229 1146"
+        data-max="60"
+        data-reach="1.6"
+      >
+        <Yarn />
+      </button>
+    )}
     <Pendant
       kind={lamps[from]}
       sway
