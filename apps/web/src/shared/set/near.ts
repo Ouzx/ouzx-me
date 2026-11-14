@@ -295,8 +295,9 @@ onPage(() => {
       pointer.vx *= Math.exp(-dt * 18);
       pointer.vy *= Math.exp(-dt * 18);
     }
-    // Two half steps keep the stiffer springs steady.
-    const moving = tick(dt / 2, touching) || tick(dt / 2, touching);
+    // Two half steps keep the stiffer springs steady (both always run).
+    const first = tick(dt / 2, touching);
+    const moving = tick(dt / 2, touching) || first;
     if (moving || touching) {
       frame = requestAnimationFrame(loop);
     }
