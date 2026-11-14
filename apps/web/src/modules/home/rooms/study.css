@@ -405,16 +405,16 @@
   animation: st-flare 0.9s var(--o-ease-out);
 }
 
-/* The radio-cassette: the needle runs along the dial, the speakers thump. */
+/* The radio-cassette: the needle runs along the dial, the cones thump behind their grilles. */
 .st-radio-at[data-poked] .st-dial-needle {
   animation: st-tune 0.9s var(--o-ease-out);
 }
 
-.st-radio-at[data-poked] .st-speaker {
+.st-radio-at[data-poked] .st-cone {
   animation: st-thump 0.9s var(--o-ease-out);
 }
 
-.st-speaker {
+.st-cone {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -1462,13 +1462,13 @@ a.st-key:is(:hover, :focus-visible) {
   15%,
   45%,
   75% {
-    transform: scale(1.06);
+    transform: scale(1.14);
   }
 
   30%,
   60%,
   90% {
-    transform: scale(1);
+    transform: scale(0.96);
   }
 }
 
