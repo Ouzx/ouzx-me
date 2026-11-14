@@ -7,9 +7,10 @@ interface Props {
 
 /*
  * A record in its sleeve, standing in the sideboard (200 × 216 drawing units): the front cover
- * (`RecordCover.astro`, placed with <use>) and the record's top peeking out of the sleeve's open
- * edge, centred on it (`.rr-vinyl`: it rises under the pointer and is gone while the record is
- * on the turntable). The disc's label stays inside the sleeve.
+ * (`RecordCover.astro`, placed with <use>) worn the way a played record's sleeve is (the ring of
+ * the disc pressed through the card, the edges rubbed pale), its paper edge, and the record's top
+ * peeking out of the sleeve's open edge, centred on it (`.rr-vinyl`: it rises under the pointer
+ * and is gone while the record is on the turntable). The disc's label stays inside the sleeve.
  */
 const { record } = Astro.props;
 const grooves = [88, 80, 72, 64, 56];
@@ -32,5 +33,31 @@ const grooves = [88, 80, 72, 64, 56];
     ></path>
   </g>
   <use href={`#rr-cover-${record.slug}`} y="16"></use>
-  <rect x="0" y="16" width="200" height="3" class="c-ink" opacity=".22"></rect>
+  <g fill="none" class="rr-wear">
+    <circle
+      cx="100"
+      cy="116"
+      r="92"
+      stroke-width="5"
+      class="rr-wear-ring"
+    ></circle>
+    <circle
+      cx="100"
+      cy="117.4"
+      r="89.4"
+      stroke-width="1.2"
+      class="rr-wear-dent"
+    ></circle>
+  </g>
+  <rect x="0" y="16" width="200" height="3" class="c-ink" opacity=".3"></rect>
+  <rect
+    x=".8"
+    y="16.8"
+    width="198.4"
+    height="198.4"
+    fill="none"
+    class="rr-sleeve-edge"
+    stroke-width="1.6"
+  ></rect>
+  <path d="M1.6 20v194" class="rr-sleeve-paper" stroke-width="1.4"></path>
 </g>

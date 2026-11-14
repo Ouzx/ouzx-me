@@ -21,15 +21,16 @@ import "./records/records.css";
 
 /*
  * The record room (#records): a music corner, drawn flat from the front, lived in. A teak
- * sideboard stands on a rug against the mustard wall, with a speaker at each end, a turntable that
- * plays its record facing the room, a pile of records left on the top with a mug on it, the
- * receiver with headphones put down on it, the pothos and the lamp; a cane lamp hangs over it. The
- * records are inside it, each one a design prototype the
- * owner made and didn't use (records.ts), in a sleeve with a cover designed after it
- * (`RecordCover.astro`). The newest three face out, the rest stand as spines and scroll sideways.
- * Picking one (a radio button, so it works without JavaScript) puts it on the turntable, props
- * its empty sleeve against the wall behind it, and its card on the wall offers to open the
- * prototype, a sandboxed copy under /records (public/_headers).
+ * sideboard stands on a rug against the mustard wall, with a speaker at each end (the mushroom
+ * lamp stands on the right one, a switch), a turntable that plays its record facing the room, a
+ * pile of records left on the top with a mug on it, the receiver and the pothos; headphones stand
+ * on the rug in front, their cord curled beside them, and a cane lamp hangs over it all. The
+ * records are inside it, each one a design prototype the owner made and didn't use (records.ts),
+ * in a worn sleeve with a cover designed after it (`RecordCover.astro`). The newest three face
+ * out, the rest stand as spines and scroll sideways. Picking one (a radio button, so it works
+ * without JavaScript) puts it on the turntable, leaves its empty sleeve leaning against the wall
+ * on the floor under its card (on narrower screens, propped behind the pile), and the card on the
+ * wall offers to open the prototype, a sandboxed copy under /records (public/_headers).
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -286,7 +287,8 @@ const motes = [
         type="button"
         class="rr-poke rr-poke-lamp"
         aria-label={m.records_lamp({}, options)}
-        data-poke
+        aria-pressed="true"
+        data-poke="toggle"
       ></button>
       <button
         type="button"

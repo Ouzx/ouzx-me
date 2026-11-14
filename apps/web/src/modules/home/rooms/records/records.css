@@ -169,6 +169,12 @@
   overflow: visible;
 }
 
+/* Where a thing stands on the top or the rug: a soft shadow under its feet. */
+.rr-contact {
+  fill: var(--o-shade);
+  opacity: 0.55;
+}
+
 .rr-speaker-l {
   --x: var(--spk-l);
   --w: 0.68;
@@ -204,7 +210,7 @@
   z-index: 1;
 }
 
-/* The turntable stands in front of the sleeve propped behind it; the record and the arm on it. */
+/* The turntable, the record and the arm on it, the pile and the headphones over what is behind. */
 .rr-deck-at,
 .rr-arm-at,
 .rr-stack-at,
@@ -213,7 +219,7 @@
 }
 
 /* The pile left on the top, between the turntable and the receiver, and the headphones put down
-   on the receiver (wider screens only, where the receiver is). */
+   on the rug (wider screens only, where the receiver is). */
 .rr-stack-at,
 .rr-headset-at,
 .rr-now,
@@ -226,26 +232,33 @@
   --w: 0.96;
 }
 
+/* Standing on their cups on the rug, in front of the sideboard's doors. */
 .rr-headset-at {
-  --x: calc(var(--recv-x, 0) + 0.24);
-  --y: 0.02;
-  --w: 0.92;
+  --x: calc(var(--sbw) - 1.5);
+  --y: calc(-1 * var(--surface) - 0.1);
+  --w: 0.74;
 }
 
 .rr-mug-handle {
   stroke: var(--o-paint-shell-teal-2);
 }
 
-/* The record on the turntable has left its sleeve propped against the wall behind it. */
+/*
+ * The record on the turntable has left its sleeve leaning against the wall: on the floor under
+ * its card where the card hangs under the words (wide screens), propped behind the pile on the
+ * top otherwise.
+ */
 .rr-now {
   position: absolute;
   bottom: calc(var(--surface) * var(--lp));
-  left: calc(var(--now-x, 2.16) * var(--lp));
-  width: calc(0.94 * var(--lp));
-  box-shadow: calc(0.04 * var(--lp)) calc(0.03 * var(--lp)) 0
-    color-mix(in srgb, var(--o-shade) 40%, transparent);
-  rotate: -3.5deg;
-  transform-origin: 0 100%;
+  left: calc(var(--now-x, 2.46) * var(--lp));
+  width: calc(0.82 * var(--lp));
+  box-shadow:
+    calc(-0.03 * var(--lp)) calc(-0.01 * var(--lp)) calc(0.05 * var(--lp))
+      color-mix(in srgb, var(--o-shade) 45%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--o-paint-ink) 18%, transparent);
+  rotate: 2.5deg;
+  transform-origin: 50% 100%;
 }
 
 .rr-now > svg {
@@ -333,7 +346,7 @@
 .rr-carcass::before {
   position: absolute;
   right: calc(-0.12 * var(--lp));
-  bottom: 100%;
+  bottom: calc(100% + 0.07 * var(--lp));
   left: calc(-0.12 * var(--lp));
   height: calc(0.08 * var(--lp));
   border-radius: calc(0.02 * var(--lp));
@@ -463,9 +476,11 @@
   scroll-snap-align: start;
 }
 
+/* Face out, each sleeve stands apart: a dark gap of the cabinet between them, each casting its
+   shadow on the next. */
 .rr-rec[data-face] {
-  width: calc(0.98 * var(--lp));
-  margin-right: calc(0.03 * var(--lp));
+  width: calc(0.94 * var(--lp));
+  margin-right: calc(0.075 * var(--lp));
 }
 
 .rr-rec:not([data-face]) {
@@ -509,6 +524,40 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  filter: drop-shadow(
+    calc(0.03 * var(--lp)) calc(0.01 * var(--lp)) calc(0.025 * var(--lp))
+      color-mix(in srgb, var(--o-shade) 85%, transparent)
+  );
+}
+
+/* Played sleeves: the disc's ring pressed through the card, the edges rubbed pale. */
+.rr-wear-ring {
+  stroke: var(--o-paint-label);
+  opacity: 0.1;
+}
+
+.rr-wear-dent {
+  stroke: var(--o-paint-ink);
+  opacity: 0.12;
+}
+
+.rr-sleeve-edge {
+  stroke: color-mix(in srgb, var(--o-paint-label) 45%, var(--o-paint-ink));
+  opacity: 0.55;
+}
+
+.rr-sleeve-paper {
+  stroke: var(--o-paint-label);
+  opacity: 0.5;
+}
+
+/* Each record sits a little differently in its sleeve. */
+.rr-rec:nth-child(2) .rr-vinyl {
+  translate: 0 6px;
+}
+
+.rr-rec:nth-child(3) .rr-vinyl {
+  translate: 0 -3px;
 }
 
 .rr-vinyl {
@@ -837,7 +886,7 @@
 }
 
 .rr-glow-pool {
-  bottom: calc((var(--surface) + var(--lamp-y) + 0.55 - 1.7) * var(--lp));
+  bottom: calc((var(--surface) + var(--lamp-y) + 0.45 - 1.7) * var(--lp));
   left: calc((var(--lamp-x) + 0.28 - 2.1) * var(--lp));
   width: calc(4.2 * var(--lp));
   height: calc(3.4 * var(--lp));
@@ -851,10 +900,10 @@
 }
 
 .rr-glow-shade {
-  bottom: calc((var(--surface) + var(--lamp-y) + 0.51) * var(--lp));
+  bottom: calc((var(--surface) + var(--lamp-y) + 0.354) * var(--lp));
   left: calc(var(--lamp-x) * var(--lp));
   width: calc(0.56 * var(--lp));
-  height: calc(0.35 * var(--lp));
+  height: calc(0.266 * var(--lp));
   border-radius: 50% 50% 4% 4% / 100% 100% 8% 8%;
   background: radial-gradient(
     80% 90% at 50% 90%,
@@ -863,6 +912,22 @@
   );
   box-shadow: 0 0 calc(0.3 * var(--lp)) calc(0.06 * var(--lp))
     color-mix(in srgb, var(--o-paint-bulb-2) 55%, transparent);
+}
+
+/* The mushroom lamp is a switch: on, its dome glows a little by day and lights the corner after
+   dark; off, its shade, its pool and the dust in it go out. */
+.rr-glow-shade {
+  opacity: calc(0.42 + 0.58 * var(--shade-on));
+}
+
+.rr-set:has(.rr-poke-lamp[aria-pressed="false"])
+  :is(.rr-glow-shade, .rr-glow-pool, .rr-dust-lamp) {
+  opacity: 0;
+}
+
+.rr-glow-shade,
+.rr-glow-pool {
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .rr-glow-dial {
@@ -947,7 +1012,7 @@
   bottom: calc((var(--surface) + var(--lamp-y)) * var(--lp));
   left: calc(var(--lamp-x) * var(--lp));
   width: calc(0.56 * var(--lp));
-  height: calc(0.86 * var(--lp));
+  height: calc(0.62 * var(--lp));
 }
 
 .rr-poke-plant {
@@ -967,17 +1032,12 @@
 }
 
 .rr-cone,
-.rr-lamp-dome,
 .rr-plant-leaves {
   transform-box: fill-box;
 }
 
 .rr-cone {
   transform-origin: center;
-}
-
-.rr-lamp-dome {
-  transform-origin: 50% 100%;
 }
 
 .rr-plant-leaves {
@@ -998,15 +1058,6 @@
   circle
   + circle {
   animation-delay: 260ms;
-}
-
-.rr-set:has(.rr-poke-lamp[data-poked]) .rr-lamp-dome {
-  animation: rr-wobble 900ms var(--o-ease-out);
-}
-
-.rr-set:has(.rr-poke-lamp[data-poked]) .rr-glow-shade,
-.rr-set:has(.rr-poke-lamp[data-poked]) .rr-glow-pool {
-  animation: rr-flicker 900ms linear;
 }
 
 .rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves {
@@ -1053,12 +1104,12 @@
     --spk-l: 0.1;
     --deck-x: 0.94;
     --stack-x: 2.44;
-    --now-x: 2.18;
+    --now-x: 2.46;
     --recv-x: 3.3;
     --plant-x: 4.6;
     --plant-y: 0;
-    --lamp-x: 5.02;
-    --lamp-y: 0;
+    --lamp-x: 5.3;
+    --lamp-y: 1.06;
     --spk-r: 5.24;
     margin-top: 16rem;
   }
@@ -1173,6 +1224,30 @@
   }
 }
 
+/*
+ * Wide rooms tall enough: the card hangs higher on the wall, and the sleeve of the record playing
+ * leans against the wall on the floor under it.
+ */
+@media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (height >= 780px) {
+  .rr-head {
+    margin-bottom: calc(14.5rem + 1.12 * var(--lp));
+  }
+
+  .rr-card {
+    bottom: calc(1.12 * var(--lp));
+  }
+
+  .rr-now {
+    right: calc(
+      100% + var(--rr-colgap) + (var(--rr-col) - 0.86 * var(--lp)) / 2
+    );
+    bottom: calc(0.12 * var(--lp));
+    left: auto;
+    width: calc(0.86 * var(--lp));
+    rotate: -2deg;
+  }
+}
+
 /* A tall wide room: the card hangs level with the turntable instead of near the floor. */
 @media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (height >= 1000px) {
   .rr-card {
@@ -1266,32 +1341,6 @@
   100% {
     opacity: 0;
     scale: 2.2;
-  }
-}
-
-@keyframes rr-wobble {
-  20% {
-    rotate: -7deg;
-  }
-
-  45% {
-    rotate: 5deg;
-  }
-
-  70% {
-    rotate: -2deg;
-  }
-}
-
-@keyframes rr-flicker {
-  10%,
-  30% {
-    opacity: calc(var(--shade-on) * 0.4);
-  }
-
-  20%,
-  45% {
-    opacity: var(--shade-on);
   }
 }
 
