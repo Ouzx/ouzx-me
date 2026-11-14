@@ -21,15 +21,16 @@ interface State {
   readonly scroll?: number;
 }
 
-/** The elements a page change replaces; everything else stays (the day/night switch is an `.o-langsw` too). */
-const SWAPPED = ["#main", ".o-head nav", "nav.o-langsw"];
+/** The elements a page change replaces; everything else stays. */
+const SWAPPED = ["#main", ".o-head nav"];
 /** The head's page-specific elements. */
 const HEAD =
   'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"], link[rel="alternate"], script[type="application/ld+json"]';
 const KINDS: Record<string, string> = { cassette: "post", tape: "project" };
 
 const locale = document.documentElement.dataset.locale ?? "";
-const prefix = `/${locale}`;
+/** Paths that are not pages of the site: the API, the admin app, the records' static copies. */
+const ELSEWHERE = /^\/(?:api|admin|records|_astro)(?:\/|$)/u;
 /** Module scripts already run on this visit, and the style text already applied. */
 const scripts = new Set(
   [
@@ -48,10 +49,10 @@ let shown = new URL(location.href);
 let controller: AbortController | undefined;
 let running: ViewTransition | undefined;
 
-/** A page of this language: not a file, a feed or another app. */
+/** A page of the site: not a file, a feed or another app. */
 const swappable = (url: URL) =>
   url.origin === location.origin &&
-  (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) &&
+  !ELSEWHERE.test(url.pathname) &&
   !/\.[a-z\d]+$/iu.test(url.pathname);
 
 /** The house, a project (its VCR), a post (its deck) or another page. */

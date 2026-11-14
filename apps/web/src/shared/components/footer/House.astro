@@ -6,9 +6,11 @@
  * and the doorbell, the porch lantern, a birdhouse on a chain from the eaves, a breeze-block
  * screen, steps and shrubs, and the cat from the living room sitting on the ridge by the chimney,
  * its tail hanging down the roof. The cat has a life of its own while motion is allowed: its tail
- * swings, it blinks, an ear turns; its eyes follow a pointer about and its tail goes after it
- * (`near.ts`). Decoration only: what glows after dark (the cat's eyes too), and the buttons that
- * poke the bird (`.od-bird`) and the cat (`.od-cat`), are laid over it in `SiteFooter.astro`.
+ * swings, it blinks, an ear turns, and now and then it tilts its head and waves its tail; its eyes
+ * follow a pointer about and its tail goes after it (`near.ts`). A chick lives in the birdhouse
+ * (`.od-chick`, out of sight in the hole until it peeks out). Decoration only: what glows after
+ * dark (the cat's eyes too), the birdhouse's link and the buttons that poke the bird (`.od-bird`)
+ * and the cat (`.od-cat`) are laid over it in `SiteFooter.astro`.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -246,8 +248,14 @@ const tulips = [
   <rect x="761" y="373" width="18" height="34" class="od-bulb"></rect>
   <rect x="768" y="373" width="4" height="34" class="c-ink" opacity=".5"></rect>
   <path d="M754 412h32v4h-32z" class="c-ink"></path>
-  <!-- The birdhouse on its chain, a bird on the roof. -->
-  <g transform="translate(564 232)">
+  <!-- The birdhouse on its chain, a bird on the roof and a chick inside. -->
+  <g
+    class="od-birdhouse-art"
+    transform="translate(564 232)"
+    data-near="stir"
+    data-reach="1.3"
+    data-idle="15"
+  >
     <path
       d="M31 6a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM33.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z"
       fill-rule="evenodd"
@@ -257,8 +265,22 @@ const tulips = [
     <path d="M12 46h48v3H12zM12 66h48v3H12z" class="c-wood" opacity=".4"></path>
     <path d="M0 40 36 10l36 30-5 5-31-26L5 45z" class="c-wood2"></path>
     <circle cx="36" cy="58" r="10" class="c-ink"></circle>
+    <clipPath id="od-hole">
+      <circle cx="36" cy="58" r="10"></circle>
+    </clipPath>
+    <g clip-path="url(#od-hole)">
+      <g class="od-chick">
+        <ellipse cx="36" cy="63" rx="8.4" ry="8" class="c-shell-teal"></ellipse>
+        <ellipse cx="36" cy="67" rx="5" ry="4" class="c-ivory"></ellipse>
+        <circle cx="32.6" cy="60" r="1.5" class="c-ivory"></circle>
+        <circle cx="39.4" cy="60" r="1.5" class="c-ivory"></circle>
+        <circle cx="32.8" cy="60.2" r=".8" class="c-ink"></circle>
+        <circle cx="39.2" cy="60.2" r=".8" class="c-ink"></circle>
+        <path d="M34 62.4h4l-2 2.8z" class="c-mustard"></path>
+      </g>
+    </g>
     <rect x="33" y="76" width="6" height="12" rx="2" class="c-wood2"></rect>
-    <g class="od-bird">
+    <g class="od-bird" data-near="stir" data-reach="1.6">
       <path
         d="M44 22c4-7 14-8 17-2l6 1-5 3c0 6-8 9-15 7l-9 2 5-6z"
         class="c-shell-teal"

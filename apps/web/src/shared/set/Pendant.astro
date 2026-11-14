@@ -1,4 +1,5 @@
 ---
+import "./light.css";
 import "./pendant.css";
 
 interface Props {
@@ -71,8 +72,9 @@ const weave = Array.from(
 >
   <span class="pendant-hang" data-sway={sway ? "" : undefined}>
     <span class="pendant-cord" aria-hidden="true"></span>
-    <span class="pendant-beam" aria-hidden="true"></span>
-    <span class="pendant-glow" aria-hidden="true"></span>
+    <span class="pendant-beam lamp-cone" aria-hidden="true"></span>
+    <span class="pendant-pool lamp-pool" aria-hidden="true"></span>
+    <span class="pendant-glow lamp-halo" aria-hidden="true"></span>
     <button
       type="button"
       class="pendant-switch"

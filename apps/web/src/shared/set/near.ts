@@ -18,7 +18,9 @@ import { onPage } from "@/shared/router/page.ts";
  *   top (a curtain, a scarf); `data-follow` leans it toward the pointer instead (the cat's tail).
  * - `roll`: a wheel, a reel, a ball: spun by the pointer passing over it (the way it passes,
  *   above or below its middle), slowing to a stop. `data-axis="x"` spins it about its upright axis
- *   (a globe); `data-home` rolls it back where it lay (a ball of yarn).
+ *   (a globe); `data-home` rolls it back where it lay (a ball of yarn); `data-span="<lo> <hi>"`
+ *   keeps it between two turns (degrees), bouncing softly off either end (the ball stays in its
+ *   corridor).
  * - `stir`: a one-off answer in CSS when the pointer comes close (`data-stirred`, cleared at its
  *   last `animationend`): the telephone rings, the mouse looks out.
  *
@@ -52,6 +54,8 @@ interface Piece {
   readonly follow: boolean;
   readonly axis: boolean;
   readonly home: boolean;
+  /** How far a roll may turn either way (degrees), or none. */
+  readonly span: readonly [number, number] | undefined;
 }
 
 const DEFAULTS: Record<
@@ -84,6 +88,7 @@ const make = (element: Element_): Piece => {
   const home = Object.hasOwn(element.dataset, "home");
   // A roll spins freely, unless it rolls back home (a ball on its thread).
   let stiffness = omega ** 2;
+  const [lo, hi] = (element.dataset.span ?? "").split(" ").map(Number);
   if (kind === "roll") {
     stiffness = home ? 6 : 0;
   }
@@ -102,6 +107,8 @@ const make = (element: Element_): Piece => {
     pivot: 0,
     reach: number(element.dataset.reach, 1),
     sign: top ? -1 : 1,
+    span:
+      lo !== undefined && hi !== undefined && lo < hi ? [lo, hi] : undefined,
     stiffness,
     v: 0,
     written: 0,
@@ -264,7 +271,14 @@ onPage(() => {
           : piece.max * Math.sqrt(piece.stiffness) * 1.25;
       piece.v = Math.max(-fastest, Math.min(fastest, piece.v));
       piece.a += piece.v * dt;
-      if (piece.kind === "roll" && !piece.home) {
+      if (piece.span) {
+        const [lo, hi] = piece.span;
+        if (piece.a < lo || piece.a > hi) {
+          // It meets the end of its way and bounces back, softly.
+          piece.a = Math.min(hi, Math.max(lo, piece.a));
+          piece.v *= -0.35;
+        }
+      } else if (piece.kind === "roll" && !piece.home) {
         piece.a %= 3600;
       }
       const still =

@@ -16,6 +16,7 @@ import RoomFront from "./room/RoomFront.astro";
 import RoomMid from "./room/RoomMid.astro";
 import RoomNight from "./room/RoomNight.astro";
 
+import "@/shared/set/light.css";
 import "./room/room.css";
 
 interface Props {
@@ -213,8 +214,14 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
       <div class="room-light" aria-hidden="true">
         <span class="room-at room-beam"></span>
         <span class="room-at room-glow"></span>
-        <span class="room-at room-lamplight"></span>
-        <span class="room-at room-readlight"></span>
+        <i class="room-at room-lamp lamp-halo room-lamp-halo"></i>
+        <i class="room-at room-lamp lamp-cone lamp-up room-lamp-up"></i>
+        <i class="room-at room-lamp lamp-cone room-lamp-cone"></i>
+        <i class="room-at room-lamp lamp-pool room-lamp-pool"></i>
+        <i class="room-at room-read lamp-halo room-read-halo"></i>
+        <i class="room-at room-read lamp-cone lamp-up room-read-up"></i>
+        <i class="room-at room-read lamp-cone room-read-cone"></i>
+        <i class="room-at room-read lamp-pool room-read-pool"></i>
         <svg class="room-layer room-dust" viewBox="0 0 1600 1000">
           <g class="room-dust-sun">
             {sunMotes.map(({ x, y, r }) => (

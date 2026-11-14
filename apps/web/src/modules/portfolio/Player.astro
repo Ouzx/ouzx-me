@@ -6,6 +6,7 @@ import { isVideo } from "@orkide/validators/media";
 import MediaImage from "@/shared/media/MediaImage.astro";
 import TvBody from "@/shared/set/TvBody.astro";
 import TvScreen from "@/shared/set/TvScreen.astro";
+import Vhs from "@/shared/set/Vhs.astro";
 
 interface Props {
   project: ProjectDetail;
@@ -17,8 +18,9 @@ interface Props {
 
 /*
  * The set and the deck under it. The tube's still is the project's cover; `vcr-tv.ts` mounts the
- * picture over it. Above the deck's slot an empty box marks where a tape lands when it flies in
- * from the projects room (`data-piece`, the page transition); the display shows the counter, and
+ * picture over it. Above the deck's slot a box marks where a tape lands when it flies in from the
+ * projects room (`data-piece`, the page transition); the tape in it, this project's, shows only
+ * while it comes out or goes in between two tapes. The display shows the counter, and
  * the keys work once the deck's script runs; eject is a link back to the projects room. The
  * channel dial is a key too. On phones, once the set has scrolled away, a bar at the bottom keeps
  * the counter and the keys.
@@ -46,7 +48,7 @@ const transport = [
 ] as const;
 ---
 
-<div class="vcr-player">
+<div class="vcr-player" data-player>
   <div class="vcr-set">
     {remote && <canvas class="vcr-wall" aria-hidden="true" hidden data-wall />}
     <svg
@@ -78,7 +80,9 @@ const transport = [
   <div class="vcr-deck">
     <span class="vcr-slot" aria-hidden="true">
       <span class="vcr-flap"></span>
-      <span class="vcr-tape" data-piece="tape"></span>
+      <span class="vcr-tape" data-piece="tape">
+        <Vhs label={project.title} />
+      </span>
     </span>
     <p class="vcr-vfd o-vfd" aria-hidden="true">
       <span data-mode>■ STOP</span>

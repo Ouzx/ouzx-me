@@ -9,36 +9,15 @@ import type { Reading, TapeSet } from "./vcr-tv.ts";
 /**
  * The VCR's deck, for every visitor with JavaScript. The tape plays from the moment the page opens
  * (while motion is allowed): the counter runs a second a second and the set plays the chapter the
- * tape is in. PLAY pauses and plays it again. Scrolling into another chapter, or the chapter keys,
- * move the tape there; scrolling fast winds it (FF, REW). A paused tape follows the reading. The
+ * tape is in. PLAY stops the tape and plays it on from where it stopped (`aria-pressed`). The
+ * chapter keys (and the channel dial) wind it to the chapter before or after the one playing and
+ * bring that chapter into view. The tape keeps its own time: reading and scrolling leave it be. The
  * set itself (`vcr-tv.ts`) warms up after first paint, only while motion is allowed.
  */
 
-/**
- * The reading line, just under the masthead where a chapter key brings a counter reading (the
- * page's scroll padding): a chapter is being read once its reading passes it.
- */
-const line = () =>
-  Number(
-    getComputedStyle(document.documentElement).scrollPaddingTop.replace(
-      "px",
-      ""
-    )
-  ) + 8;
-const pageTop = (element: HTMLElement) =>
-  element.getBoundingClientRect().top + scrollY;
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-/** Scrolling faster than this (px/s) winds the tape: FF or REW. */
-const WINDING = 1500;
-
-const LABEL: Record<Reading["mode"], string> = {
-  FF: "▶▶ FF",
-  LOAD: "LOAD",
-  PAUSE: "‖ PAUSE",
-  PLAY: "▶ PLAY",
-  REW: "◀◀ REW",
-  STOP: "■ STOP",
-};
+const LABEL = { PLAY: "▶ PLAY", STOP: "■ STOP" } as const;
+/** Further into a chapter than this (seconds), the previous key winds back to its start. */
+const REWIND = 3;
 
 const deck = (
   page: HTMLElement,
@@ -55,39 +34,18 @@ const deck = (
   const counts = page.querySelectorAll<HTMLElement>("[data-counter]");
   const title = page.querySelector<HTMLElement>("[data-chapter-title]");
   const playKeys = page.querySelectorAll<HTMLElement>('[data-key="play"]');
-  const { runtime } = programme;
-  /** Where the reading line is on the tape, in seconds. */
-  const reading = (): number => {
-    // The tape's stops in page pixels and seconds: the body's start, each chapter, its end.
-    const stops: [number, number][] = [
-      [pageTop(doc), 0],
-      ...marks.map((mark, index): [number, number] => [
-        pageTop(mark),
-        programme.chapters[index]?.start ?? 0,
-      ]),
-      [pageTop(doc) + doc.offsetHeight, runtime],
-    ];
-    const y = scrollY + line();
-    let index = 1;
-    while (index < stops.length - 1 && y >= (stops[index]?.[0] ?? 0)) {
-      index += 1;
-    }
-    const [y0, s0] = stops[index - 1] ?? [0, 0];
-    const [y1, s1] = stops[index] ?? [0, 0];
-    return s0 + (s1 - s0) * clamp01((y - y0) / Math.max(1, y1 - y0));
-  };
-  /** The chapter under the reading line; -1 before the first. */
-  const readingChapter = () =>
-    marks.filter((mark) => mark.getBoundingClientRect().top < line()).length -
-    1;
+  const { chapters, runtime } = programme;
   /** The chapter the tape is in at `seconds`; -1 before the first (the title card). */
   const chapterAt = (seconds: number) =>
-    programme.chapters.filter((chapter) => chapter.start < seconds).length - 1;
+    chapters.filter((chapter) => chapter.start <= seconds).length - 1;
 
   /* ── The tape ────────────────────────────────────────────────────────────── */
-  let at = reading();
-  let seen = readingChapter();
+  let at = 0;
   let playing = false;
+  let frame = 0;
+  let last = 0;
+  let set: TapeSet | undefined;
+
   const play = (on: boolean) => {
     playing = on && at < runtime;
     for (const key of playKeys) {
@@ -95,21 +53,72 @@ const deck = (
     }
   };
 
-  /* ── The chapter keys ────────────────────────────────────────────────────── */
-  const jump = (direction: number) => {
-    const y = line() + 6;
+  const show = () => {
+    const state = playing ? "PLAY" : "STOP";
+    const chapter = chapterAt(at);
+    const reading: Reading = {
+      chapter,
+      counter: counter(at),
+      mode: state,
+    };
+    if (mode) {
+      mode.textContent = LABEL[state];
+    }
+    for (const count of counts) {
+      count.textContent = reading.counter;
+    }
+    if (title) {
+      title.textContent = chapters[chapter]?.title ?? programme.title;
+    }
+    set?.update(reading);
+  };
+  const tick = (now: number) => {
+    frame = 0;
+    if (playing) {
+      // A frame's time can precede the moment the tape started: never run it backwards.
+      at = Math.min(
+        runtime,
+        at + Math.min(0.25, Math.max(0, (now - last) / 1000))
+      );
+    }
+    last = now;
+    if (at >= runtime && playing) {
+      play(false);
+    }
+    show();
+    if (playing) {
+      frame = requestAnimationFrame(tick);
+    }
+  };
+  const schedule = () => {
+    if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  };
+
+  /* ── The chapter keys: wind the tape, and bring its place into view ────────── */
+  const wind = (direction: number) => {
+    const current = chapterAt(at);
+    const start = chapters[current]?.start ?? 0;
     const target =
-      direction > 0
-        ? [...marks, ...(end ? [end] : [])].find(
-            (stop) => stop.getBoundingClientRect().top > y
-          )
-        : marks.filter((mark) => mark.getBoundingClientRect().top <= y).at(-2);
+      direction < 0 && at - start > REWIND ? current : current + direction;
     const behavior = motionAllowed() ? "smooth" : "instant";
-    if (target) {
-      target.scrollIntoView({ behavior, block: "start" });
-    } else if (direction < 0) {
+    if (target >= chapters.length) {
+      at = runtime;
+      play(false);
+      schedule();
+      end?.scrollIntoView({ behavior, block: "start" });
+      return;
+    }
+    const mark = target < 0 ? undefined : marks[target];
+    at = target < 0 ? 0 : (chapters[target]?.start ?? 0);
+    if (mark) {
+      mark.scrollIntoView({ behavior, block: "start" });
+    } else {
       scrollTo({ behavior, top: 0 });
     }
+    schedule();
   };
 
   /* ── On phones, a bar keeps the keys once the set has scrolled away ──────── */
@@ -119,103 +128,26 @@ const deck = (
     const narrow = matchMedia("(width < 62rem)");
     let away = false;
     let inDoc = false;
-    const show = () => {
+    const showMini = () => {
       mini.hidden = !(narrow.matches && away && inDoc);
     };
     const awayWatch = new IntersectionObserver(([entry]) => {
       away = !entry?.isIntersecting;
-      show();
+      showMini();
     });
     awayWatch.observe(player);
     const docWatch = new IntersectionObserver(([entry]) => {
       inDoc = entry?.isIntersecting ?? false;
-      show();
+      showMini();
     });
     docWatch.observe(doc);
-    narrow.addEventListener("change", show);
+    narrow.addEventListener("change", showMini);
     undo.push(
       () => awayWatch.disconnect(),
       () => docWatch.disconnect(),
-      () => narrow.removeEventListener("change", show)
+      () => narrow.removeEventListener("change", showMini)
     );
   }
-
-  /* ── The display, and the set ────────────────────────────────────────────── */
-  let set: TapeSet | undefined;
-  let frame = 0;
-  let lastY = scrollY;
-  let lastAt = performance.now();
-  let speed = 0;
-
-  /** Plays the tape on by `dt` seconds; a reader who scrolled into another chapter takes it along. */
-  const advance = (dt: number, winding: boolean, moved: boolean) => {
-    if (playing) {
-      at = Math.min(runtime, at + Math.min(dt, 0.25));
-    }
-    if (moved) {
-      // The tape keeps its own time inside a chapter; it follows the reader into another one.
-      const current = readingChapter();
-      if (!playing || winding || current !== seen) {
-        at = reading();
-      }
-      seen = current;
-    }
-    if (at >= runtime && playing) {
-      play(false);
-    }
-  };
-  const transport = (winding: boolean): Reading["mode"] => {
-    if (winding) {
-      return speed > 0 ? "FF" : "REW";
-    }
-    if (playing) {
-      return "PLAY";
-    }
-    return at > 0 && at < runtime ? "PAUSE" : "STOP";
-  };
-
-  const tick = (now: number) => {
-    frame = 0;
-    const dt = Math.max(0.001, (now - lastAt) / 1000);
-    lastAt = now;
-    speed += ((scrollY - lastY) / dt - speed) * 0.3;
-    const moved = scrollY !== lastY;
-    lastY = scrollY;
-    const winding = Math.abs(speed) > WINDING;
-    advance(dt, winding, moved);
-    const state = transport(winding);
-    const chapter = chapterAt(at);
-    const shown: Reading = {
-      chapter,
-      counter: counter(at),
-      mode: state,
-      track: winding
-        ? Math.min(1, Math.max(0.3, (Math.abs(speed) - WINDING) / 2600))
-        : 0,
-    };
-    if (mode) {
-      mode.textContent = LABEL[state];
-    }
-    for (const count of counts) {
-      count.textContent = shown.counter;
-    }
-    if (title) {
-      title.textContent = programme.chapters[chapter]?.title ?? programme.title;
-    }
-    set?.update(shown);
-    // Keep going while the tape plays, and while it winds down so FF and REW settle.
-    if (playing || Math.abs(speed) > 40) {
-      frame = requestAnimationFrame(tick);
-    }
-  };
-  const schedule = () => {
-    if (!frame) {
-      lastAt = performance.now();
-      frame = requestAnimationFrame(tick);
-    }
-  };
-  addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", schedule);
 
   const press = (event: Event) => {
     const { key } = (event.currentTarget as HTMLElement).dataset;
@@ -226,7 +158,7 @@ const deck = (
       play(!playing);
       schedule();
     } else {
-      jump(key === "prev" ? -1 : 1);
+      wind(key === "prev" ? -1 : 1);
     }
   };
   for (const key of page.querySelectorAll<HTMLButtonElement>("[data-key]")) {
@@ -236,6 +168,7 @@ const deck = (
   play(motionAllowed());
   schedule();
 
+  /* ── The set ─────────────────────────────────────────────────────────────── */
   let loading = false;
   const switchOn = async () => {
     if (set || loading || !motionAllowed()) {
@@ -246,7 +179,7 @@ const deck = (
     loading = false;
     if (alive && !set && motionAllowed()) {
       set = tv.switchOn(page, programme);
-      schedule();
+      show();
     }
   };
   afterFirstPaint(() => {
@@ -271,8 +204,6 @@ const deck = (
     alive = false;
     cancelAnimationFrame(frame);
     frame = 0;
-    removeEventListener("scroll", schedule);
-    removeEventListener("resize", schedule);
     document.removeEventListener("motionchange", motion);
     for (const step of undo) {
       step();

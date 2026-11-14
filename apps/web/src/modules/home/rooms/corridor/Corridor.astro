@@ -27,7 +27,8 @@ interface Props {
   from: Room;
   /**
    * `things`: what stands and hangs on the wall, under the room's shade; `light`: the corridor's
-   * lamp, the dark when it is switched off and the switch, over the door.
+   * lamp, the dark when it is switched off and the switch, over the door, and the ball of yarn,
+   * which may roll in front of the door.
    */
   part: "light" | "things";
 }
@@ -39,7 +40,8 @@ interface Props {
  * - Living room to den: the telephone table. The telephone rings when a pointer comes near or
  *   it is poked; the pink pad hangs on the wall with a pencil on a string; the cat's ball of yarn
  *   lies on the floor, its thread trailing, and rolls when it is brushed or poked; the house's
- *   blueprint and the cat as a kitten hang from the picture rail; a sixties cone lamp.
+ *   blueprint and the cat as a kitten hang from the picture rail (the kitten blinks now and then,
+ *   and at a pointer passing); a sixties cone lamp.
  * - Den to study: the door's casing measured in pencil as the site grew (`GrowthChart`), a desk
  *   globe that spins when brushed or poked, a mouse hole whose mouse comes out to look; a paper
  *   lantern.
@@ -80,26 +82,18 @@ const lamps = {
         >
           <Telephone />
         </button>
-        <button
-          type="button"
-          class="cor-at cor-poke cor-yarn-at"
-          aria-label={m.corridor_yarn({}, options)}
-          data-poke
-          data-near="roll"
-          data-axis="x"
-          data-home
-          data-max="45"
-          data-reach="1.6"
-        >
-          <Yarn />
-        </button>
         <span class="cor-at cor-wide cor-pad-at">
           <PhonePad />
         </span>
         <span class="cor-at cor-hung cor-blueprint-at">
           <Frames kind="blueprint" />
         </span>
-        <span class="cor-at cor-hung cor-wide cor-kitten-at">
+        <span
+          class="cor-at cor-hung cor-wide cor-kitten-at"
+          data-near="stir"
+          data-reach="1.6"
+          data-idle="6"
+        >
           <Frames kind="kitten" />
         </span>
       </Fragment>
@@ -163,6 +157,22 @@ const lamps = {
   </Fragment>
 ) : (
   <Fragment>
+    {from === "living" && (
+      <button
+        type="button"
+        class="cor-at cor-poke cor-yarn-at"
+        aria-label={m.corridor_yarn({}, options)}
+        data-poke
+        data-near="roll"
+        data-axis="x"
+        data-home
+        data-span="-229 1146"
+        data-max="60"
+        data-reach="1.6"
+      >
+        <Yarn />
+      </button>
+    )}
     <Pendant
       kind={lamps[from]}
       sway
