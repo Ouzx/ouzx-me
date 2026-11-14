@@ -1,13 +1,15 @@
 /*
  * A lamp hanging from the ceiling (`Pendant.astro`). The host sets where the cord leaves the
  * ceiling (`left`, `top`, with `translate: -50% 0` built in), `--drop` (the cord) and `--size`
- * (the shade's width), and may set `--swing-by` (how far a push swings it, 3deg) and `--lit`
- * (0 switches it off; it inherits), and stacks it over its evening shade. After dark the body darkens with the
- * room (`--shade-on`) and the lamp lights (`--lit`, 1 by default): the bulb, the glass or paper,
- * the rim's inside, a glow around the shade and a cone of light under it. Unlayered page CSS.
+ * (the shade's width), and stacks it over its evening shade. Its shade is its switch: off, `--lit`
+ * is 0 (it inherits, so the host's light can follow it, and a host may switch it too). On, the
+ * bulb and the rim's inside are lit, faintly in the afternoon; after dark the body darkens with
+ * the room (`--shade-on`) and the glass or paper, a glow around the shade and a cone of light under
+ * it light up. A switch is quick (`--o-dur-lamp`). It swings from where it hangs (`--a`, degrees,
+ * `near.ts`). Unlayered page CSS.
  */
 .pendant {
-  --on: calc(var(--shade-on, 0) * var(--lit, 1));
+  --on: calc(var(--lit, 1) * (0.3 + 0.7 * var(--shade-on, 0)));
   position: absolute;
   display: block;
   width: var(--size, 80px);
@@ -15,6 +17,30 @@
   pointer-events: none;
   transform-origin: 50% 0;
   translate: -50% 0;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.pendant:has(.pendant-switch[aria-pressed="false"]) {
+  --lit: 0;
+}
+
+/* The shade is the switch: a plain button around the drawing. */
+.pendant-switch {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 30% 30% 12% 12%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pendant-switch:focus-visible {
+  outline: 3px solid var(--o-focus, var(--o-gold));
+  outline-offset: 4px;
 }
 
 .pendant-hang {
@@ -57,7 +83,7 @@
     var(--o-paint-bulb) calc(var(--on) * 100%),
     var(--o-paint-lampshade-2)
   );
-  transition: fill var(--o-dur-light) var(--o-ease-out);
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .pendant-inner {
@@ -79,7 +105,7 @@
       var(--o-paint-dusk)
     )
   );
-  transition: fill var(--o-dur-light) var(--o-ease-out);
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .pendant-sheen {
@@ -98,7 +124,7 @@
       var(--o-paint-dusk)
     )
   );
-  transition: fill var(--o-dur-light) var(--o-ease-out);
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .pendant-ribs {
@@ -114,14 +140,14 @@
   opacity: calc(0.5 - 0.3 * var(--on));
 }
 
-/* The light: a glow around the shade and a cone falling from it, after dark. */
+/* The light: a glow around the shade and a cone falling from it, mostly after dark. */
 .pendant-glow,
 .pendant-beam {
   position: absolute;
   left: 50%;
   pointer-events: none;
-  opacity: var(--on);
-  transition: opacity var(--o-dur-light) var(--o-ease-out);
+  opacity: calc(var(--on) * var(--shade-on, 0));
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .pendant-glow {
@@ -148,7 +174,7 @@
     transparent
   );
   mask-image: linear-gradient(transparent, var(--o-paint-ink) 22%);
-  opacity: calc(var(--on) * 0.85);
+  opacity: calc(var(--on) * var(--shade-on, 0) * 0.85);
   translate: -50% 0;
 }
 
@@ -177,19 +203,7 @@
   );
 }
 
-/* A pointer sweeping past swings it; some sway a little at rest. */
-.pendant[data-swing] {
-  animation: o-swing 2.6s var(--o-ease-out);
-}
-
-.pendant[data-swing="right"] {
-  --swing: calc(var(--swing-by, 3deg) * -1);
-}
-
-.pendant[data-swing="left"] {
-  --swing: var(--swing-by, 3deg);
-}
-
+/* Some sway a little at rest, as in a draught. */
 .pendant-hang[data-sway] {
   --sway: 0.7deg;
   animation: o-sway 7s var(--o-ease-breathe) infinite;

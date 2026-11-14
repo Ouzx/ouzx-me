@@ -2,7 +2,7 @@
 /*
  * A pothos in a terracotta pot (140 × 130 drawing units, its vines trailing on below the pot,
  * down to 230): heart-shaped leaves on two vines that fall over the shelf's edge. They lean away
- * from a passing pointer and rustle as it comes (`near.ts`).
+ * as a pointer passes and spring back (`near.ts`).
  */
 const leaf = "M0 0C-6-8-15-3-11 6C-8 12 0 15 0 20C0 15 8 12 11 6C15-3 6-8 0 0Z";
 const leaves = [
@@ -25,7 +25,10 @@ const leaves = [
   viewBox="0 0 140 130"
   aria-hidden="true"
   focusable="false"
-  data-near="stir"
+  data-near="bend"
+  data-pivot="top"
+  data-hz="1.1"
+  data-max="6"
 >
   <g class="st-vines">
     <path

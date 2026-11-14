@@ -187,7 +187,8 @@ const motes = Array.from({ length: 30 }, () => {
             class="den-poke den-reels-key"
             aria-label={m.den_reel({}, options)}
             data-poke
-            data-near="swing"
+            data-near="roll"
+            data-reach="1.4"
           >
             <Reels />
           </button>
@@ -211,7 +212,9 @@ const motes = Array.from({ length: 30 }, () => {
         class="den-poke den-herb"
         aria-label={m.den_herb({}, options)}
         data-poke
-        data-near="stir"
+        data-near="bend"
+        data-hz="2"
+        data-max="5"
       >
         <Plant />
       </button>
@@ -231,5 +234,12 @@ const motes = Array.from({ length: 30 }, () => {
     ))}
   </svg>
   <span class="den-night" aria-hidden="true"></span>
-  <Pendant kind="flowerpot" sway class="den-pendant" />
+  <Pendant
+    kind="flowerpot"
+    sway
+    label={m.den_pendant({}, options)}
+    max={5}
+    hz={0.55}
+    class="den-pendant"
+  />
 </section>

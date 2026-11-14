@@ -419,22 +419,18 @@
   transform-origin: center;
 }
 
-/* A passing pointer: the pothos leans away and rustles, the lamp's chain and the radio's aerial
-   swing (`near.ts`). */
+/* A passing pointer (`near.ts`, `--a`): the pothos's vines swing from the pot and spring back, the
+   lamp's chain swings like a pendulum, the radio's aerial wobbles on its foot. */
 .st-vines {
   transform-box: view-box;
   transform-origin: 70px 92px;
-  rotate: calc(var(--nx, 0) * var(--near, 0) * 7deg);
-  transition: rotate 0.9s var(--o-ease-spring);
-}
-
-.st-pothos[data-stirred] .st-vines {
-  animation: st-rustle 0.9s var(--o-ease-out);
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 .st-chain,
 .st-aerial {
   transform-box: view-box;
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 .st-chain {
@@ -443,24 +439,6 @@
 
 .st-aerial {
   transform-origin: 200px 52px;
-}
-
-.st-chain[data-swing] {
-  --swing: 26deg;
-  animation: o-swing 1.6s var(--o-ease-out);
-}
-
-.st-chain[data-swing="right"] {
-  --swing: -26deg;
-}
-
-.st-aerial[data-swing] {
-  --swing: 9deg;
-  animation: o-swing 1.2s var(--o-ease-out);
-}
-
-.st-aerial[data-swing="right"] {
-  --swing: -9deg;
 }
 
 /* The books: the ivory one comes half out and goes back. */
@@ -659,19 +637,58 @@
   grid-column: 4;
 }
 
-.st-col:not(.st-col-end)::before {
+/* A brass picture light over each display bay: a switch (`data-poke="toggle"`), its lip lit
+   while it is on, its light filling the bay after dark (a little of it by day). */
+.st-picture {
   position: absolute;
-  bottom: 100%;
-  left: 30%;
-  width: 40%;
+  z-index: 2;
+  bottom: calc(100% - 14px);
+  left: 26%;
+  width: 48%;
+  height: max(28px, calc(7 * var(--k) + 18px));
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.st-picture::before,
+.st-picture::after {
+  position: absolute;
+  left: 8.3%;
+  width: 83.4%;
+  content: "";
+}
+
+.st-picture::before {
+  top: 0;
   height: max(6px, calc(7 * var(--k)));
   border-radius: 999px 999px 2px 2px;
-  content: "";
   background: linear-gradient(
     180deg,
     var(--o-paint-brass),
     var(--o-paint-brass-2)
   );
+}
+
+.st-picture::after {
+  top: max(6px, calc(7 * var(--k)));
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--o-paint-bulb);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--o-paint-bulb-2) 70%, transparent);
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.st-picture[aria-pressed="false"]::after {
+  opacity: 0;
+}
+
+.st-picture:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 2px;
 }
 
 .st-col:not(.st-col-end)::after {
@@ -686,9 +703,13 @@
     transparent
   );
   mix-blend-mode: screen;
-  opacity: var(--shade-on);
+  opacity: calc(0.16 + 0.84 * var(--shade-on));
   pointer-events: none;
-  transition: opacity var(--o-dur-light) var(--o-ease-out);
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.st-col:has(.st-picture[aria-pressed="false"])::after {
+  opacity: 0;
 }
 
 /* The shelves: a board's top seen just above it, then its front edge. */
@@ -1499,20 +1520,6 @@ a.st-key:is(:hover, :focus-visible) {
 
   70% {
     transform: translateX(46px);
-  }
-}
-
-@keyframes st-rustle {
-  20% {
-    rotate: -3deg;
-  }
-
-  45% {
-    rotate: 2.5deg;
-  }
-
-  70% {
-    rotate: -1deg;
   }
 }
 

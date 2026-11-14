@@ -242,10 +242,22 @@ const motes = [
       <span class="rr-at rr-deck-at rr-arm-at">
         <Deck part="arm" />
       </span>
-      <span class="rr-at rr-plant-at" data-near="stir">
+      <span
+        class="rr-at rr-plant-at"
+        data-near="bend"
+        data-hz="1.3"
+        data-max="6"
+      >
         <Plant />
       </span>
-      <Pendant kind="rattan" sway class="rr-pendant" />
+      <Pendant
+        kind="rattan"
+        sway
+        label={m.records_pendant({}, options)}
+        max={5}
+        hz={0.5}
+        class="rr-pendant"
+      />
       <span class="rr-beam" aria-hidden="true"></span>
       {["rr-dust", "rr-dust rr-dust-lamp"].map((name) => (
         <svg

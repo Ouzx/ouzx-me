@@ -246,6 +246,7 @@
 }
 
 .od-glow-lantern {
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
   top: 62.17%;
   left: 76.1%;
   width: 1.8%;
@@ -626,6 +627,37 @@
 /* Paint this scene adds: the lantern's glass and LinkedIn's blue enamel. */
 .od-bulb {
   fill: var(--o-paint-bulb);
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
+}
+
+/* The porch light is a switch: off, its glass is dark and its glow gone. */
+.od-lantern {
+  position: absolute;
+  top: 57.5%;
+  left: 75.2%;
+  z-index: 4;
+  width: max(28px, 4%);
+  height: max(40px, 12%);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  translate: -18% 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.od-lantern:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 2px;
+}
+
+.od-facade:has(.od-lantern[aria-pressed="false"]) .od-bulb {
+  fill: color-mix(in srgb, var(--o-paint-lampshade-2) 60%, var(--o-paint-ink));
+}
+
+.od-facade:has(.od-lantern[aria-pressed="false"]) .od-glow-lantern {
+  opacity: 0;
 }
 
 .od-blue {

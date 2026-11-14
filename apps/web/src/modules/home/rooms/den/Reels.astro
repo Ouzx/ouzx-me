@@ -2,7 +2,8 @@
 /*
  * Two film reels standing on the cabinet (150 × 100 drawing units): a steel one wound full and a
  * red plastic one in front of it, the dark film showing through the holes in their flanges. The
- * big reel (`.den-reel`) spins when the reels are poked.
+ * big reel (`.den-reel`) spins when the reels are poked; a passing pointer spins both
+ * (`near.ts`).
  */
 interface Reel {
   x: number;
@@ -57,20 +58,22 @@ const small = { r: 30, x: 116, y: 68 };
     ></rect>
   </g>
   <circle cx={small.x} cy={small.y} r={small.r * 0.8} class="c-tape"></circle>
-  <path d={flange(small)} fill-rule="evenodd" class="c-tomato"></path>
-  <circle
-    cx={small.x}
-    cy={small.y}
-    r={small.r - 1}
-    fill="none"
-    class="s-tomato"
-    stroke-width="2"
-  ></circle>
-  <rect
-    x={small.x - 2}
-    y={small.y - 2}
-    width="4"
-    height="4"
-    class="c-ink"
-  ></rect>
+  <g class="den-reel den-reel-small">
+    <path d={flange(small)} fill-rule="evenodd" class="c-tomato"></path>
+    <circle
+      cx={small.x}
+      cy={small.y}
+      r={small.r - 1}
+      fill="none"
+      class="s-tomato"
+      stroke-width="2"
+    ></circle>
+    <rect
+      x={small.x - 2}
+      y={small.y - 2}
+      width="4"
+      height="4"
+      class="c-ink"
+    ></rect>
+  </g>
 </svg>

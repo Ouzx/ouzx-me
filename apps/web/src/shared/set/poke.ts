@@ -3,8 +3,9 @@ import { motionAllowed } from "@/shared/motion/motion.ts";
 /**
  * The house's pokeable things (the lamp, the plant, the cat's tail, a book): a `<button>` with
  * `data-poke`. `data-poke="toggle"` flips `aria-pressed` (a lamp on or off), with or without
- * motion; any other value replays the piece's CSS animation through `data-poked`, only while
- * motion is allowed. One delegated listener for the whole page.
+ * motion, and with it every other switch of the same light (`data-light`: a hall lamp and the
+ * switch by its door); any other value replays the piece's CSS animation through `data-poked`,
+ * only while motion is allowed. One delegated listener for the whole page.
  */
 document.addEventListener("click", (event) => {
   const piece = (event.target as Element | null)?.closest<HTMLElement>(
@@ -14,10 +15,13 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (piece.dataset.poke === "toggle") {
-    piece.setAttribute(
-      "aria-pressed",
-      String(piece.getAttribute("aria-pressed") !== "true")
-    );
+    const on = String(piece.getAttribute("aria-pressed") !== "true");
+    const { light } = piece.dataset;
+    for (const each of light
+      ? document.querySelectorAll(`[data-light="${CSS.escape(light)}"]`)
+      : [piece]) {
+      each.setAttribute("aria-pressed", on);
+    }
     return;
   }
   if (!motionAllowed()) {

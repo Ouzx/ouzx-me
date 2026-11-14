@@ -258,7 +258,6 @@
 .rr-pendant {
   --size: calc(0.86 * var(--lp));
   --drop: calc(6 * var(--lp));
-  --swing-by: 2deg;
   z-index: 3;
   bottom: calc((var(--surface) + 2.08) * var(--lp));
   left: calc((var(--deck-x) + 0.6) * var(--lp));
@@ -1010,15 +1009,13 @@
   animation: rr-flicker 900ms linear;
 }
 
-.rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves,
-.rr-plant-at[data-stirred] .rr-plant-leaves {
+.rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves {
   animation: rr-sway 900ms var(--o-ease-out);
 }
 
-/* A passing pointer: the pothos leans away from it (`near.ts`). */
+/* A passing pointer bends the pothos the way it goes; it springs back (`near.ts`, `--a`). */
 .rr-plant-leaves {
-  rotate: calc(var(--nx, 0) * var(--near, 0) * -6deg);
-  transition: rotate 0.9s var(--o-ease-spring);
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 /* ── The keys for a long row of spines ──────────────────────────────────────────────────── */

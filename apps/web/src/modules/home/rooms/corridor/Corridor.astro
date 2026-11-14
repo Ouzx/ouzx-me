@@ -18,6 +18,7 @@ import PhoneTable from "./PhoneTable.astro";
 import RecordCrate from "./RecordCrate.astro";
 import Telephone from "./Telephone.astro";
 import WeatherHouse from "./WeatherHouse.astro";
+import Yarn from "./Yarn.astro";
 
 import "./corridor.css";
 
@@ -33,11 +34,12 @@ interface Props {
 
 /*
  * The corridor around a door (`Door.astro`): each passage has its own lamp, its own things and a
- * light switch that really switches the hall light (its neon locator glows while it is off).
- * - Living room to den: the telephone table. The telephone rings when a pointer comes near and its
- *   link goes to the message pad by the front door; the pink pad hangs on the wall with a pencil
- *   on a string; the house's blueprint and the cat as a kitten hang from the picture rail; a
- *   sixties cone lamp.
+ * light switch that really switches the hall light (its neon locator glows while it is off); the
+ * lamp's shade switches it too.
+ * - Living room to den: the telephone table. The telephone rings when a pointer comes near or
+ *   it is poked; the pink pad hangs on the wall with a pencil on a string; the cat's ball of yarn
+ *   lies on the floor, its thread trailing, and rolls when it is brushed or poked; the house's
+ *   blueprint and the cat as a kitten hang from the picture rail; a sixties cone lamp.
  * - Den to study: the door's casing measured in pencil as the site grew (`GrowthChart`), a desk
  *   globe that spins when brushed or poked, a mouse hole whose mouse comes out to look; a paper
  *   lantern.
@@ -68,15 +70,29 @@ const lamps = {
         <span class="cor-at cor-table-at">
           <PhoneTable />
         </span>
-        <a
-          class="cor-at cor-phone-at"
-          href="#contact"
+        <button
+          type="button"
+          class="cor-at cor-poke cor-phone-at"
           aria-label={m.corridor_phone({}, options)}
+          data-poke
           data-near="stir"
           data-reach="2.4"
         >
           <Telephone />
-        </a>
+        </button>
+        <button
+          type="button"
+          class="cor-at cor-poke cor-yarn-at"
+          aria-label={m.corridor_yarn({}, options)}
+          data-poke
+          data-near="roll"
+          data-axis="x"
+          data-home
+          data-max="45"
+          data-reach="1.6"
+        >
+          <Yarn />
+        </button>
         <span class="cor-at cor-wide cor-pad-at">
           <PhonePad />
         </span>
@@ -95,7 +111,8 @@ const lamps = {
           class="cor-at cor-wide cor-poke cor-globe-at"
           aria-label={m.corridor_globe({}, options)}
           data-poke
-          data-near="swing"
+          data-near="roll"
+          data-axis="x"
           data-reach="1.2"
         >
           <DeskGlobe />
@@ -146,7 +163,13 @@ const lamps = {
   </Fragment>
 ) : (
   <Fragment>
-    <Pendant kind={lamps[from]} sway class={`cor-pendant cor-lamp-${from}`} />
+    <Pendant
+      kind={lamps[from]}
+      sway
+      label={m.corridor_lamp({}, options)}
+      light={`hall-${from}`}
+      class={`cor-pendant cor-lamp-${from}`}
+    />
     {from === "den" && <GrowthChart />}
     {from === "study" && (
       <span class="cor-at cor-notes" data-near="stir" data-reach=".9">
@@ -161,6 +184,7 @@ const lamps = {
       aria-label={m.corridor_light({}, options)}
       aria-pressed="true"
       data-poke="toggle"
+      data-light={`hall-${from}`}
     ></button>
   </Fragment>
 )}
