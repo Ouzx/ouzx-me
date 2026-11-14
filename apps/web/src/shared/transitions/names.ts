@@ -7,9 +7,10 @@ import { isHome } from "@/shared/router/paths.ts";
  * its room, scrolled into view along its shelf. From one tape or post to the next, the player
  * (`[data-player]`, `player`) stays where it is: it ejects its piece (`eject-tape`,
  * `eject-cassette`) and takes the next (`insert-*`), the set's picture folds away and comes back
- * (`screen`), and the sheet is put away (`sheet-out`) as the next one is laid down (`sheet-in`). The page itself moves by the
- * transition's types (`motion.css`): into a room through its door, back to the house out of it.
- * The cross-document `transition-script.ts` names the house's pieces the same way.
+ * (`screen`), and the sheet is put away (`sheet-out`) as the next one is laid down
+ * (`sheet-in`). The page itself moves by the transition's types (`motion.css`): into a room
+ * through its door, back to the house out of it. The cross-document `transition-script.ts` names
+ * the house's pieces the same way.
  */
 let named: HTMLElement[] = [];
 
