@@ -4,7 +4,8 @@
  * switch quickly (`--o-dur-lamp`). The evening (`--shade-on`) makes the light strong and the
  * afternoon keeps a little of it (`--day`, its share by day), so a switch always shows; that part
  * follows the light of the hour (`--o-dur-light`). Every piece adds light (`screen`) and takes no
- * pointer; the host stacks it above its evening shade. Unlayered page CSS.
+ * pointer; the host stacks it above its evening shade. By day a lamp's glow and pool show, its
+ * beam hardly (light shows little in daylight). Unlayered page CSS.
  *
  * - `.lamp-halo`: the glow around a lit shade or bulb.
  * - `.lamp-cone`: the light out of a shade's open end, soft at its edges, as wide as the box at
@@ -41,7 +42,12 @@
 }
 
 .lamp-cone {
+  --day: 0.16;
   filter: blur(var(--soft, 6px));
+}
+
+.lamp-up {
+  --day: 0.1;
 }
 
 .lamp-cone::before {
