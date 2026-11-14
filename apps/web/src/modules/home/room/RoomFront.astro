@@ -1,64 +1,75 @@
 ---
 /*
- * The front of the set, drawn straight on: a 1960s boomerang coffee table. Its teak top is a wing,
- * thick at the right and thinning to a tip at the left, edged in brass; three tapered legs splay
- * out to brass shoes, one under each corner (the elbow's leg stands at the back, in shadow). On it,
- * a cup of coffee on its saucer; the steam rises while motion is allowed.
+ * The front of the set, drawn straight on: a 1960s boomerang coffee table, low and nearest of all,
+ * standing on the rug in front of the television's stand (its top below the stand's feet). Its
+ * teak top is a wing, thick at the right and thinning to a tip at the left; three tapered legs
+ * splay out to brass sabots, one under each corner (the elbow's leg stands at the back, in shadow,
+ * its sabot duller), each with its own shadow on the rug. On it, a cup of coffee on its saucer;
+ * the steam rises while motion is allowed.
  */
-/** A tapered leg from under the top (x0, y0) to its shoe on the floor (x1, y1). */
-const leg = (x0: number, y0: number, x1: number, y1: number, width: number) =>
-  `M${x0 - width / 2} ${y0}h${width}L${x1 + width / 5} ${y1}h${(-width * 2) / 5}z`;
+/** A tapered leg from under the top (x0, y0) to the floor (x1, y1), its sabot `shoe` tall. */
+const leg = (
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  width: number,
+  shoe: number
+) => {
+  const tip = (width * 2) / 5;
+  const at = (y: number) => x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
+  const half = (y: number) =>
+    (width - ((width - tip) * (y - y0)) / (y1 - y0)) / 2;
+  const sabot = y1 - shoe;
+  return {
+    d: `M${x0 - width / 2} ${y0}h${width}L${x1 + tip / 2} ${y1}h${-tip}z`,
+    shoe: `M${(at(sabot) - half(sabot) - 0.6).toFixed(1)} ${sabot}h${(half(sabot) * 2 + 1.2).toFixed(1)}L${(x1 + tip / 2 + 0.8).toFixed(1)} ${y1}h${(-tip - 1.6).toFixed(1)}z`,
+  };
+};
 const legs = [
-  { back: true, d: leg(842, 836, 856, 920, 15), shoe: [850, 914, 12, 8] },
-  { back: false, d: leg(646, 830, 598, 948, 21), shoe: [590, 938, 16, 11] },
-  { back: false, d: leg(958, 838, 1012, 952, 21), shoe: [1004, 942, 16, 11] },
-] as const;
-// Brass collars where the front legs meet the top.
-const collars = [
-  [646, 836],
-  [958, 844],
+  { back: true, foot: [854, 960], ...leg(842, 892, 854, 960, 14, 7) },
+  { back: false, foot: [602, 984], ...leg(646, 888, 602, 984, 21, 11) },
+  { back: false, foot: [1008, 986], ...leg(958, 894, 1008, 986, 21, 11) },
 ] as const;
 ---
 
 <svg
-  class="room-layer"
+  class="room-layer room-table"
   viewBox="0 0 1600 1000"
   aria-hidden="true"
   focusable="false"
 >
-  <ellipse cx="804" cy="950" rx="246" ry="12" class="room-shadow"></ellipse>
-  {legs.map(({ back, d, shoe: [x, y, width, height] }) => (
+  <ellipse cx="806" cy="982" rx="236" ry="11" class="room-shadow"></ellipse>
+  {legs.map(({ back, d, foot: [x, y], shoe }) => (
     <Fragment>
-      <path d={d} class={back ? "c-wood2" : "c-wood"} />
-      <rect
-        x={x}
-        y={y}
-        width={width}
-        height={height}
-        rx="2.5"
-        class={back ? "c-brass2" : "c-brass"}
+      <ellipse
+        cx={x}
+        cy={y + 1}
+        rx={back ? 10 : 15}
+        ry={back ? 2.4 : 3.4}
+        class="room-shadow"
       />
+      <path d={d} class={back ? "c-wood2" : "c-wood"} />
+      <path d={shoe} class={back ? "c-brass2" : "c-brass"} />
     </Fragment>
-  ))}
-  {collars.map(([x, y]) => (
-    <rect x={x - 12} y={y} width="24" height="7" rx="2" class="c-brass" />
   ))}
   <path
     class="c-wood"
-    d="M566 819c14-3 24-3 38-3h392c12 0 18 6 18 13s-6 13-18 13H830c-110 0-190-6-250-14-14-2-22-4-22-6s3-2.6 8-3z"
+    d="M566 875c14-3 24-3 38-3h392c12 0 18 6 18 13s-6 13-18 13H830c-110 0-190-6-250-14-14-2-22-4-22-6s3-2.6 8-3z"
   ></path>
   <path
     class="c-wood3"
-    d="M566 819c14-3 24-3 38-3h392c9 0 15 3.4 17 8H640c-30 0-56 1.4-82 3-1-3 2-6.6 8-8z"
+    d="M566 875c14-3 24-3 38-3h392c9 0 15 3.4 17 8H640c-30 0-56 1.4-82 3-1-3 2-6.6 8-8z"
   ></path>
   <path
-    d="M574 818.6c10-2 20-2.6 30-2.6h392c6 0 10 1.4 13 3.6"
+    d="M574 874.6c10-2 20-2.6 30-2.6h392c6 0 10 1.4 13 3.6"
     fill="none"
     class="room-table-lip"
     stroke-width="2.4"
     stroke-linecap="round"
   ></path>
-  <g transform="translate(704 810)">
+  <g transform="translate(704 866)">
+    <ellipse cx="0" cy="1" rx="40" ry="2.6" class="room-shadow"></ellipse>
     <path
       class="c-saucer"
       d="M-40 0h80c-3 4-10 6-18 6h-44c-8 0-15-2-18-6z"

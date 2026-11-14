@@ -1,4 +1,5 @@
 import { motionAllowed } from "@/shared/motion/motion.ts";
+import { onPage } from "@/shared/router/page.ts";
 
 /*
  * The rooms' shelves scroll sideways on their own (touch, a trackpad, Shift and the wheel, the
@@ -8,46 +9,67 @@ import { motionAllowed } from "@/shared/motion/motion.ts";
  * (`aria-disabled`, so the key keeps its focus). The shelf's `data-at` ("start", "end" or both)
  * tells the stylesheet which edges have nothing more behind them.
  */
-for (const shelf of document.querySelectorAll<HTMLElement>("[data-sideways]")) {
-  const keys = [
-    ...document.querySelectorAll<HTMLButtonElement>(
-      `[data-step][aria-controls="${shelf.id}"]`
-    ),
+onPage(() => {
+  const shelves = [
+    ...document.querySelectorAll<HTMLElement>("[data-sideways]"),
   ];
-  const group = keys[0]?.parentElement;
-  const update = () => {
-    const end = shelf.scrollWidth - shelf.clientWidth;
-    const x = shelf.scrollLeft;
-    const atStart = x < 2;
-    const atEnd = x > end - 2;
-    shelf.dataset.at = [atStart && "start", atEnd && "end"]
-      .filter(Boolean)
-      .join(" ");
-    if (group) {
-      group.hidden = end < 2;
-    }
+  if (shelves.length === 0) {
+    return;
+  }
+  const sized: ResizeObserver[] = [];
+  const frames = new Map<HTMLElement, number>();
+  for (const shelf of shelves) {
+    const keys = [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        `[data-step][aria-controls="${shelf.id}"]`
+      ),
+    ];
+    const group = keys[0]?.parentElement;
+    const update = () => {
+      const end = shelf.scrollWidth - shelf.clientWidth;
+      const x = shelf.scrollLeft;
+      const atStart = x < 2;
+      const atEnd = x > end - 2;
+      shelf.dataset.at = [atStart && "start", atEnd && "end"]
+        .filter(Boolean)
+        .join(" ");
+      if (group) {
+        group.hidden = end < 2;
+      }
+      for (const key of keys) {
+        key.ariaDisabled = String(
+          Number(key.dataset.step) < 0 ? atStart : atEnd
+        );
+      }
+    };
     for (const key of keys) {
-      key.ariaDisabled = String(Number(key.dataset.step) < 0 ? atStart : atEnd);
+      key.addEventListener("click", () => {
+        if (key.ariaDisabled !== "true") {
+          shelf.scrollBy({
+            behavior: motionAllowed() ? "smooth" : "instant",
+            left: Number(key.dataset.step) * shelf.clientWidth * 0.75,
+          });
+        }
+      });
+    }
+    shelf.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(frames.get(shelf) ?? 0);
+        frames.set(shelf, requestAnimationFrame(update));
+      },
+      { passive: true }
+    );
+    const observer = new ResizeObserver(update);
+    observer.observe(shelf);
+    sized.push(observer);
+  }
+  return () => {
+    for (const observer of sized) {
+      observer.disconnect();
+    }
+    for (const frame of frames.values()) {
+      cancelAnimationFrame(frame);
     }
   };
-  for (const key of keys) {
-    key.addEventListener("click", () => {
-      if (key.ariaDisabled !== "true") {
-        shelf.scrollBy({
-          behavior: motionAllowed() ? "smooth" : "instant",
-          left: Number(key.dataset.step) * shelf.clientWidth * 0.75,
-        });
-      }
-    });
-  }
-  let frame = 0;
-  shelf.addEventListener(
-    "scroll",
-    () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    },
-    { passive: true }
-  );
-  new ResizeObserver(update).observe(shelf);
-}
+});

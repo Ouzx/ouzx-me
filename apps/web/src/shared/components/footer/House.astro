@@ -4,8 +4,11 @@
  * low ranch roof with a brick chimney, board-and-batten siding with a stone wall, the picture
  * window onto the living room, the teal front door with its three staggered lights, a cat flap
  * and the doorbell, the porch lantern, a birdhouse on a chain from the eaves, a breeze-block
- * screen, steps and shrubs. Decoration only: what glows after dark, and the button that pokes the
- * bird (`.od-bird`), are laid over it in `SiteFooter.astro`.
+ * screen, steps and shrubs, and the cat from the living room sitting on the ridge by the chimney,
+ * its tail hanging down the roof. The cat has a life of its own while motion is allowed: its tail
+ * swings, it blinks, an ear turns; its eyes follow a pointer about and its tail goes after it
+ * (`near.ts`). Decoration only: what glows after dark (the cat's eyes too), and the buttons that
+ * poke the bird (`.od-bird`) and the cat (`.od-cat`), are laid over it in `SiteFooter.astro`.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -73,6 +76,78 @@ const tulips = [
     ))}
   </g>
   <rect x="70" y="80" width="860" height="7" class="c-ink2"></rect>
+  <!-- The cat on the ridge, by the chimney: sitting up, facing us, its tail down the roof. -->
+  <g class="od-cat" transform="translate(694 80)">
+    <ellipse cy="1" rx="19" ry="2" class="c-ink" opacity=".3"></ellipse>
+    <g
+      class="od-cat-tail"
+      transform="translate(13 -3)"
+      data-near="bend"
+      data-follow
+      data-pivot="top"
+      data-hz="1.1"
+      data-max="16"
+      data-reach="2.4"
+    >
+      <path
+        class="od-cat-tail-sway"
+        d="M0 0C9 4 12 15 9 27c-2 7 2 12 8 10"
+        fill="none"
+        stroke-width="5"
+        stroke-linecap="round"
+      ></path>
+    </g>
+    <path
+      class="c-ink"
+      d="M-17 0C-19-10-16-22-10-30c3-4 17-4 20 0C16-22 19-10 17 0z"
+    ></path>
+    <path
+      class="c-label"
+      d="M-5-30c-3 9-3 19-1 28h12c2-9 2-19-1-28-3 2-7 2-10 0z"
+    ></path>
+    <ellipse cx="-5" cy="-1.6" rx="4.4" ry="2.4" class="c-label"></ellipse>
+    <ellipse cx="5" cy="-1.6" rx="4.4" ry="2.4" class="c-label"></ellipse>
+    <g class="od-cat-head">
+      <path class="c-ink" d="M-11-44l1-12 8 6z"></path>
+      <path class="od-cat-ear" d="M-9.6-46.4l.6-6.4 4.4 3.2z"></path>
+      <g class="od-cat-twitch">
+        <path class="c-ink" d="M11-44l-1-12-8 6z"></path>
+        <path class="od-cat-ear" d="M9.6-46.4l-.6-6.4-4.4 3.2z"></path>
+      </g>
+      <ellipse cy="-40" rx="12.4" ry="10.6" class="c-ink"></ellipse>
+      <path
+        class="c-label"
+        d="M0-41c-2 3-4 5-6 6-1 3 2 5 6 5s7-2 6-5c-2-1-4-3-6-6z"
+      ></path>
+      <g
+        class="od-cat-eyes"
+        data-near="bend"
+        data-follow
+        data-hz="2.2"
+        data-max="10"
+        data-reach="14"
+      >
+        <path
+          class="od-cat-eye"
+          d="M-7.4-41.6c1-1.8 4-1.8 5 0-1 1.8-4 1.8-5 0zM2.4-41.6c1-1.8 4-1.8 5 0-1 1.8-4 1.8-5 0z"
+        ></path>
+        <path
+          class="od-cat-pupil"
+          d="M-4.9-42.8v2.4M4.9-42.8v2.4"
+          stroke-width="1.1"
+          stroke-linecap="round"
+        ></path>
+      </g>
+      <path class="od-cat-nose" d="M-1.2-37.6h2.4L0-36.2z"></path>
+      <path
+        d="M-4-36.4l-8-1M-4-35l-8 1.4M4-36.4l8-1M4-35l8 1.4"
+        fill="none"
+        class="od-cat-whisker"
+        stroke-width=".5"
+        stroke-linecap="round"
+      ></path>
+    </g>
+  </g>
   <rect x="40" y="190" width="920" height="370" class="c-slat"></rect>
   <g class="c-slat2">
     {battens.map((x) => (
@@ -226,3 +301,7 @@ const tulips = [
     <ellipse cx={x} cy={y} rx={rx} ry={ry} class={tone} />
   ))}
 </svg>
+
+<script>
+  import "@/shared/set/near.ts";
+</script>

@@ -29,12 +29,23 @@ const reportVital = ({ name, rating, value }: Metric): void =>
   send({ name, path, rating, type: "vital", value });
 
 /**
- * Cookie-less analytics: one page view plus Core Web Vitals field data per page load. The API
- * derives a daily-rotating anonymous visitor hash; nothing is stored in the browser.
+ * A page view; only a page load can be a referral. The router sends one for each page it changes
+ * in place. It carries the server-rendered locale; the API rejects anything unknown.
+ */
+export const sendPageview = (locale: string, load = false): void =>
+  send({
+    locale,
+    path: location.pathname,
+    referrer: load ? referrer() : undefined,
+    type: "pageview",
+  } as TrackEvent);
+
+/**
+ * Cookie-less analytics: one page view per page plus Core Web Vitals field data per page load. The
+ * API derives a daily-rotating anonymous visitor hash; nothing is stored in the browser.
  */
 export const startBeacon = (locale: string): void => {
-  // The page view carries the server-rendered locale; the API rejects anything unknown.
-  send({ locale, path, referrer: referrer(), type: "pageview" } as TrackEvent);
+  sendPageview(locale, true);
   onCLS(reportVital);
   onFCP(reportVital);
   onINP(reportVital);

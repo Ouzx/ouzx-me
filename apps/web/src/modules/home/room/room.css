@@ -66,9 +66,9 @@
 .room-stage {
   --pool-x: 1382;
   --pool-y: 540;
-  --read-x: 196;
-  --read-y: 650;
-  --fx0: 26;
+  --read-x: 52;
+  --read-y: 640;
+  --fx0: -12;
   --fx1: 1440;
   --fy0: 18;
   --fy1: 1000;
@@ -158,8 +158,17 @@
   fill: var(--o-paint-pad-2);
 }
 
+/* The cat's shut eyes and whiskers are pale lines on its black fur. */
 .room-cat-lid {
-  stroke: var(--o-paint-ink-2);
+  stroke: color-mix(in srgb, var(--o-paint-label) 62%, transparent);
+}
+
+.room-cat-whisker {
+  stroke: color-mix(in srgb, var(--o-paint-label) 55%, transparent);
+}
+
+.room-cat-toe {
+  stroke: color-mix(in srgb, var(--o-paint-ink-2) 45%, transparent);
 }
 
 .room-tail-sway {
@@ -305,7 +314,7 @@
 
 /* The reading lamp's light over the armchair after dark. */
 .room-readlight {
-  --x: -100;
+  --x: -170;
   --y: 300;
   --w: 520;
   --h: 520;
@@ -415,6 +424,64 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/*
+ * The aerial tuned the set to the station's test card (`room.ts`): a moment of snow, then the card
+ * over the programmes, until the aerial is turned again, the channel changes or a while passes.
+ */
+.room-testcard,
+.room-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.room-testcard > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room-testcard[hidden],
+.room-snow[hidden] {
+  display: none;
+}
+
+.room-snow {
+  background: var(--o-picture-black);
+}
+
+.room-snow > svg {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  animation: room-snow 0.24s steps(1) infinite;
+}
+
+.room-snow rect {
+  fill: var(--o-picture-white);
+}
+
+@keyframes room-snow {
+  0% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: 17% -11%;
+  }
+
+  50% {
+    translate: -13% 19%;
+  }
+
+  75% {
+    translate: 21% 7%;
+  }
 }
 
 /* A project: its logo on its sleeve's paper, the title on a lower third (as the live picture). */
@@ -683,16 +750,16 @@
 
 /* The reading lamp's linen drum, lit from inside. */
 .room-shine {
-  --x: 33;
+  --x: -4;
   --y: 372;
-  --w: 126;
-  --h: 100;
+  --w: 112;
+  --h: 96;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--o-paint-bulb) 80%, transparent),
     color-mix(in srgb, var(--o-paint-bulb-2) 95%, transparent)
   );
-  clip-path: polygon(8.7% 0, 91.3% 0, 99.2% 100%, 0.8% 100%);
+  clip-path: polygon(8.9% 0, 91.1% 0, 100% 100%, 0 100%);
   filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
   opacity: calc(var(--reading) * (0.28 + 0.72 * var(--shade-on)));
   transition: opacity var(--o-dur-light);
@@ -930,26 +997,20 @@
 }
 
 /*
- * ── The pointer: things that notice it (`shared/set/near.ts`) ───────────────────────────
- * A fine pointer close by sets `--near` and `--nx` on the piece: the pothos leans away from it
- * and rustles as it comes, the cat's tail goes after it, an ear twitches when it nears the head,
- * a curtain's hem gives way, the reading lamp's chain swings as it sweeps past. They ease back
- * when it leaves; without motion the script sets nothing.
+ * ── The pointer: things it pushes (`shared/set/near.ts`) ───────────────────────────────
+ * A fine pointer moving through a piece pushes it the way it goes (`--a`, degrees, about the
+ * piece's pivot): the pothos's vines swing from the pot and spring back, the cat's tail goes after
+ * the pointer, the curtains' hems give way, the reading lamp's chain swings like a pendulum.
+ * Without motion the script writes nothing and they hang still.
  */
-.room-leaves {
-  rotate: calc(var(--nx, 0) * var(--near, 0) * 9deg);
-  transition: rotate 0.9s var(--o-ease-spring);
-}
-
-.room-rustle[data-stirred] {
+.room-rustle {
   transform-box: fill-box;
-  transform-origin: 50% 0%;
-  animation: room-rustle 0.8s var(--o-ease-out);
+  transform-origin: 70% 0%;
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 .room-tail-flick {
-  rotate: calc(var(--nx, 0) * var(--near, 0) * 26deg);
-  transition: rotate 0.7s var(--o-ease-spring);
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 .room-cat-head[data-stirred] .room-cat-twitch {
@@ -959,22 +1020,13 @@
 .room-drape {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  transform: skewX(calc(var(--nx, 0) * var(--near, 0) * -3.4deg));
-  transition: transform 1.2s var(--o-ease-spring);
+  transform: skewX(calc(var(--a, 0) * 1deg));
 }
 
 .room-chain {
   transform-box: fill-box;
   transform-origin: 50% 0;
-}
-
-.room-chain[data-swing] {
-  --swing: 24deg;
-  animation: o-swing 1.8s var(--o-ease-out);
-}
-
-.room-chain[data-swing="right"] {
-  --swing: -24deg;
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
 /* ── Hot spots: shortcuts to the tapes and the cassettes ───────────────────────────────── */
@@ -1028,10 +1080,70 @@
 }
 
 .room-poke-reading {
-  --x: 28;
-  --y: 356;
-  --w: 136;
+  --x: -10;
+  --y: 358;
+  --w: 124;
   --h: 176;
+}
+
+/* The aerial: a V over its two rods, so the wall between them stays the wall. */
+.room-poke-aerial {
+  --x: 700;
+  --y: 18;
+  --w: 290;
+  --h: 204;
+  border-radius: 0;
+  clip-path: polygon(
+    0 2.9%,
+    11.7% 2.9%,
+    45.5% 73.5%,
+    88.3% 0,
+    100% 0,
+    62.8% 100%,
+    28.3% 100%
+  );
+}
+
+.room-poke-aerial[hidden] {
+  display: none;
+}
+
+/* Its focus shows on the rods themselves (the V clips an outline). */
+.room:has(.room-poke-aerial:focus-visible) .room-aerial .s-chrome {
+  stroke: var(--o-gold);
+}
+
+/* Springy rods: a passing pointer wobbles them on their feet (`near.ts`, `--a`); turned, they
+   swing to a new angle and back. */
+.room-rod {
+  transform-box: view-box;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.room-rod-left {
+  transform-origin: 820px 204px;
+}
+
+.room-rod-right {
+  transform-origin: 844px 204px;
+}
+
+.room[data-tuning] .room-rod-left {
+  animation: room-tune 0.5s var(--o-ease-out);
+}
+
+.room[data-tuning] .room-rod-right {
+  animation: room-tune 0.5s var(--o-ease-out) reverse;
+}
+
+@keyframes room-tune {
+  30% {
+    transform: rotate(-7deg);
+  }
+
+  65% {
+    transform: rotate(4deg);
+  }
 }
 
 .room-poke-plant {
@@ -1042,10 +1154,10 @@
 }
 
 .room-poke-cat {
-  --x: 134;
-  --y: 700;
-  --w: 202;
-  --h: 194;
+  --x: 176;
+  --y: 744;
+  --w: 196;
+  --h: 150;
 }
 
 .room-fall,
@@ -1074,15 +1186,13 @@
 }
 
 .room:has(.room-poke-plant[data-poked]) .room-rustle {
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
   animation: room-rustle 0.8s var(--o-ease-out);
 }
 
 /* The cat sleeps on: an ear twitches, the tail flicks, a snore rises. */
 .room-zzz {
-  top: 4%;
-  left: 18%;
+  top: -14%;
+  left: 74%;
   width: calc(26 * var(--u));
   fill: none;
   stroke: var(--o-paint-label);
@@ -1258,10 +1368,11 @@
 }
 
 /*
- * Phones: the armchair comes forward, in front of the stand's left leg, the window side of the
- * room (the window, the sideboard and its lamp, their light and dust) moves in behind the set, and
- * the clock hangs smaller above the pothos, so the set is narrow enough for the television to stay
- * large.
+ * Phones: the armchair comes forward, in front of the stand's left leg, with the reading lamp at
+ * its left and the coffee table at its right, each on its own spot of floor; the window side of
+ * the room (the window, the sideboard and its lamp, their light and dust) moves in behind the set
+ * and the clock hangs smaller above the pothos, so the set is narrow enough for the television to
+ * stay large.
  */
 @media (width < 640px) {
   .room-frame {
@@ -1270,9 +1381,9 @@
 
   .room-stage {
     --pool-x: 1262;
-    --read-x: 448;
-    --read-y: 664;
-    --fx0: 300;
+    --read-x: 300;
+    --read-y: 654;
+    --fx0: 238;
     --fx1: 1312;
   }
 
@@ -1298,30 +1409,31 @@
   }
 
   .room-chair {
-    transform: translate(calc(252 * var(--u)), calc(14 * var(--u)));
+    transform: translate(calc(242 * var(--u)), calc(14 * var(--u)));
   }
 
-  .room-reading {
-    transform: translate(252px, 14px);
+  .room-table {
+    transform: translate(calc(150 * var(--u)), 0);
+  }
+
+  .room-reading,
+  .room-dust-reading {
+    transform: translate(248px, 14px);
   }
 
   .room-shine {
-    --x: 285;
+    --x: 244;
     --y: 386;
   }
 
   .room-readlight {
-    --x: 152;
+    --x: 78;
     --y: 314;
   }
 
   .room-poke-reading {
-    --x: 280;
-    --y: 370;
-  }
-
-  .room-dust-reading {
-    transform: translate(252px, 14px);
+    --x: 238;
+    --y: 372;
   }
 
   .room-clock {
@@ -1329,12 +1441,12 @@
   }
 
   .room-poke-cat {
-    --x: 374;
-    --y: 714;
+    --x: 418;
+    --y: 758;
   }
 
   .room-beam {
-    --x: 750;
+    --x: 860;
   }
 }
 

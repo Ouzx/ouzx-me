@@ -1,4 +1,5 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
+import { onPage } from "@/shared/router/page.ts";
 
 import type { LiveSet } from "./room-tv.ts";
 
@@ -10,11 +11,10 @@ import type { LiveSet } from "./room-tv.ts";
  * live picture (`room-tv.ts`, after first paint) plays each programme and the next follows a few
  * seconds after it comes to rest. It holds while the pointer is on the screen, while the set has
  * keyboard focus and while the room is out of view, and carries on a while after the visitor last
- * drove it. Only the visitor's own changes are announced.
+ * drove it. Only the visitor's own changes are announced. Turning the aerial tunes the set to the
+ * station's test card, through a moment of snow while motion is allowed; turning it again, the next
+ * programme or a while brings the programmes back.
  */
-const room = document.querySelector<HTMLElement>("[data-room]");
-const list = room?.querySelector<HTMLElement>("[data-slides]");
-
 /** The channel dial's angle for channel `n` (2 to 13 across 270°). */
 const dial = (n: number) => -135 + (n - 2) * (270 / 11);
 /** Arrow keys step through the programmes; Home and End go to the first and the last. */
@@ -25,8 +25,18 @@ const DWELL = 3000;
 const RESUME = 7000;
 /** Without the live picture (before it arrives), how long a still stays on. */
 const STILL = 6500;
+/** How long the test card stays on, and the snow before it. */
+const CARD = 9000;
+const SNOW = 480;
 
-if (room && list) {
+onPage(() => {
+  const room = document.querySelector<HTMLElement>("[data-room]");
+  const list = room?.querySelector<HTMLElement>("[data-slides]");
+  if (!(room && list)) {
+    return;
+  }
+  /** False once the page has left: late timers and imports find nothing to do. */
+  let alive = true;
   const hands = [...room.querySelectorAll<SVGElement>("[data-hand]")];
   const setClock = () => {
     const time = new Date();
@@ -55,7 +65,14 @@ if (room && list) {
   const badge = room.querySelector<HTMLElement>("[data-channel-number]");
   const knob = room.querySelector<SVGGElement>("[data-tv-body] .tv-knob");
   const screen = room.querySelector<HTMLElement>("[data-tv]");
+  const card = room.querySelector<HTMLElement>("[data-testcard]");
+  const snow = room.querySelector<HTMLElement>("[data-snow]");
+  const aerial = room.querySelector<HTMLButtonElement>("[data-aerial]");
   let current = 0;
+  /** The test card is on, over the programmes. */
+  let carded = false;
+  let cardTimer: ReturnType<typeof setTimeout> | undefined;
+  let snowTimer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
   let inView = true;
@@ -86,6 +103,14 @@ if (room && list) {
     }
     for (const [at, lamp] of lamps.entries()) {
       lamp.toggleAttribute("data-on", at === current);
+    }
+    // Another programme comes on over the test card.
+    if (changed && carded) {
+      carded = false;
+      clearTimeout(cardTimer);
+      if (card) {
+        card.hidden = true;
+      }
     }
     knob?.style.setProperty("transform", `rotate(${dial(current + 2)}deg)`);
     if (badge) {
@@ -134,6 +159,7 @@ if (room && list) {
       !motionAllowed() ||
       hovered ||
       focused ||
+      carded ||
       !inView ||
       document.hidden ||
       (set && !resting)
@@ -153,12 +179,59 @@ if (room && list) {
     );
   };
 
+  /** The test card on or off: the words under the title say what is on. */
+  const showCard = (on: boolean) => {
+    carded = on && Boolean(card);
+    if (card) {
+      card.hidden = !carded;
+    }
+    if (title) {
+      title.textContent =
+        (carded ? card?.dataset.label : slides[current]?.dataset.label) ?? "";
+    }
+    if (count) {
+      count.hidden = carded || slides.length < 2;
+    }
+    wait();
+  };
+
+  /**
+   * Turning the aerial: a moment of snow (while motion is allowed), then the card or the
+   * programmes again; the card goes by itself after a while.
+   */
+  const tune = (on: boolean) => {
+    clearTimeout(snowTimer);
+    clearTimeout(cardTimer);
+    const done = () => {
+      showCard(on);
+      if (carded) {
+        cardTimer = setTimeout(() => tune(false), CARD);
+      }
+    };
+    if (!(snow && motionAllowed())) {
+      done();
+      return;
+    }
+    snow.hidden = false;
+    room.dataset.tuning = "";
+    snowTimer = setTimeout(() => {
+      snow.hidden = true;
+      delete room.dataset.tuning;
+      done();
+    }, SNOW);
+  };
+
   /** The visitor drives: the set leaves the controls to them for a while. */
   const take = () => {
     drove = performance.now();
     status?.setAttribute("aria-live", "polite");
     wait();
   };
+
+  aerial?.addEventListener("click", () => {
+    take();
+    tune(!carded);
+  });
 
   keys?.addEventListener("click", (event) => {
     const key = (event.target as Element).closest<HTMLElement>("[data-step]");
@@ -300,14 +373,15 @@ if (room && list) {
   document.addEventListener("visibilitychange", wait);
 
   // The clock ticks, and the set moves on, only while the room is on screen.
-  new IntersectionObserver(([entry]) => {
+  const watch = new IntersectionObserver(([entry]) => {
     clearInterval(ticking);
     inView = entry?.isIntersecting ?? true;
     if (inView && motionAllowed()) {
       ticking = setInterval(setClock, 1000);
     }
     wait();
-  }).observe(room);
+  });
+  watch.observe(room);
 
   if (slides.length > 1) {
     for (const part of [keys, count, lamps[0]?.parentElement]) {
@@ -315,6 +389,9 @@ if (room && list) {
         part.hidden = false;
       }
     }
+  }
+  if (aerial) {
+    aerial.hidden = false;
   }
   show(onScreen());
   wait();
@@ -327,7 +404,7 @@ if (room && list) {
     loading = true;
     const tv = await import("./room-tv.ts");
     loading = false;
-    if (!set && motionAllowed()) {
+    if (alive && !set && motionAllowed()) {
       set = tv.switchOn(room, () => {
         resting = true;
         wait();
@@ -341,9 +418,11 @@ if (room && list) {
     }
   };
   afterFirstPaint(() => {
-    void switchOn();
+    if (alive) {
+      void switchOn();
+    }
   });
-  document.addEventListener("motionchange", () => {
+  const motion = () => {
     if (motionAllowed()) {
       void switchOn();
     } else {
@@ -351,5 +430,20 @@ if (room && list) {
       set = undefined;
     }
     wait();
-  });
-}
+  };
+  document.addEventListener("motionchange", motion);
+
+  return () => {
+    alive = false;
+    clearTimeout(dwell);
+    clearTimeout(settle);
+    clearTimeout(cardTimer);
+    clearTimeout(snowTimer);
+    clearInterval(ticking);
+    watch.disconnect();
+    document.removeEventListener("visibilitychange", wait);
+    document.removeEventListener("motionchange", motion);
+    set?.stop();
+    set = undefined;
+  };
+});

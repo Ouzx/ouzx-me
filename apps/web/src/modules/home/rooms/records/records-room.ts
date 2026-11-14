@@ -1,4 +1,5 @@
 import { motionAllowed } from "@/shared/motion/motion.ts";
+import { onPage } from "@/shared/router/page.ts";
 
 /**
  * The record room: previous and next keys for the records inside the sideboard (shown only when
@@ -7,12 +8,14 @@ import { motionAllowed } from "@/shared/motion/motion.ts";
  * and when the visitor first reaches the room, since the first record went on while the page
  * loaded. The record stops turning while the room is out of view.
  */
-const room = document.querySelector<HTMLElement>("[data-records]");
-const bin = room?.querySelector<HTMLElement>("[data-records-bin]");
-const keys = room?.querySelector<HTMLElement>("[data-records-keys]");
-const [previous, next] = keys?.querySelectorAll("button") ?? [];
-
-if (room && bin && keys && previous && next) {
+onPage(() => {
+  const room = document.querySelector<HTMLElement>("[data-records]");
+  const bin = room?.querySelector<HTMLElement>("[data-records-bin]");
+  const keys = room?.querySelector<HTMLElement>("[data-records-keys]");
+  const [previous, next] = keys?.querySelectorAll("button") ?? [];
+  if (!(room && bin && keys && previous && next)) {
+    return;
+  }
   const update = () => {
     const end = bin.scrollWidth - bin.clientWidth;
     keys.hidden = end <= 1;
@@ -27,7 +30,8 @@ if (room && bin && keys && previous && next) {
   previous.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
   bin.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(bin);
+  const sized = new ResizeObserver(update);
+  sized.observe(bin);
 
   const replay = () => {
     const playing = room.querySelectorAll(
@@ -40,9 +44,10 @@ if (room && bin && keys && previous && next) {
     }
   };
   room.addEventListener("change", replay);
-  new IntersectionObserver(([entry]) => {
+  const away = new IntersectionObserver(([entry]) => {
     room.toggleAttribute("data-away", !entry?.isIntersecting);
-  }).observe(room);
+  });
+  away.observe(room);
   const arrival = new IntersectionObserver(
     ([entry]) => {
       if (entry?.isIntersecting) {
@@ -53,4 +58,9 @@ if (room && bin && keys && previous && next) {
     { threshold: 0.5 }
   );
   arrival.observe(room.querySelector(".rr-set") ?? room);
-}
+  return () => {
+    sized.disconnect();
+    away.disconnect();
+    arrival.disconnect();
+  };
+});

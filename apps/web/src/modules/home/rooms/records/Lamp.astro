@@ -1,31 +1,44 @@
 ---
 /*
- * A mushroom table lamp seen from the front (56 × 86 drawing units): an opal dome on a chrome
- * stem and an orange foot. After dark its shade is lit and it lights the wall (`.rr-glow-shade`,
- * `.rr-glow-pool`). Poked, the shade wobbles on its stem and the light flickers.
+ * A mushroom lamp after Panton's Panthella of 1971, seen from the front (56 × 62 drawing units,
+ * standing on the speaker): an opal dome on an orange enamel trumpet. It is a switch: on, its dome
+ * is lit, a little by day, and after dark it lights the wall and the speaker
+ * (`.rr-glow-shade`, `.rr-glow-pool`).
  */
 ---
 
-<svg class="rr-lamp" viewBox="0 0 56 86" aria-hidden="true" focusable="false">
-  <rect x="9" y="80" width="38" height="6" rx="3" class="c-orange2"></rect>
-  <path d="M12 82c0-12 7-20 16-20s16 8 16 20z" class="c-orange"></path>
+<svg class="rr-lamp" viewBox="0 0 56 62" aria-hidden="true" focusable="false">
+  <ellipse cx="28" cy="62" rx="22" ry="2.2" class="rr-contact"></ellipse>
   <path
-    d="M15 80c1-9 6-15 12-16-4 4-6 9-6 16z"
-    class="c-label"
-    opacity=".25"
+    d="M25.6 27h4.8c0 15 4 25 16 32.4H9.6C21.6 52 25.6 42 25.6 27z"
+    class="c-orange"
   ></path>
-  <rect x="26.5" y="30" width="3" height="34" class="c-chrome"></rect>
-  <g class="rr-lamp-dome">
-    <path d="M0 34C0 14 12 0 28 0s28 14 28 34z" class="c-label"></path>
-    <path
-      d="M6 31C6 16 14 5 26 2 16 8 11 18 11 31z"
-      class="c-pic-white"
-      opacity=".5"
-    ></path>
-    <path
-      d="M38 4c10 5 17 15 18 30h-7c-1-13-5-22-11-30z"
-      class="c-lampshade"
-    ></path>
-    <rect y="31" width="56" height="4" rx="2" class="c-lampshade2"></rect>
-  </g>
+  <path
+    d="M28 27h2.4c0 15 4 25 16 32.4h-7.4C32 52 28.6 42 28 27z"
+    class="c-orange2"
+  ></path>
+  <path
+    d="M24.4 31c-.6 12-4.4 21-12.2 26.4l3 .8C21 52 24.4 44 25.2 31z"
+    class="c-label"
+    opacity=".3"
+  ></path>
+  <rect
+    x="8"
+    y="58.6"
+    width="40"
+    height="3.4"
+    rx="1.7"
+    class="c-orange2"
+  ></rect>
+  <path d="M0 26C0 11.6 12.4 0 28 0s28 11.6 28 26z" class="c-label"></path>
+  <path
+    d="M5 24C5 12 14 3.4 26 1.6 16 7 10.6 15 10.6 24z"
+    class="c-pic-white"
+    opacity=".55"
+  ></path>
+  <path
+    d="M38 3.4C48 8 55 16 56 26h-7.6c-.6-9.6-4.4-17-10.4-22.6z"
+    class="c-lampshade"
+  ></path>
+  <rect y="24" width="56" height="3.4" rx="1.7" class="c-lampshade2"></rect>
 </svg>

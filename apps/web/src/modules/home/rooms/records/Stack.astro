@@ -5,20 +5,21 @@
  * coffee mug standing on them. Decorative.
  */
 const sleeves = [
-  [2, 28, 94, "c-ink2"],
-  [7, 23, 92, "c-label"],
-  [0, 18, 96, "c-tomato"],
-  [9, 13, 90, "c-shell-teal"],
-  [4, 8, 98, "c-mustard"],
+  [2, 29, 94, "c-ink2"],
+  [7, 24, 92, "c-label"],
+  [0, 19, 96, "c-tomato"],
+  [9, 14, 90, "c-shell-teal"],
+  [4, 9, 98, "c-mustard"],
 ] as const;
 ---
 
 <svg class="rr-stack" viewBox="0 0 100 34" aria-hidden="true" focusable="false">
+  <ellipse cx="50" cy="34" rx="52" ry="1.6" class="rr-contact"></ellipse>
   {sleeves.map(([x, y, w, paint]) => (
     <rect x={x} y={y} width={w} height="5" rx=".6" class={paint} />
   ))}
-  <rect x="9" y="13" width="90" height="1" class="c-ink" opacity=".25"></rect>
-  <g transform="translate(58 -13)">
+  <rect x="9" y="14" width="90" height="1" class="c-ink" opacity=".25"></rect>
+  <g transform="translate(58 -12)">
     <path d="M2 2h20l-2 19H4z" class="c-shell-teal"></path>
     <path d="M14 2h8l-2 19h-6z" class="c-shell-teal-2"></path>
     <path

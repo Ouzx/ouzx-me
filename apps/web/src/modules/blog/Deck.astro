@@ -120,12 +120,16 @@ const options = { locale };
 
 <script>
   import { motionAllowed } from "@/shared/motion/motion.ts";
+  import { onPage } from "@/shared/router/page.ts";
 
   import { timecode } from "./tracks.ts";
 
-  const deck = document.querySelector<HTMLElement>("[data-deck]");
-  const body = document.querySelector<HTMLElement>("[data-side-a]");
-  if (deck && body) {
+  onPage(() => {
+    const deck = document.querySelector<HTMLElement>("[data-deck]");
+    const body = document.querySelector<HTMLElement>("[data-side-a]");
+    if (!(deck && body)) {
+      return;
+    }
     const seconds = Number(deck.dataset.seconds) || 60;
     const counter = deck.querySelector("[data-counter]");
     const packs = [...deck.querySelectorAll<SVGCircleElement>(".c-tape")];
@@ -241,19 +245,17 @@ const options = { locale };
     const schedule = () => {
       frame ||= requestAnimationFrame(paint);
     };
-    addEventListener(
-      "scroll",
-      () => {
-        moved = true;
-        schedule();
-      },
-      { passive: true }
-    );
-    document.addEventListener("motionchange", () => {
+    const scrolled = () => {
+      moved = true;
+      schedule();
+    };
+    addEventListener("scroll", scrolled, { passive: true });
+    const motion = () => {
       playing = motionAllowed();
       last = performance.now();
       schedule();
-    });
+    };
+    document.addEventListener("motionchange", motion);
     schedule();
 
     // REW and FF skip to the previous or next track.
@@ -269,5 +271,10 @@ const options = { locale };
       key.hidden = false;
       key.addEventListener("click", skip);
     }
-  }
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", scrolled);
+      document.removeEventListener("motionchange", motion);
+    };
+  });
 </script>

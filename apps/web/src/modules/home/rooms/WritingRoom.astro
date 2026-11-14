@@ -30,10 +30,10 @@ interface Props {
  * reel-to-reel recorder (its reels turn while motion is allowed) and the microphone; on the right,
  * the teak cassette cabinet. Its top shelf shows the three newest posts face out, each with its
  * title, summary, running time, labels and play key; every older post stands spine out in the rack
- * below, four to a row, books filling what the cassettes leave free. The lamp switches; the
- * microphone, the radio and the books answer a poke (`shared/set/poke.ts`). Afternoon sun falls
- * from the right with dust in it; after dark the lamp and the picture lights light the room. Each
- * post's place is `#cassette-<slug>`.
+ * below, four to a row, books filling what the cassettes leave free. The lamp and the three
+ * picture lights over the bays switch; the microphone, the radio and the books answer a poke
+ * (`shared/set/poke.ts`). Afternoon sun falls from the right with dust in it; after dark the lamp
+ * and the picture lights light the room. Each post's place is `#cassette-<slug>`.
  */
 const { posts } = Astro.props;
 const { locale } = Astro.locals;
@@ -168,7 +168,18 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
 
     <div class="st-cabinet">
       {[1, 2, 3].map((column) => (
-        <span class:list={["st-col", `st-col-${column}`]} aria-hidden="true" />
+        <span class:list={["st-col", `st-col-${column}`]}>
+          <button
+            type="button"
+            class="st-picture"
+            aria-label={m.study_picture_light(
+              { n: column.toString() },
+              options
+            )}
+            aria-pressed="true"
+            data-poke="toggle"
+          ></button>
+        </span>
       ))}
       <span class="st-col st-col-end" aria-hidden="true"></span>
       <span class="st-board st-board-1" aria-hidden="true"></span>

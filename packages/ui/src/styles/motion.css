@@ -33,35 +33,8 @@
   }
 }
 
-/*
- * Something hanging, pushed by a passing pointer (a pendant lamp, a pull chain, a coat): it swings
- * out and settles, pivoting where it hangs (`transform-origin` at its top). `--swing` is the first
- * swing's angle, its sign the way it goes (a hanging thing turned clockwise swings left).
- */
-@keyframes o-swing {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-
-  14% {
-    rotate: calc(var(--swing, 8deg) * 1);
-  }
-
-  36% {
-    rotate: calc(var(--swing, 8deg) * -0.62);
-  }
-
-  58% {
-    rotate: calc(var(--swing, 8deg) * 0.34);
-  }
-
-  78% {
-    rotate: calc(var(--swing, 8deg) * -0.14);
-  }
-}
-
-/* The same thing at rest in a draught: a slow sway of a degree or so. */
+/* Something hanging, at rest in a draught (a pendant lamp): a slow sway of a degree or so. The
+   pointer's pushes are the physics of `near.ts`, not keyframes. */
 @keyframes o-sway {
   0%,
   100% {
@@ -73,13 +46,24 @@
   }
 }
 
-/* ── Page changes: cross-document View Transitions (`apps/web/src/shared/transitions`) ── */
+/* ── Page changes: View Transitions (`apps/web/src/shared/router`, `shared/transitions`) ──── */
 /*
- * Turning the channel: the old picture folds into a bright line and the new one opens out of it,
- * over the dark of a set between stations; the masthead stays put. Between the house and a
- * project or a post (`house`), the room's light dips while the tape flies into the VCR's slot (and
- * back out of it to its sleeve) or the cassette into the deck. No motion, no transition: the
- * system setting turns them off here, the set's power key (`html.calm`) in the page's script.
+ * The page changes in place (the router) or, for a full load, across documents
+ * (`transition-script.ts`); both give the transition the same types: `forward` or `back` (back in
+ * history), `to-*` and `from-*` (`home`, `project`, `post`, `page`). The masthead stays put.
+ *
+ * - Into a room (the house to a project's den or a post's study): we walk up to its door, the
+ *   house dimming as it comes closer, and the door opens from its crack onto the room.
+ * - Back to the house: the room draws back into its doorway as we step out, and the house's light
+ *   comes back around us.
+ * - From room to room: a walk along the corridor, the new room coming from the right (from the
+ *   left going back).
+ * - Anything else turns the channel: the old picture folds into a bright line and the new one
+ *   opens out of it, over the dark of a set between stations.
+ *
+ * Meanwhile a tape flies between its room and the VCR's slot, a cassette into the deck and back.
+ * About half a second, calm. No motion, no transition: the system setting turns them off here, the
+ * motion switch (`html.calm`) in the scripts that start them.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -124,12 +108,131 @@
   animation: 0.3s 0.16s var(--o-ease-out) both o-channel-in;
 }
 
-:active-view-transition-type(house)::view-transition-old(root) {
-  animation: var(--o-dur-quick) ease-in both o-fade reverse;
+/* A door is a crack of light first: a narrow upright slit in the middle of the screen. */
+@keyframes o-door-open {
+  from {
+    clip-path: inset(9% 48.6% 0 48.6% round 3px);
+    filter: brightness(1.25);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
 }
 
-:active-view-transition-type(house)::view-transition-new(root) {
-  animation: 0.35s 0.15s var(--o-ease-out) both o-fade;
+@keyframes o-door-close {
+  from {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+
+  to {
+    clip-path: inset(9% 48.6% 0 48.6% round 3px);
+    filter: brightness(0.8);
+    scale: 0.97;
+  }
+}
+
+/* The house as we walk up to the door: closer, its light dimming behind us. */
+@keyframes o-step-in {
+  to {
+    filter: brightness(0.5);
+    scale: 1.07;
+  }
+}
+
+/* The house as we step back out into it. */
+@keyframes o-step-out {
+  from {
+    filter: brightness(0.55);
+    scale: 1.05;
+  }
+}
+
+/* Along the corridor: the room we leave slides away, the next one comes in. */
+@keyframes o-walk-out {
+  to {
+    filter: brightness(0.6);
+    opacity: 0;
+    translate: calc(-14% * var(--o-walk, 1)) 0;
+  }
+}
+
+@keyframes o-walk-in {
+  from {
+    filter: brightness(0.7);
+    translate: calc(16% * var(--o-walk, 1)) 0;
+  }
+}
+
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root),
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-old(root),
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(to-project, to-post)::view-transition-old(root),
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root),
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-new(root),
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* Into a room. */
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root) {
+  animation: 0.6s var(--o-ease-out) both o-step-in;
+}
+
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  animation: 0.5s 0.12s var(--o-ease-out) both o-door-open;
+}
+
+/* Back to the house: the room's picture stays on top while it draws back into its doorway. */
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-old(root) {
+  z-index: 1;
+  animation: 0.48s ease-in both o-door-close;
+}
+
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-new(root) {
+  animation: 0.6s var(--o-ease-out) both o-step-out;
+}
+
+/* From room to room along the corridor; back in history, the other way. */
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root) {
+  animation: 0.42s ease-in both o-walk-out;
+}
+
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  animation: 0.5s 0.08s var(--o-ease-out) both o-walk-in;
+}
+
+:root:active-view-transition-type(back) {
+  --o-walk: -1;
 }
 
 ::view-transition-group(tape),

@@ -152,7 +152,12 @@
   );
   mix-blend-mode: screen;
   opacity: var(--shade-on);
-  transition: opacity var(--o-dur-light) var(--o-ease-out);
+  transition: opacity var(--o-dur-quick) var(--o-ease-out);
+}
+
+/* The flowerpot lamp switched off: its light leaves the room, the lava lamp's glow stays. */
+.den:has(.den-pendant .pendant-switch[aria-pressed="false"]) .den-lamplight {
+  opacity: calc(var(--shade-on) * 0.22);
 }
 
 /* ── The heading on the wall, with the cabinet's keys ────────────────────────────────── */
@@ -701,23 +706,18 @@
   animation: den-rustle 0.9s var(--o-ease-out);
 }
 
-/* A passing pointer: the plant leans away from it and rustles as it comes; brushing past the
-   reels rolls them a quarter turn the way it went (`near.ts`). */
+/* A passing pointer (`near.ts`, `--a`): the plant's stiff blades lean away from it and spring
+   back; brushing over the reels spins them the way it passes, the small one faster. */
 .den-herb .den-blades {
-  rotate: calc(var(--nx, 0) * var(--near, 0) * -7deg);
-  transition: rotate 0.9s var(--o-ease-spring);
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
-.den-herb[data-stirred] .den-blades {
-  animation: den-rustle 0.9s var(--o-ease-out);
+.den-reels-key .den-reel {
+  rotate: calc(var(--a, 0) * 1deg);
 }
 
-.den-reels-key[data-swing] .den-reel {
-  animation: den-roll 1.3s var(--o-ease-out);
-}
-
-.den-reels-key[data-swing="left"] {
-  --roll: -100deg;
+.den-reels-key .den-reel-small {
+  rotate: calc(var(--a, 0) * 1.5deg);
 }
 
 /* The snake plant on the floor at the cabinet's left end, in front of it. */
@@ -919,7 +919,6 @@
 .den-pendant {
   --size: clamp(64px, calc(var(--tape) * 1.06), 170px);
   --drop: calc((100svh - var(--o-header)) * 0.26);
-  --swing-by: 2.4deg;
   z-index: 3;
   top: 0;
   left: 80%;
@@ -1017,16 +1016,6 @@
 
   88% {
     transform: rotate(1deg);
-  }
-}
-
-@keyframes den-roll {
-  from {
-    rotate: 0deg;
-  }
-
-  to {
-    rotate: var(--roll, 100deg);
   }
 }
 
