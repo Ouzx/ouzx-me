@@ -2,27 +2,34 @@
 import { m } from "@orkide/i18n/messages";
 
 import { languageTag } from "@/shared/lib/i18n.ts";
+import Pendant from "@/shared/set/Pendant.astro";
 
 import { records } from "./records.ts";
 import Deck from "./records/Deck.astro";
+import Headset from "./records/Headset.astro";
 import Lamp from "./records/Lamp.astro";
 import Plant from "./records/Plant.astro";
 import Receiver from "./records/Receiver.astro";
 import RecordArt from "./records/RecordArt.astro";
+import RecordCover from "./records/RecordCover.astro";
 import RecordSleeve from "./records/RecordSleeve.astro";
 import Speaker from "./records/Speaker.astro";
+import Stack from "./records/Stack.astro";
 import Window from "./records/Window.astro";
 
 import "./records/records.css";
 
 /*
- * The record room (#records): a music corner, drawn flat from the front. A teak sideboard stands
- * on a rug against the mustard wall, with a speaker at each end, a turntable that plays its record
- * facing the room, a receiver, a lamp and a pothos on top; the records are inside it, each one a
- * design prototype the owner made and didn't use (records.ts). The newest three face out, the
- * rest stand as spines and scroll sideways. Picking one (a radio button, so it works without
- * JavaScript) puts it on the turntable, and its card on the wall offers to open the prototype, a
- * sandboxed copy under /records (public/_headers).
+ * The record room (#records): a music corner, drawn flat from the front, lived in. A teak
+ * sideboard stands on a rug against the mustard wall, with a speaker at each end, a turntable that
+ * plays its record facing the room, a pile of records left on the top with a mug on it, the
+ * receiver with headphones put down on it, the pothos and the lamp; a cane lamp hangs over it. The
+ * records are inside it, each one a design prototype the
+ * owner made and didn't use (records.ts), in a sleeve with a cover designed after it
+ * (`RecordCover.astro`). The newest three face out, the rest stand as spines and scroll sideways.
+ * Picking one (a radio button, so it works without JavaScript) puts it on the turntable, props
+ * its empty sleeve against the wall behind it, and its card on the wall offers to open the
+ * prototype, a sandboxed copy under /records (public/_headers).
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -64,9 +71,12 @@ const motes = [
   <svg class="rr-defs" aria-hidden="true" focusable="false">
     <defs>
       {records.map((record) => (
-        <g id={`rr-art-${record.slug}`}>
-          <RecordArt record={record} />
-        </g>
+        <Fragment>
+          <g id={`rr-art-${record.slug}`}>
+            <RecordArt record={record} />
+          </g>
+          <RecordCover record={record} />
+        </Fragment>
       ))}
     </defs>
   </svg>
@@ -104,6 +114,12 @@ const motes = [
       </span>
       <span class="rr-at rr-receiver-at">
         <Receiver />
+      </span>
+      <span class="rr-at rr-headset-at" aria-hidden="true">
+        <Headset />
+      </span>
+      <span class="rr-at rr-stack-at" aria-hidden="true">
+        <Stack />
       </span>
       <span class="rr-at rr-lamp-at">
         <Lamp />
@@ -194,6 +210,11 @@ const motes = [
                       </span>
                     </a>
                   </div>
+                  <span class="rr-now" aria-hidden="true">
+                    <svg viewBox="0 0 200 200" focusable="false">
+                      <use href={`#rr-cover-${record.slug}`} />
+                    </svg>
+                  </span>
                   <span class="rr-disc" aria-hidden="true">
                     <svg viewBox="-120 -120 240 240" focusable="false">
                       <circle r="120" class="c-vhs" />
@@ -221,9 +242,10 @@ const motes = [
       <span class="rr-at rr-deck-at rr-arm-at">
         <Deck part="arm" />
       </span>
-      <span class="rr-at rr-plant-at">
+      <span class="rr-at rr-plant-at" data-near="stir">
         <Plant />
       </span>
+      <Pendant kind="rattan" sway class="rr-pendant" />
       <span class="rr-beam" aria-hidden="true"></span>
       {["rr-dust", "rr-dust rr-dust-lamp"].map((name) => (
         <svg

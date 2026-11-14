@@ -204,8 +204,64 @@
   z-index: 1;
 }
 
-.rr-arm-at {
+/* The turntable stands in front of the sleeve propped behind it; the record and the arm on it. */
+.rr-deck-at,
+.rr-arm-at,
+.rr-stack-at,
+.rr-headset-at {
   z-index: 1;
+}
+
+/* The pile left on the top, between the turntable and the receiver, and the headphones put down
+   on the receiver (wider screens only, where the receiver is). */
+.rr-stack-at,
+.rr-headset-at,
+.rr-now,
+.rr-pendant {
+  display: none;
+}
+
+.rr-stack-at {
+  --x: var(--stack-x, 2.42);
+  --w: 0.96;
+}
+
+.rr-headset-at {
+  --x: calc(var(--recv-x, 0) + 0.24);
+  --y: 0.02;
+  --w: 0.92;
+}
+
+.rr-mug-handle {
+  stroke: var(--o-paint-shell-teal-2);
+}
+
+/* The record on the turntable has left its sleeve propped against the wall behind it. */
+.rr-now {
+  position: absolute;
+  bottom: calc(var(--surface) * var(--lp));
+  left: calc(var(--now-x, 2.16) * var(--lp));
+  width: calc(0.94 * var(--lp));
+  box-shadow: calc(0.04 * var(--lp)) calc(0.03 * var(--lp)) 0
+    color-mix(in srgb, var(--o-shade) 40%, transparent);
+  rotate: -3.5deg;
+  transform-origin: 0 100%;
+}
+
+.rr-now > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A cane lamp hangs over the turntable on wide screens; it lights it after dark. */
+.rr-pendant {
+  --size: calc(0.86 * var(--lp));
+  --drop: calc(6 * var(--lp));
+  --swing-by: 2deg;
+  z-index: 3;
+  bottom: calc((var(--surface) + 2.08) * var(--lp));
+  left: calc((var(--deck-x) + 0.6) * var(--lp));
 }
 
 /* The wall above the set, with the window (wide screens only, when the room is tall enough). */
@@ -463,13 +519,100 @@
 }
 
 .rr-pick:hover + .rr-label .rr-vinyl {
-  translate: 0 -10px;
+  translate: 0 -14px;
 }
 
 /* On the turntable: its record is out of the sleeve, its spine pulled up. */
 .rr-pick:checked + .rr-label .rr-vinyl {
   opacity: 0;
-  translate: 0 -30px;
+  translate: 0 -40px;
+}
+
+.rr-grooves {
+  stroke: var(--o-paint-vhs-2);
+}
+
+/* The covers' own inks, the same in both lights (`RecordCover.astro`). */
+.rr-haze-in {
+  stop-color: color-mix(in srgb, var(--o-paint-mustard) 70%, transparent);
+}
+
+.rr-haze-out {
+  stop-color: color-mix(in srgb, var(--o-paint-mustard) 0%, transparent);
+}
+
+.rr-grid {
+  fill: var(--o-paint-label);
+  opacity: 0.08;
+}
+
+.rr-trace {
+  stroke: var(--o-paint-label-2);
+}
+
+.rr-trace-glow {
+  stroke: color-mix(in srgb, var(--o-paint-label-2) 30%, transparent);
+}
+
+.rr-cover-wide {
+  font: var(--font-weight-regular) 13px var(--o-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rr-cover-dial {
+  fill: var(--o-paint-ink);
+  font: var(--font-weight-regular) 6px var(--o-font-label);
+  text-anchor: middle;
+}
+
+.rr-cover-plate {
+  fill: var(--o-paint-label);
+  font: var(--font-weight-regular) 8px var(--o-font-label);
+  letter-spacing: 0.32em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.rr-teletext-band {
+  fill: var(--o-paint-sleeve-1);
+}
+
+.rr-cover-tt {
+  fill: var(--o-paint-label);
+  font: var(--font-weight-regular) 13px var(--o-font-led);
+}
+
+.rr-cover-end {
+  text-anchor: end;
+}
+
+.rr-cover-cyan {
+  fill: var(--o-paint-sleeve-4-light);
+}
+
+.rr-cover-pixel {
+  fill: var(--o-paint-label-2);
+  font: var(--font-weight-regular) 50px / 0.8 var(--o-font-led);
+  letter-spacing: -0.02em;
+}
+
+.rr-cover-ink {
+  fill: var(--o-paint-ink);
+  font-size: 34px;
+}
+
+.rr-mosaic {
+  fill: var(--o-paint-sleeve-4-light);
+}
+
+.rr-orbit {
+  stroke: var(--o-paint-sleeve-1);
+}
+
+.rr-cover-edge {
+  stroke: var(--o-paint-ink);
+  opacity: 0.18;
 }
 
 .rr-pick:checked + .rr-label .rr-spine {
@@ -598,6 +741,7 @@
 }
 
 .rr-pick:checked ~ .rr-disc {
+  z-index: 1;
   display: block;
 }
 
@@ -823,13 +967,13 @@
   transform-origin: center;
 }
 
-.rr-cones,
+.rr-cone,
 .rr-lamp-dome,
 .rr-plant-leaves {
   transform-box: fill-box;
 }
 
-.rr-cones {
+.rr-cone {
   transform-origin: center;
 }
 
@@ -841,7 +985,7 @@
   transform-origin: 50% 40%;
 }
 
-.rr-set:has(.rr-poke-speaker[data-poked]) .rr-speaker-l .rr-cones {
+.rr-set:has(.rr-poke-speaker[data-poked]) .rr-speaker-l .rr-cone {
   animation: rr-thump 220ms var(--o-ease-out) 3;
 }
 
@@ -866,8 +1010,15 @@
   animation: rr-flicker 900ms linear;
 }
 
-.rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves {
+.rr-set:has(.rr-poke-plant[data-poked]) .rr-plant-leaves,
+.rr-plant-at[data-stirred] .rr-plant-leaves {
   animation: rr-sway 900ms var(--o-ease-out);
+}
+
+/* A passing pointer: the pothos leans away from it (`near.ts`). */
+.rr-plant-leaves {
+  rotate: calc(var(--nx, 0) * var(--near, 0) * -6deg);
+  transition: rotate 0.9s var(--o-ease-spring);
 }
 
 /* ── The keys for a long row of spines ──────────────────────────────────────────────────── */
@@ -904,13 +1055,24 @@
     --above: 1.42;
     --spk-l: 0.1;
     --deck-x: 0.94;
-    --recv-x: 2.55;
-    --plant-x: 4.06;
+    --stack-x: 2.44;
+    --now-x: 2.18;
+    --recv-x: 3.3;
+    --plant-x: 4.6;
     --plant-y: 0;
-    --lamp-x: 4.62;
+    --lamp-x: 5.02;
     --lamp-y: 0;
-    --spk-r: 5.22;
+    --spk-r: 5.24;
     margin-top: 16rem;
+  }
+
+  .rr-stack-at,
+  .rr-headset-at {
+    display: block;
+  }
+
+  .rr-pick:checked ~ .rr-now {
+    display: block;
   }
 
   .rr-card {
@@ -995,6 +1157,17 @@
     justify-self: start;
   }
 
+  /* The window hangs over the receiver's end: the afternoon falls from there to the turntable. */
+  .rr-beam {
+    width: calc(4.4 * var(--lp));
+    clip-path: polygon(72% 0, 95% 0, 34% 100%, 2% 100%);
+  }
+
+  .rr-dust:not(.rr-dust-lamp) {
+    left: calc((var(--deck-x) + 0.6) * var(--lp));
+    width: calc(3.6 * var(--lp));
+  }
+
   .rr-card {
     right: calc(100% + var(--rr-colgap));
     bottom: calc(0.33 * var(--lp));
@@ -1011,8 +1184,12 @@
   }
 }
 
-/* The window, where the room is tall enough for it over the set. */
+/* The window and the cane lamp, where the room is tall enough for them over the set. */
 @media (width >= 62.5rem) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2 / 1) and (height >= 700px) {
+  .rr-pendant {
+    display: block;
+  }
+
   .rr-wall {
     position: relative;
     display: block;
@@ -1025,7 +1202,7 @@
   .rr-window-box {
     position: absolute;
     bottom: 0;
-    left: calc(2.7 * var(--lp));
+    left: calc(3.86 * var(--lp));
     height: min(100%, 1.9 * var(--lp));
     aspect-ratio: 130 / 176;
   }

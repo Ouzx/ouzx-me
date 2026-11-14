@@ -2,7 +2,7 @@
 /*
  * A bookshelf speaker seen from the front (68 × 106 drawing units): a walnut box on two brass
  * feet, an oatmeal grille cloth with the woofer and the tweeter showing through it, a brass badge.
- * Poked, its cones push and rings of sound spread out (`records.css`, `.rr-thump`).
+ * Poked, each cone pushes where it is and rings of sound spread out (`records.css`, `.rr-thump`).
  */
 const weave = Array.from({ length: 21 }, (_, index) => 14 + index * 4);
 ---
@@ -22,10 +22,12 @@ const weave = Array.from({ length: 21 }, (_, index) => 14 + index * 4);
   <rect width="68" height="101" rx="5" class="c-wood"></rect>
   <rect width="68" height="3" rx="1.5" class="c-wood4" opacity=".45"></rect>
   <rect x="6" y="7" width="56" height="86" rx="3" class="c-lampshade2"></rect>
-  <g class="rr-cones">
+  <g class="rr-cone">
     <circle cx="34" cy="62" r="20" class="rr-ivory2"></circle>
     <circle cx="34" cy="62" r="17" class="c-lampshade2"></circle>
     <circle cx="34" cy="62" r="6" class="rr-ivory2"></circle>
+  </g>
+  <g class="rr-cone">
     <circle cx="34" cy="25" r="8" class="rr-ivory2"></circle>
     <circle cx="34" cy="25" r="5" class="c-lampshade2"></circle>
   </g>
