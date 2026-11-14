@@ -11,7 +11,9 @@ import type { LiveSet } from "./room-tv.ts";
  * live picture (`room-tv.ts`, after first paint) plays each programme and the next follows a few
  * seconds after it comes to rest. It holds while the pointer is on the screen, while the set has
  * keyboard focus and while the room is out of view, and carries on a while after the visitor last
- * drove it. Only the visitor's own changes are announced.
+ * drove it. Only the visitor's own changes are announced. Turning the aerial tunes the set to the
+ * station's test card, through a moment of snow while motion is allowed; turning it again, the next
+ * programme or a while brings the programmes back.
  */
 /** The channel dial's angle for channel `n` (2 to 13 across 270°). */
 const dial = (n: number) => -135 + (n - 2) * (270 / 11);
@@ -23,6 +25,9 @@ const DWELL = 3000;
 const RESUME = 7000;
 /** Without the live picture (before it arrives), how long a still stays on. */
 const STILL = 6500;
+/** How long the test card stays on, and the snow before it. */
+const CARD = 9000;
+const SNOW = 480;
 
 onPage(() => {
   const room = document.querySelector<HTMLElement>("[data-room]");
@@ -60,7 +65,14 @@ onPage(() => {
   const badge = room.querySelector<HTMLElement>("[data-channel-number]");
   const knob = room.querySelector<SVGGElement>("[data-tv-body] .tv-knob");
   const screen = room.querySelector<HTMLElement>("[data-tv]");
+  const card = room.querySelector<HTMLElement>("[data-testcard]");
+  const snow = room.querySelector<HTMLElement>("[data-snow]");
+  const aerial = room.querySelector<HTMLButtonElement>("[data-aerial]");
   let current = 0;
+  /** The test card is on, over the programmes. */
+  let carded = false;
+  let cardTimer: ReturnType<typeof setTimeout> | undefined;
+  let snowTimer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
   let inView = true;
@@ -91,6 +103,14 @@ onPage(() => {
     }
     for (const [at, lamp] of lamps.entries()) {
       lamp.toggleAttribute("data-on", at === current);
+    }
+    // Another programme comes on over the test card.
+    if (changed && carded) {
+      carded = false;
+      clearTimeout(cardTimer);
+      if (card) {
+        card.hidden = true;
+      }
     }
     knob?.style.setProperty("transform", `rotate(${dial(current + 2)}deg)`);
     if (badge) {
@@ -139,6 +159,7 @@ onPage(() => {
       !motionAllowed() ||
       hovered ||
       focused ||
+      carded ||
       !inView ||
       document.hidden ||
       (set && !resting)
@@ -158,12 +179,59 @@ onPage(() => {
     );
   };
 
+  /** The test card on or off: the words under the title say what is on. */
+  const showCard = (on: boolean) => {
+    carded = on && Boolean(card);
+    if (card) {
+      card.hidden = !carded;
+    }
+    if (title) {
+      title.textContent =
+        (carded ? card?.dataset.label : slides[current]?.dataset.label) ?? "";
+    }
+    if (count) {
+      count.hidden = carded || slides.length < 2;
+    }
+    wait();
+  };
+
+  /**
+   * Turning the aerial: a moment of snow (while motion is allowed), then the card or the
+   * programmes again; the card goes by itself after a while.
+   */
+  const tune = (on: boolean) => {
+    clearTimeout(snowTimer);
+    clearTimeout(cardTimer);
+    const done = () => {
+      showCard(on);
+      if (carded) {
+        cardTimer = setTimeout(() => tune(false), CARD);
+      }
+    };
+    if (!(snow && motionAllowed())) {
+      done();
+      return;
+    }
+    snow.hidden = false;
+    room.dataset.tuning = "";
+    snowTimer = setTimeout(() => {
+      snow.hidden = true;
+      delete room.dataset.tuning;
+      done();
+    }, SNOW);
+  };
+
   /** The visitor drives: the set leaves the controls to them for a while. */
   const take = () => {
     drove = performance.now();
     status?.setAttribute("aria-live", "polite");
     wait();
   };
+
+  aerial?.addEventListener("click", () => {
+    take();
+    tune(!carded);
+  });
 
   keys?.addEventListener("click", (event) => {
     const key = (event.target as Element).closest<HTMLElement>("[data-step]");
@@ -322,6 +390,9 @@ onPage(() => {
       }
     }
   }
+  if (aerial) {
+    aerial.hidden = false;
+  }
   show(onScreen());
   wait();
 
@@ -366,6 +437,8 @@ onPage(() => {
     alive = false;
     clearTimeout(dwell);
     clearTimeout(settle);
+    clearTimeout(cardTimer);
+    clearTimeout(snowTimer);
     clearInterval(ticking);
     watch.disconnect();
     document.removeEventListener("visibilitychange", wait);

@@ -426,6 +426,64 @@
   height: 100%;
 }
 
+/*
+ * The aerial tuned the set to the station's test card (`room.ts`): a moment of snow, then the card
+ * over the programmes, until the aerial is turned again, the channel changes or a while passes.
+ */
+.room-testcard,
+.room-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.room-testcard > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room-testcard[hidden],
+.room-snow[hidden] {
+  display: none;
+}
+
+.room-snow {
+  background: var(--o-picture-black);
+}
+
+.room-snow > svg {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  animation: room-snow 0.24s steps(1) infinite;
+}
+
+.room-snow rect {
+  fill: var(--o-picture-white);
+}
+
+@keyframes room-snow {
+  0% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: 17% -11%;
+  }
+
+  50% {
+    translate: -13% 19%;
+  }
+
+  75% {
+    translate: 21% 7%;
+  }
+}
+
 /* A project: its logo on its sleeve's paper, the title on a lower third (as the live picture). */
 .room-preview {
   --paper: var(--o-paint-sleeve-1-light);
@@ -1026,6 +1084,66 @@
   --y: 358;
   --w: 124;
   --h: 176;
+}
+
+/* The aerial: a V over its two rods, so the wall between them stays the wall. */
+.room-poke-aerial {
+  --x: 700;
+  --y: 18;
+  --w: 290;
+  --h: 204;
+  border-radius: 0;
+  clip-path: polygon(
+    0 2.9%,
+    11.7% 2.9%,
+    45.5% 73.5%,
+    88.3% 0,
+    100% 0,
+    62.8% 100%,
+    28.3% 100%
+  );
+}
+
+.room-poke-aerial[hidden] {
+  display: none;
+}
+
+/* Its focus shows on the rods themselves (the V clips an outline). */
+.room:has(.room-poke-aerial:focus-visible) .room-aerial .s-chrome {
+  stroke: var(--o-gold);
+}
+
+/* Springy rods: a passing pointer wobbles them on their feet (`near.ts`, `--a`); turned, they
+   swing to a new angle and back. */
+.room-rod {
+  transform-box: view-box;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.room-rod-left {
+  transform-origin: 820px 204px;
+}
+
+.room-rod-right {
+  transform-origin: 844px 204px;
+}
+
+.room[data-tuning] .room-rod-left {
+  animation: room-tune 0.5s var(--o-ease-out);
+}
+
+.room[data-tuning] .room-rod-right {
+  animation: room-tune 0.5s var(--o-ease-out) reverse;
+}
+
+@keyframes room-tune {
+  30% {
+    transform: rotate(-7deg);
+  }
+
+  65% {
+    transform: rotate(4deg);
+  }
 }
 
 .room-poke-plant {

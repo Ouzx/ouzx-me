@@ -5,6 +5,7 @@ import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
 import type { SiteContent } from "@orkide/validators/site";
 
 import StillFrame from "@/shared/set/StillFrame.astro";
+import TestCard from "@/shared/set/TestCard.astro";
 import TvScreen from "@/shared/set/TvScreen.astro";
 import { owner } from "@/shared/site.ts";
 import type { Station } from "@/shared/tv/station.ts";
@@ -31,7 +32,8 @@ interface Props {
  * still in a native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's
  * keys, arrow keys, dragging and the lamps, and after first paint, while motion is allowed, the
  * live picture. The two lamps, the pothos and the cat answer a poke (`shared/set/poke.ts`); the
- * pothos, the cat, the curtains and the reading lamp's chain notice a passing pointer
+ * aerial tunes the set to the test card for a while (`room.ts`); the pothos, the cat's tail, the
+ * curtains, the aerial's rods and the reading lamp's chain move when a pointer brushes them
  * (`shared/set/near.ts`, loaded by the page).
  */
 const { hero, projects, posts } = Astro.props;
@@ -173,6 +175,28 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
             </li>
           )}
         </ol>
+        <div
+          class="room-testcard"
+          hidden
+          data-testcard
+          data-label={m.room_testcard({}, options)}
+        >
+          <TestCard />
+        </div>
+        <div class="room-snow" aria-hidden="true" hidden data-snow>
+          <svg viewBox="0 0 160 120" preserveAspectRatio="none">
+            <filter id="room-snow-noise">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency=".9"
+                numOctaves="1"
+                seed="7"
+              />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect width="160" height="120" filter="url(#room-snow-noise)" />
+          </svg>
+        </div>
       </TvScreen>
       <span class="room-at room-vfd o-vfd" aria-hidden="true">
         <span>12:00</span>
@@ -244,6 +268,13 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
         aria-label={m.room_reading_lamp({}, options)}
         aria-pressed="true"
         data-poke="toggle"
+      ></button>
+      <button
+        type="button"
+        class="room-at room-poke room-poke-aerial"
+        aria-label={m.room_aerial({}, options)}
+        hidden
+        data-aerial
       ></button>
       <button
         type="button"

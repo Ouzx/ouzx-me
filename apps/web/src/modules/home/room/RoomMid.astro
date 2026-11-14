@@ -8,6 +8,7 @@ import VcrBody from "@/shared/set/VcrBody.astro";
  * tips, its pull chain hanging under the shade); the sideboard under
  * the window with a vase of dried stems, a stack of books and the table lamp on it (drawn at
  * x 1290…1620 and moved left with the window); the television on its stand with the rabbit ears
+ * (springy rods that wobble when brushed; poked, they tune the set to the test card, `room.ts`)
  * and a trailing pothos, the video recorder and a few tapes below.
  */
 const range = (count: number) =>
@@ -274,42 +275,58 @@ const stems = [
   <rect x="508" y="741" width="58" height="16" rx="1" class="c-tomato"></rect>
   <rect x="510" y="718" width="62" height="20" rx="2" class="c-case"></rect>
   <rect x="514" y="721" width="54" height="14" rx="1" class="c-mustard"></rect>
-  <g stroke-linecap="round">
-    <line
-      x1="820"
-      y1="204"
-      x2="714"
-      y2="36"
-      class="s-chrome"
-      stroke-width="5"
-    ></line>
-    <line
-      x1="844"
-      y1="204"
-      x2="972"
-      y2="28"
-      class="s-chrome"
-      stroke-width="5"
-    ></line>
-    <line
-      x1="820"
-      y1="204"
-      x2="783"
-      y2="146"
-      class="s-chrome2"
-      stroke-width="8"
-    ></line>
-    <line
-      x1="844"
-      y1="204"
-      x2="888"
-      y2="144"
-      class="s-chrome2"
-      stroke-width="8"
-    ></line>
+  <g class="room-aerial" stroke-linecap="round">
+    <g
+      class="room-rod room-rod-left"
+      data-near="spring"
+      data-hz="2.2"
+      data-max="6"
+      data-reach="1.4"
+    >
+      <line
+        x1="820"
+        y1="204"
+        x2="714"
+        y2="36"
+        class="s-chrome"
+        stroke-width="5"
+      ></line>
+      <line
+        x1="820"
+        y1="204"
+        x2="783"
+        y2="146"
+        class="s-chrome2"
+        stroke-width="8"
+      ></line>
+      <circle cx="714" cy="36" r="5.5" class="c-brass"></circle>
+    </g>
+    <g
+      class="room-rod room-rod-right"
+      data-near="spring"
+      data-hz="2.4"
+      data-max="6"
+      data-reach="1.4"
+    >
+      <line
+        x1="844"
+        y1="204"
+        x2="972"
+        y2="28"
+        class="s-chrome"
+        stroke-width="5"
+      ></line>
+      <line
+        x1="844"
+        y1="204"
+        x2="888"
+        y2="144"
+        class="s-chrome2"
+        stroke-width="8"
+      ></line>
+      <circle cx="972" cy="28" r="5.5" class="c-brass"></circle>
+    </g>
   </g>
-  <circle cx="714" cy="36" r="5.5" class="c-brass"></circle>
-  <circle cx="972" cy="28" r="5.5" class="c-brass"></circle>
   <path d="M790 216a42 26 0 0 1 84 0z" class="c-char"></path>
   <ellipse cx="832" cy="214" rx="46" ry="9" class="c-ink"></ellipse>
   <g transform="translate(420 218)" data-tv-body>
