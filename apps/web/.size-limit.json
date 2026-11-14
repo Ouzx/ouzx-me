@@ -1,8 +1,8 @@
 [
   {
-    "name": "The room at rest: the clock and the television's slider (home page only)",
+    "name": "The room at rest: the clock, the television's slider and its aerial's test card (home page only)",
     "path": "dist/client/_astro/Room.astro_*.js",
-    "limit": "2 kB"
+    "limit": "2.2 kB"
   },
   {
     "name": "The rooms' shelves: rewind and fast-forward (home page)",

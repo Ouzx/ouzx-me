@@ -33,35 +33,8 @@
   }
 }
 
-/*
- * Something hanging, pushed by a passing pointer (a pendant lamp, a pull chain, a coat): it swings
- * out and settles, pivoting where it hangs (`transform-origin` at its top). `--swing` is the first
- * swing's angle, its sign the way it goes (a hanging thing turned clockwise swings left).
- */
-@keyframes o-swing {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-
-  14% {
-    rotate: calc(var(--swing, 8deg) * 1);
-  }
-
-  36% {
-    rotate: calc(var(--swing, 8deg) * -0.62);
-  }
-
-  58% {
-    rotate: calc(var(--swing, 8deg) * 0.34);
-  }
-
-  78% {
-    rotate: calc(var(--swing, 8deg) * -0.14);
-  }
-}
-
-/* The same thing at rest in a draught: a slow sway of a degree or so. */
+/* Something hanging, at rest in a draught (a pendant lamp): a slow sway of a degree or so. The
+   pointer's pushes are the physics of `near.ts`, not keyframes. */
 @keyframes o-sway {
   0%,
   100% {
