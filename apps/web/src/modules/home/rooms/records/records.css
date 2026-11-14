@@ -262,6 +262,7 @@
 }
 
 .rr-now > svg {
+  --throw: calc(2.02 * var(--lp));
   display: block;
   width: 100%;
   height: auto;
@@ -914,10 +915,11 @@
     color-mix(in srgb, var(--o-paint-bulb-2) 55%, transparent);
 }
 
-/* The mushroom lamp is a switch: on, its dome glows a little by day and lights the corner after
-   dark; off, its shade, its pool and the dust in it go out. */
+/* The mushroom lamp is a switch: on, its dome glows, by day too, its light falls from under the
+   dome onto the speaker and it lights the wall around it (`light.css`), the corner after dark;
+   off, all of it and the dust in it go out. */
 .rr-glow-shade {
-  opacity: calc(0.42 + 0.58 * var(--shade-on));
+  opacity: calc(0.7 + 0.3 * var(--shade-on));
 }
 
 .rr-set:has(.rr-poke-lamp[aria-pressed="false"])
@@ -931,6 +933,37 @@
 }
 
 .rr-glow-dial {
+  .rr-set:has(.rr-poke-lamp[aria-pressed="false"]) {
+    --lamp-on: 0;
+  }
+
+  .rr-lamp-light {
+    z-index: 3;
+  }
+
+  .rr-lamp-halo {
+    bottom: calc((var(--surface) + var(--lamp-y) - 0.3) * var(--lp));
+    left: calc((var(--lamp-x) + 0.28 - 0.95) * var(--lp));
+    width: calc(1.9 * var(--lp));
+    height: calc(1.56 * var(--lp));
+  }
+
+  .rr-lamp-cone {
+    --spread: 24.5%;
+    --soft: calc(0.03 * var(--lp));
+    bottom: calc((var(--surface) + var(--lamp-y)) * var(--lp));
+    left: calc((var(--lamp-x) + 0.28 - 0.55) * var(--lp));
+    width: calc(1.1 * var(--lp));
+    height: calc(0.36 * var(--lp));
+  }
+
+  .rr-lamp-pool {
+    bottom: calc((var(--surface) + var(--lamp-y) - 0.07) * var(--lp));
+    left: calc((var(--lamp-x) + 0.28 - 0.62) * var(--lp));
+    width: calc(1.24 * var(--lp));
+    height: calc(0.14 * var(--lp));
+  }
+
   display: none;
   bottom: calc((var(--surface) + 0.2) * var(--lp));
   left: calc((var(--recv-x, 0) + 0.11) * var(--lp));

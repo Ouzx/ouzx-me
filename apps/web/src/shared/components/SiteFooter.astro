@@ -14,6 +14,7 @@ import House from "./footer/House.astro";
 import Mailbox from "./footer/Mailbox.astro";
 import Socials from "./footer/Socials.astro";
 
+import "@/shared/set/light.css";
 import "./footer/footer.css";
 
 /*
@@ -21,7 +22,8 @@ import "./footer/footer.css";
  * door in the garden, under the afternoon sky or the stars (`html.dark`), the cat from the living
  * room up on the roof by the chimney. The contact form is the
  * note you leave (#contact: the message pad, its island loaded only when the garden comes into
- * view, so Turnstile does too) and the mailbox beside it takes it in. The pavement carries the
+ * view, so Turnstile does too) and the mailbox beside it takes it in. The birdhouse is the
+ * owner's X (a chick peeks out at a pointer), and the porch light and the garden lamp switch. The pavement carries the
  * rest: the owner's profiles, the feeds, the files for agents, day or night, the motion switch
  * and the copyright line.
  */
@@ -128,6 +130,14 @@ const cloud =
           aria-hidden="true"
         ></span>
         <span class="od-glow od-glow-lantern" aria-hidden="true"></span>
+        <span
+          class="od-lantern-light lamp-halo od-lantern-halo"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-lantern-light lamp-pool od-lantern-pool"
+          aria-hidden="true"
+        ></span>
         <button
           type="button"
           class="od-lantern"
@@ -153,8 +163,8 @@ const cloud =
         ></button>
       </div>
     </div>
-    <div class="od-lamp" aria-hidden="true">
-      <svg viewBox="0 0 60 260" focusable="false">
+    <div class="od-lamp">
+      <svg viewBox="0 0 60 260" aria-hidden="true" focusable="false">
         <ellipse
           cx="30"
           cy="256"
@@ -173,7 +183,26 @@ const cloud =
         ></path>
         <path d="M18 14h24l-4-8H22z" class="c-ink"></path>
       </svg>
-      <span class="od-glow od-glow-globe"></span>
+      <span
+        class="od-lamp-light lamp-halo od-lamp-halo"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-lamp-light lamp-cone od-lamp-cone"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-lamp-light lamp-pool od-lamp-pool"
+        aria-hidden="true"
+      ></span>
+      <span class="od-glow od-glow-globe" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="od-lamp-switch"
+        aria-label={m.outdoor_lamp({}, options)}
+        aria-pressed="true"
+        data-poke="toggle"
+      ></button>
     </div>
     <div class="od-post" data-call="idle">
       {flags?.["contact-form"] ? (

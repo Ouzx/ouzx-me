@@ -919,6 +919,7 @@
 .den-pendant {
   --size: clamp(64px, calc(var(--tape) * 1.06), 170px);
   --drop: calc((100svh - var(--o-header)) * 0.26);
+  --throw: calc((100svh - var(--o-header)) * 0.6 - var(--size) * 0.3);
   z-index: 3;
   top: 0;
   left: 80%;

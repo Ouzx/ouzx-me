@@ -4,12 +4,21 @@
  * (the shade's width), and stacks it over its evening shade. Its shade is its switch: off, `--lit`
  * is 0 (it inherits, so the host's light can follow it, and a host may switch it too). On, the
  * bulb and the rim's inside are lit, faintly in the afternoon; after dark the body darkens with
- * the room (`--shade-on`) and the glass or paper, a glow around the shade and a cone of light under
- * it light up. A switch is quick (`--o-dur-lamp`). It swings from where it hangs (`--a`, degrees,
- * `near.ts`). Unlayered page CSS.
+ * the room (`--shade-on`) and the glass or paper light up. Its light (a glow, a cone, a pool
+ * `--throw` below) is strong after dark and a hint of it by day. A switch is quick
+ * (`--o-dur-lamp`). It swings from where it hangs (`--a`, degrees, `near.ts`). Unlayered page CSS.
  */
 .pendant {
   --on: calc(var(--lit, 1) * (0.3 + 0.7 * var(--shade-on, 0)));
+  --lamp-on: var(--lit, 1);
+  /* Where the light leaves the shade and how tall the shade is, in shades' widths (per kind). */
+  --exit: 0.6;
+  --tall: 0.74;
+  --beam-top: calc(var(--drop, 120px) + var(--size, 80px) * var(--exit));
+  --beam: calc(
+    var(--throw, calc(var(--size, 80px) * 2.6)) + var(--size, 80px) *
+      (var(--tall) - var(--exit))
+  );
   position: absolute;
   display: block;
   width: var(--size, 80px);
@@ -22,6 +31,36 @@
 
 .pendant:has(.pendant-switch[aria-pressed="false"]) {
   --lit: 0;
+}
+
+.pendant-globe {
+  --exit: 0.9;
+  --tall: 1.24;
+}
+
+.pendant-rattan {
+  --exit: 0.6;
+  --tall: 0.73;
+}
+
+.pendant-cone {
+  --exit: 1.18;
+  --tall: 1.31;
+}
+
+.pendant-akari {
+  --exit: 1.1;
+  --tall: 1.33;
+}
+
+.pendant-tiers {
+  --exit: 0.62;
+  --tall: 0.69;
+}
+
+.pendant-lantern {
+  --exit: 1.5;
+  --tall: 1.84;
 }
 
 /* The shade is the switch: a plain button around the drawing. */
@@ -140,42 +179,37 @@
   opacity: calc(0.5 - 0.3 * var(--on));
 }
 
-/* The light: a glow around the shade and a cone falling from it, mostly after dark. */
+/*
+ * The light (`light.css`): a glow around the shade, a cone falling from it and the pool where it
+ * lands, `--throw` below the shade's foot (the host's floor or table; a few shades' widths by
+ * default), `--pool` shades wide.
+ * Strong after dark, a hint of it by day; it swings with the lamp.
+ */
 .pendant-glow,
-.pendant-beam {
-  position: absolute;
+.pendant-beam,
+.pendant-pool {
   left: 50%;
-  pointer-events: none;
-  opacity: calc(var(--on) * var(--shade-on, 0));
-  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+  translate: -50% 0;
 }
 
 .pendant-glow {
-  top: calc(var(--drop, 120px) - var(--size, 80px) * 0.6);
-  width: calc(var(--size, 80px) * 2.6);
+  top: calc(var(--drop, 120px) - var(--size, 80px) * 0.75);
+  width: calc(var(--size, 80px) * 2.9);
   aspect-ratio: 1;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--o-paint-bulb) 42%, transparent),
-    color-mix(in srgb, var(--o-paint-bulb-2) 14%, transparent) 55%,
-    transparent
-  );
-  translate: -50% 0;
 }
 
 .pendant-beam {
-  top: calc(var(--drop, 120px) + var(--size, 80px) * 0.4);
-  width: calc(var(--size, 80px) * 3.6);
-  height: calc(var(--size, 80px) * 3.4);
-  background: radial-gradient(
-    46% 80% at 50% 8%,
-    color-mix(in srgb, var(--o-paint-lamplight) 30%, transparent),
-    color-mix(in srgb, var(--o-paint-lamplight) 10%, transparent) 55%,
-    transparent
-  );
-  mask-image: linear-gradient(transparent, var(--o-paint-ink) 22%);
-  opacity: calc(var(--on) * var(--shade-on, 0) * 0.85);
-  translate: -50% 0;
+  --spread: 37%;
+  --soft: calc(var(--size, 80px) * 0.1);
+  top: var(--beam-top);
+  width: calc(var(--size, 80px) * 3.4);
+  height: var(--beam);
+}
+
+.pendant-pool {
+  top: calc(var(--beam-top) + var(--beam) - var(--size, 80px) * 0.3);
+  width: calc(var(--size, 80px) * var(--pool, 4.2));
+  height: calc(var(--size, 80px) * 0.6);
 }
 
 /* Cream shades let some light through: they darken less. */

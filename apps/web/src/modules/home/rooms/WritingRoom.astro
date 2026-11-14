@@ -17,6 +17,7 @@ import RadioCassette from "./study/RadioCassette.astro";
 import Recorder from "./study/Recorder.astro";
 import WallShelf from "./study/WallShelf.astro";
 
+import "@/shared/set/light.css";
 import "./study.css";
 
 interface Props {
@@ -145,6 +146,8 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
         </button>
         <span class="st-at st-recorder-at">
           <Recorder />
+          <span class="st-at lamp-cone st-lamp-cone" aria-hidden="true"></span>
+          <span class="st-at lamp-pool st-lamp-pool" aria-hidden="true"></span>
         </span>
         <button
           type="button"

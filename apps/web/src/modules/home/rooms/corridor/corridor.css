@@ -155,11 +155,14 @@
   content: "";
 }
 
-/* The lamp lights its side of the corridor after dark. */
+/* The lamp lights its side of the corridor: its pool lands `--land` up from the floor (the
+   telephone table's top), on the boards elsewhere. */
+.door .cor-pendant {
+  --throw: calc((var(--hang) - var(--land, 0)) * var(--u));
+}
+
 .door .cor-pendant .pendant-beam {
-  width: calc(var(--size) * 6);
-  height: calc(var(--size) * 6.4);
-  opacity: var(--on);
+  width: calc(var(--size) * 5);
 }
 
 /* ── Between the living room and the den: the telephone table ──────────────────────────── */
@@ -239,6 +242,8 @@
   --shade: 14;
   --px: -76;
   --hang: 80;
+  --land: 41;
+  --pool: 2.8;
 }
 
 /* The blueprint: white lines on blue, signed in its title block. */
@@ -702,6 +707,10 @@
     --shade: 10;
     --px: -46;
     --hang: 64;
+  }
+
+  .door .cor-lamp-living {
+    --land: 21;
   }
 
   .door .cor-lamp-den {

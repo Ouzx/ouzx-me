@@ -308,6 +308,27 @@
   opacity: 0;
 }
 
+/* Under the green glass the light falls on the books and the desk (`light.css`). */
+.st-scene:has(.st-lamp-at[aria-pressed="false"]) {
+  --lamp-on: 0;
+}
+
+.st-lamp-cone {
+  --x: 0;
+  --y: 376;
+  --w: 140;
+  --h: 86;
+  --spread: 14%;
+  --soft: calc(3 * var(--k));
+}
+
+.st-lamp-pool {
+  --x: -60;
+  --y: 445;
+  --w: 260;
+  --h: 34;
+}
+
 /* After dark the corner falls into shadow away from the lamp; with the lamp off, all of it. */
 .st-scene::after {
   position: absolute;
@@ -703,7 +724,7 @@
     transparent
   );
   mix-blend-mode: screen;
-  opacity: calc(0.16 + 0.84 * var(--shade-on));
+  opacity: calc(0.4 + 0.6 * var(--shade-on));
   pointer-events: none;
   transition: opacity var(--o-dur-lamp) var(--o-ease-out);
 }

@@ -1,0 +1,84 @@
+/*
+ * Lamplight, the same in every room: what a lamp that is on casts. The host places each piece in
+ * its own units and gives it, or an ancestor, `--lamp-on` (1 lit, 0 off): the piece follows the
+ * switch quickly (`--o-dur-lamp`). The evening (`--shade-on`) makes the light strong and the
+ * afternoon keeps a little of it (`--day`, its share by day), so a switch always shows; that part
+ * follows the light of the hour (`--o-dur-light`). Every piece adds light (`screen`) and takes no
+ * pointer; the host stacks it above its evening shade. Unlayered page CSS.
+ *
+ * - `.lamp-halo`: the glow around a lit shade or bulb.
+ * - `.lamp-cone`: the light out of a shade's open end, soft at its edges, as wide as the box at
+ *   its far end and narrowing to `--spread` of the box's width short of each side at the shade;
+ *   `.lamp-up` points it up (out of a shade's top onto the wall above).
+ * - `.lamp-pool`: where the light lands, an ellipse on the floor, a table or a wall.
+ */
+.lamp-halo,
+.lamp-cone,
+.lamp-pool {
+  position: absolute;
+  mix-blend-mode: screen;
+  opacity: var(--lamp-on, 1);
+  pointer-events: none;
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+:is(.lamp-halo, .lamp-cone, .lamp-pool)::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  opacity: calc(var(--day, 0.42) + (1 - var(--day, 0.42)) * var(--shade-on, 0));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.lamp-halo::before {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-bulb) 78%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 34%, transparent) 38%,
+    color-mix(in srgb, var(--o-paint-bulb-2) 10%, transparent) 70%,
+    transparent
+  );
+}
+
+.lamp-cone {
+  filter: blur(var(--soft, 6px));
+}
+
+.lamp-cone::before {
+  background: linear-gradient(
+    color-mix(in srgb, var(--o-paint-bulb) 54%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 26%, transparent) 55%,
+    color-mix(in srgb, var(--o-paint-bulb-2) 8%, transparent)
+  );
+  clip-path: polygon(
+    var(--spread, 30%) 0,
+    calc(100% - var(--spread, 30%)) 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.lamp-up::before {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--o-paint-bulb) 50%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 20%, transparent) 55%,
+    transparent
+  );
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--spread, 30%)) 100%,
+    var(--spread, 30%) 100%
+  );
+}
+
+.lamp-pool::before {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-bulb) 86%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 40%, transparent) 52%,
+    transparent
+  );
+}

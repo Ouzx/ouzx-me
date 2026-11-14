@@ -66,8 +66,8 @@
 .room-stage {
   --pool-x: 1382;
   --pool-y: 540;
-  --read-x: 52;
-  --read-y: 640;
+  --read-x: 96;
+  --read-y: 730;
   --fx0: -12;
   --fx1: 1440;
   --fy0: 18;
@@ -232,7 +232,7 @@
       transparent 100%
     ),
     radial-gradient(
-      calc(400 * var(--u)) calc(380 * var(--u)) at
+      calc(330 * var(--u)) calc(300 * var(--u)) at
         calc(var(--ox) + var(--read-x) * var(--u))
         calc(var(--oy) + var(--read-y) * var(--u)),
       color-mix(
@@ -299,31 +299,79 @@
   opacity: calc(0.18 + 0.62 * var(--shade-on));
 }
 
-.room-lamplight {
-  --x: 1142;
-  --y: 230;
-  --w: 480;
-  --h: 480;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--o-paint-bulb-2) 50%, transparent),
-    transparent
-  );
-  opacity: calc(var(--lamp) * var(--shade-on));
+/*
+ * The lamps' light (`shared/set/light.css`): each lit shade glows in its halo, throws its light up
+ * the wall out of its top and down out of its rim, and lights a pool where that lands: the table
+ * lamp's on the sideboard's top, the reading lamp's over the armchair and on the floor. Strong
+ * after dark, a hint of it by day; each follows its switch.
+ */
+.room-lamp {
+  --lamp-on: var(--lamp);
 }
 
-/* The reading lamp's light over the armchair after dark. */
-.room-readlight {
+.room-read {
+  --lamp-on: var(--reading);
+}
+
+.room-lamp-halo {
+  --x: 1213;
+  --y: 305;
+  --w: 340;
+  --h: 280;
+}
+
+.room-lamp-up {
+  --x: 1287;
+  --y: 250;
+  --w: 190;
+  --h: 158;
+  --spread: 31%;
+}
+
+.room-lamp-cone {
+  --x: 1262;
+  --y: 482;
+  --w: 240;
+  --h: 80;
+  --spread: 30%;
+}
+
+.room-lamp-pool {
+  --x: 1242;
+  --y: 512;
+  --w: 280;
+  --h: 80;
+}
+
+.room-read-halo {
+  --x: -128;
+  --y: 290;
+  --w: 360;
+  --h: 260;
+}
+
+.room-read-up {
+  --x: -54;
+  --y: 196;
+  --w: 212;
+  --h: 176;
+  --spread: 28.3%;
+}
+
+.room-read-cone {
+  --x: -152;
+  --y: 468;
+  --w: 408;
+  --h: 484;
+  --spread: 36.3%;
+  --soft: calc(8 * var(--u));
+}
+
+.room-read-pool {
   --x: -170;
-  --y: 300;
-  --w: 520;
-  --h: 520;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--o-paint-bulb-2) 46%, transparent),
-    transparent
-  );
-  opacity: calc(var(--reading) * var(--shade-on));
+  --y: 924;
+  --w: 460;
+  --h: 48;
 }
 
 /* The afternoon sun through the blind lands on the floorboards at the foot of the sideboard. */
@@ -744,7 +792,7 @@
   );
   clip-path: polygon(10.6% 0, 87.2% 0, 98% 100%, 0 100%);
   filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
-  opacity: calc(var(--lamp) * (0.32 + 0.68 * var(--shade-on)));
+  opacity: calc(var(--lamp) * (0.62 + 0.38 * var(--shade-on)));
   transition: opacity var(--o-dur-light);
 }
 
@@ -761,7 +809,7 @@
   );
   clip-path: polygon(8.9% 0, 91.1% 0, 100% 100%, 0 100%);
   filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
-  opacity: calc(var(--reading) * (0.28 + 0.72 * var(--shade-on)));
+  opacity: calc(var(--reading) * (0.6 + 0.4 * var(--shade-on)));
   transition: opacity var(--o-dur-light);
 }
 
@@ -1381,8 +1429,8 @@
 
   .room-stage {
     --pool-x: 1262;
-    --read-x: 300;
-    --read-y: 654;
+    --read-x: 344;
+    --read-y: 744;
     --fx0: 238;
     --fx1: 1312;
   }
@@ -1400,8 +1448,8 @@
     --x: 1216;
   }
 
-  .room-lamplight {
-    --x: 1022;
+  .room-lamp {
+    translate: calc(-120 * var(--u)) 0;
   }
 
   .room-poke-lamp {
@@ -1426,9 +1474,8 @@
     --y: 386;
   }
 
-  .room-readlight {
-    --x: 78;
-    --y: 314;
+  .room-read {
+    translate: calc(248 * var(--u)) calc(14 * var(--u));
   }
 
   .room-poke-reading {

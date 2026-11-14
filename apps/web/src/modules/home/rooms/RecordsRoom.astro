@@ -17,6 +17,7 @@ import Speaker from "./records/Speaker.astro";
 import Stack from "./records/Stack.astro";
 import Window from "./records/Window.astro";
 
+import "@/shared/set/light.css";
 import "./records/records.css";
 
 /*
@@ -273,6 +274,18 @@ const motes = [
         </svg>
       ))}
       <span class="rr-glow rr-glow-pool" aria-hidden="true"></span>
+      <span
+        class="rr-lamp-light lamp-halo rr-lamp-halo"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="rr-lamp-light lamp-cone rr-lamp-cone"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="rr-lamp-light lamp-pool rr-lamp-pool"
+        aria-hidden="true"
+      ></span>
       <span class="rr-glow rr-glow-shade" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-dial" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-strobe" aria-hidden="true"></span>
