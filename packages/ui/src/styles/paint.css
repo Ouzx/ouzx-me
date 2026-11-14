@@ -105,6 +105,10 @@
     stroke: var(--o-paint-chrome-2);
   }
 
+  .s-steel2 {
+    stroke: var(--o-paint-steel-2);
+  }
+
   .c-steel {
     fill: var(--o-paint-steel);
   }
