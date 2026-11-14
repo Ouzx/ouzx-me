@@ -1,11 +1,11 @@
 ---
 import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
 import { env } from "cloudflare:workers";
 
 import { ContactForm } from "@/modules/contact/contact-form.tsx";
 import { contactLabels } from "@/modules/contact/labels.ts";
 import { getFlags } from "@/shared/lib/flags.ts";
-import type { Alternates } from "@/shared/lib/i18n.ts";
 import MotionSwitch from "@/shared/motion/MotionSwitch.astro";
 import { owner } from "@/shared/site.ts";
 import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
@@ -13,13 +13,8 @@ import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
 import House from "./footer/House.astro";
 import Mailbox from "./footer/Mailbox.astro";
 import Socials from "./footer/Socials.astro";
-import LocaleSwitch from "./LocaleSwitch.astro";
 
 import "./footer/footer.css";
-
-interface Props {
-  alternates: Alternates;
-}
 
 /*
  * The site's footer is the outdoors: every page ends where the house tour does, out of the front
@@ -27,10 +22,9 @@ interface Props {
  * room up on the roof by the chimney. The contact form is the
  * note you leave (#contact: the message pad, its island loaded only when the garden comes into
  * view, so Turnstile does too) and the mailbox beside it takes it in. The pavement carries the
- * rest: the owner's profiles, the feeds, the files for agents, day or night, the language, the
- * motion switch and the copyright line.
+ * rest: the owner's profiles, the feeds, the files for agents, day or night, the motion switch
+ * and the copyright line.
  */
-const { alternates } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 // The 500 page renders this footer too, when the API may be the thing that is down.
@@ -41,9 +35,9 @@ const labels = {
   slip: m.outdoor_slip({}, options),
 };
 const feeds = [
-  { href: `/${locale}/rss.xml`, label: "RSS" },
-  { href: `/${locale}/atom.xml`, label: "Atom" },
-  { href: `/${locale}/feed.json`, label: "JSON Feed" },
+  { href: localizeHref("/rss.xml", options), label: "RSS" },
+  { href: localizeHref("/atom.xml", options), label: "Atom" },
+  { href: localizeHref("/feed.json", options), label: "JSON Feed" },
 ];
 const agents = [
   { href: "/llms.txt", label: "llms.txt" },
@@ -226,7 +220,6 @@ const cloud =
     <div class="od-kerb-row">
       <div class="o-switches">
         <ThemeSwitch />
-        <LocaleSwitch alternates={alternates} />
       </div>
       <MotionSwitch />
       <p class="o-small od-copy">

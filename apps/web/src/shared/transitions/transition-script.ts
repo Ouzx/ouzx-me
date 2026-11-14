@@ -16,7 +16,7 @@
  *   the transition is skipped.
  */
 export const transitionScript = `(() => {
-  const home = (path) => /^\\/[a-z]{2}$/.test(path);
+  const home = (path) => path === "/";
   const kind = (path) =>
     home(path) ? "home"
     : /^\\/[a-z]{2}\\/(portfolio|portfolyo)\\//.test(path) ? "project"

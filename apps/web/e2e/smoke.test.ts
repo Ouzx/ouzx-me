@@ -1,21 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-test("unprefixed paths redirect to a locale", async ({ request }) => {
-  const response = await request.get("/blog", { maxRedirects: 0 });
-  expect(response.status()).toBe(307);
-  expect(response.headers().location).toMatch(/\/(?:en|tr)\/blog$/u);
-});
-
-// The home page is the house: the list pages moved for good to its rooms, in the same language.
+// The site is English only and unprefixed (ADR-038): old addresses move for good.
 const moved = [
-  ["/en/portfolio", "/en#projects"],
-  ["/tr/portfolyo", "/tr#projects"],
-  ["/en/blog", "/en#writing"],
-  ["/tr/blog?cursor=x", "/tr#writing"],
-  ["/en/blog/category/engineering", "/en#writing"],
-  ["/tr/blog/tag/x", "/tr#writing"],
-  ["/en/contact", "/en#contact"],
-  ["/tr/iletisim", "/tr#contact"],
+  ["/en", "/"],
+  ["/en/blog/edge-first-architecture", "/blog/edge-first-architecture"],
+  ["/en/rss.xml", "/rss.xml"],
+  ["/tr", "/"],
+  ["/tr/blog/uc-oncelikli-mimari", "/blog/edge-first-architecture"],
+  ["/tr/portfolyo", "/portfolio"],
+  // The home page is the house: the list pages moved to its rooms.
+  ["/portfolio", "/#projects"],
+  ["/blog", "/#writing"],
+  ["/blog?cursor=x", "/#writing"],
+  ["/blog/category/engineering", "/#writing"],
+  ["/blog/tag/x", "/#writing"],
+  ["/contact", "/#contact"],
 ] as const;
 
 for (const [from, to] of moved) {
@@ -29,25 +28,25 @@ for (const [from, to] of moved) {
 
 test("a post's tape plays from the moment the page opens", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/en/blog/edge-first-architecture");
+  await page.goto("/blog/edge-first-architecture");
   const counter = page.locator(".deck [data-counter]");
   await expect(counter).not.toHaveText("0:00", { timeout: 5000 });
 });
 
 test("the feed is served under its locale", async ({ request }) => {
-  const response = await request.get("/en/rss.xml");
+  const response = await request.get("/rss.xml");
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("application/rss+xml");
 });
 
 test("unknown pages answer 404 with a heading", async ({ page }) => {
-  const response = await page.goto("/en/this-page-does-not-exist");
+  const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("a seeded post renders its article", async ({ page }) => {
-  const response = await page.goto("/en/blog/edge-first-architecture");
+  const response = await page.goto("/blog/edge-first-architecture");
   expect(response?.status()).toBe(200);
   await expect(
     page.getByRole("heading", {
@@ -61,7 +60,7 @@ test("the motion switch turns motion off before the next paint", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/en");
+  await page.goto("/");
   const toggle = page.getByRole("button", { name: /Stop the motion/u });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
@@ -76,7 +75,7 @@ test("the site is day until night is chosen, and keeps the choice", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/en");
+  await page.goto("/");
   const html = page.locator("html");
   await expect(html).not.toHaveClass(/\bdark\b/u);
   const night = page.getByRole("button", { exact: true, name: "Night" });
@@ -92,7 +91,7 @@ test("the site is day until night is chosen, and keeps the choice", async ({
 test("the admin sign-in page is reachable without a session", async ({
   page,
 }) => {
-  await page.goto("/en/admin");
+  await page.goto("/admin");
   await expect(
     page.getByRole("heading", { level: 1, name: "Sign in" })
   ).toBeVisible();
@@ -101,12 +100,7 @@ test("the admin sign-in page is reachable without a session", async ({
   ).toBeVisible();
 });
 
-const consolePaths = [
-  "/en",
-  "/tr",
-  "/en/blog/edge-first-architecture",
-  "/tr/blog/uc-oncelikli-mimari",
-] as const;
+const consolePaths = ["/", "/blog/edge-first-architecture"] as const;
 
 for (const path of consolePaths) {
   test(`${path} loads without console errors or CSP violations`, async ({
