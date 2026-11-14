@@ -33,8 +33,9 @@ interface Props {
  * title, summary, running time, labels and play key; every older post stands spine out in the rack
  * below, four to a row, books filling what the cassettes leave free. The lamp and the three
  * picture lights over the bays switch; the microphone, the radio and the books answer a poke
- * (`shared/set/poke.ts`). Afternoon sun falls from the right with dust in it; after dark the lamp
- * and the picture lights light the room. Each post's place is `#cassette-<slug>`.
+ * (`shared/set/poke.ts`: a book picked at random slides out or tips, and now and then one does
+ * by itself). Afternoon sun falls from the right with dust in it; after dark the lamp and the
+ * picture lights light the room. Each post's place is `#cassette-<slug>`.
  */
 const { posts } = Astro.props;
 const { locale } = Astro.locals;
@@ -89,7 +90,8 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
           type="button"
           class="st-at st-poke st-books-at"
           aria-label={m.study_books({}, options)}
-          data-poke
+          data-poke="one"
+          data-idle="14"
         >
           <Books />
         </button>
@@ -144,10 +146,10 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
         >
           <DeskLamp />
         </button>
+        <span class="st-at lamp-cone st-lamp-cone" aria-hidden="true"></span>
+        <span class="st-at lamp-pool st-lamp-pool" aria-hidden="true"></span>
         <span class="st-at st-recorder-at">
           <Recorder />
-          <span class="st-at lamp-cone st-lamp-cone" aria-hidden="true"></span>
-          <span class="st-at lamp-pool st-lamp-pool" aria-hidden="true"></span>
         </span>
         <button
           type="button"
@@ -283,11 +285,11 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
                   rolling
                 />
               ) : (
-                <Books class="st-books" />
+                <Books class="st-books" pokeable />
               )}
             </span>
             <span class="st-label">
-              <Books class="st-books st-books-flip" />
+              <Books class="st-books st-books-flip" pokeable />
             </span>
           </div>
         )
@@ -316,10 +318,10 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
         {[1, 2, 3, 4].map(() => (
           <span class="st-fill" aria-hidden="true">
             <span class="st-fill-row">
-              <Books class="st-books" />
+              <Books class="st-books" pokeable />
             </span>
             <span class="st-fill-row">
-              <Books class="st-books st-books-flip" />
+              <Books class="st-books st-books-flip" pokeable />
             </span>
           </span>
         ))}
@@ -330,7 +332,7 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
           <Pothos />
         </span>
         <span class="st-label" aria-hidden="true">
-          <Books class="st-books st-books-flip" />
+          <Books class="st-books st-books-flip" pokeable />
         </span>
       </div>
     </div>
