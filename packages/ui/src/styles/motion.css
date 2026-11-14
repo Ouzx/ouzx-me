@@ -33,6 +33,46 @@
   }
 }
 
+/*
+ * Something hanging, pushed by a passing pointer (a pendant lamp, a pull chain, a coat): it swings
+ * out and settles, pivoting where it hangs (`transform-origin` at its top). `--swing` is the first
+ * swing's angle, its sign the way it goes (a hanging thing turned clockwise swings left).
+ */
+@keyframes o-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  14% {
+    rotate: calc(var(--swing, 8deg) * 1);
+  }
+
+  36% {
+    rotate: calc(var(--swing, 8deg) * -0.62);
+  }
+
+  58% {
+    rotate: calc(var(--swing, 8deg) * 0.34);
+  }
+
+  78% {
+    rotate: calc(var(--swing, 8deg) * -0.14);
+  }
+}
+
+/* The same thing at rest in a draught: a slow sway of a degree or so. */
+@keyframes o-sway {
+  0%,
+  100% {
+    rotate: calc(var(--sway, 1deg) * -1);
+  }
+
+  50% {
+    rotate: var(--sway, 1deg);
+  }
+}
+
 /* ── Page changes: cross-document View Transitions (`apps/web/src/shared/transitions`) ── */
 /*
  * Turning the channel: the old picture folds into a bright line and the new one opens out of it,

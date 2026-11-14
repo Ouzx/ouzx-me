@@ -45,6 +45,18 @@
     stroke: var(--o-paint-wood-2);
   }
 
+  .s-brass {
+    stroke: var(--o-paint-brass);
+  }
+
+  .s-brass2 {
+    stroke: var(--o-paint-brass-2);
+  }
+
+  .s-lampshade2 {
+    stroke: var(--o-paint-lampshade-2);
+  }
+
   .c-brass {
     fill: var(--o-paint-brass);
   }
