@@ -210,18 +210,16 @@
   z-index: 1;
 }
 
-/* The turntable, the record and the arm on it, the pile and the headphones over what is behind. */
+/* The turntable, the record and the arm on it and the pile over what is behind. */
 .rr-deck-at,
 .rr-arm-at,
-.rr-stack-at,
-.rr-headset-at {
+.rr-stack-at {
   z-index: 1;
 }
 
-/* The pile left on the top, between the turntable and the receiver, and the headphones put down
-   on the rug (wider screens only, where the receiver is). */
+/* The pile left on the top, between the turntable and the receiver (wider screens only, where
+   the receiver is). */
 .rr-stack-at,
-.rr-headset-at,
 .rr-now,
 .rr-pendant {
   display: none;
@@ -230,13 +228,6 @@
 .rr-stack-at {
   --x: var(--stack-x, 2.42);
   --w: 0.96;
-}
-
-/* Standing on their cups on the rug, in front of the sideboard's doors. */
-.rr-headset-at {
-  --x: calc(var(--sbw) - 1.5);
-  --y: calc(-1 * var(--surface) - 0.1);
-  --w: 0.74;
 }
 
 .rr-mug-handle {
@@ -262,7 +253,6 @@
 }
 
 .rr-now > svg {
-  --throw: calc(2.02 * var(--lp));
   display: block;
   width: 100%;
   height: auto;
@@ -272,6 +262,7 @@
 .rr-pendant {
   --size: calc(0.86 * var(--lp));
   --drop: calc(6 * var(--lp));
+  --throw: calc(2.02 * var(--lp));
   z-index: 3;
   bottom: calc((var(--surface) + 2.08) * var(--lp));
   left: calc((var(--deck-x) + 0.6) * var(--lp));
@@ -674,6 +665,7 @@
 }
 
 .rr-spine {
+  --spine: max(20px, 0.14 * var(--lp));
   position: relative;
   display: block;
   height: var(--lp);
@@ -690,7 +682,7 @@
 .rr-spine > span {
   position: absolute;
   top: calc(0.13 * var(--lp));
-  bottom: calc(0.05 * var(--lp));
+  bottom: calc(0.08 * var(--lp) + 0.74 * var(--spine));
   left: 0;
   width: 100%;
   overflow: hidden;
@@ -701,6 +693,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   writing-mode: vertical-rl;
+}
+
+/* Under the title, the cover's mark (`SpineMark.astro`). */
+.rr-spine-mark {
+  position: absolute;
+  bottom: calc(0.05 * var(--lp));
+  left: 13%;
+  width: 74%;
+}
+
+.rr-spine-mark > svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ── The picked record: its card on the wall, its disc on the turntable ─────────────────── */
@@ -927,43 +933,43 @@
   opacity: 0;
 }
 
+.rr-set:has(.rr-poke-lamp[aria-pressed="false"]) {
+  --lamp-on: 0;
+}
+
+.rr-lamp-light {
+  z-index: 3;
+}
+
+.rr-lamp-halo {
+  bottom: calc((var(--surface) + var(--lamp-y) - 0.3) * var(--lp));
+  left: calc((var(--lamp-x) + 0.28 - 0.95) * var(--lp));
+  width: calc(1.9 * var(--lp));
+  height: calc(1.56 * var(--lp));
+}
+
+.rr-lamp-cone {
+  --spread: 24.5%;
+  --soft: calc(0.03 * var(--lp));
+  bottom: calc((var(--surface) + var(--lamp-y)) * var(--lp));
+  left: calc((var(--lamp-x) + 0.28 - 0.55) * var(--lp));
+  width: calc(1.1 * var(--lp));
+  height: calc(0.36 * var(--lp));
+}
+
+.rr-lamp-pool {
+  bottom: calc((var(--surface) + var(--lamp-y) - 0.07) * var(--lp));
+  left: calc((var(--lamp-x) + 0.28 - 0.62) * var(--lp));
+  width: calc(1.24 * var(--lp));
+  height: calc(0.14 * var(--lp));
+}
+
 .rr-glow-shade,
 .rr-glow-pool {
   transition: opacity var(--o-dur-lamp) var(--o-ease-out);
 }
 
 .rr-glow-dial {
-  .rr-set:has(.rr-poke-lamp[aria-pressed="false"]) {
-    --lamp-on: 0;
-  }
-
-  .rr-lamp-light {
-    z-index: 3;
-  }
-
-  .rr-lamp-halo {
-    bottom: calc((var(--surface) + var(--lamp-y) - 0.3) * var(--lp));
-    left: calc((var(--lamp-x) + 0.28 - 0.95) * var(--lp));
-    width: calc(1.9 * var(--lp));
-    height: calc(1.56 * var(--lp));
-  }
-
-  .rr-lamp-cone {
-    --spread: 24.5%;
-    --soft: calc(0.03 * var(--lp));
-    bottom: calc((var(--surface) + var(--lamp-y)) * var(--lp));
-    left: calc((var(--lamp-x) + 0.28 - 0.55) * var(--lp));
-    width: calc(1.1 * var(--lp));
-    height: calc(0.36 * var(--lp));
-  }
-
-  .rr-lamp-pool {
-    bottom: calc((var(--surface) + var(--lamp-y) - 0.07) * var(--lp));
-    left: calc((var(--lamp-x) + 0.28 - 0.62) * var(--lp));
-    width: calc(1.24 * var(--lp));
-    height: calc(0.14 * var(--lp));
-  }
-
   display: none;
   bottom: calc((var(--surface) + 0.2) * var(--lp));
   left: calc((var(--recv-x, 0) + 0.11) * var(--lp));
@@ -1147,8 +1153,7 @@
     margin-top: 16rem;
   }
 
-  .rr-stack-at,
-  .rr-headset-at {
+  .rr-stack-at {
     display: block;
   }
 
