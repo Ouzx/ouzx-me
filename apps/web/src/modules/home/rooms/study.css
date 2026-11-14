@@ -419,6 +419,50 @@
   transform-origin: center;
 }
 
+/* A passing pointer: the pothos leans away and rustles, the lamp's chain and the radio's aerial
+   swing (`near.ts`). */
+.st-vines {
+  transform-box: view-box;
+  transform-origin: 70px 92px;
+  rotate: calc(var(--nx, 0) * var(--near, 0) * 7deg);
+  transition: rotate 0.9s var(--o-ease-spring);
+}
+
+.st-pothos[data-stirred] .st-vines {
+  animation: st-rustle 0.9s var(--o-ease-out);
+}
+
+.st-chain,
+.st-aerial {
+  transform-box: view-box;
+}
+
+.st-chain {
+  transform-origin: 96px 46px;
+}
+
+.st-aerial {
+  transform-origin: 200px 52px;
+}
+
+.st-chain[data-swing] {
+  --swing: 26deg;
+  animation: o-swing 1.6s var(--o-ease-out);
+}
+
+.st-chain[data-swing="right"] {
+  --swing: -26deg;
+}
+
+.st-aerial[data-swing] {
+  --swing: 9deg;
+  animation: o-swing 1.2s var(--o-ease-out);
+}
+
+.st-aerial[data-swing="right"] {
+  --swing: -9deg;
+}
+
 /* The books: the ivory one comes half out and goes back. */
 .st-books-at[data-poked] .st-book-pop {
   animation: st-pull 0.9s var(--o-ease-spring);
@@ -1455,6 +1499,20 @@ a.st-key:is(:hover, :focus-visible) {
 
   70% {
     transform: translateX(46px);
+  }
+}
+
+@keyframes st-rustle {
+  20% {
+    rotate: -3deg;
+  }
+
+  45% {
+    rotate: 2.5deg;
+  }
+
+  70% {
+    rotate: -1deg;
   }
 }
 

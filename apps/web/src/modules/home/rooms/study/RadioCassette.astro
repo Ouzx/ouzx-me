@@ -4,7 +4,7 @@
  * telescopic aerial, the tuning dial along the top (it glows after dark), two speakers behind
  * perforated grilles and the cassette door between them with a cassette in it. Poked, it tunes:
  * the needle runs along the dial and the cones thump behind their grilles (`study.css`), which
- * stay where they are.
+ * stay where they are. Its aerial wobbles when a pointer brushes it (`near.ts`).
  */
 const dial = Array.from({ length: 19 }, (_, index) => 24 + index * 9.6);
 const speakers = [52, 168] as const;
@@ -27,14 +27,16 @@ const keys = [96, 108, 120, 132, 144] as const;
       <circle cx="2.5" cy="2.5" r="1.15" class="c-char"></circle>
     </pattern>
   </defs>
-  <path
-    d="M200 52L176 4"
-    fill="none"
-    class="s-chrome2"
-    stroke-width="2.6"
-    stroke-linecap="round"
-  ></path>
-  <circle cx="176" cy="4" r="2.8" class="c-chrome"></circle>
+  <g class="st-aerial" data-near="swing" data-reach="1.6">
+    <path
+      d="M200 52L176 4"
+      fill="none"
+      class="s-chrome2"
+      stroke-width="2.6"
+      stroke-linecap="round"
+    ></path>
+    <circle cx="176" cy="4" r="2.8" class="c-chrome"></circle>
+  </g>
   <path
     d="M44 56V44a8 8 0 0 1 8-8H168a8 8 0 0 1 8 8V56"
     fill="none"
