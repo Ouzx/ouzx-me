@@ -40,13 +40,24 @@ const replay = (
     return;
   }
   piece.setAttribute(name, value);
-  piece.addEventListener(
-    "animationend",
-    () => {
+  // Over when its last finite animation ends (a piece's parts may be staggered); what sways
+  // forever inside it doesn't count.
+  const clear = () => {
+    const playing = piece
+      .getAnimations({ subtree: true })
+      .some(
+        (animation) =>
+          animation.playState === "running" &&
+          Number.isFinite(
+            animation.effect?.getComputedTiming().endTime ?? Number.NaN
+          )
+      );
+    if (!playing) {
       piece.removeAttribute(name);
-    },
-    { once: true }
-  );
+      piece.removeEventListener("animationend", clear);
+    }
+  };
+  piece.addEventListener("animationend", clear);
 };
 
 const write = (piece: Piece, near: number, nx: number, ny: number) => {
