@@ -19,8 +19,8 @@ export const transitionScript = `(() => {
   const home = (path) => path === "/";
   const kind = (path) =>
     home(path) ? "home"
-    : /^\\/[a-z]{2}\\/(portfolio|portfolyo)\\//.test(path) ? "project"
-    : /^\\/[a-z]{2}\\/blog\\//.test(path) ? "post"
+    : path.startsWith("/portfolio/") ? "project"
+    : path.startsWith("/blog/") ? "post"
     : "page";
   const pathOf = (url) => {
     try {
