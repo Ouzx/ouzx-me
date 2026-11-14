@@ -257,7 +257,68 @@
     0 0 7vw 3vw color-mix(in srgb, var(--o-paint-lamplight) 22%, transparent);
 }
 
-/* The bird on the birdhouse's roof hops when it is poked (`shared/set/poke.ts`). */
+/*
+ * The birdhouse is the owner's X (`.od-birdhouse`, a link laid over it). A chick lives in it: it
+ * peeks out of the hole and looks about when a pointer comes near (`near.ts`) and now and then by
+ * itself (`poke.ts`), and stays out while the link has keyboard focus. The bird on the roof pecks
+ * when a pointer passes or it is poked.
+ */
+.od-birdhouse {
+  position: absolute;
+  top: 40.3%;
+  left: 57.6%;
+  z-index: 4;
+  width: 4.8%;
+  height: 14.3%;
+  border-radius: 6px 6px 2px 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.od-birdhouse:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 2px;
+}
+
+.od-chick {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  translate: 0 18px;
+  transition: translate var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.od-facade:has(.od-birdhouse:is(:focus-visible, :active)) .od-chick {
+  translate: 0 0;
+}
+
+.od-birdhouse-art:is([data-stirred], [data-poked]) .od-chick {
+  animation: od-peek 2.6s var(--o-ease-out);
+}
+
+@keyframes od-peek {
+  0%,
+  100% {
+    translate: 0 18px;
+  }
+
+  16%,
+  80% {
+    translate: 0 0;
+  }
+
+  32% {
+    rotate: -14deg;
+  }
+
+  48% {
+    rotate: 12deg;
+  }
+
+  62% {
+    rotate: 0deg;
+  }
+}
+
+/* The bird on the birdhouse's roof pecks when it is poked (`shared/set/poke.ts`). */
 .od-poke {
   position: absolute;
   top: 42.5%;
@@ -283,8 +344,9 @@
   transform-origin: 50% 100%;
 }
 
+.od-bird[data-stirred],
 .od-facade:has(.od-poke[data-poked]) .od-bird {
-  animation: od-hop 800ms var(--o-ease-out);
+  animation: od-peck 900ms var(--o-ease-out);
 }
 
 /*
@@ -815,19 +877,22 @@
   }
 }
 
-@keyframes od-hop {
-  25% {
-    translate: 0 -9px;
-    rotate: -8deg;
+@keyframes od-peck {
+  16% {
+    rotate: 28deg;
   }
 
-  50% {
-    translate: 0 0;
+  30% {
+    rotate: 2deg;
+  }
+
+  46% {
+    rotate: 26deg;
+  }
+
+  60%,
+  100% {
     rotate: 0deg;
-  }
-
-  70% {
-    translate: 0 -4px;
   }
 }
 

@@ -145,6 +145,16 @@ const cloud =
           aria-pressed="true"
           data-poke="toggle"
         ></button>
+        <a
+          class="od-birdhouse"
+          href={owner.x}
+          target="_blank"
+          rel="me noopener"
+        >
+          <span class="sr-only">
+            {`${m.outdoor_x({ name: owner.name }, options)} ${m.records_new_tab({}, options)}`}
+          </span>
+        </a>
         <button
           type="button"
           class="od-poke"
@@ -160,6 +170,7 @@ const cloud =
           class="od-cat-poke"
           aria-label={m.outdoor_cat({}, options)}
           data-poke
+          data-idle="11"
         ></button>
       </div>
     </div>

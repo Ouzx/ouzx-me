@@ -40,7 +40,8 @@ interface Props {
  * - Living room to den: the telephone table. The telephone rings when a pointer comes near or
  *   it is poked; the pink pad hangs on the wall with a pencil on a string; the cat's ball of yarn
  *   lies on the floor, its thread trailing, and rolls when it is brushed or poked; the house's
- *   blueprint and the cat as a kitten hang from the picture rail; a sixties cone lamp.
+ *   blueprint and the cat as a kitten hang from the picture rail (the kitten blinks now and then,
+ *   and at a pointer passing); a sixties cone lamp.
  * - Den to study: the door's casing measured in pencil as the site grew (`GrowthChart`), a desk
  *   globe that spins when brushed or poked, a mouse hole whose mouse comes out to look; a paper
  *   lantern.
@@ -87,7 +88,12 @@ const lamps = {
         <span class="cor-at cor-hung cor-blueprint-at">
           <Frames kind="blueprint" />
         </span>
-        <span class="cor-at cor-hung cor-wide cor-kitten-at">
+        <span
+          class="cor-at cor-hung cor-wide cor-kitten-at"
+          data-near="stir"
+          data-reach="1.6"
+          data-idle="6"
+        >
           <Frames kind="kitten" />
         </span>
       </Fragment>

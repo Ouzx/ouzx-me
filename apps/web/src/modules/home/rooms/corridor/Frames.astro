@@ -7,8 +7,9 @@ interface Props {
 /*
  * Pictures on the corridor's wall. The blueprint (96 × 74 drawing units) is the front of this
  * house in white lines on blue, in a teak frame, signed in its title block by the template it was
- * drawn from. The kitten (40 × 52) is the living room's cat, younger, with a ball of wool, in an
- * oval brass frame. Decorative.
+ * drawn from. The kitten (40 × 54) is the living room's cat, younger, drawn like it (a tuxedo with
+ * a white bib, blaze and paws), sitting by a ball of wool in an oval brass frame; it blinks now
+ * and then (`.cor-kitten-eyes`, `Corridor.astro`). Decorative.
  */
 const { kind } = Astro.props;
 const grid = Array.from({ length: 9 }, (_, index) => 10 + index * 9);
@@ -77,34 +78,59 @@ const grid = Array.from({ length: 9 }, (_, index) => 10 + index * 9);
     <ellipse cx="20" cy="31" rx="19" ry="23" class="c-brass" />
     <ellipse cx="20" cy="31" rx="16.4" ry="20.4" class="c-brass2" />
     <ellipse cx="20" cy="31" rx="15" ry="19" class="c-lampshade" />
-    <ellipse cx="20" cy="45" rx="12" ry="3" class="c-lampshade2" />
+    <ellipse cx="20" cy="46" rx="12" ry="3" class="c-lampshade2" />
     <path
-      d="M12 45c-2-6 0-12 5-14-2-3-2-7 0-9l1-4 2.4 3.4h2.4L25 18l1 4c2 2 2 6 0 9 5 2 6 8 4 14z"
-      class="c-ink"
-    />
-    <path
-      d="M17 26.6h1.6M21.6 26.6h1.6"
-      fill="none"
-      class="s-brass"
-      stroke-width=".9"
-      stroke-linecap="round"
-    />
-    <path
-      d="M30 44c4-1 6-5 4-9"
+      d="M24.6 45.4c3.6.4 6.4-2.2 5.4-6.2"
       fill="none"
       class="s-ink"
-      stroke-width="2"
+      stroke-width="1.8"
       stroke-linecap="round"
     />
-    <circle cx="9" cy="42" r="3.6" class="c-tomato" />
+    <g transform="translate(20 46.6) scale(.5)">
+      <path
+        class="c-ink"
+        d="M-17 0C-19-10-16-22-10-30c3-4 17-4 20 0C16-22 19-10 17 0z"
+      />
+      <path
+        class="c-label"
+        d="M-5-30c-3 9-3 19-1 28h12c2-9 2-19-1-28-3 2-7 2-10 0z"
+      />
+      <ellipse cx="-5" cy="-1.6" rx="4.4" ry="2.4" class="c-label" />
+      <ellipse cx="5" cy="-1.6" rx="4.4" ry="2.4" class="c-label" />
+    </g>
+    <g transform="translate(20 46.6) scale(.58)">
+      <path class="c-ink" d="M-11-44l1-12 8 6z" />
+      <path class="cor-kitten-ear" d="M-9.6-46.4l.6-6.4 4.4 3.2z" />
+      <path class="c-ink" d="M11-44l-1-12-8 6z" />
+      <path class="cor-kitten-ear" d="M9.6-46.4l-.6-6.4-4.4 3.2z" />
+      <ellipse cy="-40" rx="12.4" ry="10.6" class="c-ink" />
+      <path
+        class="c-label"
+        d="M0-41c-2 3-4 5-6 6-1 3 2 5 6 5s7-2 6-5c-2-1-4-3-6-6z"
+      />
+      <g class="cor-kitten-eyes">
+        <path
+          class="cor-kitten-eye"
+          d="M-7.6-41.6c1-2 4.2-2 5.2 0-1 2-4.2 2-5.2 0zM2.4-41.6c1-2 4.2-2 5.2 0-1 2-4.2 2-5.2 0z"
+        />
+        <path
+          d="M-5-43v2.8M5-43v2.8"
+          class="s-ink"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+      </g>
+      <path class="cor-kitten-ear" d="M-1.2-37.6h2.4L0-36.2z" />
+    </g>
+    <circle cx="9" cy="43" r="3.6" class="c-tomato" />
     <path
-      d="M6.4 41c2 1 3 3 3 4.6M7 39c3 0 5 2 5 4"
+      d="M6.4 42c2 1 3 3 3 4.6M7 40c3 0 5 2 5 4"
       fill="none"
       class="s-orange2"
       stroke-width=".5"
     />
     <path
-      d="M9 45.6c3 2 6 1 8 0"
+      d="M9 46.6c3 2 6 1 8 0"
       fill="none"
       class="s-tomato"
       stroke-width=".6"

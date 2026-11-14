@@ -271,6 +271,37 @@
   --pool: 2.8;
 }
 
+/* The kitten: the cat's own colours; it blinks now and then (`poke.ts`) and when a pointer
+   passes (`near.ts`). */
+.cor-kitten-ear {
+  fill: var(--o-paint-pad-2);
+}
+
+.cor-kitten-eye {
+  fill: var(--o-paint-mustard);
+}
+
+.cor-kitten-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cor-kitten-at:is([data-stirred], [data-poked]) .cor-kitten-eyes {
+  animation: cor-blink 0.34s var(--o-ease-out);
+}
+
+@keyframes cor-blink {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+
+  40%,
+  58% {
+    scale: 1 0.08;
+  }
+}
+
 /* The blueprint: white lines on blue, signed in its title block. */
 .cor-blue {
   fill: var(--o-paint-sleeve-1);
