@@ -3,6 +3,7 @@ import { motionAllowed } from "@/shared/motion/motion.ts";
 import { clearNames, nameNew, nameOld } from "@/shared/transitions/names.ts";
 
 import { enterPage, leavePage } from "./page.ts";
+import { isHome } from "./paths.ts";
 
 /**
  * Changes pages in place, so the masthead (and its radio) never reloads: a click on a link to
@@ -55,7 +56,7 @@ const swappable = (url: URL) =>
 
 /** The house, a project (its VCR), a post (its deck) or another page. */
 const kind = (doc: Document, url: URL) =>
-  /^\/[a-z]{2}$/u.test(url.pathname)
+  isHome(url.pathname)
     ? "home"
     : (KINDS[
         doc.querySelector<HTMLElement>("[data-piece]")?.dataset.piece ?? ""

@@ -1,3 +1,5 @@
+import { isHome } from "@/shared/router/paths.ts";
+
 /**
  * The names of an in-place page change (`shared/router/router.ts`), set through the CSSOM so the
  * HTML stays the same for every visitor. Leaving the house through a tape or a cassette on screen,
@@ -9,7 +11,7 @@
  */
 let named: HTMLElement[] = [];
 
-const home = (url: URL) => /^\/[a-z]{2}$/u.test(url.pathname);
+const home = (url: URL) => isHome(url.pathname);
 
 /** Only a piece on screen flies: one scrolled away would cross the page. */
 const name = (found: [HTMLElement, string] | undefined) => {
