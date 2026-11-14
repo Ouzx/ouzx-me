@@ -223,6 +223,16 @@
   animation-timing-function: var(--o-ease-out);
 }
 
+/* A player off screen on one side (a phone at a post's end): the one on screen comes or goes as
+   the sheet does, so they never cross. */
+::view-transition-old(player):only-child {
+  animation: 0.24s ease-in both o-fade reverse;
+}
+
+::view-transition-new(player):only-child {
+  animation: 0.3s 0.18s var(--o-ease-out) both o-fade;
+}
+
 ::view-transition-old(sheet-out) {
   animation: 0.26s ease-in both o-sheet-out;
 }
