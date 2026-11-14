@@ -149,7 +149,13 @@ const rug = [
       rx="2"
       class="c-frame"
     ></rect>
-    <g class="room-drape" data-near>
+    <g
+      class="room-drape"
+      data-near="bend"
+      data-pivot="top"
+      data-hz=".7"
+      data-max="3.5"
+    >
       <rect
         x="1296"
         y="300"
@@ -167,7 +173,13 @@ const rug = [
         d="M1314 50c4 120-4 330 4 512h10c-6-180 2-392-2-512zM1334 50c4 120-2 330 4 512h8c-6-180 2-392-2-512z"
       ></path>
     </g>
-    <g class="room-drape" data-near>
+    <g
+      class="room-drape"
+      data-near="bend"
+      data-pivot="top"
+      data-hz=".7"
+      data-max="3.5"
+    >
       <rect
         x="1564"
         y="300"
@@ -183,7 +195,7 @@ const rug = [
       ></path>
     </g>
   </g>
-  <g class="room-clock" transform="translate(214 138)">
+  <g class="room-clock" transform="translate(280 138)">
     {rays.map(({ angle, long, radius }) => (
       <g transform={`rotate(${angle})`}>
         <rect
