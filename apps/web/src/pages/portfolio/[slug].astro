@@ -23,9 +23,10 @@ import { absoluteUrl } from "@/shared/site.ts";
 import "@/modules/portfolio/portfolio.css";
 
 /*
- * A project as a tape in the VCR: the set plays it chapter by chapter (its H2s) while the body
- * reads beside it on a sheet of paper; on phones the set comes first. hyper-sync's tape adds its
- * remote, keyed by its slug.
+ * A project as a tape in the VCR, in the den: the set plays it chapter by chapter (its H2s) while
+ * the body reads beside it on a sheet of paper; on phones the set comes first. The den's avocado
+ * paper, its afternoon light with dust in it and its lamp after dark are on the wall behind
+ * (`portfolio.css`). hyper-sync's tape adds its remote, keyed by its slug.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -92,6 +93,11 @@ const programme: Programme = {
 };
 // A JSON island: `<` is escaped so no title can close the script element.
 const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
+// The den's afternoon light behind the sheet: dust turning in it, spread by a fixed sequence.
+const motes = Array.from({ length: 26 }, (_, at) => ({
+  x: (((at * 0.754877666 + 0.5) % 1) * 46 + 4).toFixed(1),
+  y: (((at * 0.569840291 + 0.5) % 1) * 92 + 4).toFixed(1),
+}));
 ---
 
 <BaseLayout
@@ -115,6 +121,20 @@ const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
   )}
 >
   <article class="vcr o-cinema" data-vcr>
+    <div class="vcr-room" aria-hidden="true">
+      <span class="vcr-room-sun"></span>
+      <span class="vcr-room-lamp"></span>
+      <svg
+        class="vcr-room-dust"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        {motes.map(({ x, y }) => (
+          <line x1={x} y1={y} x2={x} y2={y} />
+        ))}
+      </svg>
+    </div>
     <div class="o-wrap vcr-grid">
       <Player project={project} ejectHref={projectsRoom} remote={hyperSync} />
 

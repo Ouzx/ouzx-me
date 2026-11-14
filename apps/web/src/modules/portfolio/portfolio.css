@@ -4,18 +4,155 @@
  * is 620 × 432 with its tube at 36, 44, 460 × 345).
  */
 
-/* ── The page: the set first on phones, beside the sheet on wide screens ─────────────── */
+/* ── The page: in the den, the set first on phones, at the far left on wide screens ───── */
+/*
+ * The wall is the den's: avocado paper printed with rings (the den's own pattern), the afternoon
+ * falling through a blind with dust turning in it, and after dark the flowerpot lamp's light by
+ * the set. The light stays in view while the page scrolls (`.vcr-room`, sticky, as tall as the
+ * screen and taking no room); the sheet stands in front of it, so reading is untouched.
+ */
 .vcr {
+  --den-paper: var(--o-paint-den);
+  --den-print: var(--o-paint-den-2);
+  --shade-on: 0;
   /* hyper-sync's light on the wall may spill past the page's edge: never into a scrollbar. */
   overflow-x: clip;
-  padding-block: clamp(20px, 4vw, 48px) clamp(72px, 9vw, 140px);
+  padding-bottom: clamp(72px, 9vw, 140px);
+  background:
+    radial-gradient(
+      circle at 32px 32px,
+      var(--den-print) 0 4px,
+      transparent 4.6px
+    ),
+    radial-gradient(
+      circle at 32px 32px,
+      transparent 0 13.3px,
+      var(--den-print) 13.6px 16.4px,
+      transparent 16.7px
+    ),
+    radial-gradient(circle at 0 0, var(--den-print) 0 3px, transparent 3.6px),
+    var(--den-paper);
+  background-size: 64px 64px;
+}
+
+.dark .vcr {
+  --den-paper: color-mix(in srgb, var(--o-paint-den) 28%, var(--o-paint-ink));
+  --den-print: color-mix(in srgb, var(--o-paint-den-2) 30%, var(--o-paint-ink));
+  --shade-on: 1;
+}
+
+.vcr-room {
+  position: sticky;
+  top: var(--o-header);
+  height: calc(100svh - var(--o-header));
+  margin-bottom: calc(var(--o-header) - 100svh);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vcr-room > * {
+  position: absolute;
+}
+
+/* The afternoon through a blind, from a window up on the left. */
+.vcr-room-sun,
+.vcr-room-dust {
+  top: 0;
+  left: 0;
+  width: 56%;
+  height: 100%;
+}
+
+.vcr-room-sun {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--o-paint-sunlight) 0 14px,
+    transparent 14px 22px
+  );
+  clip-path: polygon(14% 0, 58% 0, 100% 100%, 46% 100%);
+  filter: blur(1.5px);
+  mask-image: linear-gradient(
+    180deg,
+    var(--o-paint-ink),
+    color-mix(in srgb, var(--o-paint-ink) 20%, transparent)
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* After dark, the flowerpot lamp's light by the set. */
+.vcr-room-lamp {
+  top: -20%;
+  left: -14%;
+  width: 70%;
+  height: 90%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-lamplight) 30%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 10%, transparent) 55%,
+    transparent
+  );
+  opacity: var(--shade-on);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.vcr-room-dust {
+  overflow: visible;
+}
+
+.vcr-room-dust line {
+  opacity: 0;
+  stroke: var(--o-paint-dust);
+  stroke-linecap: round;
+  stroke-width: 2.6px;
+  vector-effect: non-scaling-stroke;
+  animation: vcr-mote 19s linear infinite;
+}
+
+.vcr-room-dust line:nth-child(2n) {
+  stroke-width: 3.4px;
+  animation-duration: 24s;
+  animation-delay: -9s;
+}
+
+.vcr-room-dust line:nth-child(3n) {
+  stroke-width: 1.8px;
+  animation-delay: -14s;
+}
+
+.vcr-room-dust line:nth-child(5n + 1) {
+  animation-delay: -5s;
+}
+
+@keyframes vcr-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 0.85;
+  }
+
+  85% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(3px, -6px);
+  }
 }
 
 .vcr-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(24px, 4vw, 40px);
   align-items: start;
+  padding-top: clamp(20px, 4vw, 48px);
 }
 
 .vcr-player {
@@ -30,11 +167,15 @@
   --below: 360px;
 }
 
-/* Wide screens: the sheet takes the larger share; the set stays in view beside it. */
+/*
+ * Wide screens: the set is a column at the far left and stays in view; the sheet takes all the
+ * rest of the width, and inside it the text keeps its measure with the facts beside it.
+ */
 @media (width >= 62rem) {
   .vcr-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-    column-gap: clamp(28px, 3.4vw, 56px);
+    max-width: var(--o-wide);
+    grid-template-columns: clamp(20rem, 24vw, 27rem) minmax(0, 1fr);
+    column-gap: clamp(28px, 3vw, 56px);
   }
 
   .vcr-player {
@@ -103,6 +244,64 @@
 
 .vcr-facts a:hover {
   color: var(--o-signal-ink);
+}
+
+/*
+ * A wide sheet (from about 1300 px of screen, where it has 50rem inside): the title and the lede
+ * across it, then the document at its measure with the facts beside it as side notes, staying in
+ * view while it is read.
+ */
+@media (width >= 82rem) {
+  .vcr-sheet {
+    grid-template-columns: minmax(0, 46rem) minmax(12rem, 17rem);
+    justify-content: center;
+    column-gap: clamp(32px, 3.4vw, 80px);
+  }
+
+  .vcr-head {
+    display: contents;
+  }
+
+  .vcr-head > :not(.vcr-facts) {
+    grid-column: 1 / -1;
+  }
+
+  .vcr-head .o-eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .vcr-lede {
+    max-width: 40em;
+    margin-top: 18px;
+  }
+
+  .vcr-facts {
+    position: sticky;
+    top: calc(var(--o-header) + 32px);
+    grid-row: 4 / span 2;
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    align-self: start;
+    margin: 40px 0 0;
+    padding-top: 18px;
+    border-top: 2px solid var(--o-line);
+  }
+
+  .vcr-facts dd {
+    margin-bottom: 14px;
+  }
+
+  .vcr-doc {
+    grid-row: 4;
+    grid-column: 1;
+    margin-top: 12px;
+  }
+
+  .vcr-end {
+    grid-row: 5;
+    grid-column: 1;
+  }
 }
 
 /* The set, kept short enough that the deck (and the remote) stay on screen with it. */
