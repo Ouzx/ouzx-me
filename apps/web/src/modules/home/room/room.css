@@ -12,8 +12,14 @@
  * them (`.room-at` with `--x`, `--y`, `--w`, `--h` in stage units). They hold the frame's container
  * units, so only descendants of the frame that are not containers themselves may use them.
  */
-/* The table lamp is a switch (`[aria-pressed]` on its poke): 1 lit, 0 off; it fades. */
+/* The two lamps are switches (`[aria-pressed]` on their pokes): 1 lit, 0 off; they fade. */
 @property --lamp {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --reading {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
@@ -31,7 +37,9 @@
   --tv-amount: 0.6;
   position: relative;
   background: var(--o-wall);
-  transition: --lamp var(--o-dur-quick) var(--o-ease-out);
+  transition:
+    --lamp var(--o-dur-quick) var(--o-ease-out),
+    --reading var(--o-dur-quick) var(--o-ease-out);
 }
 
 .dark .room {
@@ -40,6 +48,10 @@
 
 .room:has(.room-poke-lamp[aria-pressed="false"]) {
   --lamp: 0;
+}
+
+.room:has(.room-poke-reading[aria-pressed="false"]) {
+  --reading: 0;
 }
 
 .room-frame {
@@ -54,7 +66,9 @@
 .room-stage {
   --pool-x: 1382;
   --pool-y: 540;
-  --fx0: 170;
+  --read-x: 196;
+  --read-y: 650;
+  --fx0: 26;
   --fx1: 1440;
   --fy0: 18;
   --fy1: 1000;
@@ -209,6 +223,24 @@
       transparent 100%
     ),
     radial-gradient(
+      calc(400 * var(--u)) calc(380 * var(--u)) at
+        calc(var(--ox) + var(--read-x) * var(--u))
+        calc(var(--oy) + var(--read-y) * var(--u)),
+      color-mix(
+          in srgb,
+          var(--o-paint-lamplight) calc(var(--reading) * 100%),
+          transparent
+        )
+        0%,
+      color-mix(
+          in srgb,
+          var(--o-paint-bulb-2) calc(var(--reading) * 70%),
+          transparent
+        )
+        42%,
+      transparent 100%
+    ),
+    radial-gradient(
       calc(700 * var(--u)) calc(520 * var(--u)) at
         calc(var(--ox) + 686 * var(--u)) calc(var(--oy) + 434 * var(--u)),
       color-mix(
@@ -271,25 +303,35 @@
   opacity: calc(var(--lamp) * var(--shade-on));
 }
 
-/* The afternoon sun through the blind falls across the armchair, where the cat sleeps. */
-.room-beam {
-  --x: 1076;
-  --y: 640;
-  --w: 350;
-  --h: 250;
-  background: repeating-linear-gradient(
-    180deg,
-    var(--o-paint-sunlight) 0 calc(12 * var(--u)),
-    transparent calc(12 * var(--u)) calc(18 * var(--u))
-  );
-  clip-path: polygon(42% 0, 100% 0, 58% 100%, 0 100%);
-  filter: blur(calc(2.5 * var(--u)));
-  mask-image: radial-gradient(
+/* The reading lamp's light over the armchair after dark. */
+.room-readlight {
+  --x: -100;
+  --y: 300;
+  --w: 520;
+  --h: 520;
+  background: radial-gradient(
     closest-side,
-    var(--o-picture-black) 35%,
+    color-mix(in srgb, var(--o-paint-bulb-2) 46%, transparent),
     transparent
   );
-  opacity: calc(0.9 - 0.9 * var(--shade-on));
+  opacity: calc(var(--reading) * var(--shade-on));
+}
+
+/* The afternoon sun through the blind lands on the floorboards at the foot of the sideboard. */
+.room-beam {
+  --x: 1060;
+  --y: 826;
+  --w: 380;
+  --h: 136;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--o-paint-sunlight) 0 calc(14 * var(--u)),
+    transparent calc(14 * var(--u)) calc(20 * var(--u))
+  );
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+  filter: blur(calc(1.5 * var(--u)));
+  mask-image: linear-gradient(180deg, var(--o-picture-black) 30%, transparent);
+  opacity: calc(0.95 - 0.95 * var(--shade-on));
 }
 
 /* Things that make their own light sit above the shade. */
@@ -639,6 +681,23 @@
   transition: opacity var(--o-dur-light);
 }
 
+/* The reading lamp's linen drum, lit from inside. */
+.room-shine {
+  --x: 33;
+  --y: 372;
+  --w: 126;
+  --h: 100;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--o-paint-bulb) 80%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 95%, transparent)
+  );
+  clip-path: polygon(8.7% 0, 91.3% 0, 99.2% 100%, 0.8% 100%);
+  filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
+  opacity: calc(var(--reading) * (0.28 + 0.72 * var(--shade-on)));
+  transition: opacity var(--o-dur-light);
+}
+
 .room-night {
   opacity: var(--shade-on);
   transition: opacity var(--o-dur-light);
@@ -686,6 +745,11 @@
 
 .room-dust-lamp {
   opacity: calc(var(--lamp) * var(--shade-on));
+  transition: opacity var(--o-dur-light);
+}
+
+.room-dust-reading {
+  opacity: calc(var(--reading) * var(--shade-on));
   transition: opacity var(--o-dur-light);
 }
 
@@ -865,6 +929,54 @@
   }
 }
 
+/*
+ * ── The pointer: things that notice it (`shared/set/near.ts`) ───────────────────────────
+ * A fine pointer close by sets `--near` and `--nx` on the piece: the pothos leans away from it
+ * and rustles as it comes, the cat's tail goes after it, an ear twitches when it nears the head,
+ * a curtain's hem gives way, the reading lamp's chain swings as it sweeps past. They ease back
+ * when it leaves; without motion the script sets nothing.
+ */
+.room-leaves {
+  rotate: calc(var(--nx, 0) * var(--near, 0) * 9deg);
+  transition: rotate 0.9s var(--o-ease-spring);
+}
+
+.room-rustle[data-stirred] {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: room-rustle 0.8s var(--o-ease-out);
+}
+
+.room-tail-flick {
+  rotate: calc(var(--nx, 0) * var(--near, 0) * 26deg);
+  transition: rotate 0.7s var(--o-ease-spring);
+}
+
+.room-cat-head[data-stirred] .room-cat-twitch {
+  animation: room-twitch 0.5s var(--o-ease-out);
+}
+
+.room-drape {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: skewX(calc(var(--nx, 0) * var(--near, 0) * -3.4deg));
+  transition: transform 1.2s var(--o-ease-spring);
+}
+
+.room-chain {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.room-chain[data-swing] {
+  --swing: 24deg;
+  animation: o-swing 1.8s var(--o-ease-out);
+}
+
+.room-chain[data-swing="right"] {
+  --swing: -24deg;
+}
+
 /* ── Hot spots: shortcuts to the tapes and the cassettes ───────────────────────────────── */
 .room-hot {
   border-radius: calc(6 * var(--u));
@@ -915,6 +1027,13 @@
   --h: 158;
 }
 
+.room-poke-reading {
+  --x: 28;
+  --y: 356;
+  --w: 136;
+  --h: 176;
+}
+
 .room-poke-plant {
   --x: 412;
   --y: 132;
@@ -923,10 +1042,10 @@
 }
 
 .room-poke-cat {
-  --x: 1112;
-  --y: 684;
-  --w: 216;
-  --h: 206;
+  --x: 134;
+  --y: 700;
+  --w: 202;
+  --h: 194;
 }
 
 .room-fall,
@@ -1139,9 +1258,10 @@
 }
 
 /*
- * Phones: the armchair comes forward beside the table, the window side of the room (the window,
- * the sideboard and its lamp, their light and dust) moves in behind it, and the clock hangs above
- * the pothos, so the set is narrow enough for the television to stay large.
+ * Phones: the armchair comes forward, in front of the stand's left leg, the window side of the
+ * room (the window, the sideboard and its lamp, their light and dust) moves in behind the set, and
+ * the clock hangs smaller above the pothos, so the set is narrow enough for the television to stay
+ * large.
  */
 @media (width < 640px) {
   .room-frame {
@@ -1150,7 +1270,9 @@
 
   .room-stage {
     --pool-x: 1262;
-    --fx0: 404;
+    --read-x: 448;
+    --read-y: 664;
+    --fx0: 300;
     --fx1: 1312;
   }
 
@@ -1176,21 +1298,43 @@
   }
 
   .room-chair {
-    transform: translate(calc(-130 * var(--u)), calc(20 * var(--u)));
+    transform: translate(calc(252 * var(--u)), calc(14 * var(--u)));
+  }
+
+  .room-reading {
+    transform: translate(252px, 14px);
+  }
+
+  .room-shine {
+    --x: 285;
+    --y: 386;
+  }
+
+  .room-readlight {
+    --x: 152;
+    --y: 314;
+  }
+
+  .room-poke-reading {
+    --x: 280;
+    --y: 370;
+  }
+
+  .room-dust-reading {
+    transform: translate(252px, 14px);
   }
 
   .room-clock {
-    transform: translate(590px, 92px) scale(0.6);
+    transform: translate(372px, 92px) scale(0.56);
   }
 
   .room-poke-cat {
-    --x: 982;
-    --y: 704;
+    --x: 374;
+    --y: 714;
   }
 
   .room-beam {
-    --x: 946;
-    --y: 660;
+    --x: 750;
   }
 }
 
