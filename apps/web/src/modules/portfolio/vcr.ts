@@ -1,4 +1,5 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
+import { onPage } from "@/shared/router/page.ts";
 
 import { readProgramme } from "./programme.ts";
 import type { Programme } from "./programme.ts";
@@ -39,7 +40,15 @@ const LABEL: Record<Reading["mode"], string> = {
   STOP: "■ STOP",
 };
 
-const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
+const deck = (
+  page: HTMLElement,
+  doc: HTMLElement,
+  programme: Programme
+): (() => void) => {
+  /** False once the page has left: late timers and imports find nothing to do. */
+  let alive = true;
+  /** What the deck added to the page outside its own elements, undone when the page leaves. */
+  const undo: (() => void)[] = [];
   const marks = [...doc.querySelectorAll<HTMLElement>(".vcr-tc")];
   const end = page.querySelector<HTMLElement>("[data-tape-end]");
   const mode = page.querySelector<HTMLElement>("[data-mode]");
@@ -113,15 +122,22 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     const show = () => {
       mini.hidden = !(narrow.matches && away && inDoc);
     };
-    new IntersectionObserver(([entry]) => {
+    const awayWatch = new IntersectionObserver(([entry]) => {
       away = !entry?.isIntersecting;
       show();
-    }).observe(player);
-    new IntersectionObserver(([entry]) => {
+    });
+    awayWatch.observe(player);
+    const docWatch = new IntersectionObserver(([entry]) => {
       inDoc = entry?.isIntersecting ?? false;
       show();
-    }).observe(doc);
+    });
+    docWatch.observe(doc);
     narrow.addEventListener("change", show);
+    undo.push(
+      () => awayWatch.disconnect(),
+      () => docWatch.disconnect(),
+      () => narrow.removeEventListener("change", show)
+    );
   }
 
   /* ── The display, and the set ────────────────────────────────────────────── */
@@ -228,16 +244,18 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
     loading = true;
     const tv = await import("./vcr-tv.ts");
     loading = false;
-    if (!set && motionAllowed()) {
+    if (alive && !set && motionAllowed()) {
       set = tv.switchOn(page, programme);
       schedule();
     }
   };
   afterFirstPaint(() => {
-    void switchOn();
+    if (alive) {
+      void switchOn();
+    }
   });
   // The set's power key: switching it off stops the tape and the picture; on, they play again.
-  document.addEventListener("motionchange", () => {
+  const motion = () => {
     play(motionAllowed());
     schedule();
     if (motionAllowed()) {
@@ -246,12 +264,27 @@ const deck = (page: HTMLElement, doc: HTMLElement, programme: Programme) => {
       set?.stop();
       set = undefined;
     }
-  });
+  };
+  document.addEventListener("motionchange", motion);
+
+  return () => {
+    alive = false;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    removeEventListener("scroll", schedule);
+    removeEventListener("resize", schedule);
+    document.removeEventListener("motionchange", motion);
+    for (const step of undo) {
+      step();
+    }
+    set?.stop();
+    set = undefined;
+  };
 };
 
-const page = document.querySelector<HTMLElement>("[data-vcr]");
-const doc = page?.querySelector<HTMLElement>("[data-tape-doc]");
-const programme = readProgramme();
-if (page && doc && programme) {
-  deck(page, doc, programme);
-}
+onPage(() => {
+  const page = document.querySelector<HTMLElement>("[data-vcr]");
+  const doc = page?.querySelector<HTMLElement>("[data-tape-doc]");
+  const programme = readProgramme();
+  return page && doc && programme ? deck(page, doc, programme) : undefined;
+});

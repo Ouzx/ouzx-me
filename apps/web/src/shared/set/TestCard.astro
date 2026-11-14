@@ -143,27 +143,47 @@ const gratings = [1.5, 2.5, 3.5, 4, 4.5, 5.25].map((mhz, index) => ({
 
 <script>
   import { motionAllowed } from "@/shared/motion/motion.ts";
+  import { onPage } from "@/shared/router/page.ts";
 
   // The card's clock: local time, set when the card comes on screen and ticking while it is there,
   // unless the visitor reduced motion. The card is watched, not the clock: an empty text has no
   // box, so it would never be seen.
-  for (const clock of document.querySelectorAll<SVGTextElement>(
-    "[data-clock]"
-  )) {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const tick = () => {
-      clock.textContent = new Date().toLocaleTimeString("en-GB", {
-        hour12: false,
-      });
-    };
-    new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry?.isIntersecting) {
-        tick();
-        if (motionAllowed()) {
-          timer = setInterval(tick, 1000);
+  onPage(() => {
+    const clocks = [
+      ...document.querySelectorAll<SVGTextElement>("[data-clock]"),
+    ];
+    if (clocks.length === 0) {
+      return;
+    }
+    const timers = new Set<ReturnType<typeof setInterval>>();
+    const watches = clocks.map((clock) => {
+      let timer: ReturnType<typeof setInterval> | undefined;
+      const tick = () => {
+        clock.textContent = new Date().toLocaleTimeString("en-GB", {
+          hour12: false,
+        });
+      };
+      const watch = new IntersectionObserver(([entry]) => {
+        clearInterval(timer);
+        timers.delete(timer as ReturnType<typeof setInterval>);
+        if (entry?.isIntersecting) {
+          tick();
+          if (motionAllowed()) {
+            timer = setInterval(tick, 1000);
+            timers.add(timer);
+          }
         }
+      });
+      watch.observe(clock.ownerSVGElement ?? clock);
+      return watch;
+    });
+    return () => {
+      for (const watch of watches) {
+        watch.disconnect();
       }
-    }).observe(clock.ownerSVGElement ?? clock);
-  }
+      for (const timer of timers) {
+        clearInterval(timer);
+      }
+    };
+  });
 </script>

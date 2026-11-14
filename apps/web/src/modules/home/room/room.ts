@@ -1,4 +1,5 @@
 import { afterFirstPaint, motionAllowed } from "@/shared/motion/motion.ts";
+import { onPage } from "@/shared/router/page.ts";
 
 import type { LiveSet } from "./room-tv.ts";
 
@@ -12,9 +13,6 @@ import type { LiveSet } from "./room-tv.ts";
  * keyboard focus and while the room is out of view, and carries on a while after the visitor last
  * drove it. Only the visitor's own changes are announced.
  */
-const room = document.querySelector<HTMLElement>("[data-room]");
-const list = room?.querySelector<HTMLElement>("[data-slides]");
-
 /** The channel dial's angle for channel `n` (2 to 13 across 270°). */
 const dial = (n: number) => -135 + (n - 2) * (270 / 11);
 /** Arrow keys step through the programmes; Home and End go to the first and the last. */
@@ -26,7 +24,14 @@ const RESUME = 7000;
 /** Without the live picture (before it arrives), how long a still stays on. */
 const STILL = 6500;
 
-if (room && list) {
+onPage(() => {
+  const room = document.querySelector<HTMLElement>("[data-room]");
+  const list = room?.querySelector<HTMLElement>("[data-slides]");
+  if (!(room && list)) {
+    return;
+  }
+  /** False once the page has left: late timers and imports find nothing to do. */
+  let alive = true;
   const hands = [...room.querySelectorAll<SVGElement>("[data-hand]")];
   const setClock = () => {
     const time = new Date();
@@ -300,14 +305,15 @@ if (room && list) {
   document.addEventListener("visibilitychange", wait);
 
   // The clock ticks, and the set moves on, only while the room is on screen.
-  new IntersectionObserver(([entry]) => {
+  const watch = new IntersectionObserver(([entry]) => {
     clearInterval(ticking);
     inView = entry?.isIntersecting ?? true;
     if (inView && motionAllowed()) {
       ticking = setInterval(setClock, 1000);
     }
     wait();
-  }).observe(room);
+  });
+  watch.observe(room);
 
   if (slides.length > 1) {
     for (const part of [keys, count, lamps[0]?.parentElement]) {
@@ -327,7 +333,7 @@ if (room && list) {
     loading = true;
     const tv = await import("./room-tv.ts");
     loading = false;
-    if (!set && motionAllowed()) {
+    if (alive && !set && motionAllowed()) {
       set = tv.switchOn(room, () => {
         resting = true;
         wait();
@@ -341,9 +347,11 @@ if (room && list) {
     }
   };
   afterFirstPaint(() => {
-    void switchOn();
+    if (alive) {
+      void switchOn();
+    }
   });
-  document.addEventListener("motionchange", () => {
+  const motion = () => {
     if (motionAllowed()) {
       void switchOn();
     } else {
@@ -351,5 +359,18 @@ if (room && list) {
       set = undefined;
     }
     wait();
-  });
-}
+  };
+  document.addEventListener("motionchange", motion);
+
+  return () => {
+    alive = false;
+    clearTimeout(dwell);
+    clearTimeout(settle);
+    clearInterval(ticking);
+    watch.disconnect();
+    document.removeEventListener("visibilitychange", wait);
+    document.removeEventListener("motionchange", motion);
+    set?.stop();
+    set = undefined;
+  };
+});
