@@ -20,8 +20,8 @@ interface State {
   readonly scroll?: number;
 }
 
-/** The elements a page change replaces; everything else stays. */
-const SWAPPED = ["#main", ".o-head nav", ".o-langsw"];
+/** The elements a page change replaces; everything else stays (the day/night switch is an `.o-langsw` too). */
+const SWAPPED = ["#main", ".o-head nav", "nav.o-langsw"];
 /** The head's page-specific elements. */
 const HEAD =
   'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"], link[rel="alternate"], script[type="application/ld+json"]';
