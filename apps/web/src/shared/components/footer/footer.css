@@ -287,6 +287,173 @@
   animation: od-hop 800ms var(--o-ease-out);
 }
 
+/*
+ * ── The cat on the roof ──────────────────────────────────────────────────────────────────
+ * Its own life while motion is allowed: the tail swings slowly down the roof, it blinks now and
+ * then, an ear turns. A pointer about draws its eyes and its tail after it (`near.ts`, `--a`);
+ * poked, it tilts its head at you and flicks its tail. After dark its eyes catch the light.
+ */
+.od-cat-tail-sway {
+  stroke: var(--o-paint-ink);
+  transform-box: view-box;
+  transform-origin: 0 0;
+  rotate: calc(var(--a, 0) * 1deg);
+  animation: od-tail 7s var(--o-ease-breathe) infinite;
+}
+
+.od-cat-ear,
+.od-cat-nose {
+  fill: var(--o-paint-pad-2);
+}
+
+.od-cat-eye {
+  fill: var(--o-paint-mustard);
+}
+
+.od-cat-pupil {
+  stroke: var(--o-paint-ink);
+  translate: clamp(-1.4px, calc(var(--a, 0) * 0.14px), 1.4px) 0;
+}
+
+.od-cat-whisker {
+  stroke: color-mix(in srgb, var(--o-paint-label) 60%, transparent);
+}
+
+.od-cat-eyes,
+.od-glow-cat i {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: od-blink 5.4s steps(1) infinite;
+}
+
+.od-cat-twitch {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: od-ear 11s var(--o-ease-out) infinite;
+}
+
+.od-cat-head {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+
+.od-facade:has(.od-cat-poke[data-poked]) .od-cat-head {
+  animation: od-tilt 0.9s var(--o-ease-out);
+}
+
+.od-facade:has(.od-cat-poke[data-poked]) .od-cat-tail-sway {
+  animation: od-flick 0.9s var(--o-ease-out);
+}
+
+/* Its eyes after dark, above the evening shade. */
+.od-glow-cat {
+  top: 6.1%;
+  left: 68.85%;
+  display: flex;
+  justify-content: space-between;
+  width: 1.15%;
+  height: 0.6%;
+}
+
+.od-glow-cat i {
+  width: 0.36vw;
+  max-width: 6px;
+  aspect-ratio: 1.6;
+  border-radius: 50%;
+  background: color-mix(
+    in srgb,
+    var(--o-paint-mustard) 70%,
+    var(--o-paint-bulb)
+  );
+  box-shadow: 0 0 0.5vw color-mix(in srgb, var(--o-paint-bulb) 70%, transparent);
+}
+
+.od-cat-poke {
+  position: absolute;
+  top: 3.4%;
+  left: 67.3%;
+  z-index: 4;
+  width: max(28px, 4.2%);
+  height: max(36px, 10%);
+  padding: 0;
+  border: 0;
+  border-radius: 40% 40% 12% 12%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.od-cat-poke:focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 2px;
+}
+
+@keyframes od-tail {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  35% {
+    transform: rotate(-9deg);
+  }
+
+  70% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes od-blink {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+
+  93% {
+    scale: 1 0.12;
+  }
+
+  95% {
+    scale: 1 1;
+  }
+}
+
+@keyframes od-ear {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+
+  89% {
+    transform: rotate(-18deg);
+  }
+
+  92% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes od-tilt {
+  35% {
+    transform: rotate(-14deg);
+  }
+
+  70% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes od-flick {
+  25% {
+    transform: rotate(-24deg);
+  }
+
+  55% {
+    transform: rotate(14deg);
+  }
+}
+
 /* ── The street lamp ────────────────────────────────────────────────────────────────────── */
 /* No z-index of its own: the post is under the evening shade, its globe's light above it. */
 .od-lamp {

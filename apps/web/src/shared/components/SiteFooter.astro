@@ -23,7 +23,8 @@ interface Props {
 
 /*
  * The site's footer is the outdoors: every page ends where the house tour does, out of the front
- * door in the garden, under the afternoon sky or the stars (`html.dark`). The contact form is the
+ * door in the garden, under the afternoon sky or the stars (`html.dark`), the cat from the living
+ * room up on the roof by the chimney. The contact form is the
  * note you leave (#contact: the message pad, its island loaded only when the garden comes into
  * view, so Turnstile does too) and the mailbox beside it takes it in. The pavement carries the
  * rest: the owner's profiles, the feeds, the files for agents, day or night, the language, the
@@ -144,6 +145,16 @@ const cloud =
           type="button"
           class="od-poke"
           aria-label={m.outdoor_bird({}, options)}
+          data-poke
+        ></button>
+        <span class="od-glow od-glow-cat" aria-hidden="true">
+          <i></i>
+          <i></i>
+        </span>
+        <button
+          type="button"
+          class="od-cat-poke"
+          aria-label={m.outdoor_cat({}, options)}
           data-poke
         ></button>
       </div>
