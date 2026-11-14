@@ -18,70 +18,83 @@ export interface Track {
   readonly src?: string;
 }
 
-const incompetech = (isrc: string) =>
-  `https://incompetech.com/music/royalty-free/index.html?isrc=${isrc}`;
-
 /**
- * The header radio's station: lounge, bossa, soul and jazz from the 60s to the 90s. It starts on a
- * random song, then plays them in this order and round again. Every track is licensed for reuse
- * and credited while it plays.
+ * The header radio's station: lofi to work to, HoliznaCC0's "Winter Lofi" and "Spring at last"
+ * (dedicated to the public domain; credited all the same). It starts on a random song, then plays
+ * them in this order and round again.
  */
 export const tracks: readonly Track[] = [
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1700069"),
-    src: "/api/media/6740bbd770c473eb0e1b882068397944082629f2bdca4f879bc316e566939eeb.mp3",
-    title: "Bossa Antigua",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/winter-lofi/fire-place/",
+    src: "/api/media/689f3e99c8a5150d0d7d0d371ae78e8bca2800326bdf6583151b2eaf5d0e3b3f.mp3",
+    title: "Fire Place",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1600054"),
-    src: "/api/media/2243d95e417fb19c635896fae9b13cc5e4233f5c98768e6c71a737fd12323994.mp3",
-    title: "Lobby Time",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/winter-lofi/first-snowmp3/",
+    src: "/api/media/b114187c200161f47bb3fe0aa3d295a3a494f5021f09a24b4c634c9572908396.mp3",
+    title: "First Snow",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1700075"),
-    src: "/api/media/df1bf385bf8e099fd1d144f8561f654b725c2243f0d42ee0e7066e4c4ff89773.mp3",
-    title: "Deuces",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/spring-at-last/",
+    src: "/api/media/eb633218e59ceca2952272fc60ca2fdaacd94502f02011342af56bd688fca125.mp3",
+    title: "Spring At Last",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1700077"),
-    src: "/api/media/8b6cda1855572af62b5eec79d27af70af7fa2ff744851d9bae92934351b8f1fa.mp3",
-    title: "Smooth Lovin",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/winter-lofi/snow-drift/",
+    src: "/api/media/9151dbaf1c3fec82b628b1bfa73697ad19cc4b8834f7b652800fcbdfa58832c4.mp3",
+    title: "Snow Drift",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1500017"),
-    src: "/api/media/8314cb62809cd87b9b8b0485b147925ebbf880f1e423a38fad6de7025b05b985.mp3",
-    title: "Ultralounge",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/sense-of-purpose/",
+    src: "/api/media/91a1e80d5335250dac41dd4929ad628ab7fa68b48a9e03e0736e00b22e7d0985.mp3",
+    title: "Sense Of Purpose",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1500022"),
-    src: "/api/media/e8a356b562dc052dd4f4e9c6029a44d0ae9d4d202d4863500e9521e2319ea454.mp3",
-    title: "Hep Cats",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/winter-lofi/winter-blues/",
+    src: "/api/media/0a7b424936ca93c5d1dfc585a9291198870f304e42f3be7320defd70c76f474e.mp3",
+    title: "Winter Blues",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1100602"),
-    src: "/api/media/33d8cef98131033e0f0c68be733e209d5fe4b31c45b1a60af3d815ed18134220.mp3",
-    title: "Disco Lounge",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/april-showers/",
+    src: "/api/media/6121c0ea0f15fbe6618d8859beeeafa37a321c56ea36e18ef0e00525631e3e7a.mp3",
+    title: "April Showers",
   },
   {
-    artist: "Kevin MacLeod",
-    licence: "CC BY 4.0",
-    source: incompetech("USUAN1700074"),
-    src: "/api/media/9be4bbee7a90a56d35d7ea5ec1a6e58fa8e1833ed309f48eb61ec110f1e8c202.mp3",
-    title: "Jazz Brunch",
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/winter-lofi/2-hour-delay-1/",
+    src: "/api/media/5ce5ec4249f7ef3a54bb8f6fe2a2019073be6d7a355c954da129ac6addb387b8.mp3",
+    title: "2 Hour Delay",
+  },
+  {
+    artist: "HoliznaCC0",
+    licence: "CC0 1.0",
+    source:
+      "https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/kids/",
+    src: "/api/media/863c83465e0891261ac4aa2dcee24f27dda93059b8436135d9eb8c0ba447b0ff.mp3",
+    title: "Kids",
   },
 ];
 
