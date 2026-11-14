@@ -1,0 +1,35 @@
+---
+/*
+ * The key board by the front door (40 × 34 drawing units): a teak board with three brass hooks
+ * and three keys, their tags in the colours of the rooms they open (the den's avocado, the
+ * study's oxblood, the record room's mustard). Decorative.
+ */
+const keys = [
+  [9, "c-den"],
+  [20, "c-study"],
+  [31, "c-mustard"],
+] as const;
+---
+
+<svg class="cor-keys" viewBox="0 0 40 34" aria-hidden="true" focusable="false">
+  <rect x="0" y="0" width="40" height="10" rx="2" class="c-wood"></rect>
+  <rect
+    x="0"
+    y="0"
+    width="40"
+    height="2"
+    rx="1"
+    class="c-wood4"
+    opacity=".5"
+  ></rect>
+  {keys.map(([x, tag], index) => (
+    <g transform={`translate(${x} 6)`}>
+      <path d="M0 0v4" fill="none" class="s-brass" stroke-width="1.4" />
+      <circle cy="7" r="3" fill="none" class="s-brass2" stroke-width="1.4" />
+      <rect x="-1" y="9.6" width="2" height={10 + index} class="c-brass" />
+      <rect x="1" y={15 + index} width="2.4" height="1.6" class="c-brass" />
+      <rect x="1" y={17.6 + index} width="1.8" height="1.4" class="c-brass" />
+      <path d={`M-2 4l-4 ${12 + index * 2}h5z`} class={tag} />
+    </g>
+  ))}
+</svg>

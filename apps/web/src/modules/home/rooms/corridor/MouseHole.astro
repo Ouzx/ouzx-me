@@ -1,0 +1,61 @@
+---
+/*
+ * A mouse hole in the skirting board (40 × 24 drawing units, its foot on the floor line): an arch
+ * of dark with two eyes glinting in it. When a pointer comes near (or the hole is poked) the
+ * mouse comes out to look round, then darts back in (`.cor-mouse`); behind the wall it is hidden.
+ * Decorative inside its button.
+ */
+---
+
+<svg
+  class="cor-mousehole"
+  viewBox="0 0 40 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <clipPath id="cor-mouse-wall">
+      <rect x="-60" y="0" width="90" height="24"></rect>
+    </clipPath>
+  </defs>
+  <path d="M10 24V14a10 10 0 0 1 20 0v10z" class="c-ink"></path>
+  <path
+    d="M12 24V14a8 8 0 0 1 8-8"
+    fill="none"
+    class="s-wood2"
+    stroke-width="1"
+  ></path>
+  <g class="cor-eyes">
+    <circle cx="21" cy="17" r=".9"></circle>
+    <circle cx="24" cy="17" r=".9"></circle>
+  </g>
+  <g clip-path="url(#cor-mouse-wall)">
+    <g class="cor-mouse">
+      <path
+        d="M26 22c4 1 8 0 10-3"
+        fill="none"
+        class="cor-mouse-tail"
+        stroke-width="1"
+        stroke-linecap="round"
+      ></path>
+      <path
+        d="M12 22c0-5 4-8 9-8s7 3 7 6c0 2-1 2-3 2z"
+        class="cor-mouse-fur"
+      ></path>
+      <path
+        d="M12 22c0-3 1-5 3-6-2-1-5 0-6 3-1 1-2 2-2 3z"
+        class="cor-mouse-fur"
+      ></path>
+      <circle cx="14.5" cy="14.5" r="2.8" class="cor-mouse-fur"></circle>
+      <circle cx="14.5" cy="14.5" r="1.6" class="c-pad2"></circle>
+      <circle cx="10.6" cy="18.4" r=".9" class="c-ink"></circle>
+      <circle cx="7.2" cy="20.4" r=".8" class="c-pad2"></circle>
+      <path
+        d="M8 19.6l-4-1M8 20.6l-4 .6"
+        fill="none"
+        class="s-ink"
+        stroke-width=".3"
+      ></path>
+    </g>
+  </g>
+</svg>

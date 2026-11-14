@@ -330,6 +330,7 @@
 .door-shade {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
     linear-gradient(var(--o-paint-lampshade-2), transparent 9cqh),
     radial-gradient(
@@ -347,6 +348,7 @@
 
 .door-glow {
   position: absolute;
+  pointer-events: none;
   top: calc(var(--cy) - var(--dh) / 2);
   left: calc(50% - var(--dw) / 2);
   width: var(--dw);
@@ -460,6 +462,7 @@
 /* The light on the leaving room's floor, as wide as the door is open. */
 .door-spill {
   position: absolute;
+  pointer-events: none;
   top: var(--fl);
   left: 50%;
   width: calc(var(--dw) * 2.4);
@@ -477,6 +480,7 @@
 /* The next room's wall at its own scale, all over the screen as we come through. */
 .door-flood {
   position: absolute;
+  pointer-events: none;
   inset: 0;
   background: var(--door-flood);
   opacity: 0;

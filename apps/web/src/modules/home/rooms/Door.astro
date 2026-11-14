@@ -1,4 +1,5 @@
 ---
+import Corridor from "./corridor/Corridor.astro";
 import DoorPaper from "./DoorPaper.astro";
 import type { Room } from "./DoorPaper.astro";
 
@@ -18,7 +19,9 @@ interface Props {
  * colour; the next room follows. The page scrolls as it always does (a CSS view timeline, no
  * script). Without scroll-driven animations or without motion, it is a short band with the door
  * standing open. The front door (`to="outside"`) is teal, as it is from the garden, and opens onto
- * the sky. Decorative: every room has its own heading.
+ * the sky. Each passage is a corridor with its own lamp, things and light switch (`Corridor.astro`).
+ * The drawings are decorative (every room has its own heading); the corridor's switch and the few
+ * things that answer are named buttons and links.
  */
 const { from, to } = Astro.props;
 const front = to === "outside";
@@ -62,14 +65,13 @@ const stars = [
 <div
   class:list={["door", front ? "door-out" : `door-to-${to}`]}
   data-door={front ? "front" : "inside"}
-  aria-hidden="true"
 >
   <div class="door-stage">
     <div class="door-scene">
       <DoorPaper room={from} id={`${key}-wall`} class="door-wall" />
       <span class="door-floor"></span>
       <span class="door-mat"></span>
-      <span class="door-switch"></span>
+      <Corridor from={from} part="things" />
       <span class="door-shade"></span>
       <div class="door-frame">
         <div class="door-way">
@@ -79,6 +81,7 @@ const stars = [
                 class="door-garden"
                 viewBox="0 0 100 210"
                 preserveAspectRatio="xMidYMax slice"
+                aria-hidden="true"
                 focusable="false"
               >
                 <defs>
@@ -133,6 +136,7 @@ const stars = [
             <svg
               viewBox="0 0 100 210"
               preserveAspectRatio="none"
+              aria-hidden="true"
               focusable="false"
             >
               {front ? (
@@ -254,6 +258,7 @@ const stars = [
           </div>
         </div>
       </div>
+      <Corridor from={from} part="light" />
       <span class="door-glow">
         {Array.from({ length: 9 }, () => (
           <i />

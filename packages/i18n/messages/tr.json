@@ -369,5 +369,12 @@
   "records_lamp": "Abajur",
   "records_plant": "Salon sarmaşığı",
   "outdoor_bird": "Kuş",
-  "room_reading_lamp": "Okuma lambası"
+  "room_reading_lamp": "Okuma lambası",
+  "corridor_light": "Koridor ışığı",
+  "corridor_phone": "Telefon: ön kapıdaki deftere not bırak",
+  "corridor_growth_living": "salon",
+  "corridor_growth_house": "ev",
+  "corridor_globe": "Küreyi çevir",
+  "corridor_mouse": "Fare deliği",
+  "corridor_weather": "Hava evi"
 }

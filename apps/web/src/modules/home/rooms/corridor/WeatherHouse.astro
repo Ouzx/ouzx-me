@@ -1,0 +1,49 @@
+---
+/*
+ * A weather house on the wall by the front door (72 × 84 drawing units): a little chalet with two
+ * doors and a figure in each, the woman with her parasol for fine weather, the man with his
+ * umbrella for rain. Here it reads the house's own light: the woman comes out in the afternoon,
+ * the man after dark (`.dark`). Poked, the one outside turns round. Decorative inside its button.
+ */
+---
+
+<svg
+  class="cor-weather"
+  viewBox="0 0 72 84"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M36 0L72 26h-6L36 6 6 26H0z" class="c-wood2"></path>
+  <path d="M8 24L36 4l28 20v52H8z" class="c-wood3"></path>
+  <path d="M36 4l28 20v52h-8V26z" class="c-wood" opacity=".5"></path>
+  <g class="c-wood">
+    <rect x="8" y="34" width="56" height="2"></rect>
+    <rect x="8" y="48" width="56" height="2"></rect>
+  </g>
+  <circle cx="36" cy="22" r="5" class="c-label"></circle>
+  <path
+    d="M36 18v4l3 2"
+    fill="none"
+    class="s-ink"
+    stroke-width=".8"
+    stroke-linecap="round"
+  ></path>
+  <path d="M14 76V58a7 7 0 0 1 14 0v18z" class="c-ink"></path>
+  <path d="M44 76V58a7 7 0 0 1 14 0v18z" class="c-ink"></path>
+  <rect x="4" y="76" width="64" height="5" rx="1" class="c-wood2"></rect>
+  <rect x="2" y="81" width="68" height="3" rx="1" class="c-wood"></rect>
+  <g class="cor-fair">
+    <path d="M17 76l4-12 4 12z" class="c-tomato"></path>
+    <circle cx="21" cy="61" r="2.4" class="c-rug3"></circle>
+    <path d="M17 59.4h8c0-2-2-3-4-3s-4 1-4 3z" class="c-mustard"></path>
+    <path d="M25 66l6-8" fill="none" class="s-ink" stroke-width=".7"></path>
+    <path d="M26 58a6 3 0 0 1 10 0z" class="c-pad"></path>
+  </g>
+  <g class="cor-rain">
+    <path d="M47 76l1-12h6l1 12z" class="c-ink2"></path>
+    <circle cx="51" cy="61" r="2.4" class="c-rug3"></circle>
+    <path d="M48 59h6v-2h-6z" class="c-ink"></path>
+    <path d="M44 56a7 5 0 0 1 14 0z" class="c-shell-teal-2"></path>
+    <path d="M51 56v10" fill="none" class="s-ink" stroke-width=".7"></path>
+  </g>
+</svg>

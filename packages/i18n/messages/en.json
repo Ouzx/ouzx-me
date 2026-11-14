@@ -378,5 +378,12 @@
   "records_lamp": "The lamp",
   "records_plant": "The pothos",
   "outdoor_bird": "The bird",
-  "room_reading_lamp": "Reading lamp"
+  "room_reading_lamp": "Reading lamp",
+  "corridor_light": "Hall light",
+  "corridor_phone": "The telephone: leave a message at the front door",
+  "corridor_growth_living": "the living room",
+  "corridor_growth_house": "the house",
+  "corridor_globe": "Spin the globe",
+  "corridor_mouse": "The mouse hole",
+  "corridor_weather": "The weather house"
 }
