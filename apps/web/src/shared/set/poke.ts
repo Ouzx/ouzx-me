@@ -65,7 +65,7 @@ document.addEventListener("click", (event) => {
 
 const stirred = new WeakMap<Element, number>();
 const stir = () => {
-  setTimeout(stir, 2600 + Math.random() * 4400);
+  setTimeout(stir, 3200 + Math.random() * 5200);
   if (document.hidden || !motionAllowed()) {
     return;
   }
