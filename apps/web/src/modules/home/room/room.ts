@@ -6,8 +6,11 @@ import type { LiveSet } from "./room-tv.ts";
  * The room at rest: the clock shows the visitor's time, and the television is a slider of
  * programmes every visitor can turn: the set's keys, the arrow keys while it has focus, a swipe or
  * a drag across the screen. The dial, the lamps under the screen and the words under the title
- * follow the programme. After first paint, while motion is allowed, the live picture arrives
- * (`room-tv.ts`) and moves on by itself until the visitor takes the controls, then never again.
+ * follow the programme. While motion is allowed the set moves on by itself, round and round: the
+ * live picture (`room-tv.ts`, after first paint) plays each programme and the next follows a few
+ * seconds after it comes to rest. It holds while the pointer is on the screen, while the set has
+ * keyboard focus and while the room is out of view, and carries on a while after the visitor last
+ * drove it. Only the visitor's own changes are announced.
  */
 const room = document.querySelector<HTMLElement>("[data-room]");
 const list = room?.querySelector<HTMLElement>("[data-slides]");
@@ -16,6 +19,12 @@ const list = room?.querySelector<HTMLElement>("[data-slides]");
 const dial = (n: number) => -135 + (n - 2) * (270 / 11);
 /** Arrow keys step through the programmes; Home and End go to the first and the last. */
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+/** How long a programme that came to rest stays on before the next (ms). */
+const DWELL = 3000;
+/** How long the set leaves the controls to the visitor after they last drove it. */
+const RESUME = 7000;
+/** Without the live picture (before it arrives), how long a still stays on. */
+const STILL = 6500;
 
 if (room && list) {
   const hands = [...room.querySelectorAll<SVGElement>("[data-hand]")];
@@ -36,13 +45,6 @@ if (room && list) {
     }
   };
   setClock();
-  let ticking: ReturnType<typeof setInterval> | undefined;
-  new IntersectionObserver(([entry]) => {
-    clearInterval(ticking);
-    if (entry?.isIntersecting && motionAllowed()) {
-      ticking = setInterval(setClock, 1000);
-    }
-  }).observe(room);
 
   const slides = [...list.children] as HTMLElement[];
   const keys = room.querySelector<HTMLElement>("[data-keys]");
@@ -54,12 +56,18 @@ if (room && list) {
   const knob = room.querySelector<SVGGElement>("[data-tv-body] .tv-knob");
   const screen = room.querySelector<HTMLElement>("[data-tv]");
   let current = 0;
-  let taken = false;
   let hovered = false;
+  let focused = false;
+  let inView = true;
+  /** When the visitor last drove the set, and when the programme on now came on. */
+  let drove = Number.NEGATIVE_INFINITY;
+  let since = performance.now();
+  /** The live picture has played the programme on now through. */
   let resting = false;
   let heading: number | undefined;
   let dwell: ReturnType<typeof setTimeout> | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
+  let ticking: ReturnType<typeof setInterval> | undefined;
   let drag: { id: number; left: number; moved: boolean; x: number } | undefined;
   let dragged = false;
   let set: LiveSet | undefined;
@@ -95,18 +103,13 @@ if (room && list) {
       list.scrollTo({ behavior, left });
     }
     const slide = slides[current];
-    if (changed && set && slide) {
+    if (changed) {
+      since = performance.now();
       resting = false;
-      clearTimeout(dwell);
-      set.tune(current, slide);
+      if (set && slide) {
+        set.tune(current, slide);
+      }
     }
-  };
-
-  /** The visitor took the controls: the set never moves on by itself again. */
-  const take = () => {
-    taken = true;
-    clearTimeout(dwell);
-    status?.setAttribute("aria-live", "polite");
   };
 
   /** One programme on or back, round the dial; the next one slides in while motion is allowed. */
@@ -118,12 +121,43 @@ if (room && list) {
     );
   };
 
-  /** While the live picture plays on its own, it moves on a while after each programme rests. */
+  /**
+   * Moves on by itself: a while after the live programme comes to rest (or, before the live
+   * picture, after a still has been on a while), never sooner than a while after the visitor last
+   * drove the set, and not while the pointer is on the screen, the set has keyboard focus, the
+   * room is out of view or the tab is hidden.
+   */
   const wait = () => {
     clearTimeout(dwell);
-    if (set && resting && !taken && !hovered) {
-      dwell = setTimeout(() => step(1), 3000);
+    if (
+      slides.length < 2 ||
+      !motionAllowed() ||
+      hovered ||
+      focused ||
+      !inView ||
+      document.hidden ||
+      (set && !resting)
+    ) {
+      return;
     }
+    const now = performance.now();
+    const ready = set ? now + DWELL : Math.max(since + STILL, now + DWELL);
+    dwell = setTimeout(
+      () => {
+        // The set's own changes are not announced; the visitor's are.
+        status?.removeAttribute("aria-live");
+        step(1);
+        wait();
+      },
+      Math.max(ready, drove + RESUME) - now
+    );
+  };
+
+  /** The visitor drives: the set leaves the controls to them for a while. */
+  const take = () => {
+    drove = performance.now();
+    status?.setAttribute("aria-live", "polite");
+    wait();
   };
 
   keys?.addEventListener("click", (event) => {
@@ -148,9 +182,22 @@ if (room && list) {
       step(by);
     }
   };
+  // Keyboard focus on the set holds it; a click's focus does not.
+  const focusIn = (event: FocusEvent) => {
+    focused = (event.target as Element).matches(":focus-visible");
+    wait();
+  };
+  const focusOut = (event: FocusEvent) => {
+    const to = event.relatedTarget as Node | null;
+    if (!(to && (list.contains(to) || keys?.contains(to)))) {
+      focused = false;
+      wait();
+    }
+  };
   for (const part of [list, keys]) {
     part?.addEventListener("keydown", press);
-    part?.addEventListener("focusin", take);
+    part?.addEventListener("focusin", focusIn);
+    part?.addEventListener("focusout", focusOut);
   }
 
   // A swipe (or a trackpad) scrolls the list itself; when it settles, that programme is on.
@@ -218,6 +265,7 @@ if (room && list) {
     setTimeout(() => {
       dragged = false;
     }, 0);
+    take();
     const dx = event.clientX - x;
     const by = Math.abs(dx) > list.clientWidth / 8 ? -Math.sign(dx) : 0;
     show(
@@ -243,12 +291,23 @@ if (room && list) {
 
   screen?.addEventListener("pointerenter", () => {
     hovered = true;
-    clearTimeout(dwell);
+    wait();
   });
   screen?.addEventListener("pointerleave", () => {
     hovered = false;
     wait();
   });
+  document.addEventListener("visibilitychange", wait);
+
+  // The clock ticks, and the set moves on, only while the room is on screen.
+  new IntersectionObserver(([entry]) => {
+    clearInterval(ticking);
+    inView = entry?.isIntersecting ?? true;
+    if (inView && motionAllowed()) {
+      ticking = setInterval(setClock, 1000);
+    }
+    wait();
+  }).observe(room);
 
   if (slides.length > 1) {
     for (const part of [keys, count, lamps[0]?.parentElement]) {
@@ -258,6 +317,7 @@ if (room && list) {
     }
   }
   show(onScreen());
+  wait();
 
   let loading = false;
   const switchOn = async () => {
@@ -274,8 +334,10 @@ if (room && list) {
       });
       const slide = slides[current];
       if (set && slide) {
+        resting = false;
         set.tune(current, slide);
       }
+      wait();
     }
   };
   afterFirstPaint(() => {
@@ -287,7 +349,7 @@ if (room && list) {
     } else {
       set?.stop();
       set = undefined;
-      clearTimeout(dwell);
     }
+    wait();
   });
 }

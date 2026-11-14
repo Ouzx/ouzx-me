@@ -1,0 +1,113 @@
+---
+interface Props {
+  /** `blueprint`: the house as its architect drew it; `kitten`: the cat, a year younger. */
+  kind: "blueprint" | "kitten";
+}
+
+/*
+ * Pictures on the corridor's wall. The blueprint (96 × 74 drawing units) is the front of this
+ * house in white lines on blue, in a teak frame, signed in its title block by the template it was
+ * drawn from. The kitten (40 × 52) is the living room's cat, younger, with a ball of wool, in an
+ * oval brass frame. Decorative.
+ */
+const { kind } = Astro.props;
+const grid = Array.from({ length: 9 }, (_, index) => 10 + index * 9);
+---
+
+{kind === "blueprint" ? (
+  <svg
+    class="cor-frame"
+    viewBox="0 0 96 74"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M48 0l-18 10M48 0l18 10"
+      fill="none"
+      class="s-ink"
+      stroke-width=".6"
+    />
+    <rect x="0" y="8" width="96" height="66" rx="1.5" class="c-wood" />
+    <rect x="0" y="8" width="96" height="2" class="c-wood4" opacity=".5" />
+    <rect x="5" y="13" width="86" height="56" class="cor-blue" />
+    <g class="cor-blue-grid">
+      {grid.map((x) => (
+        <rect x={x - 4} y="13" width=".3" height="56" />
+      ))}
+      {[20, 29, 38, 47, 56, 65].map((y) => (
+        <rect x="5" y={y} width="86" height=".3" />
+      ))}
+    </g>
+    <g
+      fill="none"
+      class="cor-blue-line"
+      stroke-width=".8"
+      stroke-linejoin="round"
+    >
+      <path d="M14 60h56M18 60V40h48v20M14 41l28-18 28 18" />
+      <path d="M56 30v-8h5v11" />
+      <path d="M24 46h18v9H24zM33 46v9M24 50h18" />
+      <path d="M50 60V45h10v15" />
+      <path d="M52 47h2.4v2.4H52zM54.6 50h2.4v2.4h-2.4zM57.2 53h2.4v2.4h-2.4z" />
+      <path d="M52.6 57.6h4" />
+      <path d="M18 64h48M18 62.6v2.8M66 62.6v2.8" stroke-width=".5" />
+      <path d="M10 41v19M8.6 41h2.8M8.6 60h2.8" stroke-width=".5" />
+    </g>
+    <rect
+      x="70"
+      y="58"
+      width="18"
+      height="8"
+      fill="none"
+      class="cor-blue-line"
+      stroke-width=".5"
+    />
+    <text x="79" y="63.6" class="cor-blue-word">
+      ORKIDE
+    </text>
+  </svg>
+) : (
+  <svg
+    class="cor-frame"
+    viewBox="0 0 40 54"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M20 0l-9 9M20 0l9 9" fill="none" class="s-ink" stroke-width=".5" />
+    <ellipse cx="20" cy="31" rx="19" ry="23" class="c-brass" />
+    <ellipse cx="20" cy="31" rx="16.4" ry="20.4" class="c-brass2" />
+    <ellipse cx="20" cy="31" rx="15" ry="19" class="c-lampshade" />
+    <ellipse cx="20" cy="45" rx="12" ry="3" class="c-lampshade2" />
+    <path
+      d="M12 45c-2-6 0-12 5-14-2-3-2-7 0-9l1-4 2.4 3.4h2.4L25 18l1 4c2 2 2 6 0 9 5 2 6 8 4 14z"
+      class="c-ink"
+    />
+    <path
+      d="M17 26.6h1.6M21.6 26.6h1.6"
+      fill="none"
+      class="s-brass"
+      stroke-width=".9"
+      stroke-linecap="round"
+    />
+    <path
+      d="M30 44c4-1 6-5 4-9"
+      fill="none"
+      class="s-ink"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <circle cx="9" cy="42" r="3.6" class="c-tomato" />
+    <path
+      d="M6.4 41c2 1 3 3 3 4.6M7 39c3 0 5 2 5 4"
+      fill="none"
+      class="s-orange2"
+      stroke-width=".5"
+    />
+    <path
+      d="M9 45.6c3 2 6 1 8 0"
+      fill="none"
+      class="s-tomato"
+      stroke-width=".6"
+    />
+  </svg>
+)}

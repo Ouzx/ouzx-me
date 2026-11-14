@@ -1,0 +1,702 @@
+/*
+ * The corridors (`Corridor.astro`): what stands and hangs on the wall around each door, drawn
+ * straight on like the rooms, inside the door's scene so it comes closer with the wall during the
+ * passage (`door.css`). Unlayered page CSS; every colour is a token or a paint class.
+ *
+ * Geometry follows the door: `--u` is a hundredth of the doorway's height (a door is about two
+ * metres, so 1u is about 2 cm), `.cor-at` places a piece with `--x` (from the door's centre line,
+ * negative to the left), `--y` (up from the floor line) and `--w` (its width), all in `u`. A piece
+ * that needs the room beside the door (`.cor-wide`) stays away on narrow stages.
+ *
+ * The hall light is the switch beside each door (`data-poke="toggle"`): off, `--lit` is 0, the
+ * lamp goes out and the corridor dims, all but the light under the door.
+ */
+.door-stage {
+  --u: calc(var(--dh) / 100);
+}
+
+.door {
+  --lit: 1;
+}
+
+.door:has(.door-switch[aria-pressed="false"]) {
+  --lit: 0;
+}
+
+.cor-at {
+  position: absolute;
+  bottom: calc(100% - var(--fl) + var(--y, 0) * var(--u));
+  left: calc(50% + var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+
+.cor-at > svg,
+.cor-at > a > svg,
+.cor-at > button > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Things that answer a poke or a click are buttons and links laid on their drawing. */
+.cor-poke {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: calc(1.2 * var(--u));
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cor-poke:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 3px;
+}
+
+/* ── The hall light: a switch, a lamp, the dark ─────────────────────────────────────────── */
+.door-switch {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.door-switch:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 3px;
+}
+
+/* After dark the switch plate is in the dark too. */
+.dark .door-switch {
+  background: color-mix(in srgb, var(--o-paint-ivory) 42%, var(--o-paint-dusk));
+}
+
+/* The rocker: up while the light is on, down when it is off. */
+.door-switch::after {
+  box-shadow: 0 calc(var(--dh) * -0.006) 0 var(--o-paint-ivory) inset;
+  transition: translate var(--o-dur-press) var(--o-ease-out);
+}
+
+.door-switch[aria-pressed="false"]::after {
+  box-shadow: 0 calc(var(--dh) * 0.006) 0 var(--o-paint-ivory) inset;
+}
+
+/* With the light off the corridor dims: only the next room's light under the door is left. */
+.cor-dim {
+  position: absolute;
+  inset: -6%;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc((1 - var(--lit)) * (0.7 + 0.25 * var(--shade-on)));
+  pointer-events: none;
+  transition: opacity var(--o-dur-quick) var(--o-ease-out);
+}
+
+.cor-crack {
+  position: absolute;
+  top: calc(var(--fl) - var(--dh) * 0.008);
+  left: calc(50% - var(--dw) / 2);
+  width: var(--dw);
+  height: calc(var(--dh) * 0.008);
+  background: var(--door-light);
+  box-shadow: 0 0 calc(var(--dh) * 0.03) calc(var(--dh) * 0.006)
+    var(--door-light);
+  opacity: calc((1 - var(--lit)) * 0.9);
+  pointer-events: none;
+}
+
+/* The corridor's lamp hangs beside the door, its shade's foot `--hang` up from the floor. */
+.door .cor-pendant {
+  --size: calc(var(--shade, 12) * var(--u));
+  --drop: calc(120 * var(--u));
+  --on: calc(var(--lit) * (0.3 + 0.7 * var(--shade-on)));
+  top: calc(var(--fl) - var(--hang) * var(--u));
+  left: calc(50% + var(--px) * var(--u));
+  translate: -50% -100%;
+}
+
+/* A picture rail runs along every corridor's wall; pictures hang from it on wires. */
+.cor-rail {
+  position: absolute;
+  right: -10%;
+  bottom: calc(100% - var(--fl) + 106 * var(--u));
+  left: -10%;
+  height: calc(1.6 * var(--u));
+  background: linear-gradient(
+    var(--o-paint-wood-4) 0 18%,
+    var(--o-paint-wood-3) 18% 60%,
+    var(--o-paint-wood-2)
+  );
+  box-shadow: 0 calc(0.6 * var(--u)) calc(0.8 * var(--u))
+    color-mix(in srgb, var(--o-shade) 45%, transparent);
+}
+
+.cor-hung::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max(1px, calc(0.2 * var(--u)));
+  height: calc(var(--wire) * var(--u));
+  content: "";
+  background: color-mix(in srgb, var(--o-paint-ink) 70%, transparent);
+}
+
+.cor-hung::after {
+  position: absolute;
+  bottom: calc(100% + (var(--wire) - 1.2) * var(--u));
+  left: calc(50% - 0.7 * var(--u));
+  width: calc(1.4 * var(--u));
+  height: calc(2 * var(--u));
+  border: calc(0.35 * var(--u)) solid var(--o-paint-brass);
+  border-bottom-color: transparent;
+  border-radius: 50% 50% 0 0;
+  content: "";
+}
+
+/* The lamp lights its side of the corridor after dark. */
+.door .cor-pendant .pendant-beam {
+  width: calc(var(--size) * 6);
+  height: calc(var(--size) * 6.4);
+  opacity: var(--on);
+}
+
+/* ── Between the living room and the den: the telephone table ──────────────────────────── */
+.cor-floorshade {
+  fill: var(--o-shade);
+  opacity: 0.35;
+}
+
+.cor-table-at {
+  --x: -96;
+  --y: -3;
+  --w: 54;
+}
+
+.cor-phone-at {
+  --x: -89;
+  --y: 41.4;
+  --w: 19;
+  border-radius: calc(2 * var(--u));
+}
+
+.cor-phone-at:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 3px;
+}
+
+.cor-pad-at {
+  --x: -64;
+  --y: 60;
+  --w: 9;
+}
+
+.cor-blueprint-at {
+  --x: 46;
+  --y: 62;
+  --w: 31;
+  --wire: 20;
+}
+
+.cor-kitten-at {
+  --x: 83;
+  --y: 66;
+  --w: 12;
+  --wire: 23.8;
+}
+
+.door .cor-lamp-living {
+  --shade: 14;
+  --px: -76;
+  --hang: 80;
+}
+
+/* The blueprint: white lines on blue, signed in its title block. */
+.cor-blue {
+  fill: var(--o-paint-sleeve-1);
+}
+
+.cor-blue-grid {
+  fill: var(--o-paint-sleeve-1-light);
+  opacity: 0.22;
+}
+
+.cor-blue-line {
+  stroke: var(--o-paint-sleeve-1-light);
+}
+
+.cor-blue-word {
+  fill: var(--o-paint-sleeve-1-light);
+  font: var(--font-weight-regular) 3.4px var(--o-font-label);
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+}
+
+/* The telephone rings when a pointer comes near: the handset shivers, the rings spread. Lifting
+   it (hovering its link) raises the handset a little. */
+.cor-rings {
+  stroke: var(--o-paint-tomato);
+  opacity: 0;
+}
+
+.cor-handset {
+  transition: translate var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.cor-phone-at:hover .cor-handset,
+.cor-phone-at:focus-visible .cor-handset {
+  translate: 0 -2.5px;
+}
+
+.cor-phone-at[data-stirred] .cor-handset {
+  animation: cor-ring 1.1s linear;
+}
+
+.cor-phone-at[data-stirred] .cor-rings {
+  animation: cor-rings 1.1s var(--o-ease-out);
+}
+
+/* The pencil on its string swings when a pointer brushes it. */
+.cor-pencil {
+  transform-box: view-box;
+  transform-origin: 17px 3px;
+}
+
+.cor-pencil[data-swing] {
+  --swing: 14deg;
+  animation: o-swing 1.6s var(--o-ease-out);
+}
+
+.cor-pencil[data-swing="right"] {
+  --swing: -14deg;
+}
+
+@keyframes cor-ring {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    translate: 0 0;
+  }
+
+  10%,
+  30%,
+  50%,
+  70% {
+    translate: 0 -1.4px;
+  }
+}
+
+@keyframes cor-rings {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  15%,
+  70% {
+    opacity: 0.9;
+  }
+}
+
+/* An illuminated switch: its neon locator glows while the light is off, to be found in the dark. */
+.door-switch::before {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: calc(var(--dh) * 0.008);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  background: var(--o-paint-led-red);
+  box-shadow: 0 0 calc(var(--dh) * 0.012) var(--o-paint-led-red);
+  opacity: calc(1 - var(--lit));
+  translate: -50% 0;
+}
+
+/* ── Between the den and the study: the measured door, the globe, the mouse ─────────────── */
+.door .cor-lamp-den {
+  --shade: 13;
+  --px: 66;
+  --hang: 74;
+}
+
+.cor-globe-at {
+  --x: -86;
+  --y: -2;
+  --w: 25;
+}
+
+.cor-lands {
+  transition: translate 1.8s var(--o-ease-out);
+}
+
+.cor-globe-at[data-swing="left"] .cor-lands,
+.cor-globe-at[data-poked] .cor-lands {
+  animation: cor-spin 1.8s var(--o-ease-out);
+}
+
+.cor-globe-at[data-swing="right"] .cor-lands {
+  animation: cor-spin 1.8s var(--o-ease-out) reverse;
+}
+
+.cor-mouse-at {
+  --x: 46;
+  --y: -0.2;
+  --w: 12;
+}
+
+.cor-mouse-fur {
+  fill: var(--o-paint-steel-2);
+}
+
+.cor-mouse-tail {
+  stroke: var(--o-paint-pad-2);
+}
+
+/* In the dark of its hole only its eyes catch the light; it comes out to look, then darts in. */
+.cor-mouse {
+  translate: 30px 0;
+}
+
+.cor-eyes {
+  fill: var(--o-paint-glint);
+  opacity: 0.8;
+}
+
+.cor-mouse-at:is([data-stirred], [data-poked]) .cor-mouse {
+  animation: cor-peek 2.6s var(--o-ease-out);
+}
+
+.cor-mouse-at:is([data-stirred], [data-poked]) .cor-eyes {
+  animation: cor-eyes 2.6s linear;
+}
+
+/* The pencil marks on the casing, the names and days written beside it. */
+.cor-growth {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.cor-mark {
+  --at: 42;
+  position: absolute;
+  right: calc(50% + var(--dw) / 2 + var(--case) * 0.15);
+  bottom: calc(100% - var(--fl) + var(--at) * var(--u));
+  display: flex;
+  gap: calc(0.8 * var(--u));
+  align-items: baseline;
+  padding-right: calc(var(--case) * 0.85 + 0.6 * var(--u));
+  border-bottom: max(1px, calc(0.22 * var(--u))) solid
+    color-mix(in srgb, var(--o-paint-ink) 62%, transparent);
+  color: color-mix(in srgb, var(--o-paint-ink) 78%, transparent);
+  font: var(--font-weight-regular) calc(3.6 * var(--u)) / 1.1 var(--o-font-hand);
+  white-space: nowrap;
+  filter: brightness(calc(1 - 0.5 * var(--shade-on)));
+}
+
+.dark .cor-mark {
+  color: color-mix(in srgb, var(--o-paint-label) 55%, transparent);
+  border-color: color-mix(in srgb, var(--o-paint-label) 45%, transparent);
+}
+
+.cor-mark time {
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+.cor-mark:nth-child(2) {
+  --at: 57;
+}
+
+.cor-mark:nth-child(3) {
+  --at: 71;
+}
+
+.cor-mark:nth-child(4) {
+  --at: 79;
+}
+
+/* ── Between the study and the record room: records, headphones, music under the door ──── */
+.door .cor-lamp-study {
+  --shade: 17;
+  --px: 66;
+  --hang: 80;
+}
+
+.cor-crate-at {
+  --x: -98;
+  --y: -2;
+  --w: 40;
+}
+
+.cor-headphones-at {
+  --x: -80;
+  --y: 52;
+  --w: 18;
+}
+
+.cor-leaning-at {
+  --x: 48;
+  --y: -2;
+  --w: 33;
+}
+
+.cor-phones {
+  transform-box: view-box;
+  transform-origin: 26px 4px;
+}
+
+.cor-phones[data-swing] {
+  --swing: 9deg;
+  animation: o-swing 1.8s var(--o-ease-out);
+}
+
+.cor-phones[data-swing="right"] {
+  --swing: -9deg;
+}
+
+.cor-notes {
+  --x: -10;
+  --y: 0.6;
+  --w: 20;
+  pointer-events: none;
+}
+
+.cor-note {
+  fill: var(--door-light);
+  opacity: 0;
+}
+
+.cor-notes[data-stirred] .cor-note {
+  animation: cor-note 2.4s var(--o-ease-out);
+}
+
+.cor-notes[data-stirred] .cor-note:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.cor-notes[data-stirred] .cor-note:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+/* ── Out to the front door: the coat stand, the weather house, the keys ─────────────────── */
+.door .cor-lamp-records {
+  --shade: 11;
+  --px: 70;
+  --hang: 86;
+}
+
+.cor-coatrack-at {
+  --x: -82;
+  --y: -2;
+  --w: 25;
+}
+
+.cor-scarf {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  rotate: calc(var(--nx, 0) * var(--near, 0) * -6deg);
+  transition: rotate 1s var(--o-ease-spring);
+}
+
+.cor-weather-at {
+  --x: 50;
+  --y: 58;
+  --w: 20;
+}
+
+.cor-keys-at {
+  --x: 48;
+  --y: 30;
+  --w: 12;
+}
+
+/* The figure out of its door is in the light; the other waits inside. */
+.cor-fair,
+.cor-rain {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    translate var(--o-dur-light) var(--o-ease-out),
+    filter var(--o-dur-light) var(--o-ease-out);
+}
+
+.cor-rain {
+  filter: brightness(0.35);
+  translate: 0 -3px;
+}
+
+.dark .cor-fair {
+  filter: brightness(0.35);
+  translate: 0 -3px;
+}
+
+.dark .cor-rain {
+  filter: none;
+  translate: 0 0;
+}
+
+.cor-weather-at[data-poked] .cor-fair,
+.dark .cor-weather-at[data-poked] .cor-rain {
+  animation: cor-turn 0.9s var(--o-ease-out);
+}
+
+.dark .cor-weather-at[data-poked] .cor-fair {
+  animation: none;
+}
+
+@keyframes cor-spin {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: -56px 0;
+  }
+}
+
+@keyframes cor-peek {
+  0% {
+    translate: 30px 0;
+  }
+
+  22%,
+  34% {
+    translate: 0 0;
+  }
+
+  42% {
+    translate: -2px -1px;
+  }
+
+  50%,
+  70% {
+    translate: 0 0;
+  }
+
+  86%,
+  100% {
+    translate: 30px 0;
+  }
+}
+
+@keyframes cor-eyes {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  8%,
+  92% {
+    opacity: 0;
+  }
+}
+
+@keyframes cor-note {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20% {
+    opacity: 0.95;
+  }
+
+  100% {
+    opacity: 0;
+    translate: calc(2 * var(--u)) calc(-12 * var(--u));
+  }
+}
+
+@keyframes cor-turn {
+  40% {
+    scale: -1 1;
+  }
+}
+
+/*
+ * Narrow stages (phones; the band at rest is wide enough elsewhere): about a third of a door's
+ * height is left beside it, so the large pieces stay away and the rest come closer and smaller.
+ */
+@container (aspect-ratio < 1.1) {
+  .cor-wide {
+    display: none;
+  }
+
+  .cor-table-at {
+    --x: -61;
+    --w: 29;
+  }
+
+  .cor-phone-at {
+    --x: -57;
+    --y: 20.6;
+    --w: 10.4;
+  }
+
+  .cor-blueprint-at {
+    --x: 33;
+    --y: 64;
+    --w: 24;
+    --wire: 22.6;
+  }
+
+  .cor-mouse-at {
+    --x: 40;
+    --w: 10;
+  }
+
+  .cor-crate-at {
+    --x: -61;
+    --w: 28;
+  }
+
+  .cor-leaning-at {
+    --x: 33.5;
+    --w: 21;
+  }
+
+  .cor-coatrack-at {
+    --x: -58;
+    --w: 22;
+  }
+
+  .cor-weather-at {
+    --x: 34;
+    --w: 16;
+  }
+
+  .cor-keys-at {
+    --x: 37;
+    --y: 31;
+    --w: 10;
+  }
+
+  .door .cor-lamp-living,
+  .door .cor-lamp-study {
+    --shade: 10;
+    --px: -46;
+    --hang: 64;
+  }
+
+  .door .cor-lamp-den {
+    --shade: 10;
+    --px: 47;
+    --hang: 76;
+  }
+
+  .door .cor-lamp-records {
+    --shade: 8.4;
+    --px: 51;
+    --hang: 86;
+  }
+}

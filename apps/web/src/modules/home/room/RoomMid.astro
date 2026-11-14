@@ -3,10 +3,11 @@ import TvBody from "@/shared/set/TvBody.astro";
 import VcrBody from "@/shared/set/VcrBody.astro";
 
 /*
- * The middle of the set, drawn straight on: the sideboard under the window with a vase of dried
- * stems, a stack of books and the table lamp on it (drawn at x 1290…1620 and moved left with the
- * window); the television on its stand with the rabbit ears and a trailing pothos, the video
- * recorder and a few tapes below.
+ * The middle of the set, drawn straight on: the reading lamp behind the armchair (a linen drum on
+ * a brass stem over three teak legs, its pull chain hanging under the shade); the sideboard under
+ * the window with a vase of dried stems, a stack of books and the table lamp on it (drawn at
+ * x 1290…1620 and moved left with the window); the television on its stand with the rabbit ears
+ * and a trailing pothos, the video recorder and a few tapes below.
  */
 const range = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
@@ -41,6 +42,39 @@ const stems = [
   aria-hidden="true"
   focusable="false"
 >
+  <g class="room-reading">
+    <path
+      d="M94 884l-40 72h8l38-66zM102 884l40 72h-8l-38-66z"
+      class="c-wood2"
+    ></path>
+    <path d="M95 884h10l-2 74h-6z" class="c-wood"></path>
+    <rect x="93" y="452" width="10" height="436" rx="3" class="c-brass2"></rect>
+    <rect x="94" y="452" width="3" height="436" class="c-brass"></rect>
+    <rect x="86" y="868" width="24" height="18" rx="4" class="c-brass"></rect>
+    <g class="room-chain" data-near="swing" data-reach="2.4">
+      <path
+        d="M120 470v52"
+        fill="none"
+        class="s-brass"
+        stroke-width="1.6"
+        stroke-dasharray="2.4 1.6"
+      ></path>
+      <circle cx="120" cy="525" r="4" class="c-brass"></circle>
+    </g>
+    <path d="M44 372h104l10 100H34z" class="c-lampshade"></path>
+    <path
+      d="M34 462h124l1 10H33zM44 372h104l1 9H43z"
+      class="c-lampshade2"
+    ></path>
+    <path
+      d="M70 373l-6 98M98 373v98M126 373l6 98"
+      fill="none"
+      class="s-lampshade2"
+      stroke-width="1.4"
+      opacity=".55"
+    ></path>
+    <rect x="94" y="362" width="8" height="12" rx="2" class="c-brass2"></rect>
+  </g>
   <g class="room-side" transform="translate(-190 0)">
     <polygon
       points="1316,770 1330,770 1326,804 1320,804"
@@ -254,7 +288,7 @@ const stems = [
   <g transform="translate(420 218)" data-tv-body>
     <TvBody />
   </g>
-  <g class="room-rustle">
+  <g class="room-rustle" data-near="stir" data-reach="1.3">
     <g class="room-leaves">
       <path
         d="M468 206c-14 22-24 52-26 84-1 22-8 44-16 62"

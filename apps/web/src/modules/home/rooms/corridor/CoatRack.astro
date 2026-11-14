@@ -1,0 +1,112 @@
+---
+/*
+ * A bentwood coat stand by the front door (88 × 360 drawing units, its feet on the floor): a hat
+ * on its top, a duffle coat on one hook, a long striped scarf on the other and an umbrella in its
+ * ring. The scarf stirs when a pointer passes (`.cor-scarf`, `near.ts`). Decorative.
+ */
+const stripes = Array.from({ length: 9 }, (_, index) => 96 + index * 14);
+---
+
+<svg
+  class="cor-coatrack"
+  viewBox="0 0 88 360"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse cx="44" cy="358" rx="36" ry="2.6" class="cor-floorshade"></ellipse>
+  <path d="M41 330c-8 8-18 16-30 26h7c10-8 18-16 24-22z" class="c-wood2"></path>
+  <path
+    d="M47 330c8 8 18 16 30 26h-7c-10-8-18-16-24-22z"
+    class="c-wood2"
+  ></path>
+  <rect x="40.5" y="40" width="7" height="318" rx="3" class="c-wood"></rect>
+  <rect
+    x="41.5"
+    y="40"
+    width="2"
+    height="318"
+    class="c-wood3"
+    opacity=".6"
+  ></rect>
+  <rect x="14" y="240" width="60" height="5" rx="2.5" class="c-wood"></rect>
+  <path
+    d="M22 240c0 0-3-50 0-60"
+    fill="none"
+    class="s-ink"
+    stroke-width="3.4"
+    stroke-linecap="round"
+  ></path>
+  <path
+    d="M22 180c0-10 10-12 12-4"
+    fill="none"
+    class="s-wood2"
+    stroke-width="3"
+    stroke-linecap="round"
+  ></path>
+  <path d="M18 242l4 22 4-22z" class="c-ink2"></path>
+  <path
+    d="M40 58c-10 0-22 4-26 14"
+    fill="none"
+    class="s-wood2"
+    stroke-width="4"
+    stroke-linecap="round"
+  ></path>
+  <path
+    d="M48 58c10 0 22 4 26 14"
+    fill="none"
+    class="s-wood2"
+    stroke-width="4"
+    stroke-linecap="round"
+  ></path>
+  <g class="cor-coat">
+    <path
+      d="M16 70c-6 4-10 12-10 22l-2 120c10 6 34 6 42 0l-4-120c0-10-4-18-10-22z"
+      class="c-curtain2"
+    ></path>
+    <path
+      d="M24 70l-2 142c-6 0-12-1-18-4l2-116c0-10 4-18 10-22z"
+      class="c-curtain"
+      opacity=".9"
+    ></path>
+    <path
+      d="M18 70c4 8 10 10 14 8"
+      fill="none"
+      class="s-wood2"
+      stroke-width="2"
+    ></path>
+    <g class="c-ivory">
+      <rect x="25" y="104" width="2" height="8" rx="1"></rect>
+      <rect x="25" y="126" width="2" height="8" rx="1"></rect>
+      <rect x="25" y="148" width="2" height="8" rx="1"></rect>
+    </g>
+  </g>
+  <g class="cor-scarf" data-near data-reach="1">
+    <path
+      d="M70 68c4 0 6 4 6 8v150h-10V76c0-4 2-8 4-8z"
+      class="c-tomato"
+    ></path>
+    {stripes.map((y) => (
+      <rect x="66" y={y} width="10" height="5" class="c-mustard" />
+    ))}
+    <path d="M66 226h10l1 8h-12z" class="c-tomato"></path>
+    <path
+      d="M66 234v6M69 234v7M72 234v6M75 234v7"
+      fill="none"
+      class="s-tomato"
+      stroke-width="1.2"
+    ></path>
+  </g>
+  <circle cx="44" cy="40" r="5" class="c-wood3"></circle>
+  <g class="cor-hat">
+    <path d="M24 34c0-12 8-22 20-22s20 10 20 22z" class="c-wood2"></path>
+    <path d="M24 30h40v4H24z" class="c-ink2"></path>
+    <path d="M14 34h60c0 4-6 6-30 6s-30-2-30-6z" class="c-wood2"></path>
+    <path
+      d="M30 16c4-3 9-4 14-4"
+      fill="none"
+      class="s-glint"
+      stroke-width="1.2"
+      opacity=".35"
+    ></path>
+  </g>
+</svg>

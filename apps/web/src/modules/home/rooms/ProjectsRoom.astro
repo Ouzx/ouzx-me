@@ -4,6 +4,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 import type { ProjectSummary } from "@orkide/validators/content";
 
 import Logo from "@/shared/set/Logo.astro";
+import Pendant from "@/shared/set/Pendant.astro";
 import Tape from "@/shared/set/Tape.astro";
 import VcrBody from "@/shared/set/VcrBody.astro";
 
@@ -29,10 +30,12 @@ interface Props {
  * its upper shelf, each with its play key on the rail under it; the rest stand spine out on the
  * shelf below, as many as there are, and sliding doors close what the spines leave empty. A VCR
  * blinks 12:00 on top beside a fat lava pot and two film reels, a lava lamp glows at the end of the
- * upper shelf, a snake plant and a camcorder on its tripod stand at the ends, all on the rug. The
- * afternoon falls through a blind with dust turning in it; after dark the lamps light the room.
+ * upper shelf, a snake plant at its left end and the camcorder, put down and switched off, at its
+ * right, all on the rug; a flowerpot lamp hangs over them. The afternoon falls through a blind
+ * with dust turning in it; after dark the lamps light the room.
  * The cabinet scrolls sideways when it is longer than the room (`sideways.ts`); the plant, the
- * pot, the reels and the lava lamp answer a poke (`poke.ts`). Each tape is `#tape-<slug>`.
+ * pot, the reels and the lava lamp answer a poke (`poke.ts`), and a passing pointer stirs the
+ * plant, rolls the reels and swings the lamp (`near.ts`). Each tape is `#tape-<slug>`.
  */
 const FACE_OUT = 5;
 const { projects } = Astro.props;
@@ -184,6 +187,7 @@ const motes = Array.from({ length: 30 }, () => {
             class="den-poke den-reels-key"
             aria-label={m.den_reel({}, options)}
             data-poke
+            data-near="swing"
           >
             <Reels />
           </button>
@@ -207,6 +211,7 @@ const motes = Array.from({ length: 30 }, () => {
         class="den-poke den-herb"
         aria-label={m.den_herb({}, options)}
         data-poke
+        data-near="stir"
       >
         <Plant />
       </button>
@@ -226,4 +231,5 @@ const motes = Array.from({ length: 30 }, () => {
     ))}
   </svg>
   <span class="den-night" aria-hidden="true"></span>
+  <Pendant kind="flowerpot" sway class="den-pendant" />
 </section>

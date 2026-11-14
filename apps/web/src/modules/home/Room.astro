@@ -30,7 +30,9 @@ interface Props {
  * programmes: the station, one per project (a link to it) and the latest posts' J-card. Each is a
  * still in a native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's
  * keys, arrow keys, dragging and the lamps, and after first paint, while motion is allowed, the
- * live picture. The table lamp, the pothos and the cat answer a poke (`shared/set/poke.ts`).
+ * live picture. The two lamps, the pothos and the cat answer a poke (`shared/set/poke.ts`); the
+ * pothos, the cat, the curtains and the reading lamp's chain notice a passing pointer
+ * (`shared/set/near.ts`, loaded by the page).
  */
 const { hero, projects, posts } = Astro.props;
 const { locale } = Astro.locals;
@@ -71,7 +73,7 @@ const island = JSON.stringify(station).replaceAll("<", "\\u003c");
 const programmes = 1 + tapes.length + (posts.length > 0 ? 1 : 0);
 /*
  * Dust: motes spread by a fixed low-discrepancy sequence (the same on every render), in the
- * afternoon light between the window and the armchair, and in the lamp's light after dark.
+ * afternoon light falling from the window to the floor, and in the lamp's light after dark.
  */
 const spread = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
@@ -81,13 +83,18 @@ const spread = (count: number) =>
   }));
 const sunMotes = spread(30).map(({ a, b, r }) => ({
   r,
-  x: Math.round(1170 - 70 * b + a * 230),
-  y: Math.round(390 + b * 470),
+  x: Math.round(1262 - 50 * b + (a - 0.5) * 250),
+  y: Math.round(392 + b * 470),
 }));
 const lampMotes = spread(16).map(({ a, b, r }) => ({
   r,
   x: Math.round(1382 + 150 * Math.sqrt(a) * Math.cos(b * 2 * Math.PI)),
   y: Math.round(500 + 120 * Math.sqrt(a) * Math.sin(b * 2 * Math.PI)),
+}));
+const readingMotes = spread(14).map(({ a, b, r }) => ({
+  r,
+  x: Math.round(120 + 140 * Math.sqrt(a) * Math.cos(b * 2 * Math.PI)),
+  y: Math.round(560 + 110 * Math.sqrt(a) * Math.sin(b * 2 * Math.PI)),
 }));
 ---
 
@@ -172,6 +179,7 @@ const lampMotes = spread(16).map(({ a, b, r }) => ({
       </span>
       <span class="room-at room-led" aria-hidden="true"></span>
       <span class="room-at room-bulb" aria-hidden="true"></span>
+      <span class="room-at room-shine" aria-hidden="true"></span>
       <span class="room-at room-lamps" aria-hidden="true" hidden data-lamps>
         {Array.from({ length: programmes }, () => (
           <i />
@@ -182,6 +190,7 @@ const lampMotes = spread(16).map(({ a, b, r }) => ({
         <span class="room-at room-beam"></span>
         <span class="room-at room-glow"></span>
         <span class="room-at room-lamplight"></span>
+        <span class="room-at room-readlight"></span>
         <svg class="room-layer room-dust" viewBox="0 0 1600 1000">
           <g class="room-dust-sun">
             {sunMotes.map(({ x, y, r }) => (
@@ -190,6 +199,11 @@ const lampMotes = spread(16).map(({ a, b, r }) => ({
           </g>
           <g class="room-dust-lamp">
             {lampMotes.map(({ x, y, r }) => (
+              <circle cx={x} cy={y} r={r.toFixed(2)} />
+            ))}
+          </g>
+          <g class="room-dust-reading">
+            {readingMotes.map(({ x, y, r }) => (
               <circle cx={x} cy={y} r={r.toFixed(2)} />
             ))}
           </g>
@@ -221,6 +235,13 @@ const lampMotes = spread(16).map(({ a, b, r }) => ({
         type="button"
         class="room-at room-poke room-poke-lamp"
         aria-label={m.room_lamp({}, options)}
+        aria-pressed="true"
+        data-poke="toggle"
+      ></button>
+      <button
+        type="button"
+        class="room-at room-poke room-poke-reading"
+        aria-label={m.room_reading_lamp({}, options)}
         aria-pressed="true"
         data-poke="toggle"
       ></button>

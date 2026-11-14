@@ -1,0 +1,290 @@
+---
+import type { DesignRecord } from "../records.ts";
+
+interface Props {
+  record: DesignRecord;
+}
+
+/*
+ * A record's front cover (200 × 200 drawing units), designed after its prototype the way a label
+ * would have printed it in the seventies: Bias Light a dark screen and its trace glowing on grey
+ * card, Receiver a walnut set with its FM dial and knob, Playback a teletext page, Edge to Pixel a
+ * globe printed in one bit. The title is part of each design; the house's mark (the station's
+ * four letters) is printed small in a corner, as a label's would be. Rendered once per record in the room's <defs> and placed
+ * with <use> on its sleeve and on the sleeve propped behind the turntable while it plays.
+ */
+const { record } = Astro.props;
+const { art, slug } = record;
+const { locale } = Astro.locals;
+const title = record.title[locale];
+const id = (name: string) => `rr-${name}-${slug}`;
+
+/** The screen's trace across the Bias Light cover. */
+const wave = (x: number) =>
+  100 +
+  20 * Math.sin((x - 40) * 0.075 + 0.6) +
+  7 * Math.sin((x - 40) * 0.21 + 1.4);
+const trace = `M${Array.from({ length: 61 }, (_, index) => {
+  const x = 42 + index * 1.93;
+  return `${x.toFixed(1)} ${wave(x).toFixed(1)}`;
+}).join("L")}`;
+
+/** The FM dial's scale on the Receiver cover: 88 to 108 MHz. */
+const ticks = Array.from({ length: 41 }, (_, index) => ({
+  long: index % 5 === 0,
+  x: 30 + index * 3.5,
+}));
+const numbers = [88, 92, 96, 100, 104, 108].map((mhz, index) => ({
+  mhz,
+  x: 30 + index * 28,
+}));
+const grain = Array.from({ length: 12 }, (_, index) => 8 + index * 16);
+
+/** Teletext: the test card's bars along the foot of the Playback page. */
+const bars = [1, 2, 3, 4, 5, 6, 7];
+
+/** A globe lit from the top left, in 1-bit dots (ordered dither), for Edge to Pixel. */
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dots: string[] = [];
+for (let row = 0; row < 30; row += 1) {
+  for (let column = 0; column < 30; column += 1) {
+    const x = -58 + column * 4;
+    const y = -58 + row * 4;
+    const inside = 1 - (x * x + y * y) / (58 * 58);
+    if (inside > 0) {
+      const z = Math.sqrt(inside);
+      const light = Math.max(0, (-x * 0.55 - y * 0.6) / 58 + z * 0.58);
+      const threshold = ((bayer[(row % 4) * 4 + (column % 4)] ?? 0) + 0.5) / 16;
+      if (1 - light > threshold) {
+        dots.push(
+          `M${(x + 108).toFixed(1)} ${(y + 112).toFixed(1)}h2.6v2.6h-2.6z`
+        );
+      }
+    }
+  }
+}
+---
+
+<g id={id("cover")}>
+  {art === "wave" && (
+    <Fragment>
+      <defs>
+        <radialGradient id={id("haze")} cx="50%" cy="50%" r="50%">
+          <stop offset="0.45" class="rr-haze-in"></stop>
+          <stop offset="1" class="rr-haze-out"></stop>
+        </radialGradient>
+      </defs>
+      <rect width="200" height="200" class="c-pot"></rect>
+      <ellipse
+        cx="100"
+        cy="104"
+        rx="98"
+        ry="74"
+        fill={`url(#${id("haze")})`}
+      ></ellipse>
+      <rect
+        x="34"
+        y="60"
+        width="132"
+        height="88"
+        rx="6"
+        class="c-pic-black"
+      ></rect>
+      <g class="rr-grid">
+        {[56, 78, 100, 122, 144].map((x) => (
+          <rect x={x} y="60" width=".5" height="88" />
+        ))}
+        {[82, 104, 126].map((y) => (
+          <rect x="34" y={y} width="132" height=".5" />
+        ))}
+      </g>
+      <path
+        d={trace}
+        fill="none"
+        class="rr-trace-glow"
+        stroke-width="6"
+        stroke-linecap="round"
+      ></path>
+      <path
+        d={trace}
+        fill="none"
+        class="rr-trace"
+        stroke-width="2"
+        stroke-linecap="round"
+      ></path>
+      <text x="16" y="34" class="rr-cover-wide c-ink">
+        {title}
+      </text>
+      <rect x="16" y="40" width="44" height="1.4" class="c-mustard"></rect>
+      <g
+        transform="translate(154 178) scale(.15)"
+        fill="none"
+        class="s-ink"
+        stroke-width="11"
+      >
+        <circle cx="27" cy="33" r="18"></circle>
+        <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+        <path d="M106 15h34l-34 36h34"></path>
+        <path d="M152 15l36 36M188 15l-36 36"></path>
+      </g>
+    </Fragment>
+  )}
+  {art === "dial" && (
+    <Fragment>
+      <rect width="200" height="200" class="c-wood"></rect>
+      <g class="c-wood2" opacity=".45">
+        {grain.map((y, index) => (
+          <path
+            d={`M0 ${y}c40 ${index % 2 ? 4 : -4} 80 ${index % 2 ? -3 : 3} 120 0s60 ${index % 2 ? 3 : -2} 80 1v1.6c-20-3-40 0-80-1S40 ${y + 1} 0 ${y + 2}z`}
+          />
+        ))}
+      </g>
+      <rect
+        x="14"
+        y="14"
+        width="172"
+        height="150"
+        rx="8"
+        class="c-ivory"
+      ></rect>
+      <rect
+        x="22"
+        y="22"
+        width="156"
+        height="34"
+        rx="3"
+        class="c-label2"
+      ></rect>
+      <g class="c-ink">
+        {ticks.map(({ long, x }) => (
+          <rect x={x} y={long ? 26 : 29} width=".9" height={long ? 9 : 5} />
+        ))}
+      </g>
+      {numbers.map(({ mhz, x }) => (
+        <text x={x} y="50" class="rr-cover-dial">
+          {mhz}
+        </text>
+      ))}
+      <rect x="125" y="22" width="2.4" height="34" class="c-tomato"></rect>
+      <g
+        transform="translate(140 148) scale(.15)"
+        fill="none"
+        class="s-ink"
+        stroke-width="11"
+      >
+        <circle cx="27" cy="33" r="18"></circle>
+        <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+        <path d="M106 15h34l-34 36h34"></path>
+        <path d="M152 15l36 36M188 15l-36 36"></path>
+      </g>
+      <circle cx="62" cy="108" r="30" class="c-ink2"></circle>
+      <circle cx="62" cy="108" r="24" class="c-ink"></circle>
+      <rect
+        x="60.6"
+        y="86"
+        width="2.8"
+        height="16"
+        rx="1.4"
+        class="c-label"
+        transform="rotate(-38 62 108)"
+      ></rect>
+      <rect x="106" y="74" width="68" height="70" rx="4" class="c-wood2"></rect>
+      <g class="c-lampshade2">
+        {[80, 88, 96, 104, 112, 120, 128, 136].map((y) => (
+          <rect x="110" y={y} width="60" height="3" rx="1.5" />
+        ))}
+      </g>
+      <rect x="40" y="172" width="120" height="16" rx="2" class="c-ink"></rect>
+      <text x="100" y="184" class="rr-cover-plate">
+        {title}
+      </text>
+    </Fragment>
+  )}
+  {art === "bars" && (
+    <Fragment>
+      <rect width="200" height="200" class="c-pic-black"></rect>
+      <rect
+        x="0"
+        y="16"
+        width="200"
+        height="16"
+        class="rr-teletext-band"
+      ></rect>
+      <text x="12" y="28.4" class="rr-cover-tt">
+        P100
+      </text>
+      <text x="188" y="28.4" class="rr-cover-tt rr-cover-end">
+        CH 01
+      </text>
+      <text x="14" y="94" class="rr-cover-pixel">
+        {title}
+      </text>
+      <g class="rr-mosaic">
+        <rect x="14" y="106" width="10" height="6"></rect>
+        <rect x="26" y="106" width="10" height="6"></rect>
+        <rect x="38" y="106" width="22" height="6"></rect>
+        <rect x="62" y="106" width="10" height="6"></rect>
+      </g>
+      {bars.map((bar, index) => (
+        <rect
+          x={14 + index * 24.6}
+          y="140"
+          width="24.6"
+          height="30"
+          class={`c-bar-${bar}`}
+        />
+      ))}
+      <rect x="14" y="170" width="172" height="10" class="c-pic-grey"></rect>
+      <text x="14" y="192" class="rr-cover-tt rr-cover-cyan">
+        100 101 102
+      </text>
+      <g
+        transform="translate(156 182) scale(.15)"
+        fill="none"
+        class="s-pic-white"
+        stroke-width="11"
+      >
+        <circle cx="27" cy="33" r="18"></circle>
+        <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+        <path d="M106 15h34l-34 36h34"></path>
+        <path d="M152 15l36 36M188 15l-36 36"></path>
+      </g>
+    </Fragment>
+  )}
+  {art === "dither" && (
+    <Fragment>
+      <rect width="200" height="200" class="c-paper"></rect>
+      <path d={dots.join("")} class="c-ink"></path>
+      <path
+        d="M44 150C70 60 150 40 172 70"
+        fill="none"
+        class="rr-orbit"
+        stroke-width="3"
+        stroke-linecap="round"
+      ></path>
+      <rect x="166" y="64" width="9" height="9" class="c-bar-7"></rect>
+      <rect x="62" y="96" width="7" height="7" class="c-bar-7"></rect>
+      <text x="14" y="30" class="rr-cover-pixel rr-cover-ink">
+        {title}
+      </text>
+      <g
+        transform="translate(154 178) scale(.15)"
+        fill="none"
+        class="s-ink"
+        stroke-width="11"
+      >
+        <circle cx="27" cy="33" r="18"></circle>
+        <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+        <path d="M106 15h34l-34 36h34"></path>
+        <path d="M152 15l36 36M188 15l-36 36"></path>
+      </g>
+    </Fragment>
+  )}
+  <rect
+    width="200"
+    height="200"
+    fill="none"
+    class="rr-cover-edge"
+    stroke-width="1"
+  ></rect>
+</g>

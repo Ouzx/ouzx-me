@@ -1,7 +1,8 @@
 ---
 /*
  * A banker's lamp (120 × 110 drawing units): a green glass shade over a brass stand, with its
- * pull chain. Its glass glows while the lamp is on (`.st-glass`).
+ * pull chain, which swings when a pointer brushes it (`near.ts`). Its glass glows while the lamp
+ * is on (`.st-glass`).
  */
 ---
 
@@ -23,4 +24,14 @@
     opacity=".55"
   ></path>
   <circle cx="60" cy="12" r="4" class="c-brass"></circle>
+  <g class="st-chain" data-near="swing" data-reach="2.4">
+    <path
+      d="M96 46v22"
+      fill="none"
+      class="s-brass"
+      stroke-width="1.4"
+      stroke-dasharray="2 1.4"
+    ></path>
+    <circle cx="96" cy="70" r="2.6" class="c-brass"></circle>
+  </g>
 </svg>

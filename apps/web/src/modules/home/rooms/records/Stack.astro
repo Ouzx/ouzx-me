@@ -1,0 +1,39 @@
+---
+/*
+ * A pile of records lying on the sideboard where they were left (100 × 34 drawing units, its
+ * foot on the top): sleeves of different makes, not squared up, the top one sticking out, and a
+ * coffee mug standing on them. Decorative.
+ */
+const sleeves = [
+  [2, 28, 94, "c-ink2"],
+  [7, 23, 92, "c-label"],
+  [0, 18, 96, "c-tomato"],
+  [9, 13, 90, "c-shell-teal"],
+  [4, 8, 98, "c-mustard"],
+] as const;
+---
+
+<svg class="rr-stack" viewBox="0 0 100 34" aria-hidden="true" focusable="false">
+  {sleeves.map(([x, y, w, paint]) => (
+    <rect x={x} y={y} width={w} height="5" rx=".6" class={paint} />
+  ))}
+  <rect x="9" y="13" width="90" height="1" class="c-ink" opacity=".25"></rect>
+  <g transform="translate(58 -13)">
+    <path d="M2 2h20l-2 19H4z" class="c-shell-teal"></path>
+    <path d="M14 2h8l-2 19h-6z" class="c-shell-teal-2"></path>
+    <path
+      d="M22 6c6 0 6 9 0 9"
+      fill="none"
+      class="rr-mug-handle"
+      stroke-width="2.6"
+    ></path>
+    <rect
+      x="1"
+      y="0"
+      width="22"
+      height="3"
+      rx="1.5"
+      class="c-shell-teal-2"
+    ></rect>
+  </g>
+</svg>
