@@ -1,20 +1,27 @@
 /**
- * Cross-document View Transitions between the house (the home page) and its pages (styles in
- * `packages/ui/src/styles/motion.css`). Inlined in <head> as a classic script, so `pagereveal` is
- * heard before the new page's first render; a constant string, hashed into the CSP by
- * `astro.config.ts` like the theme script. Names are set through the CSSOM and cleared after the
- * transition: the HTML stays the same for every visitor.
+ * Cross-document View Transitions, for the page changes the in-place router leaves to the browser
+ * (a full load, another language, an error page; styles in `packages/ui/src/styles/motion.css`).
+ * Inlined in <head> as a classic script, so `pagereveal` is heard before the new page's first
+ * render; a constant string, hashed into the CSP by `astro.config.ts` like the theme script. Names
+ * are set through the CSSOM and cleared after the transition: the HTML stays the same for every
+ * visitor.
  *
  * - Leaving the home page through a tape or a cassette on screen, that piece (`tape`: the cassette
  *   inside the sleeve of `Tape.astro`; `cassette`: `Cassette.astro`) flies into the VCR's slot or
  *   the deck (`[data-piece]` on the new page). Coming back, it flies to its place in its room.
- * - The transition's type tells the page what to do around it: `house` dims the room while a
- *   piece flies, `channel` (any other page change) turns the channel.
+ * - Between pages of one language the transition gets the router's types, so it moves the same
+ *   way: `forward` or `back` (back in history), `to-*` and `from-*` (`home`, `project`, `post`,
+ *   `page`); another language turns the channel.
  * - Without motion (`html.calm`, or the system setting, which also turns transitions off in CSS)
  *   the transition is skipped.
  */
 export const transitionScript = `(() => {
   const home = (path) => /^\\/[a-z]{2}$/.test(path);
+  const kind = (path) =>
+    home(path) ? "home"
+    : /^\\/[a-z]{2}\\/(portfolio|portfolyo)\\//.test(path) ? "project"
+    : /^\\/[a-z]{2}\\/blog\\//.test(path) ? "post"
+    : "page";
   const pathOf = (url) => {
     try {
       const { origin, pathname } = new URL(url, location.href);
@@ -84,7 +91,13 @@ export const transitionScript = `(() => {
         name(found);
       } else if (!room) name(found);
     } else if (!home(here) && home(from)) name(player());
-    if (transition.types) transition.types.add(named.length ? "house" : "channel");
+    if (transition.types && from && from.split("/")[1] === here.split("/")[1]) {
+      const back = activation && activation.navigationType === "traverse" && activation.from &&
+        activation.entry.index < activation.from.index;
+      transition.types.add(back ? "back" : "forward");
+      transition.types.add("to-" + kind(here));
+      transition.types.add("from-" + kind(from));
+    }
     transition.finished.then(clear, clear);
   });
 })();`;
