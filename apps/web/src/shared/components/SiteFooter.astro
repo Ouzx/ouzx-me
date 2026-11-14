@@ -1,13 +1,45 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { localizeHref } from "@orkide/i18n/runtime";
+import { env } from "cloudflare:workers";
 
+import { ContactForm } from "@/modules/contact/contact-form.tsx";
+import { contactLabels } from "@/modules/contact/labels.ts";
+import { getFlags } from "@/shared/lib/flags.ts";
+import type { Alternates } from "@/shared/lib/i18n.ts";
 import MotionSwitch from "@/shared/motion/MotionSwitch.astro";
-import TestCard from "@/shared/set/TestCard.astro";
 import { owner } from "@/shared/site.ts";
+import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
 
+import House from "./footer/House.astro";
+import Mailbox from "./footer/Mailbox.astro";
+import Socials from "./footer/Socials.astro";
+import LocaleSwitch from "./LocaleSwitch.astro";
+
+import "./footer/footer.css";
+
+interface Props {
+  alternates: Alternates;
+}
+
+/*
+ * The site's footer is the outdoors: every page ends where the house tour does, out of the front
+ * door in the garden, under the afternoon sky or the stars (`html.dark`), the cat from the living
+ * room up on the roof by the chimney. The contact form is the
+ * note you leave (#contact: the message pad, its island loaded only when the garden comes into
+ * view, so Turnstile does too) and the mailbox beside it takes it in. The pavement carries the
+ * rest: the owner's profiles, the feeds, the files for agents, day or night, the language, the
+ * motion switch and the copyright line.
+ */
+const { alternates } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
+// The 500 page renders this footer too, when the API may be the thing that is down.
+const flags = await getFlags().catch(() => null);
+const labels = {
+  ...contactLabels(locale),
+  sending: m.outdoor_sending({}, options),
+  slip: m.outdoor_slip({}, options),
+};
 const feeds = [
   { href: `/${locale}/rss.xml`, label: "RSS" },
   { href: `/${locale}/atom.xml`, label: "Atom" },
@@ -18,99 +50,196 @@ const agents = [
   { href: "/sitemap.xml", label: "Sitemap" },
   { href: "/api/docs", label: "API" },
 ];
+const stars = [
+  [6, 10, 1.4],
+  [13, 26, 1],
+  [21, 8, 1.2],
+  [28, 18, 1],
+  [36, 6, 1.6],
+  [44, 22, 1],
+  [51, 12, 1.2],
+  [58, 4, 1],
+  [66, 16, 1.4],
+  [73, 9, 1],
+  [81, 24, 1.2],
+  [88, 6, 1],
+  [94, 17, 1.4],
+  [9, 38, 1],
+  [33, 34, 1.2],
+  [62, 30, 1],
+  [91, 36, 1],
+] as const;
+const cloud =
+  "M14 38c-8 0-12-6-10-12s10-8 14-6c2-8 10-14 20-12 6-8 22-10 30 0 10-4 22 2 22 12 10 0 16 6 14 12s-6 6-10 6z";
 ---
 
-<!--
-  Close-down: the station's test card on a little set, the sign-off, and the set's power key
-  (the motion switch). Feeds and the files for agents are the last channels on the list.
--->
-<footer class="o-closedown o-cinema" aria-labelledby="closedown-title">
-  <div class="o-wrap o-closedown-grid">
-    <div class="o-tube o-set-mini" data-testcard-set>
-      <TestCard />
-      <div class="o-glass" aria-hidden="true"></div>
+<footer class="od">
+  <section id="contact" class="od-scene" aria-labelledby="contact-title">
+    <div class="od-sky" aria-hidden="true">
+      <svg
+        class="od-stars"
+        viewBox="0 0 100 40"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {stars.map(([x, y, r]) => (
+          <circle cx={x} cy={y} r={r * 0.22} />
+        ))}
+      </svg>
+      <svg class="od-sun" viewBox="-60 -60 120 120">
+        {Array.from({ length: 16 }, (_, index) => (
+          <rect
+            x="-2"
+            y={index % 2 ? -50 : -58}
+            width="4"
+            height={index % 2 ? 12 : 20}
+            rx="2"
+            transform={`rotate(${index * 22.5})`}
+            class="c-mustard"
+          />
+        ))}
+        <circle r="30" class="c-label2"></circle>
+      </svg>
+      <svg class="od-moon" viewBox="-30 -30 60 60">
+        <path d="M8-26A27 27 0 1 0 26 9 22 22 0 1 1 8-26z"></path>
+      </svg>
+      <svg class="od-cloud" viewBox="0 0 120 40">
+        <path d={cloud} class="c-cloud"></path>
+      </svg>
+      <svg class="od-cloud od-cloud-2" viewBox="0 0 120 40">
+        <path d={cloud} class="c-cloud"></path>
+      </svg>
     </div>
-    <div class="o-closedown-text">
-      <p class="o-eyebrow">{m.closedown_eyebrow({}, options)}</p>
-      <h2 id="closedown-title" class="o-closedown-title">
-        {m.closedown_title({}, options)}
+    <div class="od-lawn" aria-hidden="true"></div>
+    <header class="od-head">
+      <p class="o-eyebrow">{m.outdoor_eyebrow({}, options)}</p>
+      <h2 id="contact-title" class="o-shead-title">
+        {m.contact_heading({}, options)}
       </h2>
-      <p>{m.closedown_text({ name: owner.name }, options)}</p>
-      <ul class="o-closedown-links">
-        <li>
-          <a href={localizeHref("/contact", options)}>
-            {m.closedown_phone({}, options)}
-          </a>
-        </li>
-        <li>
-          <a href={owner.github} rel="me noopener" target="_blank">
-            {owner.github.replace("https://", "")}
-          </a>
-        </li>
-      </ul>
-      <MotionSwitch />
-      <div class="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-        <nav aria-labelledby="footer-feeds">
-          <h3 id="footer-feeds" class="o-small m-0 font-label">
-            {m.footer_feeds({}, options)}
-          </h3>
-          <ul class="o-closedown-links">
-            {feeds.map((feed) => (
-              <li>
-                <a href={feed.href} data-astro-prefetch="false">
-                  {feed.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-labelledby="footer-agents">
-          <h3 id="footer-agents" class="o-small m-0 font-label">
-            {m.footer_for_agents({}, options)}
-          </h3>
-          <ul class="o-closedown-links">
-            {agents.map((link) => (
-              <li>
-                <a href={link.href} data-astro-prefetch="false">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <p class="o-shead-lede">{m.contact_description({}, options)}</p>
+    </header>
+    <div class="od-house">
+      <div class="od-facade">
+        <House />
+        <span class="od-glow od-glow-window" aria-hidden="true"></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-1"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-2"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-glow od-glow-light od-glow-light-3"
+          aria-hidden="true"
+        ></span>
+        <span class="od-glow od-glow-lantern" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="od-lantern"
+          aria-label={m.outdoor_lantern({}, options)}
+          aria-pressed="true"
+          data-poke="toggle"
+        ></button>
+        <button
+          type="button"
+          class="od-poke"
+          aria-label={m.outdoor_bird({}, options)}
+          data-poke
+        ></button>
+        <span class="od-glow od-glow-cat" aria-hidden="true">
+          <i></i>
+          <i></i>
+        </span>
+        <button
+          type="button"
+          class="od-cat-poke"
+          aria-label={m.outdoor_cat({}, options)}
+          data-poke
+        ></button>
       </div>
-      <p class="o-small">
+    </div>
+    <div class="od-lamp" aria-hidden="true">
+      <svg viewBox="0 0 60 260" focusable="false">
+        <ellipse
+          cx="30"
+          cy="256"
+          rx="22"
+          ry="4"
+          class="c-ink"
+          opacity=".25"
+        ></ellipse>
+        <path d="M22 256h16l-2-12h-12z" class="c-ink"></path>
+        <path d="M27 244l1-178h4l1 178z" class="c-ink"></path>
+        <rect x="22" y="62" width="16" height="8" rx="2" class="c-ink"></rect>
+        <circle cx="30" cy="38" r="24" class="c-label"></circle>
+        <path
+          d="M8 30a24 24 0 0 1 16-15c-6 6-9 13-9 22z"
+          class="c-pic-white"
+        ></path>
+        <path d="M18 14h24l-4-8H22z" class="c-ink"></path>
+      </svg>
+      <span class="od-glow od-glow-globe"></span>
+    </div>
+    <div class="od-post" data-call="idle">
+      {flags?.["contact-form"] ? (
+        <ContactForm
+          client:visible
+          locale={locale}
+          siteKey={env.TURNSTILE_SITE_KEY}
+          labels={labels}
+        />
+      ) : (
+        <div class="o-pad">
+          <p role="status" class="o-pad-sheet">
+            {m.contact_disabled({}, options)}
+          </p>
+        </div>
+      )}
+      <Mailbox />
+    </div>
+  </section>
+  <div class="od-kerb">
+    <div class="od-kerb-row">
+      <Socials />
+      <nav class="od-links" aria-labelledby="footer-feeds">
+        <span id="footer-feeds" class="o-small">
+          {m.footer_feeds({}, options)}
+        </span>
+        {feeds.map((feed) => (
+          <a href={feed.href} data-astro-prefetch="false">
+            {feed.label}
+          </a>
+        ))}
+      </nav>
+      <nav class="od-links" aria-labelledby="footer-agents">
+        <span id="footer-agents" class="o-small">
+          {m.footer_for_agents({}, options)}
+        </span>
+        {agents.map((link) => (
+          <a href={link.href} data-astro-prefetch="false">
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+    <div class="od-kerb-row">
+      <div class="o-switches">
+        <ThemeSwitch />
+        <LocaleSwitch alternates={alternates} />
+      </div>
+      <MotionSwitch />
+      <p class="o-small od-copy">
         {m.footer_copyright(
           { name: owner.name, year: new Date().getFullYear().toString() },
           options
-        )}{" "}
-        · {m.skin_serial({ build: import.meta.env.PUBLIC_BUILD }, options)}
+        )}
       </p>
     </div>
   </div>
+  <div class="od-dusk" aria-hidden="true"></div>
 </footer>
 
 <script>
-  import { motionAllowed } from "@/shared/motion/motion.ts";
-
-  // The test card's clock: local time, set when the card comes on screen and ticking while it is
-  // there, unless the visitor reduced motion.
-  const clock = document.querySelector<SVGTextElement>("[data-clock]");
-  if (clock) {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const tick = () => {
-      clock.textContent = new Date().toLocaleTimeString("en-GB", {
-        hour12: false,
-      });
-    };
-    new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry?.isIntersecting) {
-        tick();
-        if (motionAllowed()) {
-          timer = setInterval(tick, 1000);
-        }
-      }
-    }).observe(clock);
-  }
+  import "@/shared/set/poke.ts";
 </script>

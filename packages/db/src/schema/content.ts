@@ -118,6 +118,8 @@ export const project = defineTable(
   {
     id: id(),
     coverMediaId: ref().references(() => media.id, { onDelete: "set null" }),
+    /** The project's logo: what stands for it on its tape and on the television. */
+    logoMediaId: ref().references(() => media.id, { onDelete: "set null" }),
     websiteUrl: text(),
     repositoryUrl: text(),
     featured: integer({ mode: "boolean" }).notNull().default(false),

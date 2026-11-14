@@ -1,0 +1,304 @@
+---
+import "./pendant.css";
+
+interface Props {
+  /**
+   * The lamp's period and make: a 1969 flowerpot in enamel, an opal school-house globe on a brass
+   * gallery, a woven cane bell, a sixties enamel cone, a paper lantern, a three-tier shade, a hall
+   * lantern of brass and glass.
+   */
+  kind:
+    | "akari"
+    | "cone"
+    | "flowerpot"
+    | "globe"
+    | "lantern"
+    | "rattan"
+    | "tiers";
+  /** Sways a little at rest, as in a draught (while motion is allowed). */
+  sway?: boolean;
+  /** The lamp's name: clicking its shade switches it (`aria-pressed`, `poke.ts`). */
+  label: string;
+  /**
+   * The switches it shares (`data-light`): a wall switch with the same name turns it too, and it
+   * the switch (a corridor's).
+   */
+  light?: string;
+  /** How far a push swings it (degrees) and how quickly it swings back (Hz, its cord's length). */
+  max?: number;
+  hz?: number;
+  class?: string;
+}
+
+/*
+ * A lamp hanging from the ceiling, drawn straight on (`pendant.css`). The host places it: `left`
+ * and `top` where its cord leaves the ceiling (usually above the room's top edge), `--drop` the
+ * cord's length and `--size` the shade's width, and stacks it above its evening shade. It pivots
+ * where it hangs, a pendulum: a passing pointer swings it the way it goes (`data-near="swing"`,
+ * `shared/set/near.ts`), and `sway` keeps it moving a little at rest. Its shade is its switch (a
+ * button, `aria-pressed`): on, its bulb is lit, faintly by day, and after dark (`--shade-on`) its
+ * body falls into shadow while the shade glows as its make allows and a soft cone of light falls
+ * from it. `--lit` (0 or 1, inherited, 1 by default) is what the host's light reads.
+ */
+const {
+  kind,
+  sway = false,
+  label,
+  light,
+  max = 7,
+  hz = 0.6,
+  class: className,
+} = Astro.props;
+const ribs = Array.from({ length: 9 }, (_, index) => 20 + index * 10);
+/** The cane's diagonal weave, between the rims (y 18 to 68) of the bell's outline. */
+const strand = (x0: number, x1: number) => {
+  const at = (y: number) => (x0 + ((x1 - x0) * (70 - y)) / 58).toFixed(1);
+  return `M${at(68)} 68L${at(18)} 18`;
+};
+const weave = Array.from(
+  { length: 7 },
+  (_, index) =>
+    `${strand(8 + index * 16, 34 + index * 7)}${strand(102 - index * 16, 76 - index * 7)}`
+);
+---
+
+<span
+  class:list={["pendant", `pendant-${kind}`, className]}
+  data-near="swing"
+  data-reach="1.6"
+  data-hz={hz}
+  data-max={max}
+>
+  <span class="pendant-hang" data-sway={sway ? "" : undefined}>
+    <span class="pendant-cord" aria-hidden="true"></span>
+    <span class="pendant-beam" aria-hidden="true"></span>
+    <span class="pendant-glow" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="pendant-switch"
+      aria-label={label}
+      aria-pressed="true"
+      data-poke="toggle"
+      data-light={light}
+    >
+      {kind === "flowerpot" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 100 74"
+          data-near-at
+        >
+          <path d="M30 37h40v8H30z" class="pendant-bulb" />
+          <g class="pendant-body">
+            <rect x="47" y="0" width="6" height="10" rx="1.5" class="c-ink2" />
+            <path d="M8 38C8 18 27 6 50 6s42 12 42 32z" class="c-orange" />
+            <path
+              d="M8 38C8 24 18 13 33 9 24 16 19 26 18 38z"
+              class="c-label"
+              opacity=".22"
+            />
+            <path
+              d="M72 9c12 6 20 16 20 29h-9c0-12-4-21-11-29z"
+              class="c-orange2"
+            />
+            <rect x="6" y="36" width="88" height="4" rx="2" class="c-orange2" />
+            <path
+              d="M26 44h48c0 14-11 24-24 24S26 58 26 44z"
+              class="c-orange"
+            />
+            <path
+              d="M62 44h12c0 12-8 21-18 23 4-6 6-14 6-23z"
+              class="c-orange2"
+            />
+          </g>
+          <path
+            d="M28 44h44c-1 4-5 7-9 8H37c-4-1-8-4-9-8z"
+            class="pendant-inner"
+          />
+        </svg>
+      )}
+      {kind === "globe" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 84 104"
+          data-near-at
+        >
+          <circle cx="42" cy="62" r="38" class="pendant-glass" />
+          <path
+            d="M14 52c3-13 13-23 26-25-9 6-15 14-17 25z"
+            class="pendant-sheen"
+          />
+          <g class="pendant-body">
+            <rect x="35" y="0" width="14" height="8" rx="2" class="c-brass2" />
+            <path d="M24 10h36l-4 14H28z" class="c-brass" />
+            <path d="M50 10h10l-4 14h-8z" class="c-brass2" />
+            <rect x="22" y="8" width="40" height="4" rx="2" class="c-brass2" />
+            <rect x="27" y="22" width="30" height="5" rx="2" class="c-brass2" />
+          </g>
+        </svg>
+      )}
+      {kind === "rattan" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 110 80"
+          data-near-at
+        >
+          <g class="pendant-body">
+            <rect x="52" y="0" width="6" height="10" rx="1.5" class="c-wood2" />
+            <path
+              d="M30 12h50c10 0 16 10 20 28 4 16 8 26 10 30H0c2-4 6-14 10-30 4-18 10-28 20-28z"
+              class="c-curtain"
+            />
+            <path
+              d="M30 12h50c4 0 7 2 10 6H20c3-4 6-6 10-6z"
+              class="c-curtain2"
+            />
+            <path d="M0 68h110v6c-6 3-104 3-110 0z" class="c-curtain2" />
+          </g>
+          <g fill="none" class="pendant-weave" stroke-width="1.6">
+            {weave.map((path) => (
+              <path d={path} />
+            ))}
+          </g>
+          <path
+            d="M12 74h86c-3 4-12 6-43 6S15 78 12 74z"
+            class="pendant-inner"
+          />
+        </svg>
+      )}
+      {kind === "cone" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 70 92"
+          data-near-at
+        >
+          <g class="pendant-body">
+            <rect x="32" y="0" width="6" height="12" rx="1.5" class="c-ink2" />
+            <path d="M27 10h16v8H27z" class="c-brass" />
+            <path d="M27 18h16l25 64H2z" class="c-shell-teal" />
+            <path d="M43 18l25 64H52L37 18z" class="c-shell-teal-2" />
+            <path d="M27 18h4L10 82H2z" class="c-label" opacity=".2" />
+            <path d="M2 80h66v4c-4 3-62 3-66 0z" class="c-brass" />
+          </g>
+          <path d="M8 84h54c-3 5-14 8-27 8S11 89 8 84z" class="pendant-inner" />
+        </svg>
+      )}
+      {kind === "akari" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 84 112"
+          data-near-at
+        >
+          <path
+            d="M6 30c0-10 16-16 36-16s36 6 36 16v52c0 10-16 16-36 16S6 92 6 82z"
+            class="pendant-paper"
+          />
+          <g class="pendant-ribs">
+            {ribs.map((y) => (
+              <rect x="6.5" y={y} width="71" height="1.1" />
+            ))}
+          </g>
+          <path
+            d="M62 16c10 3 16 8 16 14v52c0 6-6 11-16 14 5-10 7-25 7-40s-2-30-7-40z"
+            class="pendant-crease"
+          />
+          <g class="pendant-body">
+            <rect x="39" y="0" width="6" height="8" rx="1.5" class="c-ink2" />
+            <path d="M30 8h24l2 7H28z" class="c-ink2" />
+            <path d="M34 97h16v6H34z" class="c-ink2" />
+          </g>
+        </svg>
+      )}
+      {kind === "tiers" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 110 76"
+          data-near-at
+        >
+          <path d="M24 22h62v8H24zM2 48h106v8H2z" class="pendant-inner" />
+          <g class="pendant-body">
+            <rect x="52" y="0" width="6" height="8" rx="1.5" class="c-ink2" />
+            <path
+              d="M40 8h30c8 0 13 6 16 16H24c3-10 8-16 16-16z"
+              class="c-label"
+            />
+            <path
+              d="M70 8c8 0 13 6 16 16h-9c-2-9-6-14-12-16z"
+              class="c-lampshade2"
+            />
+            <path
+              d="M24 30h62c10 0 18 8 22 20H2c4-12 12-20 22-20z"
+              class="c-label"
+            />
+            <path
+              d="M86 30c10 0 18 8 22 20h-11c-3-11-8-17-16-20z"
+              class="c-lampshade2"
+            />
+            <path
+              d="M30 56h50c8 0 14 6 16 12H14c2-6 8-12 16-12z"
+              class="c-label"
+            />
+            <path
+              d="M80 56c8 0 14 6 16 12h-8c-2-6-5-10-11-12z"
+              class="c-lampshade2"
+            />
+          </g>
+          <path
+            d="M14 68h82c-3 5-14 8-41 8s-38-3-41-8z"
+            class="pendant-inner"
+          />
+        </svg>
+      )}
+      {kind === "lantern" && (
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="pendant-shade"
+          viewBox="0 0 64 118"
+          data-near-at
+        >
+          <path d="M12 32h40v62H12z" class="pendant-glass" />
+          <path d="M26 50h12v28H26z" class="pendant-bulb" />
+          <g class="pendant-body">
+            <rect x="29" y="0" width="6" height="10" rx="2" class="c-brass2" />
+            <path d="M12 26L32 8l20 18z" class="c-brass" />
+            <path d="M32 8l20 18h-8z" class="c-brass2" />
+            <rect
+              x="8"
+              y="26"
+              width="48"
+              height="6"
+              rx="1.5"
+              class="c-brass2"
+            />
+            <rect x="10" y="32" width="3" height="62" class="c-brass" />
+            <rect x="19.5" y="32" width="2.4" height="62" class="c-brass2" />
+            <rect x="42" y="32" width="2.4" height="62" class="c-brass2" />
+            <rect x="51" y="32" width="3" height="62" class="c-brass" />
+            <rect
+              x="8"
+              y="92"
+              width="48"
+              height="6"
+              rx="1.5"
+              class="c-brass2"
+            />
+            <path d="M22 98h20l-6 12h-8z" class="c-brass" />
+            <circle cx="32" cy="113" r="4" class="c-brass2" />
+          </g>
+        </svg>
+      )}
+    </button>
+  </span>
+</span>

@@ -24,6 +24,7 @@ import { useAdmin } from "../context.tsx";
 import { RichTextEditor } from "../editor/rich-text-editor.tsx";
 import { useMediaPicker } from "../media/media-picker.tsx";
 import { isCover, isImage, toMedia } from "../media/media-utils.ts";
+import type { MediaRecord } from "../media/media-utils.ts";
 import { Panel } from "./page.tsx";
 import { useStatusLabel } from "./status-badge.tsx";
 
@@ -235,6 +236,78 @@ const TranslationFields = ({
   );
 };
 
+/** A media slot in the sidebar (the cover, a project's logo): a preview, remove and choose. */
+const MediaPanel = ({
+  title,
+  mediaId,
+  accept,
+  library,
+  canSave,
+  pick,
+  onChange,
+}: {
+  readonly title: string;
+  readonly mediaId: string | null;
+  readonly accept: (record: MediaRecord) => boolean;
+  readonly library: readonly MediaRecord[] | undefined;
+  readonly canSave: boolean;
+  readonly pick: ReturnType<typeof useMediaPicker>[1];
+  readonly onChange: (mediaId: string | null) => void;
+}) => {
+  const { options } = useAdmin();
+  const record = library?.find((each) => each.id === mediaId);
+  return (
+    <Panel title={title}>
+      {mediaId ? (
+        <div className="space-y-2">
+          {record && isImage(record) ? (
+            <img
+              src={`${record.url}?w=640`}
+              alt=""
+              className="aspect-video w-full rounded-xl border bg-muted object-contain"
+            />
+          ) : null}
+          {record && !isImage(record) ? (
+            <video
+              src={record.url}
+              muted
+              preload="metadata"
+              className="aspect-video w-full rounded-xl border bg-muted object-contain"
+            />
+          ) : null}
+          {canSave ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onChange(null)}
+            >
+              <X aria-hidden="true" />
+              {m.admin_remove({}, options)}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {canSave ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={async () => {
+            const picked = await pick(accept);
+            if (picked) {
+              onChange(picked.id);
+            }
+          }}
+        >
+          <ImagePlus aria-hidden="true" />
+          {m.admin_choose_media({}, options)}
+        </Button>
+      ) : null}
+    </Panel>
+  );
+};
+
 const languageName = (locale: Locale) =>
   ({
     en: () => m.locale_name_en({}, { locale: "en" }),
@@ -243,7 +316,8 @@ const languageName = (locale: Locale) =>
 
 /**
  * Editor for a post or project. Owns translations, status, schedule, tags and cover; the page
- * adds kind-specific sidebar fields (`sidebar`) and turns the draft into an API payload.
+ * adds kind-specific sidebar fields (`sidebar`, a project's `logo`) and turns the draft into an
+ * API payload.
  */
 export const DocumentForm = ({
   initial,
@@ -252,6 +326,7 @@ export const DocumentForm = ({
   issues,
   saving,
   sidebar,
+  logo,
   onSubmit,
 }: {
   readonly initial: DocumentDraft;
@@ -261,6 +336,11 @@ export const DocumentForm = ({
   readonly issues: FieldIssues;
   readonly saving: boolean;
   readonly sidebar?: ReactNode;
+  /** A project's logo: a second media slot under the cover. */
+  readonly logo?: {
+    readonly mediaId: string | null;
+    readonly onChange: (mediaId: string | null) => void;
+  };
   readonly onSubmit: (draft: DocumentDraft) => void;
 }) => {
   const { locale, options } = useAdmin();
@@ -278,9 +358,6 @@ export const DocumentForm = ({
     id: tag.id,
     name: translationFor(tag.translations, locale)?.name ?? "",
   }));
-  const coverRecord = library?.find(
-    (record) => record.id === draft.coverMediaId
-  );
 
   const patch = (next: Partial<DocumentDraft>) =>
     setDraft((current) => ({ ...current, ...next }));
@@ -445,54 +522,26 @@ export const DocumentForm = ({
             ) : null}
           </Panel>
 
-          <Panel title={m.admin_field_cover({}, options)}>
-            {draft.coverMediaId ? (
-              <div className="space-y-2">
-                {coverRecord && isImage(coverRecord) ? (
-                  <img
-                    src={`${coverRecord.url}?w=640`}
-                    alt=""
-                    className="aspect-video w-full rounded-xl border object-cover"
-                  />
-                ) : null}
-                {coverRecord && !isImage(coverRecord) ? (
-                  <video
-                    src={coverRecord.url}
-                    muted
-                    preload="metadata"
-                    className="aspect-video w-full rounded-xl border bg-muted object-contain"
-                  />
-                ) : null}
-                {canSave ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => patch({ coverMediaId: null })}
-                  >
-                    <X aria-hidden="true" />
-                    {m.admin_remove({}, options)}
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-            {canSave ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={async () => {
-                  const record = await pick(isCover);
-                  if (record) {
-                    patch({ coverMediaId: record.id });
-                  }
-                }}
-              >
-                <ImagePlus aria-hidden="true" />
-                {m.admin_choose_media({}, options)}
-              </Button>
-            ) : null}
-          </Panel>
+          <MediaPanel
+            title={m.admin_field_cover({}, options)}
+            mediaId={draft.coverMediaId}
+            accept={isCover}
+            library={library}
+            canSave={canSave}
+            pick={pick}
+            onChange={(coverMediaId) => patch({ coverMediaId })}
+          />
+          {logo ? (
+            <MediaPanel
+              title={m.admin_field_logo({}, options)}
+              mediaId={logo.mediaId}
+              accept={isImage}
+              library={library}
+              canSave={canSave}
+              pick={pick}
+              onChange={(logoMediaId) => logo.onChange(logoMediaId)}
+            />
+          ) : null}
 
           <Panel title={m.admin_section_organization({}, options)}>
             {sidebar}

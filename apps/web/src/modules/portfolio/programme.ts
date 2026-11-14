@@ -7,8 +7,8 @@ export interface Programme {
   readonly title: string;
   /** The summary's first sentence. */
   readonly line: string;
-  /** The cover image (same origin), or none: the sleeve's colour with the station mark. */
-  readonly cover: string | null;
+  /** The project's logo (same origin), or none: the first letter of its title. */
+  readonly logo: string | null;
   /** The sleeve's colourway on the shelf (1–4): the lower third's colour. */
   readonly colourway: number;
   /** The tape's length in seconds of reading. */

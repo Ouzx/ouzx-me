@@ -17,7 +17,7 @@ const section = (inventory: LocaleInventory): string => {
   const options = { locale };
   const language = localeName(locale);
   return [
-    `## ${m.blog_title({}, options)} (${language})`,
+    `## ${m.nav_writing({}, options)} (${language})`,
     "",
     ...posts.map((post) =>
       link(
@@ -27,7 +27,7 @@ const section = (inventory: LocaleInventory): string => {
       )
     ),
     "",
-    `## ${m.portfolio_title({}, options)} (${language})`,
+    `## ${m.nav_projects({}, options)} (${language})`,
     "",
     ...projects.map((project) =>
       link(

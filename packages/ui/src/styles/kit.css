@@ -125,6 +125,20 @@
     color: var(--o-ink);
   }
 
+  /* A document on the set (with `o-paper`): a sheet that stands off the wall, its edge in light. */
+  .o-sheet {
+    padding: clamp(20px, 4.4vw, 56px);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      0 0 0 1px var(--o-line),
+      0 40px 70px -30px var(--o-shade);
+  }
+
+  /* In the evening the paper is the raised one, so it still stands off the dark wall. */
+  .dark .o-sheet {
+    background: color-mix(in srgb, var(--o-panel) 92%, var(--o-ink));
+  }
+
   /* ── Frame ─────────────────────────────────────────────────────────────────────────── */
   .o-wrap {
     width: 100%;
@@ -206,7 +220,7 @@
     padding: 12px 0;
     border-bottom: 1.5px solid currentColor;
     color: var(--o-signal-ink);
-    font: var(--font-weight-regular) var(--text-xs) / 1 var(--o-font-label);
+    font: var(--font-weight-regular) var(--text-sm) / 1 var(--o-font-label);
     letter-spacing: var(--tracking-wider);
     text-decoration: none;
     text-transform: uppercase;
@@ -395,49 +409,11 @@
     color: var(--o-signal-ink);
   }
 
-  /* ── Toggle: the masthead's switches (lamp, sound) ─────────────────────────────────── */
-  .o-toggle {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--o-line);
-    border-radius: 17px;
-    background: color-mix(in srgb, var(--o-shade) 22%, transparent);
-    color: var(--o-ink);
-    cursor: pointer;
-    font: var(--font-weight-regular) 0.5625rem / 1 var(--o-font-label);
-    letter-spacing: var(--tracking-wider);
-    text-decoration: none;
-    text-transform: uppercase;
-  }
-
-  .o-toggle svg {
-    flex: none;
-    width: 14px;
-    height: 14px;
-  }
-
-  .o-toggle-lamp {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--o-paint-ink-2);
-    box-shadow: inset 0 0 0 1px var(--o-shade);
-    transition:
-      background var(--o-dur-lamp),
-      box-shadow var(--o-dur-lamp);
-  }
-
-  [aria-pressed="true"] > .o-toggle-lamp,
-  [aria-checked="true"] > .o-toggle-lamp {
-    background: var(--o-gold);
-    box-shadow: 0 0 10px 2px var(--o-gold);
-  }
-
-  /* The language switch: EN, a slide, TR. Both letters are links; the knob sits by the current one. */
+  /* ── Slides: the footer's switches ─────────────────────────────────────────────────── */
+  /*
+   * The language switch (EN, a slide, TR: two links) and day and night (two buttons): the knob
+   * sits by the current side.
+   */
   .o-langsw {
     display: inline-flex;
     gap: 7px;
@@ -451,17 +427,32 @@
     letter-spacing: var(--tracking-wider);
   }
 
-  .o-langsw a {
-    display: inline-grid;
+  .o-langsw :is(a, button) {
+    display: inline-flex;
+    gap: 6px;
     min-width: 24px;
     min-height: 24px;
-    place-items: center;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--o-ink-2);
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
     text-decoration: none;
+    text-transform: uppercase;
   }
 
-  .o-langsw a[aria-current] {
+  .o-langsw :is([aria-current], [aria-pressed="true"]) {
     color: var(--o-signal-ink);
+  }
+
+  .o-langsw svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
   }
 
   .o-langsw-track {
@@ -485,7 +476,8 @@
     transition: transform var(--o-dur-spring) var(--o-ease-spring);
   }
 
-  .o-langsw[data-position="1"] .o-langsw-track::after {
+  .o-langsw[data-position="1"] .o-langsw-track::after,
+  .dark .o-langsw[data-daynight] .o-langsw-track::after {
     transform: translateX(12px);
   }
 
@@ -638,40 +630,6 @@
     background: var(--o-gold);
   }
 
-  .o-switches {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-left: clamp(4px, 2vw, 24px);
-  }
-
-  /* Until the masthead has room for their words, the sound and lamp switches show only their icons. */
-  @media (width < 60rem) {
-    .o-toggle-text {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  /* Just above the phones' two rows, the single row closes up. */
-  @media (40rem <= width < 45rem) {
-    .o-head-row {
-      gap: 10px;
-    }
-
-    .o-nav {
-      gap: 8px;
-    }
-
-    .o-switches {
-      margin-left: 0;
-    }
-  }
-
   /* ── Drawn objects ─────────────────────────────────────────────────────────────────── */
   /* The station mark: four monoline letters, drawn in the current colour. */
   .o-logo {
@@ -821,8 +779,10 @@
     pointer-events: none;
   }
 
+  /* The maker's line: ouzx magnetic, the house's own tape maker. */
   .o-sleeve-top {
     display: flex;
+    gap: 4cqw;
     align-items: center;
     justify-content: space-between;
     padding: 7cqw 8cqw 5cqw;
@@ -831,16 +791,14 @@
     text-transform: uppercase;
   }
 
+  /* The maker's mark: the station's four letters, printed in the sleeve's ink. */
   .o-sleeve-mark {
-    padding: 0.15em 0.4em;
-    border: 2px solid currentColor;
-    border-radius: var(--radius-xs);
-    font: var(--font-weight-extrabold) 9cqw / 1 var(--o-font-display);
-    letter-spacing: -0.02em;
-    transform: skewX(-10deg);
+    flex: none;
+    width: 30cqw;
+    height: auto;
   }
 
-  /* The cover in the sleeve's duotone: grey picture, dark ink, light paper. */
+  /* The logo in the sleeve's duotone: grey picture, dark ink, light paper. */
   .o-sleeve-art {
     position: relative;
     min-height: 0;
@@ -852,13 +810,28 @@
 
   .o-sleeve-art img {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: 10%;
+    width: 80%;
+    height: 80%;
     filter: grayscale(1) contrast(1.15) brightness(1.05);
     mix-blend-mode: multiply;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform var(--o-dur-light) var(--o-ease-out);
+  }
+
+  /* A wide wordmark: a paper band across the whole sleeve, the mark as wide as it can print. */
+  .o-sleeve-art[data-wide] {
+    align-self: center;
+    margin: 0;
+    padding: 9cqw 6cqw;
+    border-radius: 0;
+  }
+
+  .o-sleeve-art[data-wide] img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .o-sleeve-art::after {
@@ -870,7 +843,7 @@
     opacity: 0.92;
   }
 
-  /* No cover: the station mark, printed. */
+  /* No logo: the title's first letter, printed. */
   .o-sleeve-art svg {
     position: absolute;
     inset: 30% 18%;
@@ -887,9 +860,9 @@
     overflow-wrap: break-word;
   }
 
-  /* A long title prints smaller, so a one-word name stays whole. */
+  /* A long title prints smaller, so a one-word name stays whole, but stays large text (AA). */
   .o-sleeve-title[data-long] {
-    font-size: 10.5cqw;
+    font-size: max(10.5cqw, 1.17rem);
   }
 
   .o-sleeve-line {
@@ -937,38 +910,6 @@
   .o-tape:focus-visible .o-sleeve-box {
     outline: 3px solid var(--o-focus);
     outline-offset: 4px;
-  }
-
-  /* A tape seen from its spine, standing in a cabinet. */
-  .o-vhs-spine {
-    display: flex;
-    gap: 4%;
-    align-items: center;
-    width: 100%;
-    aspect-ratio: 9 / 1;
-    padding: 0 3%;
-    border-radius: var(--radius-xs);
-    background: var(--o-paint-vhs);
-    box-shadow: var(--o-shadow-cast);
-    container-type: inline-size;
-  }
-
-  .o-vhs-spine b {
-    flex: 1;
-    min-width: 0;
-    padding: 0.5cqw 2cqw;
-    overflow: hidden;
-    border-radius: 1px;
-    background: var(--o-paint-label);
-    color: var(--o-paint-label-ink);
-    font: var(--font-weight-regular) 4.6cqw / 1.25 var(--o-font-hand);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .o-vhs-spine span {
-    color: var(--o-paint-chrome);
-    font: var(--font-weight-extrabold) 2.8cqw / 1 var(--o-font-display);
   }
 
   /* ── Cassette: a compact cassette and its case ─────────────────────────────────────── */
@@ -1166,107 +1107,12 @@
     transform: rotate(0.8deg);
   }
 
-  a.o-tag:hover,
-  a.o-tag:focus-visible {
-    filter: brightness(1.18);
-    transform: translateY(-2px);
-  }
-
-  .o-tag[aria-current="page"] {
-    outline: 2px solid var(--o-gold);
-    outline-offset: 3px;
-  }
-
-  /* ── Close-down: the footer ────────────────────────────────────────────────────────── */
-  .o-closedown {
-    padding-block: clamp(64px, 9vw, 120px) clamp(40px, 6vw, 72px);
-  }
-
-  .o-closedown-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(32px, 6vw, 80px);
-    align-items: center;
-  }
-
-  /* The little set showing the test card: a bezel around a 4:3 tube. */
-  .o-set-mini {
-    aspect-ratio: 4 / 3;
-    box-shadow:
-      0 0 0 14px var(--o-paint-char),
-      0 0 0 16px var(--o-paint-ink-2),
-      0 30px 80px var(--o-shade);
-  }
-
-  /* Switched off: the tube is dark, with the last of the picture shrunk to a dot. */
-  .o-set-mini::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    content: "";
-    background: radial-gradient(
-      circle,
-      var(--o-picture-trace) 0 2px,
-      color-mix(in srgb, var(--o-picture-trace-glow) 30%, transparent) 4px,
-      var(--o-picture-black) 14px
-    );
-    opacity: 0;
-    transition: opacity var(--o-dur-quick);
-  }
-
-  :root.calm .o-set-mini::after {
-    opacity: 1;
-  }
-
-  .o-set-mini[data-switching="off"] > svg {
-    animation: o-crt-off 0.7s var(--o-ease-out) forwards;
-  }
-
-  .o-set-mini[data-switching="on"] > svg {
-    animation: o-crt-on 0.9s var(--o-ease-out) both;
-  }
-
-  .o-closedown-text {
-    display: grid;
-    gap: 18px;
-    justify-items: start;
-  }
-
-  .o-closedown-title {
-    margin: 0;
-    font: var(--font-weight-extrabold) clamp(2.2rem, 1.4rem + 3vw, 3.8rem) / 1
-      var(--o-font-display);
-    letter-spacing: var(--tracking-display);
-  }
-
-  .o-closedown-text p {
-    max-width: 32em;
-    margin: 0;
-    color: var(--o-ink-2);
-  }
-
-  .o-closedown-text a {
-    color: inherit;
-  }
-
-  .o-closedown-links {
+  /* The switches the visitor keeps in the browser, under the power key. */
+  .o-switches {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: var(--font-weight-regular) var(--text-2xs) / 1.8 var(--o-font-label);
-    letter-spacing: var(--tracking-wide);
-  }
-
-  .o-closedown-links a {
-    color: var(--o-ink);
-    text-decoration: none;
-  }
-
-  .o-closedown-links a:hover {
-    color: var(--o-signal-ink);
+    gap: 10px;
+    align-items: center;
   }
 
   /* The set's power key: a round ivory push button with its lamp. */
@@ -1591,12 +1437,12 @@
     border-bottom: 0;
     line-height: 1.25em;
     resize: vertical;
-    background: repeating-linear-gradient(
-      180deg,
-      transparent 0 calc(1.25em - 1.5px),
-      color-mix(in srgb, var(--o-paint-pad-ink) 55%, transparent)
-        calc(1.25em - 1.5px) 1.25em
-    );
+    /* A tiled gradient rather than a repeating one: Firefox drew those lines as thick bars. */
+    background: linear-gradient(
+        transparent calc(100% - 1.5px),
+        color-mix(in srgb, var(--o-paint-pad-ink) 55%, transparent) 0
+      )
+      0 0 / 100% 1.25em;
   }
 
   .o-pad-row [aria-invalid="true"] {
@@ -1997,22 +1843,9 @@
   }
 
   /* ── Narrow screens ────────────────────────────────────────────────────────────────── */
-  @media (width < 60rem) {
-    .o-closedown-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .o-set-mini {
-      max-width: 520px;
-    }
-  }
-
-  /* Phones: the masthead takes two rows, the navigation below the brand and the switches. */
-  @media (width < 40rem) {
-    :root {
-      --o-header: 100px;
-    }
-
+  /* Phones and small tablets: the masthead takes two rows, the navigation below the brand and
+     the radio (its height is set outside the layers, at the end of this sheet). */
+  @media (width < 48rem) {
     .o-head-row {
       flex-wrap: wrap;
       align-content: center;
@@ -2025,29 +1858,19 @@
       border-top: 1px solid var(--o-line);
     }
 
+    /* Four rooms on one row: tighter lettering, the row's width shared out between them. */
     .o-nav {
-      justify-content: space-around;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .o-nav a {
-      padding: 12px 6px;
+      padding: 12px 0;
+      letter-spacing: var(--tracking-wide);
     }
+  }
 
-    .o-switches {
-      gap: 6px;
-      margin-left: 0;
-    }
-
-    .o-toggle {
-      gap: 6px;
-      padding: 0 8px;
-    }
-
-    .o-langsw {
-      gap: 4px;
-      padding: 0 6px;
-    }
-
+  @media (width < 40rem) {
     .o-display {
       padding: 16px 16px 14px;
     }
@@ -2079,9 +1902,7 @@
     .o-tape:focus-visible .o-sleeve-tape,
     .o-tape:hover .o-sleeve-art img,
     a:hover > .o-cassette,
-    a:focus-visible > .o-cassette,
-    a.o-tag:hover,
-    a.o-tag:focus-visible {
+    a:focus-visible > .o-cassette {
       transform: none;
     }
 
@@ -2101,14 +1922,20 @@
   :root.calm .o-tape:focus-visible .o-sleeve-tape,
   :root.calm .o-tape:hover .o-sleeve-art img,
   :root.calm a:hover > .o-cassette,
-  :root.calm a:focus-visible > .o-cassette,
-  :root.calm a.o-tag:hover,
-  :root.calm a.o-tag:focus-visible {
+  :root.calm a:focus-visible > .o-cassette {
     transform: none;
   }
 
   :root.calm .o-key:active,
   :root.calm .o-key[data-down] {
     background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+
+/* The two-row masthead's height. Unlayered: tokens.css sets `--o-header` unlayered, and a rule
+   inside a layer never beats it. */
+@media (width < 48rem) {
+  :root {
+    --o-header: 100px;
   }
 }

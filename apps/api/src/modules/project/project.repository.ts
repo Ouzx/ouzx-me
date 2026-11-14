@@ -13,6 +13,7 @@ const localized = (locale: Locale) =>
 const publicRelations = (locale: Locale) =>
   ({
     cover: { with: localized(locale) },
+    logo: { with: localized(locale) },
     tags: { with: localized(locale) },
     translations: { columns: { content: false, html: false, markdown: false } },
   }) as const;

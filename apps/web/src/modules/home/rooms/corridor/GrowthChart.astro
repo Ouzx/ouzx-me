@@ -1,0 +1,31 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+/*
+ * Pencil marks up the door's casing, the way a family measures its children: this site's height
+ * as it grew, each mark with what was measured and the day, written beside the casing on the
+ * wallpaper (`corridor.css` sets each mark's height). Small from the corridor, readable as the
+ * door comes close. The story, from the bottom: the template the site started from, its own
+ * address, this house. Decorative, like the rest of the corridor.
+ */
+const { locale } = Astro.locals;
+const options = { locale };
+const marks = [
+  { date: "2026-10-01", day: "1.10.26", name: "Orkide" },
+  { date: "2026-10-20", day: "20.10.26", name: "ouzx.me" },
+  {
+    date: "2026-11-14",
+    day: "14.11.26",
+    name: m.corridor_growth_house({}, options),
+  },
+] as const;
+---
+
+<ol class="cor-growth" aria-hidden="true">
+  {marks.map(({ date, day, name }) => (
+    <li class="cor-mark">
+      <span>{name}</span>
+      <time datetime={date}>{day}</time>
+    </li>
+  ))}
+</ol>

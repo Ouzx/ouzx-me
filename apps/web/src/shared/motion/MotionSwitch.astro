@@ -6,9 +6,9 @@ const options = { locale };
 ---
 
 <!--
-  The set's power key. Pressed, the set is off: the site's motion stops for this browser
-  (`html.calm`, ADR-029) and the footer's little set goes dark. Hidden for visitors whose system
-  already asks for reduced motion: the site follows that setting anyway.
+  The motion key. Pressed, the house holds still: the site's motion stops for this browser
+  (`html.calm`, ADR-029). Hidden for visitors whose system already asks for reduced motion: the
+  site follows that setting anyway.
 -->
 <button
   type="button"
@@ -26,7 +26,7 @@ const options = { locale };
 </button>
 
 <script>
-  import { motionAllowed, storeCalm } from "./motion.ts";
+  import { storeCalm } from "./motion.ts";
 
   const html = document.documentElement;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
@@ -39,22 +39,7 @@ const options = { locale };
     button.addEventListener("click", () => {
       const calm = !html.classList.contains("calm");
       button.setAttribute("aria-pressed", String(calm));
-      // Switching off, the little set folds its picture to a dot before the motion stops;
-      // switching on, the picture opens out of a line.
-      const set = document.querySelector<HTMLElement>("[data-testcard-set]");
-      if (calm && set && motionAllowed()) {
-        set.dataset.switching = "off";
-        setTimeout(() => {
-          delete set.dataset.switching;
-          storeCalm(true);
-        }, 700);
-        return;
-      }
       storeCalm(calm);
-      if (!calm && set && motionAllowed()) {
-        set.dataset.switching = "on";
-        setTimeout(() => delete set.dataset.switching, 900);
-      }
     });
   }
 </script>

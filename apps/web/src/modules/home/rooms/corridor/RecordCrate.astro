@@ -1,0 +1,68 @@
+---
+/*
+ * A wooden crate of records on the floor by the record room's door (120 × 92 drawing units, its
+ * foot on the floor): slatted sides, the records' spines standing in it in their sleeves'
+ * colours, and one record out, leaning on the crate's front, its sleeve a sun over stripes. Records
+ * that didn't fit in the room. Decorative.
+ */
+const spines = [
+  ["c-tomato", 0],
+  ["c-ink2", 1],
+  ["c-label", 0],
+  ["c-shell-teal", 2],
+  ["c-mustard", 0],
+  ["c-wood2", 1],
+  ["c-rug3", 0],
+  ["c-orange", 2],
+  ["c-ink", 0],
+  ["c-pad", 1],
+  ["c-steel", 0],
+  ["c-leaf2", 2],
+] as const;
+---
+
+<svg
+  class="cor-crate"
+  viewBox="0 0 120 92"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse cx="62" cy="90" rx="58" ry="2.6" class="cor-floorshade"></ellipse>
+  {spines.map(([paint, tall], index) => (
+    <rect
+      x={10 + index * 7.6}
+      y={14 - tall * 2.4}
+      width="7"
+      height="60"
+      rx=".6"
+      class={paint}
+    />
+  ))}
+  <path d="M4 34h112v56H4z" class="c-wood3"></path>
+  <g class="c-wood">
+    <rect x="4" y="34" width="112" height="9" rx="1"></rect>
+    <rect x="4" y="51" width="112" height="9" rx="1"></rect>
+    <rect x="4" y="68" width="112" height="9" rx="1"></rect>
+    <rect x="4" y="82" width="112" height="8" rx="1"></rect>
+  </g>
+  <rect x="4" y="34" width="6" height="56" class="c-wood2"></rect>
+  <rect x="110" y="34" width="6" height="56" class="c-wood2"></rect>
+  <rect x="40" y="38" width="40" height="5" rx="2.5" class="c-wood2"></rect>
+  <g transform="rotate(-8 30 88)">
+    <rect x="6" y="40" width="48" height="48" class="c-label"></rect>
+    <rect x="6" y="66" width="48" height="5" class="c-tomato"></rect>
+    <rect x="6" y="73" width="48" height="5" class="c-mustard"></rect>
+    <rect x="6" y="80" width="48" height="5" class="c-shell-teal"></rect>
+    <path d="M18 66a12 12 0 0 1 24 0z" class="c-orange"></path>
+    <rect
+      x="6"
+      y="40"
+      width="48"
+      height="48"
+      fill="none"
+      class="s-ink"
+      stroke-width=".4"
+      opacity=".3"
+    ></rect>
+  </g>
+</svg>

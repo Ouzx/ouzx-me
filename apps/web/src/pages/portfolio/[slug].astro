@@ -13,7 +13,7 @@ import { counter, toTape } from "@/modules/portfolio/tape.ts";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { cachePage } from "@/shared/lib/cache.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
-import { documentAlternates, formatDate } from "@/shared/lib/i18n.ts";
+import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import { markdownResponse, parseDocumentParam } from "@/shared/lib/markdown.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
 import { breadcrumbNode, graph, projectNode } from "@/shared/seo/json-ld.ts";
@@ -23,9 +23,10 @@ import { absoluteUrl } from "@/shared/site.ts";
 import "@/modules/portfolio/portfolio.css";
 
 /*
- * A project as a tape in the VCR: the set plays it chapter by chapter (its H2s) while the body
- * reads beside it as a document; on phones the title comes first. hyper-sync's tape adds its
- * remote, keyed by its slug.
+ * A project as a tape in the VCR, in the den: the set plays it chapter by chapter (its H2s) while
+ * the body reads beside it on a sheet of paper; on phones the set comes first. The den's avocado
+ * paper, its afternoon light with dust in it and its lamp after dark are on the wall behind
+ * (`portfolio.css`). hyper-sync's tape adds its remote, keyed by its slug.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -46,7 +47,7 @@ if (markdown) {
 }
 Astro.response.headers.set("vary", "accept");
 
-const portfolioPath = localizeHref("/portfolio", options);
+const projectsRoom = roomHref("projects", locale);
 // The tape's place on the shelf gives its number and the colour it shows on the set.
 const index = Math.max(
   0,
@@ -68,7 +69,6 @@ const programme: Programme = {
     title: chapter.title,
   })),
   colourway: (index % 4) + 1,
-  cover: cover?.url ?? null,
   hyperSync: hyperSync
     ? {
         cap: m.hs_cap({}, options),
@@ -87,11 +87,17 @@ const programme: Programme = {
       }
     : undefined,
   line: project.summary.split(/(?<=[.!?])\s/u)[0] ?? project.summary,
+  logo: project.logo?.url ?? null,
   runtime: tape.runtime,
   title: project.title,
 };
 // A JSON island: `<` is escaped so no title can close the script element.
 const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
+// The den's afternoon light behind the sheet: dust turning in it, spread by a fixed sequence.
+const motes = Array.from({ length: 26 }, (_, at) => ({
+  x: (((at * 0.754877666 + 0.5) % 1) * 46 + 4).toFixed(1),
+  y: (((at * 0.569840291 + 0.5) % 1) * 92 + 4).toFixed(1),
+}));
 ---
 
 <BaseLayout
@@ -109,105 +115,117 @@ const island = JSON.stringify(programme).replaceAll("<", "\\u003c");
     locale,
     projectNode(project, path),
     breadcrumbNode([
-      { name: m.portfolio_title({}, options), path: portfolioPath },
+      { name: m.nav_home({}, options), path: localizeHref("/", options) },
       { name: project.title, path },
     ])
   )}
 >
   <article class="vcr o-cinema" data-vcr>
+    <div class="vcr-room" aria-hidden="true">
+      <span class="vcr-room-sun"></span>
+      <span class="vcr-room-lamp"></span>
+      <svg
+        class="vcr-room-dust"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        {motes.map(({ x, y }) => (
+          <line x1={x} y1={y} x2={x} y2={y} />
+        ))}
+      </svg>
+    </div>
     <div class="o-wrap vcr-grid">
-      <header class="vcr-head">
-        <p class="o-eyebrow">
-          {m.vcr_eyebrow(
-            {
-              count: projects.length.toString(),
-              index: (index + 1).toString(),
-            },
-            options
-          )}
-        </p>
-        <h1 class="vcr-title">{project.title}</h1>
-        <p class="vcr-lede">{project.summary}</p>
-        <dl class="vcr-facts">
-          {project.startedAt && (
-            <>
-              <dt>{m.tape_on_air({}, options)}</dt>
-              <dd>
-                {formatDate(project.startedAt, locale)} –{" "}
-                {project.completedAt
-                  ? formatDate(project.completedAt, locale)
-                  : m.portfolio_present({}, options)}
-              </dd>
-            </>
-          )}
-          {project.websiteUrl && (
-            <>
-              <dt>{m.tape_website({}, options)}</dt>
-              <dd>
-                <a href={project.websiteUrl}>{host(project.websiteUrl)}</a>
-              </dd>
-            </>
-          )}
-          {project.repositoryUrl && (
-            <>
-              <dt>{m.portfolio_source({}, options)}</dt>
-              <dd>
-                <a href={project.repositoryUrl}>
-                  {host(project.repositoryUrl)}
-                </a>
-              </dd>
-            </>
-          )}
-          <dt>{m.tape_runtime({}, options)}</dt>
-          <dd>{m.tape_reading({ time: counter(tape.runtime) }, options)}</dd>
-          {project.tags.length > 0 && (
-            <>
-              <dt>{m.tape_labels({}, options)}</dt>
-              <dd>
-                <ul class="o-tags">
-                  {project.tags.map((tag) => (
-                    <li>
-                      <LabelTag text={tag.name} colourKey={tag.slug} />
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </>
-          )}
-        </dl>
-      </header>
+      <Player project={project} ejectHref={projectsRoom} remote={hyperSync} />
 
-      <Player
-        project={project}
-        ejectHref={`${portfolioPath}#tape-${project.slug}`}
-        remote={hyperSync}
-      />
+      <div class="vcr-sheet o-paper o-sheet">
+        <header class="vcr-head">
+          <p class="o-eyebrow">
+            {m.vcr_eyebrow(
+              {
+                count: projects.length.toString(),
+                index: (index + 1).toString(),
+              },
+              options
+            )}
+          </p>
+          <h1 class="vcr-title">{project.title}</h1>
+          <p class="vcr-lede">{project.summary}</p>
+          <dl class="vcr-facts">
+            {project.startedAt && (
+              <>
+                <dt>{m.tape_on_air({}, options)}</dt>
+                <dd>
+                  {formatDate(project.startedAt, locale)} –{" "}
+                  {project.completedAt
+                    ? formatDate(project.completedAt, locale)
+                    : m.portfolio_present({}, options)}
+                </dd>
+              </>
+            )}
+            {project.websiteUrl && (
+              <>
+                <dt>{m.tape_website({}, options)}</dt>
+                <dd>
+                  <a href={project.websiteUrl}>{host(project.websiteUrl)}</a>
+                </dd>
+              </>
+            )}
+            {project.repositoryUrl && (
+              <>
+                <dt>{m.portfolio_source({}, options)}</dt>
+                <dd>
+                  <a href={project.repositoryUrl}>
+                    {host(project.repositoryUrl)}
+                  </a>
+                </dd>
+              </>
+            )}
+            <dt>{m.tape_runtime({}, options)}</dt>
+            <dd>{m.tape_reading({ time: counter(tape.runtime) }, options)}</dd>
+            {project.tags.length > 0 && (
+              <>
+                <dt>{m.tape_labels({}, options)}</dt>
+                <dd>
+                  <ul class="o-tags">
+                    {project.tags.map((tag) => (
+                      <li>
+                        <LabelTag text={tag.name} colourKey={tag.slug} />
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
+          </dl>
+        </header>
 
-      <div class="vcr-doc" data-tape-doc>
-        <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols). -->
-        <div class="prose-orkide" set:html={tape.html} />
-      </div>
-
-      <footer class="vcr-end" data-tape-end>
-        <p class="vcr-end-counter">
-          {m.vcr_end({}, options)} · {counter(tape.runtime)}
-        </p>
-        <div class="vcr-end-keys">
-          <a class="o-key" href={`${portfolioPath}#tape-${project.slug}`}>
-            <span aria-hidden="true">⏏</span>
-            {m.vcr_put_back({}, options)}
-          </a>
-          {next && (
-            <a
-              class="o-key o-key-signal"
-              href={localizeHref(`/portfolio/${next.slug}`, options)}
-            >
-              <span aria-hidden="true">▶</span>
-              {m.vcr_next_tape({ title: next.title }, options)}
-            </a>
-          )}
+        <div class="vcr-doc" data-tape-doc>
+          <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols). -->
+          <div class="prose-orkide" set:html={tape.html} />
         </div>
-      </footer>
+
+        <footer class="vcr-end" data-tape-end>
+          <p class="vcr-end-counter">
+            {m.vcr_end({}, options)} · {counter(tape.runtime)}
+          </p>
+          <div class="vcr-end-keys">
+            <a class="o-key o-key-lg" href={projectsRoom}>
+              <span aria-hidden="true">⏏</span>
+              {m.vcr_put_back({}, options)}
+            </a>
+            {next && (
+              <a
+                class="o-key o-key-lg o-key-signal"
+                href={localizeHref(`/portfolio/${next.slug}`, options)}
+              >
+                <span aria-hidden="true">▶</span>
+                {m.vcr_next_tape({ title: next.title }, options)}
+              </a>
+            )}
+          </div>
+        </footer>
+      </div>
     </div>
     <script type="application/json" data-programme set:html={island} />
   </article>

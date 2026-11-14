@@ -1,0 +1,1584 @@
+/*
+ * The study (`WritingRoom.astro`), drawn straight on like a stage set: oxblood striped wallpaper,
+ * a teak floor with a kilim runner, the writing desk with the recording gear and the teak cassette
+ * cabinet. Unlayered page CSS (a layer here would fix the layer order before globals.css). Sizes
+ * follow one drawing unit, `--k` (1px on a 1440 × 900 screen); text keeps a readable floor. Light
+ * works as in the living room: blend layers, `--shade-on` after dark.
+ */
+.study {
+  --shade-on: 0;
+  --k: clamp(0.8px, min(100vw / 1440, (100svh - var(--o-header)) / 840), 1.9px);
+  /* Widths follow the window's width alone, so short and wide windows keep readable bays. */
+  --kw: clamp(0.8px, 100vw / 1440, 1.9px);
+  --floor: calc(84 * var(--k));
+  --into: calc(var(--floor) * 0.36);
+  --gutter: max(var(--o-gutter), calc(48 * var(--k)));
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--floor);
+  min-height: calc(100svh - var(--o-header));
+  overflow: clip;
+  isolation: isolate;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--o-paint-study) 0 30px,
+    var(--o-paint-study-2) 30px 33px,
+    var(--o-paint-study) 33px 37px,
+    var(--o-paint-study-2) 37px 40px,
+    var(--o-paint-study) 40px 76px
+  );
+  color: var(--o-chalk);
+}
+
+.dark .study {
+  --shade-on: 1;
+}
+
+/* ── The room behind the furniture (no stacking context: the light blends with the wall) ──── */
+.st-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.st-back > span {
+  position: absolute;
+}
+
+.st-skirting {
+  right: 0;
+  bottom: var(--floor);
+  left: 0;
+  height: calc(14 * var(--k));
+  border-top: 2px solid var(--o-paint-wood-3);
+  background: var(--o-paint-wood-2);
+}
+
+/* The floor, seen straight on: boards running along the wall. */
+.st-floor {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--floor);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-ink) 35%, transparent),
+      transparent calc(10 * var(--k))
+    ),
+    repeating-linear-gradient(
+      180deg,
+      var(--o-paint-floor) 0 calc(19 * var(--k)),
+      var(--o-paint-floor-2) calc(19 * var(--k)) calc(21 * var(--k))
+    );
+}
+
+/*
+ * A kilim runner on the floor under the desk and the cabinet: a tomato field between mustard and
+ * dark borders, a row of ivory eyes with mustard hearts, ivory fringes at both ends. The motifs are
+ * shapes (masks) painted in the house's paint.
+ */
+.st-rug {
+  --fringe: calc(10 * var(--k));
+  right: max(6px, var(--gutter) - 26 * var(--k));
+  bottom: calc(var(--floor) * 0.14);
+  left: max(6px, var(--gutter) - 26 * var(--k));
+  height: calc(var(--floor) * 0.56);
+  border-inline: var(--fringe) solid transparent;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--o-paint-ivory) 0 2px,
+        transparent 2px 5px
+      )
+      left / var(--fringe) 76% border-box no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--o-paint-ivory) 0 2px,
+        transparent 2px 5px
+      )
+      right / var(--fringe) 76% border-box no-repeat,
+    linear-gradient(
+        180deg,
+        var(--o-paint-mustard) 0 11%,
+        var(--o-paint-ink-2) 11% 16%,
+        var(--o-paint-tomato) 16% 84%,
+        var(--o-paint-ink-2) 84% 89%,
+        var(--o-paint-mustard) 89%
+      )
+      padding-box;
+  background-position-y: 50%;
+  box-shadow: 0 calc(3 * var(--k)) 0
+    color-mix(in srgb, var(--o-paint-ink) 30%, transparent);
+}
+
+.st-rug::before,
+.st-rug::after {
+  position: absolute;
+  inset: 22% calc(8 * var(--k));
+  content: "";
+  mask: var(--motif) center / auto 100% space no-repeat;
+}
+
+.st-rug::before {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32'%3E%3Cpath fill-rule='evenodd' d='M32 1 47 16 32 31 17 16ZM32 8 40 16 32 24 24 16Z'/%3E%3C/svg%3E");
+  background: var(--o-paint-ivory);
+}
+
+.st-rug::after {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32'%3E%3Cpath d='M32 12 36 16 32 20 28 16ZM0 10 6 16 0 22ZM64 10 58 16 64 22Z'/%3E%3C/svg%3E");
+  background: var(--o-paint-mustard);
+}
+
+/* The afternoon: daylight from the right, falling off to the left. */
+.st-day {
+  inset: 0;
+  background: radial-gradient(
+    90% 100% at 78% 30%,
+    var(--o-paint-cloud) 40%,
+    var(--o-paint-lampshade-2) 100%
+  );
+  mix-blend-mode: multiply;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-dusk {
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.8);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* ── The room: the corner with the desk, the cabinet ──────────────────────────────────── */
+.st-room {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: calc(40 * var(--k));
+  align-items: end;
+  margin-bottom: calc(var(--into) * -1);
+  padding: calc(30 * var(--k)) var(--gutter) 0;
+}
+
+.st-corner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-self: stretch;
+  gap: calc(24 * var(--k));
+}
+
+.st-head {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  text-shadow: 0 2px 18px var(--o-shade);
+}
+
+.st-head .o-shead-title {
+  font-size: max(var(--text-section), calc(64 * var(--k)));
+}
+
+.st-head .o-shead-lede {
+  max-width: 30em;
+  color: var(--o-chalk);
+  font-size: max(var(--text-lead), calc(20 * var(--k)));
+}
+
+/* ── The desk with the recording gear: a stage in drawing units (440 wide) ───────────── */
+.st-scene {
+  --sh: 610;
+  position: relative;
+  align-self: end;
+  width: min(100%, calc(370 * var(--k)));
+  aspect-ratio: 440 / var(--sh);
+}
+
+.st-at {
+  position: absolute;
+  top: calc(var(--y) / var(--sh) * 100%);
+  left: calc(var(--x) / 440 * 100%);
+  width: calc(var(--w) / 440 * 100%);
+  height: calc(var(--h) / var(--sh) * 100%);
+}
+
+/* Only the pokeable things take the pointer; the rest of the drawing lets it through. */
+.st-at:not(.st-poke) {
+  pointer-events: none;
+}
+
+.st-desk-brackets {
+  display: none;
+}
+
+.st-at > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.st-shelf-at {
+  --x: 10;
+  --y: 170;
+  --w: 420;
+  --h: 44;
+}
+
+.st-radio-at {
+  --x: 26;
+  --y: 33;
+  --w: 206;
+  --h: 140;
+}
+
+.st-books-at {
+  --x: 270;
+  --y: 68;
+  --w: 136;
+  --h: 102;
+}
+
+.st-desk-at {
+  --x: 0;
+  --y: 460;
+  --w: 440;
+  --h: 150;
+}
+
+.st-stack {
+  --x: 10;
+  --y: 436;
+  --w: 120;
+  --h: 24;
+}
+
+.st-lamp-at {
+  --x: 12;
+  --y: 330;
+  --w: 116;
+  --h: 106;
+}
+
+.st-recorder-at {
+  --x: 150;
+  --y: 250;
+  --w: 175;
+  --h: 210;
+}
+
+.st-mic-at {
+  --x: 318;
+  --y: 310;
+  --w: 60;
+  --h: 150;
+}
+
+/* The lamp's pool of light on the desk and the wall; dust turning in it after dark. */
+.st-pool {
+  --x: -150;
+  --y: 170;
+  --w: 460;
+  --h: 400;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-lamplight) 80%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 34%, transparent) 50%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: calc(0.22 + 0.78 * var(--shade-on));
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-lamp-motes {
+  --x: -20;
+  --y: 326;
+  --w: 210;
+  --h: 140;
+  mix-blend-mode: screen;
+  opacity: var(--shade-on);
+  pointer-events: none;
+}
+
+.st-scene:has(.st-lamp-at[aria-pressed="false"]) :is(.st-pool, .st-lamp-motes) {
+  opacity: 0;
+}
+
+/* After dark the corner falls into shadow away from the lamp; with the lamp off, all of it. */
+.st-scene::after {
+  position: absolute;
+  inset: -14% -18%;
+  content: "";
+  background: var(--o-paint-dusk);
+  mask-image:
+    radial-gradient(
+      46% 34% at 21% 62%,
+      transparent 30%,
+      var(--o-paint-ink) 100%
+    ),
+    radial-gradient(closest-side, var(--o-paint-ink) 70%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.5);
+  pointer-events: none;
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-scene:has(.st-lamp-at[aria-pressed="false"])::after {
+  mask-image: radial-gradient(
+    closest-side,
+    var(--o-paint-ink) 70%,
+    transparent
+  );
+}
+
+/* ── Pokeable things: the object is the button ────────────────────────────────────────── */
+.st-poke {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: calc(8 * var(--k));
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.st-poke > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.st-poke:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 4px;
+}
+
+/* The banker's lamp: its glass glows while it is on. */
+.st-glass {
+  fill: var(--o-paint-leaf);
+  transition: fill var(--o-dur-light);
+}
+
+.st-lamp-at[aria-pressed="true"] .st-glass {
+  fill: color-mix(in srgb, var(--o-paint-leaf) 78%, var(--o-paint-bulb));
+}
+
+.dark .st-lamp-at[aria-pressed="true"] .st-glass {
+  fill: color-mix(in srgb, var(--o-paint-leaf) 50%, var(--o-paint-bulb));
+}
+
+/* The microphone: rings of sound leave its grille. */
+.st-waves {
+  stroke: var(--o-paint-dial);
+}
+
+.st-mic-at[data-poked] .st-waves path {
+  animation: st-wave 0.9s var(--o-ease-out) both;
+}
+
+.st-mic-at[data-poked] .st-waves path:nth-child(n + 3) {
+  animation-delay: 0.12s;
+}
+
+.st-mic-at[data-poked] .st-waves path:nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+
+.st-waves path {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 40px 58px;
+}
+
+/* …and the recorder hears it: the needles kick, the REC lamp flares. */
+.st-scene:has(.st-mic-at[data-poked]) .st-needle {
+  animation: st-kick 0.9s var(--o-ease-out);
+}
+
+.st-scene:has(.st-mic-at[data-poked]) .st-rec {
+  animation: st-flare 0.9s var(--o-ease-out);
+}
+
+/* The radio-cassette: the needle runs along the dial, the cones thump behind their grilles. */
+.st-radio-at[data-poked] .st-dial-needle {
+  animation: st-tune 0.9s var(--o-ease-out);
+}
+
+.st-radio-at[data-poked] .st-cone {
+  animation: st-thump 0.9s var(--o-ease-out);
+}
+
+.st-cone {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* A passing pointer (`near.ts`, `--a`): the pothos's vines swing from the pot and spring back, the
+   lamp's chain swings like a pendulum, the radio's aerial wobbles on its foot. */
+.st-vines {
+  transform-box: view-box;
+  transform-origin: 70px 92px;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.st-chain,
+.st-aerial {
+  transform-box: view-box;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.st-chain {
+  transform-origin: 96px 46px;
+}
+
+.st-aerial {
+  transform-origin: 200px 52px;
+}
+
+/* The books: the ivory one comes half out and goes back. */
+.st-books-at[data-poked] .st-book-pop {
+  animation: st-pull 0.9s var(--o-ease-spring);
+}
+
+/* ── The recorder: reels, tape, meters (paint the drawing doesn't carry) ────────────────── */
+.st-tape-run {
+  stroke: var(--o-paint-tape);
+}
+
+.st-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: st-reel 5.2s linear infinite;
+}
+
+/* The emptier take-up reel turns faster. */
+.st-reel-r {
+  animation-duration: 3.1s;
+}
+
+.st-vu {
+  fill: var(--o-paint-label);
+  transition: fill var(--o-dur-light);
+}
+
+.dark .st-vu {
+  fill: var(--o-paint-dial);
+}
+
+.st-needle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: st-voice 2.3s linear infinite;
+}
+
+.st-needle-r {
+  animation-duration: 1.9s;
+  animation-delay: -0.7s;
+}
+
+.st-rec {
+  fill: var(--o-paint-led-red);
+  animation: o-blink 2.4s var(--o-ease-blink) infinite;
+}
+
+.st-rec-word {
+  fill: var(--o-paint-ink-2);
+  font: var(--font-weight-regular) 6px var(--o-font-label);
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+}
+
+/* The radio's dial: a dark glass by day, lit after dark. */
+.st-dial {
+  fill: var(--o-paint-dial-dark);
+  transition: fill var(--o-dur-light);
+}
+
+.st-dial-tick {
+  fill: var(--o-paint-dial-ink);
+  opacity: 0.7;
+}
+
+.dark .st-dial {
+  fill: var(--o-paint-dial);
+}
+
+.dark .st-dial-tick {
+  fill: var(--o-paint-dial-dark);
+}
+
+/* ── The cassette cabinet ─────────────────────────────────────────────────────────────── */
+.st-cabinet {
+  --bay: calc(230 * var(--kw));
+  --end: calc(140 * var(--kw));
+  --stile: calc(10 * var(--kw));
+  --side: calc(14 * var(--kw));
+  --cornice: calc(18 * var(--k));
+  --plinth: calc(26 * var(--k));
+  --niche: calc(122 * var(--k));
+  --board: calc(10 * var(--k));
+  --slot: max(32px, calc(35 * var(--k)));
+  --lower: calc(5 * var(--slot));
+  --rack: 4;
+  --legs: calc(var(--into) + 16 * var(--k));
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--niche) var(--board) auto var(--board) minmax(
+      var(--lower),
+      auto
+    );
+  grid-template-columns: repeat(3, var(--bay)) var(--end);
+  column-gap: var(--stile);
+  margin-bottom: var(--legs);
+  padding: var(--cornice) var(--side) var(--plinth);
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(
+        180deg,
+        var(--o-paint-wood-4),
+        var(--o-paint-wood-3) 30%,
+        var(--o-paint-wood) 70%,
+        var(--o-paint-wood-2)
+      )
+      0 0 / 100% var(--cornice) no-repeat,
+    linear-gradient(
+        180deg,
+        var(--o-paint-wood-3),
+        var(--o-paint-wood) 20%,
+        var(--o-paint-wood-2) 85%
+      )
+      0 100% / 100% var(--plinth) no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-wood-2) 22%, transparent) 0 2px,
+      transparent 2px 11px,
+      color-mix(in srgb, var(--o-paint-wood-4) 10%, transparent) 11px 12px,
+      transparent 12px 25px
+    ),
+    var(--o-paint-wood);
+  box-shadow:
+    calc(-10 * var(--k)) calc(-2 * var(--k)) calc(24 * var(--k))
+      color-mix(in srgb, var(--o-shade) 55%, transparent),
+    0 12px 18px -10px var(--o-shade);
+}
+
+/* Two tapered teak legs with brass shoes. */
+.st-cabinet::before,
+.st-cabinet::after {
+  position: absolute;
+  top: 100%;
+  left: calc(var(--side) + 18 * var(--k));
+  width: calc(16 * var(--k));
+  height: var(--legs);
+  content: "";
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-wood-2) 0 82%,
+    var(--o-paint-brass-2) 82%
+  );
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+}
+
+.st-cabinet::after {
+  right: calc(var(--side) + 18 * var(--k));
+  left: auto;
+}
+
+/*
+ * The bays' backs: the living room's teal in shadow, darker at the sides and under the cornice.
+ * A brass picture light over each of the three bays lights it after dark.
+ */
+.st-col {
+  position: relative;
+  grid-row: 1 / 4;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 30%,
+      color-mix(
+        in srgb,
+        var(--o-paint-dusk) calc(var(--shade-on) * 55%),
+        transparent
+      )
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-ink) 40%, transparent),
+      transparent 10% 90%,
+      color-mix(in srgb, var(--o-paint-ink) 28%, transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-ink) 50%, transparent),
+      transparent calc(28 * var(--k))
+    ),
+    var(--o-paint-wall-3);
+}
+
+.st-col-1 {
+  grid-column: 1;
+}
+
+.st-col-2 {
+  grid-column: 2;
+}
+
+.st-col-3 {
+  grid-column: 3;
+}
+
+.st-col-end {
+  grid-column: 4;
+}
+
+/* A brass picture light over each display bay: a switch (`data-poke="toggle"`), its lip lit
+   while it is on, its light filling the bay after dark (a little of it by day). */
+.st-picture {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 14px);
+  left: 26%;
+  width: 48%;
+  height: max(28px, calc(7 * var(--k) + 18px));
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.st-picture::before,
+.st-picture::after {
+  position: absolute;
+  left: 8.3%;
+  width: 83.4%;
+  content: "";
+}
+
+.st-picture::before {
+  top: 0;
+  height: max(6px, calc(7 * var(--k)));
+  border-radius: 999px 999px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-brass),
+    var(--o-paint-brass-2)
+  );
+}
+
+.st-picture::after {
+  top: max(6px, calc(7 * var(--k)));
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--o-paint-bulb);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--o-paint-bulb-2) 70%, transparent);
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.st-picture[aria-pressed="false"]::after {
+  opacity: 0;
+}
+
+.st-picture:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 2px;
+}
+
+.st-col:not(.st-col-end)::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--niche) + 220 * var(--k));
+  content: "";
+  background: radial-gradient(
+    75% 62% at 50% 0%,
+    color-mix(in srgb, var(--o-paint-lamplight) 68%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 18%, transparent) 55%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: calc(0.16 + 0.84 * var(--shade-on));
+  pointer-events: none;
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.st-col:has(.st-picture[aria-pressed="false"])::after {
+  opacity: 0;
+}
+
+/* The shelves: a board's top seen just above it, then its front edge. */
+.st-board {
+  position: relative;
+  grid-column: 1 / -1;
+  margin-inline: calc(var(--side) * -0.4);
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-wood-3),
+    var(--o-paint-wood-4) 30%,
+    var(--o-paint-wood-3) 55%,
+    var(--o-paint-wood) 60%,
+    var(--o-paint-wood-2)
+  );
+  box-shadow: 0 6px 10px -4px var(--o-shade);
+}
+
+.st-board-1 {
+  grid-row: 2;
+}
+
+.st-board-2 {
+  grid-row: 4;
+}
+
+/* ── The newest, face out: the cassette on the top shelf, its label on the one below ──── */
+.st-new {
+  position: relative;
+  display: grid;
+  grid-row: 1 / 4;
+  grid-column: 1 / 4;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-bay,
+.st-spare {
+  position: relative;
+  display: grid;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.st-spare[data-column="1"] {
+  grid-column: 1;
+}
+
+.st-spare[data-column="2"] {
+  grid-column: 2;
+}
+
+.st-spare[data-column="3"] {
+  grid-column: 3;
+}
+
+.st-bay-link {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  color: inherit;
+  text-decoration: none;
+}
+
+.st-bay-link:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: -6px;
+}
+
+.st-niche {
+  display: grid;
+  grid-row: 1;
+  min-height: 0;
+  align-items: end;
+  justify-items: center;
+  padding: 0 calc(24 * var(--k)) 1px;
+}
+
+.st-niche .o-cassette {
+  width: min(100%, (var(--niche) - 10px) / 0.64);
+}
+
+/* Pointing at a bay lifts its cassette off the shelf and turns its reels. */
+.st-bay-link:is(:hover, :focus-visible) .o-cassette {
+  transform: translateY(calc(-8 * var(--k))) rotate(-1.2deg);
+}
+
+.st-bay-link:is(:hover, :focus-visible) .o-reel {
+  animation: o-spin 1.6s linear infinite;
+}
+
+.st-label {
+  display: flex;
+  grid-row: 3;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(8 * var(--k));
+  align-items: flex-start;
+  padding: calc(12 * var(--k)) calc(12 * var(--kw));
+}
+
+.st-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: var(--o-chalk);
+  font: var(--font-weight-bold) max(1.05rem, calc(20 * var(--k))) / 1.12
+    var(--o-font-display);
+  -webkit-line-clamp: 3;
+  text-wrap: balance;
+}
+
+.st-summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: var(--o-chalk-2);
+  font-size: max(0.875rem, calc(15 * var(--k)));
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+}
+
+.st-tags {
+  gap: calc(5 * var(--k)) calc(6 * var(--k));
+  align-items: center;
+}
+
+.st-label > .st-key {
+  margin-top: auto;
+}
+
+.st-tags .o-tag {
+  padding: 0.4em 0.62em 0.34em;
+  font-size: max(0.6875rem, calc(11 * var(--k)));
+  letter-spacing: 0.12em;
+}
+
+.st-time {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--o-gold-ink);
+  font: var(--font-weight-regular) max(0.6875rem, calc(11.5 * var(--k))) / 1.4
+    var(--o-font-label);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+/* The play key: an ivory key with the action lettered on it. */
+.st-key {
+  display: inline-flex;
+  gap: 0.55em;
+  align-items: center;
+  justify-content: center;
+  min-height: max(38px, calc(40 * var(--k)));
+  padding: 0.5em 0.7em 0.45em;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    var(--o-paint-ivory),
+    var(--o-paint-ivory-2)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--o-paint-glint) 70%, transparent),
+    0 4px 0 color-mix(in srgb, var(--o-paint-ink) 55%, var(--o-paint-ivory-2)),
+    0 9px 14px -6px var(--o-shade);
+  color: var(--o-paint-ink);
+  font: var(--font-weight-regular) max(0.75rem, calc(12 * var(--k))) / 1.2
+    var(--o-font-label);
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transition:
+    transform var(--o-dur-spring) var(--o-ease-spring),
+    box-shadow var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.st-key svg {
+  flex: none;
+  width: 0.8em;
+  height: 0.95em;
+  fill: var(--o-paint-tomato);
+}
+
+a:is(:hover, :focus-visible) .st-key,
+a.st-key:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--o-paint-glint) 70%, transparent),
+    0 2px 0 color-mix(in srgb, var(--o-paint-ink) 55%, var(--o-paint-ivory-2)),
+    0 0 0 3px var(--o-gold),
+    0 5px 10px -4px var(--o-shade);
+  transform: translateY(2px);
+}
+
+/* A free display bay: a blank cassette records the next post; books fill the rest. */
+.st-spare .st-label {
+  justify-content: flex-end;
+}
+
+.st-books {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.st-books-flip {
+  transform: scaleX(-1);
+}
+
+.st-spare .st-niche .st-books {
+  width: 70%;
+}
+
+.st-spare .st-label .st-books {
+  width: 72%;
+  margin-inline: auto;
+}
+
+.st-spare .o-cassette[data-rolling] {
+  width: 88%;
+}
+
+.st-blank .st-label {
+  justify-content: flex-start;
+}
+
+/* ── The rack: every older post spine out, four to a row; books fill the rest ──────────── */
+.st-lower {
+  position: relative;
+  display: grid;
+  grid-row: 5;
+  grid-column: 1 / -1;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: repeat(var(--rack), minmax(0, 1fr));
+  min-height: var(--lower);
+  column-gap: calc(6 * var(--k));
+  padding: calc(6 * var(--k)) calc(6 * var(--k)) 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-ink) 50%, transparent),
+      transparent calc(24 * var(--k))
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--o-paint-ink) 40%, transparent),
+      transparent 5% 95%,
+      color-mix(in srgb, var(--o-paint-ink) 28%, transparent)
+    ),
+    var(--o-paint-wall-3);
+}
+
+/* The rack's dividers: thin teak between the columns. */
+.st-lower::before {
+  position: absolute;
+  inset: 0 calc(6 * var(--k));
+  content: "";
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc((100% - (var(--rack) - 1) * 6 * var(--k)) / var(--rack)),
+    var(--o-paint-wood)
+      calc((100% - (var(--rack) - 1) * 6 * var(--k)) / var(--rack))
+      calc(
+        (100% - (var(--rack) - 1) * 6 * var(--k)) / var(--rack) + 6 * var(--k)
+      )
+  );
+  pointer-events: none;
+}
+
+.st-rack {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-auto-rows: var(--slot);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-slot {
+  min-width: 0;
+  padding: 3px calc(10 * var(--k)) 4px;
+  background: linear-gradient(
+    0deg,
+    var(--o-paint-wood-2) 0 3px,
+    color-mix(in srgb, var(--o-paint-ink) 28%, transparent) 3px 5px,
+    transparent 5px
+  );
+}
+
+.st-spine-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.st-spine-link:focus-visible {
+  outline: 3px solid var(--o-gold);
+  outline-offset: 1px;
+}
+
+/* A case's spine: the J-card's paper behind the clear plastic, its band with the maker's mark. */
+.st-spine {
+  --band: var(--o-paint-tomato);
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-glint) 60%, transparent),
+      color-mix(in srgb, var(--o-paint-glint) 6%, transparent) 26% 70%,
+      color-mix(in srgb, var(--o-paint-glint) 40%, transparent)
+    ),
+    var(--o-paint-label);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--o-paint-glint) 50%, transparent),
+    0 2px 3px color-mix(in srgb, var(--o-paint-ink) 45%, transparent);
+  filter: none;
+  transition:
+    transform var(--o-dur-spring) var(--o-ease-spring),
+    box-shadow var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.st-spine[data-band="mustard"] {
+  --band: var(--o-paint-mustard);
+}
+
+.st-spine[data-band="orange"] {
+  --band: var(--o-paint-orange);
+}
+
+.st-spine-band {
+  display: grid;
+  flex: none;
+  width: 17%;
+  place-items: center;
+  background: var(--band);
+  color: var(--o-paint-label);
+}
+
+.st-spine-band svg {
+  width: 76%;
+  height: auto;
+}
+
+.st-spine-title {
+  display: -webkit-box;
+  align-self: center;
+  overflow: hidden;
+  padding: 0 8% 0 6%;
+  -webkit-box-orient: vertical;
+  color: var(--o-paint-label-ink);
+  font: var(--font-weight-regular) max(13px, calc(14.5 * var(--k))) / 1.02
+    var(--o-font-hand);
+  -webkit-line-clamp: 2;
+}
+
+/* Pointing at a spine draws the case a little way out of the rack. */
+.st-spine-link:is(:hover, :focus-visible) > .st-spine {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--o-paint-glint) 50%, transparent),
+    0 6px 10px -2px color-mix(in srgb, var(--o-paint-ink) 60%, transparent);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.st-fill {
+  position: relative;
+  grid-row: 2;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  container-type: size;
+}
+
+.st-fill-row {
+  display: none;
+  flex: 0 1 calc(var(--slot) * 3);
+  min-height: 0;
+  align-items: end;
+  justify-content: center;
+  padding: 0 calc(16 * var(--k)) 0;
+  border-bottom: var(--board) solid var(--o-paint-wood-3);
+}
+
+.st-fill-row:last-child {
+  border-bottom: 0;
+}
+
+.st-fill-row .st-books {
+  width: auto;
+  height: 92%;
+}
+
+@container (height >= 90px) {
+  .st-fill-row:last-child {
+    display: flex;
+  }
+}
+
+@container (height >= 200px) {
+  .st-fill-row:first-child {
+    display: flex;
+  }
+}
+
+/* ── The end bay: a pothos, books ─────────────────────────────────────────────────────── */
+.st-end {
+  position: relative;
+  display: grid;
+  grid-row: 1 / 4;
+  grid-column: 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.st-end .st-niche {
+  padding-inline: calc(8 * var(--k));
+}
+
+.st-end .st-label {
+  justify-content: flex-end;
+  padding-inline: calc(10 * var(--k));
+}
+
+.st-pothos {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.st-end .st-label .st-books {
+  width: 86%;
+  margin-inline: auto;
+}
+
+/* ── The light from the window; the evening ─────────────────────────────────────────── */
+.st-sun,
+.st-shade {
+  position: absolute;
+  pointer-events: none;
+}
+
+.st-sun {
+  inset: 0;
+}
+
+.st-sun::before {
+  position: absolute;
+  top: 0;
+  right: 3%;
+  width: 46%;
+  height: 100%;
+  content: "";
+  background: linear-gradient(
+    200deg,
+    var(--o-paint-sunlight),
+    color-mix(in srgb, var(--o-paint-sunlight) 30%, transparent) 70%,
+    transparent
+  );
+  clip-path: polygon(46% 0, 92% 0, 64% 100%, 0 100%);
+  mix-blend-mode: soft-light;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-sun-motes {
+  position: absolute;
+  top: 0;
+  right: 3%;
+  width: 46%;
+  height: 100%;
+  clip-path: polygon(46% 0, 92% 0, 64% 100%, 0 100%);
+  mix-blend-mode: screen;
+  opacity: calc(1 - var(--shade-on));
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+.st-motes {
+  overflow: visible;
+}
+
+.st-motes circle {
+  fill: var(--o-paint-dust);
+  opacity: 0;
+  animation: st-mote 15s linear infinite;
+}
+
+.st-motes circle:nth-child(2n) {
+  animation-duration: 19s;
+  animation-delay: -6s;
+}
+
+.st-motes circle:nth-child(3n) {
+  animation-duration: 23s;
+  animation-delay: -12s;
+}
+
+.st-motes circle:nth-child(4n + 1) {
+  animation-delay: -3s;
+}
+
+.st-motes circle:nth-child(5n + 2) {
+  animation-duration: 17s;
+  animation-delay: -9s;
+}
+
+.st-shade {
+  inset: 0;
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc(var(--shade-on) * 0.26);
+  transition: opacity var(--o-dur-light) var(--o-ease-out);
+}
+
+/* ── Narrower desks: the cabinet without its end bay ─────────────────────────────────── */
+@media (width < 75rem) {
+  .st-cabinet {
+    grid-template-columns: repeat(3, var(--bay));
+  }
+
+  .st-col-end,
+  .st-end {
+    display: none;
+  }
+}
+
+/*
+ * Narrow and tall windows: the corner over the cabinet. The desk's top hangs on the wall (the
+ * cabinet alone stands on the floor), beside the heading on tablets, under it on phones. The room
+ * may run taller than the screen.
+ */
+@media (width < 64rem), (max-aspect-ratio: 5/4) {
+  .study {
+    --k: clamp(0.8px, (100vw - 2 * var(--o-gutter)) / 760, 1.5px);
+    --kw: var(--k);
+    --gutter: var(--o-gutter);
+  }
+
+  .st-room {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(28 * var(--k));
+  }
+
+  .st-corner {
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .st-scene {
+    --sh: 504;
+    justify-self: end;
+    width: min(100%, calc(310 * var(--k)));
+  }
+
+  .st-desk-base {
+    display: none;
+  }
+
+  .st-desk-brackets {
+    display: inline;
+  }
+
+  .st-cabinet {
+    --lower: calc(3 * var(--slot));
+    justify-self: center;
+  }
+}
+
+/* Phones: the heading over the shelves; each new cassette beside its label; the rack two wide. */
+@media (width < 40rem) {
+  .st-corner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st-scene {
+    justify-self: center;
+    width: 88%;
+  }
+
+  .st-cabinet {
+    --side: 10px;
+    --cornice: 16px;
+    --plinth: 22px;
+    --board: 10px;
+    --lower: calc(3 * var(--slot));
+    --rack: 2;
+    grid-template-rows: auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .st-col,
+  .st-board {
+    display: none;
+  }
+
+  .st-new {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1;
+    flex-direction: column;
+    gap: var(--board);
+  }
+
+  .st-new,
+  .st-spare {
+    border-bottom: var(--board) solid var(--o-paint-wood-3);
+  }
+
+  .st-bay,
+  .st-spare[data-column] {
+    display: grid;
+    grid-row: auto;
+    grid-column: 1;
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--o-paint-ink) 36%, transparent),
+        transparent 8% 92%,
+        color-mix(in srgb, var(--o-paint-ink) 26%, transparent)
+      ),
+      var(--o-paint-wall-3);
+  }
+
+  .st-bay-link {
+    display: grid;
+    grid-row: auto;
+    grid-column: 1 / -1;
+    grid-template:
+      "niche title" auto
+      "summary summary" auto
+      "tags tags" auto
+      "key key" auto / minmax(0, 2fr) minmax(0, 3fr);
+    gap: 10px 12px;
+    align-items: center;
+    padding: 14px 14px 16px;
+  }
+
+  .st-bay .st-label {
+    display: contents;
+  }
+
+  .st-bay .st-niche {
+    grid-area: niche;
+    padding: 0;
+  }
+
+  .st-bay .st-title {
+    grid-area: title;
+  }
+
+  .st-bay .st-summary {
+    grid-area: summary;
+  }
+
+  .st-bay .st-tags {
+    grid-area: tags;
+  }
+
+  .st-bay .st-key {
+    grid-area: key;
+    justify-self: start;
+    margin-top: 2px;
+  }
+
+  .st-spare .st-niche,
+  .st-spare .st-label {
+    grid-row: auto;
+  }
+
+  .st-spare .st-niche {
+    padding: 16px 6px 16px 12px;
+  }
+
+  .st-spare .st-label {
+    gap: 8px;
+    padding: 14px 12px 14px 8px;
+  }
+
+  .st-spare .st-label .st-books {
+    display: none;
+  }
+
+  .st-spare[data-column] {
+    grid-row: 2;
+  }
+
+  /* Only the first free bay shows: the blank cassette recording the next post. */
+  .st-spare[data-column] + .st-spare[data-column] {
+    display: none;
+  }
+
+  .st-lower {
+    grid-row: 3;
+    grid-column: 1;
+  }
+
+  .st-fill:nth-of-type(n + 3) {
+    display: none;
+  }
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────────────────────── */
+@keyframes st-reel {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes st-voice {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+
+  12% {
+    transform: rotate(26deg);
+  }
+
+  21% {
+    transform: rotate(14deg);
+  }
+
+  34% {
+    transform: rotate(38deg);
+  }
+
+  41% {
+    transform: rotate(20deg);
+  }
+
+  55% {
+    transform: rotate(31deg);
+  }
+
+  63% {
+    transform: rotate(9deg);
+  }
+
+  78% {
+    transform: rotate(24deg);
+  }
+
+  88% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes st-kick {
+  25% {
+    transform: rotate(68deg);
+  }
+
+  55% {
+    transform: rotate(52deg);
+  }
+}
+
+@keyframes st-flare {
+  0%,
+  70% {
+    fill: var(--o-paint-bulb);
+  }
+}
+
+@keyframes st-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes st-tune {
+  30% {
+    transform: translateX(-70px);
+  }
+
+  70% {
+    transform: translateX(46px);
+  }
+}
+
+@keyframes st-thump {
+  15%,
+  45%,
+  75% {
+    transform: scale(1.14);
+  }
+
+  30%,
+  60%,
+  90% {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes st-pull {
+  40% {
+    transform: translateY(-34px);
+  }
+}
+
+@keyframes st-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  85% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-60px, -120px);
+  }
+}
+
+/* ── Reduced motion: things keep their place, answer with colour ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .st-bay-link:is(:hover, :focus-visible) .o-cassette,
+  .st-spine-link:is(:hover, :focus-visible) > .st-spine,
+  a:is(:hover, :focus-visible) .st-key,
+  a.st-key:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
+
+:root.calm
+  :is(
+    .st-bay-link:is(:hover, :focus-visible) .o-cassette,
+    .st-spine-link:is(:hover, :focus-visible) > .st-spine,
+    a:is(:hover, :focus-visible) .st-key,
+    a.st-key:is(:hover, :focus-visible)
+  ) {
+  transform: none;
+}

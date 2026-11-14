@@ -1,0 +1,48 @@
+---
+interface Props {
+  class: string;
+  /** The rug's rings, outside in (paint classes). */
+  rug: readonly string[];
+}
+
+/*
+ * A room's floor (1600 × 200 drawing units, stretched to the room), seen straight on: teak boards
+ * running along the wall, their joints staggered, and an oval rug of rings. The same floor through
+ * the house; each room lays its own rug.
+ */
+const { class: className, rug } = Astro.props;
+const boards = [40, 80, 120, 160];
+const joints = [0, 40, 80, 120, 160].flatMap((y, row) =>
+  Array.from({ length: 6 }, (_, index) => ({
+    x: 90 + ((row * 3) % 5) * 64 + index * 300,
+    y,
+  }))
+);
+---
+
+<svg
+  class={className}
+  viewBox="0 0 1600 200"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect class="c-floor" width="1600" height="200"></rect>
+  <g class="s-floor2" stroke-width="2">
+    {boards.map((y) => (
+      <line x1="0" y1={y} x2="1600" y2={y} />
+    ))}
+    {joints.map(({ x, y }) => (
+      <line x1={x} y1={y} x2={x} y2={y + 40} />
+    ))}
+  </g>
+  {rug.map((paint, index) => (
+    <ellipse
+      cx="800"
+      cy="124"
+      rx={620 - index * 45}
+      ry={64 - index * 7}
+      class={paint}
+    />
+  ))}
+</svg>

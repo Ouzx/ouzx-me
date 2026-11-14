@@ -1,0 +1,210 @@
+/*
+ * A lamp hanging from the ceiling (`Pendant.astro`). The host sets where the cord leaves the
+ * ceiling (`left`, `top`, with `translate: -50% 0` built in), `--drop` (the cord) and `--size`
+ * (the shade's width), and stacks it over its evening shade. Its shade is its switch: off, `--lit`
+ * is 0 (it inherits, so the host's light can follow it, and a host may switch it too). On, the
+ * bulb and the rim's inside are lit, faintly in the afternoon; after dark the body darkens with
+ * the room (`--shade-on`) and the glass or paper, a glow around the shade and a cone of light under
+ * it light up. A switch is quick (`--o-dur-lamp`). It swings from where it hangs (`--a`, degrees,
+ * `near.ts`). Unlayered page CSS.
+ */
+.pendant {
+  --on: calc(var(--lit, 1) * (0.3 + 0.7 * var(--shade-on, 0)));
+  position: absolute;
+  display: block;
+  width: var(--size, 80px);
+  isolation: isolate;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  translate: -50% 0;
+  rotate: calc(var(--a, 0) * 1deg);
+}
+
+.pendant:has(.pendant-switch[aria-pressed="false"]) {
+  --lit: 0;
+}
+
+/* The shade is the switch: a plain button around the drawing. */
+.pendant-switch {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 30% 30% 12% 12%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pendant-switch:focus-visible {
+  outline: 3px solid var(--o-focus, var(--o-gold));
+  outline-offset: 4px;
+}
+
+.pendant-hang {
+  position: relative;
+  display: block;
+  transform-origin: 50% 0;
+}
+
+.pendant-cord {
+  display: block;
+  width: max(1.5px, calc(var(--size, 80px) * 0.028));
+  height: var(--drop, 120px);
+  margin-inline: auto;
+  background: linear-gradient(
+    90deg,
+    var(--o-paint-ink),
+    var(--o-paint-ink-2) 60%,
+    var(--o-paint-ink)
+  );
+}
+
+.pendant-shade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* After dark the lamp's own body is in the evening too; what lets the light through is not. */
+.pendant-body {
+  filter: brightness(calc(1 - 0.6 * var(--shade-on, 0)));
+  transition: filter var(--o-dur-light) var(--o-ease-out);
+}
+
+.pendant-bulb,
+.pendant-inner {
+  fill: color-mix(
+    in srgb,
+    var(--o-paint-bulb) calc(var(--on) * 100%),
+    var(--o-paint-lampshade-2)
+  );
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.pendant-inner {
+  fill: color-mix(
+    in srgb,
+    var(--o-paint-bulb) calc(var(--on) * 100%),
+    color-mix(in srgb, var(--o-paint-lampshade-2) 70%, var(--o-paint-ink))
+  );
+}
+
+/* Opal glass: milky by day, lit from inside after dark. */
+.pendant-glass {
+  fill: color-mix(
+    in srgb,
+    var(--o-paint-bulb) calc(var(--on) * 100%),
+    color-mix(
+      in srgb,
+      var(--o-paint-pot) calc(100% - var(--shade-on, 0) * 55%),
+      var(--o-paint-dusk)
+    )
+  );
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.pendant-sheen {
+  fill: var(--o-paint-glint);
+  opacity: calc(0.55 - 0.4 * var(--on));
+}
+
+/* Paper: warm and see-through after dark, its ribs dark against the light. */
+.pendant-paper {
+  fill: color-mix(
+    in srgb,
+    var(--o-paint-bulb) calc(var(--on) * 100%),
+    color-mix(
+      in srgb,
+      var(--o-paint-paper) calc(100% - var(--shade-on, 0) * 55%),
+      var(--o-paint-dusk)
+    )
+  );
+  transition: fill var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.pendant-ribs {
+  fill: color-mix(
+    in srgb,
+    var(--o-paint-ivory-2) calc(100% - var(--on) * 60%),
+    var(--o-paint-wood-2)
+  );
+}
+
+.pendant-crease {
+  fill: var(--o-paint-lampshade-2);
+  opacity: calc(0.5 - 0.3 * var(--on));
+}
+
+/* The light: a glow around the shade and a cone falling from it, mostly after dark. */
+.pendant-glow,
+.pendant-beam {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+  opacity: calc(var(--on) * var(--shade-on, 0));
+  transition: opacity var(--o-dur-lamp) var(--o-ease-out);
+}
+
+.pendant-glow {
+  top: calc(var(--drop, 120px) - var(--size, 80px) * 0.6);
+  width: calc(var(--size, 80px) * 2.6);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-bulb) 42%, transparent),
+    color-mix(in srgb, var(--o-paint-bulb-2) 14%, transparent) 55%,
+    transparent
+  );
+  translate: -50% 0;
+}
+
+.pendant-beam {
+  top: calc(var(--drop, 120px) + var(--size, 80px) * 0.4);
+  width: calc(var(--size, 80px) * 3.6);
+  height: calc(var(--size, 80px) * 3.4);
+  background: radial-gradient(
+    46% 80% at 50% 8%,
+    color-mix(in srgb, var(--o-paint-lamplight) 30%, transparent),
+    color-mix(in srgb, var(--o-paint-lamplight) 10%, transparent) 55%,
+    transparent
+  );
+  mask-image: linear-gradient(transparent, var(--o-paint-ink) 22%);
+  opacity: calc(var(--on) * var(--shade-on, 0) * 0.85);
+  translate: -50% 0;
+}
+
+/* Cream shades let some light through: they darken less. */
+.pendant-tiers .pendant-body {
+  filter: brightness(calc(1 - 0.3 * var(--shade-on, 0)));
+}
+
+/* Light comes through the cane's weave after dark. */
+.pendant-weave {
+  stroke: color-mix(
+    in srgb,
+    var(--o-paint-bulb) calc(var(--on) * 100%),
+    var(--o-paint-wood-2)
+  );
+  opacity: calc(0.45 + 0.4 * var(--on));
+}
+
+/* Glass and paper glow on their own; the bulb behind a shade is a warm spot. */
+.pendant-globe .pendant-shade,
+.pendant-akari .pendant-shade,
+.pendant-lantern .pendant-shade {
+  filter: drop-shadow(
+    0 0 calc(var(--size, 80px) * 0.18 * var(--on))
+      color-mix(in srgb, var(--o-paint-bulb-2) 70%, transparent)
+  );
+}
+
+/* Some sway a little at rest, as in a draught. */
+.pendant-hang[data-sway] {
+  --sway: 0.7deg;
+  animation: o-sway 7s var(--o-ease-breathe) infinite;
+}

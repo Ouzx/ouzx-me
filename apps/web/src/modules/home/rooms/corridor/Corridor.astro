@@ -1,0 +1,190 @@
+---
+import { m } from "@orkide/i18n/messages";
+
+import Pendant from "@/shared/set/Pendant.astro";
+
+import type { Room } from "../DoorPaper.astro";
+import CoatRack from "./CoatRack.astro";
+import DeskGlobe from "./DeskGlobe.astro";
+import Frames from "./Frames.astro";
+import GrowthChart from "./GrowthChart.astro";
+import Headphones from "./Headphones.astro";
+import KeyBoard from "./KeyBoard.astro";
+import LeaningSleeves from "./LeaningSleeves.astro";
+import MouseHole from "./MouseHole.astro";
+import Notes from "./Notes.astro";
+import PhonePad from "./PhonePad.astro";
+import PhoneTable from "./PhoneTable.astro";
+import RecordCrate from "./RecordCrate.astro";
+import Telephone from "./Telephone.astro";
+import WeatherHouse from "./WeatherHouse.astro";
+import Yarn from "./Yarn.astro";
+
+import "./corridor.css";
+
+interface Props {
+  /** The room being left: the corridor is its side of the wall. */
+  from: Room;
+  /**
+   * `things`: what stands and hangs on the wall, under the room's shade; `light`: the corridor's
+   * lamp, the dark when it is switched off and the switch, over the door.
+   */
+  part: "light" | "things";
+}
+
+/*
+ * The corridor around a door (`Door.astro`): each passage has its own lamp, its own things and a
+ * light switch that really switches the hall light (its neon locator glows while it is off); the
+ * lamp's shade switches it too.
+ * - Living room to den: the telephone table. The telephone rings when a pointer comes near or
+ *   it is poked; the pink pad hangs on the wall with a pencil on a string; the cat's ball of yarn
+ *   lies on the floor, its thread trailing, and rolls when it is brushed or poked; the house's
+ *   blueprint and the cat as a kitten hang from the picture rail; a sixties cone lamp.
+ * - Den to study: the door's casing measured in pencil as the site grew (`GrowthChart`), a desk
+ *   globe that spins when brushed or poked, a mouse hole whose mouse comes out to look; a paper
+ *   lantern.
+ * - Study to record room: a crate of records that didn't fit and two more leaning on the wall,
+ *   headphones on a hook, music getting out under the door when a pointer comes near; a
+ *   three-tier lamp.
+ * - Record room to the front door: the coat stand with a hat, a coat, a scarf and an umbrella,
+ *   the weather house (the woman out in the afternoon, the man after dark), the rooms' keys; a
+ *   brass hall lantern.
+ * Pieces that need the room beside the door stay away on narrow stages (`.cor-wide`).
+ */
+const { from, part } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const lamps = {
+  den: "akari",
+  living: "cone",
+  records: "lantern",
+  study: "tiers",
+} as const;
+---
+
+{part === "things" ? (
+  <Fragment>
+    <span class="cor-rail"></span>
+    {from === "living" && (
+      <Fragment>
+        <span class="cor-at cor-table-at">
+          <PhoneTable />
+        </span>
+        <button
+          type="button"
+          class="cor-at cor-poke cor-phone-at"
+          aria-label={m.corridor_phone({}, options)}
+          data-poke
+          data-near="stir"
+          data-reach="2.4"
+        >
+          <Telephone />
+        </button>
+        <button
+          type="button"
+          class="cor-at cor-poke cor-yarn-at"
+          aria-label={m.corridor_yarn({}, options)}
+          data-poke
+          data-near="roll"
+          data-axis="x"
+          data-home
+          data-max="45"
+          data-reach="1.6"
+        >
+          <Yarn />
+        </button>
+        <span class="cor-at cor-wide cor-pad-at">
+          <PhonePad />
+        </span>
+        <span class="cor-at cor-hung cor-blueprint-at">
+          <Frames kind="blueprint" />
+        </span>
+        <span class="cor-at cor-hung cor-wide cor-kitten-at">
+          <Frames kind="kitten" />
+        </span>
+      </Fragment>
+    )}
+    {from === "den" && (
+      <Fragment>
+        <button
+          type="button"
+          class="cor-at cor-wide cor-poke cor-globe-at"
+          aria-label={m.corridor_globe({}, options)}
+          data-poke
+          data-near="roll"
+          data-axis="x"
+          data-reach="1.2"
+        >
+          <DeskGlobe />
+        </button>
+        <button
+          type="button"
+          class="cor-at cor-poke cor-mouse-at"
+          aria-label={m.corridor_mouse({}, options)}
+          data-poke
+          data-near="stir"
+          data-reach="2"
+        >
+          <MouseHole />
+        </button>
+      </Fragment>
+    )}
+    {from === "study" && (
+      <Fragment>
+        <span class="cor-at cor-crate-at">
+          <RecordCrate />
+        </span>
+        <span class="cor-at cor-wide cor-headphones-at">
+          <Headphones />
+        </span>
+        <span class="cor-at cor-leaning-at">
+          <LeaningSleeves />
+        </span>
+      </Fragment>
+    )}
+    {from === "records" && (
+      <Fragment>
+        <span class="cor-at cor-coatrack-at">
+          <CoatRack />
+        </span>
+        <button
+          type="button"
+          class="cor-at cor-poke cor-weather-at"
+          aria-label={m.corridor_weather({}, options)}
+          data-poke
+        >
+          <WeatherHouse />
+        </button>
+        <span class="cor-at cor-keys-at">
+          <KeyBoard />
+        </span>
+      </Fragment>
+    )}
+  </Fragment>
+) : (
+  <Fragment>
+    <Pendant
+      kind={lamps[from]}
+      sway
+      label={m.corridor_lamp({}, options)}
+      light={`hall-${from}`}
+      class={`cor-pendant cor-lamp-${from}`}
+    />
+    {from === "den" && <GrowthChart />}
+    {from === "study" && (
+      <span class="cor-at cor-notes" data-near="stir" data-reach=".9">
+        <Notes />
+      </span>
+    )}
+    <span class="cor-dim"></span>
+    <span class="cor-crack"></span>
+    <button
+      type="button"
+      class="door-switch"
+      aria-label={m.corridor_light({}, options)}
+      aria-pressed="true"
+      data-poke="toggle"
+      data-light={`hall-${from}`}
+    ></button>
+  </Fragment>
+)}

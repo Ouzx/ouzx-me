@@ -1,0 +1,71 @@
+---
+/*
+ * The writing desk (440 × 150 drawing units), seen straight on: a teak top with its lit edge, an
+ * apron with two drawers and brass pulls, four splayed legs (two seen) with brass shoes. Where the
+ * study is too narrow for the desk to stand on the floor, its top hangs on the wall instead, on
+ * two brass brackets (`.st-desk-brackets`), and the apron and legs (`.st-desk-base`) are hidden.
+ */
+const drawers = [
+  [26, 190],
+  [226, 190],
+] as const;
+const brackets = [60, 364] as const;
+---
+
+<svg class="st-desk" viewBox="0 0 440 150" aria-hidden="true" focusable="false">
+  <g class="st-desk-base">
+    <path d="M26 40h16l-14 104H14z" class="c-wood2"></path>
+    <path d="M398 40h16l12 104h-14z" class="c-wood2"></path>
+    <path d="M14 140h14l-.6 10H14z" class="c-brass2"></path>
+    <path d="M412 140h14v10h-13.4z" class="c-brass2"></path>
+    <rect x="14" y="10" width="412" height="34" rx="2" class="c-wood"></rect>
+    <rect
+      x="14"
+      y="10"
+      width="412"
+      height="5"
+      class="c-wood2"
+      opacity=".55"
+    ></rect>
+    {drawers.map(([x, width]) => (
+      <Fragment>
+        <rect
+          x={x}
+          y="18"
+          width={width}
+          height="21"
+          rx="2"
+          fill="none"
+          class="s-wood2"
+          stroke-width="1.6"
+        />
+        <rect
+          x={x + width / 2 - 16}
+          y="26"
+          width="32"
+          height="6"
+          rx="3"
+          class="c-brass"
+        />
+        <rect
+          x={x + width / 2 - 13}
+          y="28"
+          width="26"
+          height="2"
+          rx="1"
+          class="c-brass2"
+        />
+      </Fragment>
+    ))}
+  </g>
+  <g class="st-desk-brackets">
+    {brackets.map((x) => (
+      <Fragment>
+        <path d={`M${x} 12h16v4c0 14-6 24-14 28h-2z`} class="c-brass2" />
+        <path d={`M${x} 12h5v32h-5z`} class="c-brass" />
+      </Fragment>
+    ))}
+  </g>
+  <rect width="440" height="12" rx="4" class="c-wood3"></rect>
+  <rect x="2" width="436" height="3" rx="1.5" class="c-wood4"></rect>
+</svg>

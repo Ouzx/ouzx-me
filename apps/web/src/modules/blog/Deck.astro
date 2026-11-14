@@ -12,17 +12,19 @@ interface Props {
   /** The post: its id picks its cassette, its title is written on the label. */
   post: { id: string; title: string; readingTimeMinutes: number };
   tracks: readonly Track[];
-  /** Where ejecting goes: the rack. */
-  rackPath: string;
+  /** Where ejecting goes: the writing room. */
+  roomPath: string;
 }
 
 /*
  * The cassette deck on a post page: the post's cassette in the window, the tape counter, the keys
  * and the J-card with the tracklist (a link to every H2). Without JavaScript the tracklist and the
- * eject key work; the deck script turns the reels and the counter with reading progress (motion
- * allowed), marks the playing track and wires the keys.
+ * eject key work. The reels turn while the page is open (CSS, motion allowed); the deck script
+ * plays the side from the moment the page opens (motion allowed): the counter runs a second a
+ * second and the tape winds from reel to reel. Scrolling into another track, REW, FF and the
+ * tracklist move the tape there. The script also marks the playing track and wires the keys.
  */
-const { post, tracks, rackPath } = Astro.props;
+const { post, tracks, roomPath } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 ---
@@ -36,12 +38,15 @@ const options = { locale };
   <div class="deck-body">
     <Logo class="deck-logo" />
     <div class="deck-window">
-      <Cassette
-        id="deck"
-        title={post.title}
-        {...cassetteLook(post.id)}
-        strip={[m.tv_side_a({}, options), "C-60"]}
-      />
+      <div class="deck-cassette" data-piece="cassette">
+        <Cassette
+          id="deck"
+          title={post.title}
+          {...cassetteLook(post.id)}
+          strip={[m.tv_side_a({}, options), "C-60"]}
+          rolling
+        />
+      </div>
     </div>
     <div class="deck-row">
       <span class="deck-counter" aria-hidden="true" data-counter>
@@ -78,7 +83,7 @@ const options = { locale };
         )}
         <a
           class="deck-key deck-eject"
-          href={rackPath}
+          href={roomPath}
           aria-label={`EJECT, ${m.blog_back({}, options)}`}
         >
           <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
@@ -115,17 +120,19 @@ const options = { locale };
 
 <script>
   import { motionAllowed } from "@/shared/motion/motion.ts";
-  import { click, motor } from "@/shared/sound/sound.ts";
+  import { onPage } from "@/shared/router/page.ts";
 
   import { timecode } from "./tracks.ts";
 
-  const deck = document.querySelector<HTMLElement>("[data-deck]");
-  const body = document.querySelector<HTMLElement>("[data-side-a]");
-  if (deck && body) {
+  onPage(() => {
+    const deck = document.querySelector<HTMLElement>("[data-deck]");
+    const body = document.querySelector<HTMLElement>("[data-side-a]");
+    if (!(deck && body)) {
+      return;
+    }
     const seconds = Number(deck.dataset.seconds) || 60;
     const counter = deck.querySelector("[data-counter]");
     const packs = [...deck.querySelectorAll<SVGCircleElement>(".c-tape")];
-    const reels = [...deck.querySelectorAll<SVGGElement>(".o-reel")];
     const links = [
       ...deck.querySelectorAll<HTMLAnchorElement>("[data-track-link]"),
     ];
@@ -175,16 +182,41 @@ const options = { locale };
         elapsed: start + fraction * ((times[current + 1] ?? seconds) - start),
       };
     };
+    /** The track playing at `at` seconds. */
+    const trackAt = (at: number) =>
+      Math.max(0, starts.filter((start) => start <= at).length - 1);
+
+    // The tape: it plays from the moment the page opens, a second a second, while motion is
+    // allowed. Scrolling into another track moves it there; without motion it follows the reading.
+    let { elapsed: at, current: reading } = position();
+    let playing = motionAllowed();
+    let moved = false;
+    let last = performance.now();
 
     // A C-60 side wound from the left reel (full pack 28, hub 13) to the right one.
     const HUB = 13;
     const FULL = 28;
     const AREA = FULL * FULL - HUB * HUB;
-    const LENGTH = 5200;
     let frame = 0;
-    const paint = () => {
+    const paint = (now: number) => {
       frame = 0;
-      const { current, elapsed } = position();
+      if (playing) {
+        // A frame's time can precede the moment the tape started: never run it backwards.
+        at = Math.min(
+          seconds,
+          at + Math.min(0.25, Math.max(0, (now - last) / 1000))
+        );
+      }
+      last = now;
+      if (moved) {
+        moved = false;
+        const where = position();
+        if (!playing || where.current !== reading) {
+          at = where.elapsed;
+        }
+        reading = where.current;
+      }
+      const current = trackAt(at);
       for (const [index, link] of links.entries()) {
         if (index === current) {
           link.setAttribute("aria-current", "true");
@@ -192,56 +224,57 @@ const options = { locale };
           link.removeAttribute("aria-current");
         }
       }
-      if (!motionAllowed()) {
-        return;
-      }
-      const progress = elapsed / seconds;
-      const left = Math.sqrt(HUB * HUB + (1 - progress) * AREA);
-      const right = Math.sqrt(HUB * HUB + progress * AREA);
-      const turned = [
-        (LENGTH * 2 * (FULL - left)) / AREA,
-        (LENGTH * 2 * (right - HUB)) / AREA,
-      ];
-      for (const [index, radius] of [left, right].entries()) {
-        packs[index]?.setAttribute("r", radius.toFixed(2));
-        const reel = reels[index];
-        if (reel) {
-          reel.style.transform = `rotate(${(-(turned[index] ?? 0) * 180) / Math.PI}deg)`;
-        }
-      }
       if (counter) {
-        counter.textContent = timecode(elapsed);
+        counter.textContent = timecode(at);
+      }
+      if (motionAllowed()) {
+        const progress = at / seconds;
+        packs[0]?.setAttribute(
+          "r",
+          Math.sqrt(HUB * HUB + (1 - progress) * AREA).toFixed(2)
+        );
+        packs[1]?.setAttribute(
+          "r",
+          Math.sqrt(HUB * HUB + progress * AREA).toFixed(2)
+        );
+      }
+      if (playing && at < seconds) {
+        frame = requestAnimationFrame(paint);
       }
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(paint);
     };
-    addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule, { passive: true });
-    document.addEventListener("motionchange", schedule);
-    paint();
-
-    // The keys click under the finger while sound is on.
-    for (const key of deck.querySelectorAll(".deck-key")) {
-      key.addEventListener("pointerdown", () => click());
-    }
+    const scrolled = () => {
+      moved = true;
+      schedule();
+    };
+    addEventListener("scroll", scrolled, { passive: true });
+    const motion = () => {
+      playing = motionAllowed();
+      last = performance.now();
+      schedule();
+    };
+    document.addEventListener("motionchange", motion);
+    schedule();
 
     // REW and FF skip to the previous or next track.
+    const skip = (event: Event) => {
+      const step = Number((event.currentTarget as HTMLElement).dataset.skip);
+      const target =
+        marks[Math.min(marks.length - 1, Math.max(0, trackAt(at) + step))];
+      target?.scrollIntoView({
+        behavior: motionAllowed() ? "smooth" : "auto",
+      });
+    };
     for (const key of deck.querySelectorAll<HTMLButtonElement>("[data-skip]")) {
       key.hidden = false;
-      key.addEventListener("click", () => {
-        const target =
-          marks[
-            Math.min(
-              marks.length - 1,
-              Math.max(0, position().current + Number(key.dataset.skip))
-            )
-          ];
-        target?.scrollIntoView({
-          behavior: motionAllowed() ? "smooth" : "auto",
-        });
-        motor(0.5);
-      });
+      key.addEventListener("click", skip);
     }
-  }
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", scrolled);
+      document.removeEventListener("motionchange", motion);
+    };
+  });
 </script>

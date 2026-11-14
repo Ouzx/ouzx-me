@@ -1,0 +1,107 @@
+---
+interface Props {
+  /** `body`: the turntable under the record; `arm`: the tonearm and the light on the record. */
+  part: "arm" | "body";
+}
+
+/*
+ * A vertical turntable seen from the front (142 × 140 drawing units, its feet at the bottom): a
+ * teak plinth standing on the sideboard, a brushed face, the platter's strobe ring, the speed keys,
+ * the start key and its lamp. The record stands on the platter facing the room (centre 60, 60,
+ * radius 48.5), so it turns flat in the picture, label and all. The record is HTML laid over the
+ * body (one per record, `RecordsRoom.astro`), and the arm over the record: the arm swings in about
+ * its pivot (118, 20) from its rest beside the record to the first groove (`.rr-arm`, 22°).
+ */
+const { part } = Astro.props;
+const brushed = Array.from({ length: 34 }, (_, index) => 9 + index * 3);
+const strobe = Array.from({ length: 40 }, (_, index) => index * 9);
+---
+
+{part === "body" ? (
+  <svg
+    class="rr-deck"
+    viewBox="0 0 142 140"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <ellipse cx="71" cy="140" rx="72" ry="2.6" class="rr-contact" />
+    <rect x="12" y="130" width="14" height="10" rx="2" class="c-ink2" />
+    <rect x="116" y="130" width="14" height="10" rx="2" class="c-ink2" />
+    <rect width="142" height="134" rx="9" class="c-wood" />
+    <rect width="142" height="4" rx="2" class="c-wood4" opacity=".4" />
+    <rect x="7" y="7" width="128" height="106" rx="5" class="c-steel" />
+    <g class="c-steel2" opacity=".3">
+      {brushed.map((y) => (
+        <rect x="7" y={y} width="128" height="1" />
+      ))}
+    </g>
+    <circle cx="60" cy="60" r="53.5" class="c-steel2" />
+    <circle cx="60" cy="60" r="52" class="c-chrome" />
+    <g class="c-ink2">
+      {strobe.map((angle) => (
+        <rect
+          x="59.4"
+          y="7.6"
+          width="1.2"
+          height="2.6"
+          transform={`rotate(${angle} 60 60)`}
+        />
+      ))}
+    </g>
+    <circle cx="60" cy="60" r="49.5" class="c-ink" />
+    <rect x="12" y="117" width="12" height="10" rx="1.5" class="c-chrome" />
+    <rect x="27" y="117" width="12" height="10" rx="1.5" class="c-steel2" />
+    <rect x="58" y="120" width="22" height="4" rx="1" class="c-brass" />
+    <rect x="88" y="116" width="26" height="12" rx="2" class="c-ivory" />
+    <rect x="88" y="124" width="26" height="4" rx="1.5" class="rr-ivory2" />
+    <circle cx="125" cy="122" r="3" class="c-tomato" />
+  </svg>
+) : (
+  <svg
+    class="rr-deck-arm"
+    viewBox="0 0 142 140"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M25 30a48 48 0 0 1 26-17 45 45 0 0 0-22 20z"
+      class="c-pic-white"
+      opacity=".22"
+    />
+    <path
+      d="M95 90a48 48 0 0 1-26 17 45 45 0 0 0 22-20z"
+      class="c-pic-white"
+      opacity=".12"
+    />
+    <rect x="113" y="80" width="10" height="6" rx="1.5" class="c-ink2" />
+    <circle cx="118" cy="20" r="11" class="c-steel2" />
+    <circle cx="118" cy="20" r="7.5" class="c-chrome" />
+    <g transform="translate(118 20)">
+      <g class="rr-arm">
+        <rect x="-5.5" y="-21" width="11" height="14" rx="2.5" class="c-ink2" />
+        <rect
+          x="-5.5"
+          y="-21"
+          width="11"
+          height="3"
+          rx="1.5"
+          class="c-steel2"
+        />
+        <rect
+          x="-1.8"
+          y="-8"
+          width="3.6"
+          height="80"
+          rx="1.8"
+          class="c-chrome"
+        />
+        <g transform="translate(0 70) rotate(18)">
+          <rect x="-5" y="0" width="10" height="15" rx="1.5" class="c-ink2" />
+          <rect x="-1.5" y="15" width="3" height="2.5" class="c-chrome" />
+          <rect x="5" y="3" width="6" height="2" rx="1" class="c-chrome" />
+        </g>
+        <circle r="4.2" class="c-ink2" />
+      </g>
+    </g>
+  </svg>
+)}

@@ -1,0 +1,245 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { ProjectSummary } from "@orkide/validators/content";
+
+import Logo from "@/shared/set/Logo.astro";
+import Pendant from "@/shared/set/Pendant.astro";
+import Tape from "@/shared/set/Tape.astro";
+import VcrBody from "@/shared/set/VcrBody.astro";
+
+import Camera from "./den/Camera.astro";
+import LavaLamp from "./den/LavaLamp.astro";
+import Plant from "./den/Plant.astro";
+import Pot from "./den/Pot.astro";
+import Reels from "./den/Reels.astro";
+import Floor from "./Floor.astro";
+import ShelfKeys from "./ShelfKeys.astro";
+
+import "./rooms.css";
+import "./den.css";
+
+interface Props {
+  /** Every published project, in the API's order (their colourways follow it). */
+  projects: readonly ProjectSummary[];
+}
+
+/*
+ * The den: the projects room, drawn straight on. Every project is a tape in a teak cabinet: the
+ * first five in the API's order (featured, the owner's order, then the newest) stand face out on
+ * its upper shelf, each with its play key on the rail under it; the rest stand spine out on the
+ * shelf below, as many as there are, and sliding doors close what the spines leave empty. A VCR
+ * blinks 12:00 on top beside a fat lava pot and two film reels, a lava lamp glows at the end of the
+ * upper shelf, a snake plant at its left end and the camcorder, put down and switched off, at its
+ * right, all on the rug; a flowerpot lamp hangs over them. The afternoon falls through a blind
+ * with dust turning in it; after dark the lamps light the room.
+ * The cabinet scrolls sideways when it is longer than the room (`sideways.ts`); the plant, the
+ * pot, the reels and the lava lamp answer a poke (`poke.ts`), and a passing pointer stirs the
+ * plant, rolls the reels and swings the lamp (`near.ts`). Each tape is `#tape-<slug>`.
+ */
+const FACE_OUT = 5;
+const { projects } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const tapes = projects.map((project, index) => ({
+  colourway: (index % 4) + 1,
+  href: localizeHref(`/portfolio/${project.slug}`, options),
+  project,
+}));
+const display = tapes.slice(0, FACE_OUT);
+const library = tapes.slice(FACE_OUT);
+
+// Dust in the afternoon beam: points inside the beam's slanted box (`.den-sun`), in percent.
+let seed = 11;
+const random = () => {
+  seed = (seed * 16_807) % 2_147_483_647;
+  return seed / 2_147_483_647;
+};
+const motes = Array.from({ length: 30 }, () => {
+  const y = 6 + random() * 88;
+  const left = 18 + y * 0.16;
+  const right = 74 + y * 0.26;
+  return {
+    x: (left + (right - left) * (0.08 + random() * 0.84)).toFixed(1),
+    y: y.toFixed(1),
+  };
+});
+---
+
+<section id="projects" class="den" aria-labelledby="projects-title">
+  <div class="den-back" aria-hidden="true">
+    <svg class="den-paper">
+      <defs>
+        <pattern
+          id="den-paper"
+          width="64"
+          height="64"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle cx="32" cy="32" r="15"></circle>
+          <circle cx="32" cy="32" r="4"></circle>
+          <circle r="3"></circle>
+          <circle cx="64" r="3"></circle>
+          <circle cy="64" r="3"></circle>
+          <circle cx="64" cy="64" r="3"></circle>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#den-paper)"></rect>
+    </svg>
+    <span class="den-dado"></span>
+    <Floor
+      class="den-floor"
+      rug={["c-rug2", "c-rug1", "c-rug3", "c-rug1", "c-rug2"]}
+    />
+    <span class="den-day"></span>
+    <span class="den-dusk"></span>
+    <span class="den-lamplight"></span>
+  </div>
+
+  <header class="den-head o-wrap">
+    <p class="o-eyebrow">{m.den_eyebrow({}, options)}</p>
+    <h2 id="projects-title" class="o-shead-title">
+      {m.home_featured_projects({}, options)}
+    </h2>
+    <p class="o-shead-lede">{m.shelf_lede({}, options)}</p>
+    <ShelfKeys
+      controls="projects-shelf"
+      previous={m.den_prev({}, options)}
+      next={m.den_next({}, options)}
+      class="den-keys"
+    />
+  </header>
+
+  <div id="projects-shelf" class="den-shelf sideways" data-sideways>
+    <div class="den-run">
+      <div class="den-cabinet">
+        <span class="den-case" aria-hidden="true"></span>
+        {display.length > 0 ? (
+          <ol class="den-new">
+            {display.map(({ colourway, href, project }) => (
+              <li class="den-face" id={`tape-${project.slug}`}>
+                <Tape project={project} href={href} colourway={colourway}>
+                  <span class="den-rail">
+                    <span class="room-key">
+                      <svg
+                        viewBox="0 0 10 12"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M0 0v12l10-6z" />
+                      </svg>
+                      {m.den_play({}, options)}
+                    </span>
+                  </span>
+                </Tape>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="den-empty">{m.den_empty({}, options)}</p>
+        )}
+        <div class="den-old">
+          {library.length > 0 && (
+            <ol class="den-spines" start={FACE_OUT + 1}>
+              {library.map(({ colourway, href, project }) => (
+                <li class="den-spine-slot" id={`tape-${project.slug}`}>
+                  <a
+                    class="o-tape den-spine"
+                    href={href}
+                    data-colourway={colourway}
+                  >
+                    <span class="den-spine-cap" aria-hidden="true">
+                      <Logo />
+                    </span>
+                    <span class="den-spine-title">{project.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+          <span class="den-doors" aria-hidden="true">
+            <i></i>
+            <i></i>
+          </span>
+        </div>
+        <div class="den-top">
+          <svg
+            class="den-vcr"
+            viewBox="0 0 288 48"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <VcrBody />
+            <text x="232" y="30" class="den-clock">
+              12:00
+            </text>
+          </svg>
+          <button
+            type="button"
+            class="den-poke den-pot-key"
+            aria-label={m.den_pot({}, options)}
+            data-poke
+          >
+            <Pot />
+          </button>
+          <button
+            type="button"
+            class="den-poke den-reels-key"
+            aria-label={m.den_reel({}, options)}
+            data-poke
+            data-near="roll"
+            data-reach="1.4"
+          >
+            <Reels />
+          </button>
+        </div>
+        <button
+          type="button"
+          class="den-poke den-lava-key"
+          aria-label={m.den_lava({}, options)}
+          aria-pressed="true"
+          data-poke="toggle"
+        >
+          <span class="den-lava-glow" aria-hidden="true"></span>
+          <LavaLamp />
+        </button>
+      </div>
+      <span class="den-camera-stand" aria-hidden="true">
+        <Camera />
+      </span>
+      <button
+        type="button"
+        class="den-poke den-herb"
+        aria-label={m.den_herb({}, options)}
+        data-poke
+        data-near="bend"
+        data-hz="2"
+        data-max="5"
+      >
+        <Plant />
+      </button>
+    </div>
+  </div>
+
+  <span class="den-sun" aria-hidden="true"></span>
+  <svg
+    class="den-dust"
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {motes.map(({ x, y }) => (
+      <line x1={x} y1={y} x2={x} y2={y} />
+    ))}
+  </svg>
+  <span class="den-night" aria-hidden="true"></span>
+  <Pendant
+    kind="flowerpot"
+    sway
+    label={m.den_pendant({}, options)}
+    max={5}
+    hz={0.55}
+    class="den-pendant"
+  />
+</section>

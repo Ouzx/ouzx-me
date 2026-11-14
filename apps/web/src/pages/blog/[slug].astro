@@ -29,7 +29,6 @@ cachePage(Astro, "posts");
 if (markdown) {
   return markdownResponse(post, absoluteUrl(path));
 }
-const blogPath = localizeHref("/blog", options);
 // The latest posts, for the end of the side.
 const latest = await listPosts({ limit: 3, locale }, asVisitor(Astro.request));
 // The same URL also serves Markdown to clients that ask for it.
@@ -44,7 +43,7 @@ Astro.response.headers.set("vary", "accept");
     locale,
     blogPostingNode(post, path),
     breadcrumbNode([
-      { name: m.blog_title({}, options), path: blogPath },
+      { name: m.nav_home({}, options), path: localizeHref("/", options) },
       { name: post.title, path },
     ])
   )}

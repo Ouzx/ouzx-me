@@ -135,7 +135,7 @@ await shoot(
 );
 await shoot(
   "og-default.png",
-  preview("", "Oğuzhan Kandakoğlu", "Full-stack developer · Bielefeld"),
+  preview("", "Oğuzhan Kandakoğlu", "Full-stack developer"),
   1200,
   630
 );

@@ -10,7 +10,6 @@
       "startServerReadyTimeout": 120000,
       "url": [
         "http://localhost:4323/en",
-        "http://localhost:4323/en/blog",
         "http://localhost:4323/en/blog/edge-first-architecture"
       ]
     },

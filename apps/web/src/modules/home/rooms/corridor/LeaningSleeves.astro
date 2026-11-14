@@ -1,0 +1,57 @@
+---
+/*
+ * Two records leaning against the wall by the record room's door (132 × 104 drawing units, their
+ * feet on the floor): one sleeve a grid of coloured squares, the other a moon over a dark sea,
+ * the vinyl of the front one peeking out of its top. Decorative.
+ */
+const squares = [
+  [0, 0, "c-tomato"],
+  [1, 0, "c-mustard"],
+  [2, 0, "c-shell-teal"],
+  [0, 1, "c-shell-teal"],
+  [1, 1, "c-label"],
+  [2, 1, "c-tomato"],
+  [0, 2, "c-mustard"],
+  [1, 2, "c-shell-teal"],
+  [2, 2, "c-ink2"],
+] as const;
+---
+
+<svg
+  class="cor-leaning"
+  viewBox="0 0 132 104"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse cx="64" cy="102" rx="62" ry="2.4" class="cor-floorshade"></ellipse>
+  <g transform="rotate(7 120 102)">
+    <rect x="62" y="16" width="86" height="86" class="c-ink"></rect>
+    <circle cx="105" cy="46" r="13" class="c-moon"></circle>
+    <path
+      d="M62 70c14-4 26 4 43 0s29-4 43 0v32H62z"
+      class="c-shell-teal-2"
+    ></path>
+    <path
+      d="M62 80c14-3 26 3 43 0s29-3 43 0"
+      fill="none"
+      class="s-glint"
+      stroke-width=".8"
+      opacity=".4"
+    ></path>
+  </g>
+  <g transform="rotate(-5 4 102)">
+    <path d="M10 22a40 40 0 0 1 80 0z" class="c-vhs"></path>
+    <path d="M30 22a20 20 0 0 1 40 0z" class="c-tomato"></path>
+    <circle cx="50" cy="22" r="1.6" class="c-ink"></circle>
+    <rect x="4" y="18" width="92" height="84" class="c-label"></rect>
+    {squares.map(([col, row, paint]) => (
+      <rect
+        x={12 + col * 26}
+        y={26 + row * 24}
+        width="24"
+        height="22"
+        class={paint}
+      />
+    ))}
+  </g>
+</svg>

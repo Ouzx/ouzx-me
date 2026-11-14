@@ -1,4 +1,5 @@
 ---
+import { m } from "@orkide/i18n/messages";
 import type { ProjectSummary } from "@orkide/validators/content";
 
 import Logo from "./Logo.astro";
@@ -9,22 +10,23 @@ interface Props {
   href: string;
   /** The sleeve's print: 1 blue, 2 rose, 3 mustard, 4 midnight. */
   colourway: number;
-  /** Small print on the sleeve's top edge (the label, translated). */
-  label: string;
 }
 
 /*
- * A project as a VHS tape in its sleeve: the cover printed in the sleeve's duotone, the title, the
- * summary's first sentence and the year. The tape inside rises out of the sleeve on hover. The
- * whole piece is the link to the project; what the caller puts in the slot (a shelf's ledge, a
- * caption) goes under the sleeve, inside the link.
+ * A project as a tape in its sleeve, made by the house's own tape maker (ouzx magnetic): the
+ * maker's mark across the top, the project's logo printed in the sleeve's duotone (a wide
+ * wordmark gets a band across the whole sleeve; without a logo, the title's first letter), the
+ * title, the summary's first sentence, the running time and the year. The tape inside rises out
+ * of the sleeve on hover. The whole piece is the link to the project; what the caller puts in the
+ * slot (a key, a caption) goes under the sleeve, inside the link.
  */
-const { project, href, colourway, label } = Astro.props;
+const { project, href, colourway } = Astro.props;
+const { locale } = Astro.locals;
 const year = project.publishedAt?.slice(0, 4);
-const cover =
-  project.cover && project.cover.mimeType.startsWith("image/")
-    ? project.cover
-    : undefined;
+const { logo } = project;
+// A wordmark at least 2.4 times as wide as it is tall prints across the sleeve.
+const wide =
+  logo?.width && logo.height ? logo.width / logo.height >= 2.4 : false;
 ---
 
 <a class="o-tape" href={href}>
@@ -34,21 +36,31 @@ const cover =
     </div>
     <div class="o-sleeve-box">
       <div class="o-sleeve-top" aria-hidden="true">
-        <span class="o-sleeve-mark">VHS</span>
-        <span>{label}</span>
+        <Logo class="o-sleeve-mark" />
+        <span>Magnetic</span>
       </div>
-      <div class="o-sleeve-art">
-        {cover ? (
+      <div class="o-sleeve-art" data-wide={wide ? "" : undefined}>
+        {logo ? (
           <img
-            src={`${cover.url}?w=480`}
+            src={`${logo.url}?w=480`}
             alt=""
-            width={cover.width ?? undefined}
-            height={cover.height ?? undefined}
+            width={logo.width ?? undefined}
+            height={logo.height ?? undefined}
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <Logo />
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <text
+              x="8"
+              y="8"
+              class="t-side"
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {Array.from(project.title)[0]}
+            </text>
+          </svg>
         )}
       </div>
       <h3
@@ -61,8 +73,12 @@ const cover =
         {project.summary.split(/(?<=[.!?])\s/u)[0]}
       </p>
       <div class="o-sleeve-foot" aria-hidden="true">
-        <span>SP</span>
-        <span>Hi-Fi</span>
+        <span>
+          {m.sleeve_runtime(
+            { count: project.readingTimeMinutes.toString() },
+            { locale }
+          )}
+        </span>
         {year && <span>{year}</span>}
       </div>
     </div>

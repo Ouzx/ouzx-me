@@ -1,6 +1,5 @@
 import {
-  cover,
-  drawMark,
+  drawLogo,
   ease,
   font,
   H,
@@ -8,6 +7,7 @@ import {
   picture,
   rgba,
   seg,
+  SLEEVES,
   spaced,
   W,
   wrap,
@@ -24,8 +24,8 @@ export interface Station {
   readonly projects: readonly {
     readonly title: string;
     readonly line: string;
-    /** A cover image (same origin), or none: the set shows itself. */
-    readonly cover: string | null;
+    /** The project's logo (same origin), or none: the first letter of its title. */
+    readonly logo: string | null;
     /** The sleeve's colourway on the shelf: its accent on screen. */
     readonly colourway: number;
     /** "On tape · 1 of 2", translated. */
@@ -38,13 +38,6 @@ export interface Station {
     readonly channel: string;
     readonly writing: string;
     readonly writingHead: string;
-    readonly tonight: string;
-    readonly tonightHead: string;
-    readonly channelShort: string;
-    readonly sideA: string;
-    readonly testcard: string;
-    readonly lines: string;
-    readonly snow: string;
   };
 }
 
@@ -285,6 +278,7 @@ const ident = (station: Station): Scene => {
       }
     },
     label: station.text.ident,
+    rest: 7.9,
   };
 };
 
@@ -356,68 +350,40 @@ const nameCard = (station: Station): Scene => {
     },
     dur: 6.6,
     label: station.owner,
+    rest: 4.2,
   };
 };
 
-/** A set showing a set showing a set: the picture for a project without a cover. */
-const drawSetInSet = (ctx: CanvasRenderingContext2D, t: number) => {
-  let [x, y, w, h] = [0, 0, W, H];
-  const sway = Math.sin(t * 0.5) * 6;
-  for (let depth = 0; depth < 6; depth += 1) {
-    ctx.fillStyle = depth % 2 ? paint["wall-3"] : paint.wall;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = paint.floor;
-    ctx.fillRect(x, y + h * 0.84, w, h * 0.16);
-    const tw = w * 0.78;
-    const th = h * 0.62;
-    const tx = x + (w - tw) / 2 + (depth ? 0 : sway);
-    const ty = y + h * 0.13;
-    ctx.fillStyle = paint.wood;
-    ctx.beginPath();
-    ctx.roundRect(tx, ty, tw, th, tw * 0.07);
-    ctx.fill();
-    ctx.fillStyle = paint.chrome;
-    ctx.beginPath();
-    ctx.arc(tx + tw * 0.9, ty + th * 0.25, tw * 0.035, 0, Math.PI * 2);
-    ctx.fill();
-    [x, y, w, h] = [tx + tw * 0.06, ty + th * 0.09, tw * 0.74, th * 0.82];
-  }
-  ctx.fillStyle = rgba(picture.white, 0.85);
-  ctx.fillRect(x, y, w, h);
-};
-
-/** A project's preview: its cover, slowly panned, with the title on a lower third. */
+/** A project's preview: its logo on the sleeve's paper, nearing, with the title on a lower third. */
 const preview = (
   project: Station["projects"][number],
   index: number
 ): Scene => {
   let image: HTMLImageElement | undefined;
-  if (project.cover) {
+  if (project.logo) {
     image = new Image();
     image.decoding = "async";
-    image.src = `${project.cover}?w=640`;
+    image.src = `${project.logo}?w=640`;
   }
   // The sleeve's colour as the lower third's stripe; the midnight sleeve's is mustard.
   const accent =
     [paint["sleeve-1"], paint["sleeve-2"], paint["sleeve-3"]][
       project.colourway - 1
     ] ?? paint.mustard;
+  const sleeve = SLEEVES[project.colourway - 1] ?? SLEEVES[0];
   return {
     draw: (ctx, t) => {
-      ctx.fillStyle = picture.black;
+      ctx.fillStyle = sleeve.light;
       ctx.fillRect(0, 0, W, H);
-      if (image) {
-        cover(
-          ctx,
-          image,
-          [0, 0, W, H],
-          1.06 + t * 0.03,
-          0.5 + 0.08 * Math.sin(t * 0.4 + index),
-          0.15
-        );
-      } else {
-        drawSetInSet(ctx, t);
-      }
+      const near = 1 + t * 0.02;
+      const sway = 8 * Math.sin(t * 0.4 + index);
+      drawLogo(
+        ctx,
+        image,
+        project.title,
+        [320 - 240 * near + sway, 130 - 80 * near, 480 * near, 160 * near],
+        sleeve.dark
+      );
       const shade = ctx.createLinearGradient(0, 170, 0, H);
       shade.addColorStop(0, rgba(picture.black, 0));
       shade.addColorStop(0.42, rgba(picture.black, 0.82));
@@ -448,6 +414,7 @@ const preview = (
     },
     dur: 4.8,
     label: project.title,
+    rest: 2.6,
   };
 };
 
@@ -501,220 +468,15 @@ const writing = (station: Station): Scene => ({
   },
   dur: 7.2,
   label: station.text.writing,
+  rest: 6.2,
 });
 
-/** Tonight's listings: every tape and cassette, one highlighted at a time. */
-const tonight = (station: Station): Scene => {
-  const rows = [
-    ...station.projects.map((project) => ["VHS", project.title] as const),
-    ...station.posts.map((post) => [station.text.sideA, post.title] as const),
-  ];
-  return {
-    draw: (ctx, t) => {
-      ctx.fillStyle = picture.listing;
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = mustard;
-      ctx.fillRect(0, 0, W, 74);
-      ctx.fillStyle = picture.dark;
-      ctx.font = font.label(16);
-      spaced(ctx, station.text.tonightHead, 40, 46, 5);
-      ctx.font = font.display(800, 24);
-      ctx.textAlign = "right";
-      ctx.fillText(station.text.channelShort, 600, 47);
-      ctx.textAlign = "left";
-      const lit = Math.floor(t / 1.4) % Math.max(1, rows.length);
-      for (const [index, [format, title]] of rows.slice(0, 8).entries()) {
-        const y = 94 + index * 48;
-        const rise = ease.out(seg(t, 0.1 + index * 0.08, 0.5 + index * 0.08));
-        ctx.save();
-        ctx.globalAlpha = rise;
-        ctx.translate((1 - rise) * 40, 0);
-        if (index === lit) {
-          ctx.fillStyle = rgba(mustard, 0.16);
-          ctx.fillRect(28, y, 584, 42);
-        }
-        ctx.fillStyle = format === "VHS" ? mustard : picture["listing-2"];
-        ctx.font = font.label(11);
-        spaced(ctx, format, 44, y + 29, 2);
-        ctx.fillStyle = picture["listing-ink"];
-        ctx.font = font.display(600, 21);
-        let shown = title;
-        while (ctx.measureText(shown).width > 470 && shown.length > 4) {
-          shown = shown.slice(0, -2);
-        }
-        ctx.fillText(shown === title ? shown : `${shown.trim()}…`, 130, y + 30);
-        ctx.restore();
-      }
-    },
-    dur: 9999,
-    label: station.text.tonight,
-  };
-};
-
-/** The station's test card, drawn once, with the time in the box (the off-air 404 tunes to it). */
-export const testcard = (station: {
-  readonly text: Pick<Station["text"], "lines" | "testcard">;
-}): Scene => {
-  const base = document.createElement("canvas");
-  base.width = W;
-  base.height = H;
-  let painted = false;
-  const paintCard = () => {
-    const c = base.getContext("2d");
-    if (!c) {
-      return;
-    }
-    c.fillStyle = picture.grey;
-    c.fillRect(0, 0, W, H);
-    c.fillStyle = picture.white;
-    for (let x = 32; x < W; x += 64) {
-      c.fillRect(x, 0, 32, 18);
-      c.fillRect(x, H - 18, 32, 18);
-    }
-    for (let y = 32; y < H; y += 64) {
-      c.fillRect(0, y, 18, 32);
-      c.fillRect(W - 18, y, 18, 32);
-    }
-    c.strokeStyle = rgba(picture.white, 0.55);
-    c.lineWidth = 1.5;
-    for (let x = 58; x < W - 18; x += 40) {
-      c.beginPath();
-      c.moveTo(x, 18);
-      c.lineTo(x, H - 18);
-      c.stroke();
-    }
-    for (let y = 58; y < H - 18; y += 40) {
-      c.beginPath();
-      c.moveTo(18, y);
-      c.lineTo(W - 18, y);
-      c.stroke();
-    }
-    c.save();
-    c.beginPath();
-    c.arc(320, 240, 190, 0, Math.PI * 2);
-    c.clip();
-    c.fillStyle = picture.circle;
-    c.fillRect(0, 0, W, H);
-    const bars = [
-      picture["bar-white"],
-      picture["bar-yellow"],
-      picture["bar-cyan"],
-      picture["bar-green"],
-      picture["bar-magenta"],
-      picture["bar-red"],
-      picture["bar-blue"],
-      picture["bar-black"],
-    ];
-    for (const [index, colour] of bars.entries()) {
-      c.fillStyle = colour;
-      c.fillRect(130 + index * 47.5, 60, 48, 92);
-    }
-    for (let index = 0; index < 6; index += 1) {
-      c.fillStyle = rgba(picture.white, index / 5);
-      c.fillRect(130 + index * 63.3, 300, 64, 70);
-    }
-    c.font = font.led(17);
-    c.textAlign = "center";
-    for (const [index, mhz] of [1.5, 2.5, 3.5, 4, 4.5, 5.25].entries()) {
-      const x0 = 140 + index * 60;
-      const period = 12 / mhz;
-      c.fillStyle = picture.white;
-      for (let x = 0; x < 50; x += period) {
-        c.fillRect(x0 + x, 160, period / 2, 60);
-      }
-      c.fillText(String(mhz), x0 + 25, 240);
-    }
-    c.restore();
-    c.strokeStyle = picture.white;
-    c.lineWidth = 4;
-    c.beginPath();
-    c.arc(320, 240, 190, 0, Math.PI * 2);
-    c.stroke();
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(320, 50);
-    c.lineTo(320, 430);
-    c.moveTo(130, 240);
-    c.lineTo(510, 240);
-    c.stroke();
-    c.fillStyle = picture.dark;
-    c.fillRect(220, 244, 200, 48);
-    c.strokeRect(220, 244, 200, 48);
-  };
-  return {
-    draw: (ctx) => {
-      if (!painted) {
-        paintCard();
-        painted = true;
-      }
-      ctx.drawImage(base, 0, 0);
-      drawMark(ctx, 252, 252, 0.36, picture.white);
-      ctx.fillStyle = picture.white;
-      ctx.font = font.led(26);
-      ctx.fillText(
-        new Date().toLocaleTimeString("en-GB", { hour12: false }),
-        336,
-        279
-      );
-      ctx.fillStyle = picture.dark;
-      ctx.fillRect(215, 396, 210, 22);
-      ctx.fillStyle = picture.white;
-      ctx.font = font.label(9);
-      ctx.textAlign = "center";
-      ctx.fillText(station.text.lines, 320, 411);
-      ctx.textAlign = "left";
-    },
-    dur: 9999,
-    label: station.text.testcard,
-  };
-};
-
-/** Snow: a channel with nothing on it. */
-const snow = (station: Station): Scene => {
-  const frames = Array.from({ length: 4 }, () => {
-    const frame = document.createElement("canvas");
-    frame.width = 160;
-    frame.height = 120;
-    const c = frame.getContext("2d");
-    if (c) {
-      const image = c.createImageData(160, 120);
-      for (let index = 0; index < image.data.length; index += 4) {
-        const grey = Math.random() * 255;
-        image.data[index] = grey;
-        image.data[index + 1] = grey;
-        image.data[index + 2] = grey;
-        image.data[index + 3] = 255;
-      }
-      c.putImageData(image, 0, 0);
-    }
-    return frame;
-  });
-  return {
-    draw: (ctx) => {
-      const frame = frames[Math.floor(Math.random() * frames.length)];
-      if (frame) {
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(frame, 0, 0, W, H);
-        ctx.imageSmoothingEnabled = true;
-      }
-    },
-    dur: 9999,
-    label: station.text.snow,
-  };
-};
-
-/** The programmes the home page's set can be turned to, in channel order. */
-export const programmes = (station: Station) => {
-  const showreel = [
-    ident(station),
-    nameCard(station),
-    ...station.projects.map((project, index) => preview(project, index)),
-    ...(station.posts.length > 0 ? [writing(station)] : []),
-  ];
-  return {
-    showreel,
-    snow: [snow(station)],
-    testcard: [testcard(station)],
-    tonight: [tonight(station)],
-  };
-};
+/**
+ * The programmes the home page's set plays, one for each of its slides: the station (the ident,
+ * then the owner's name), a preview for each tape, and the posts' J-card when there are posts.
+ */
+export const programmes = (station: Station): readonly (readonly Scene[])[] => [
+  [ident(station), nameCard(station)],
+  ...station.projects.map((project, index) => [preview(project, index)]),
+  ...(station.posts.length > 0 ? [[writing(station)]] : []),
+];

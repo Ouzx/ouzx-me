@@ -23,6 +23,7 @@ Request → Cloudflare zone (TLS, WAF rule, rate-limiting rule, Managed Ruleset)
 | Turnstile | `apps/api/src/shared/turnstile.ts` | Verified on the server, with a hostname check. Widgets list only the custom domain. |
 | Uploads | `apps/api/src/modules/media` | Type from the file's bytes, size limits, images re-encoded, private R2 bucket. |
 | Caching | `shareable()` / `purge()` (rule 8), `cachePage` | `private, no-store` by default; shared caching only for responses identical for every visitor. |
+| Sandboxed prototypes | `apps/web/public/_headers`, `scripts/records.ts` | The record room's pages under `/records/` are served with `Content-Security-Policy: sandbox …`: an opaque origin, so their scripts reach neither the site's cookies and storage nor its API; they load only their own fonts and images and send nothing (`default-src 'none'`, `form-action 'none'`). Their fonts are copied next to them, never fetched from Google. Workers Static Assets applies the file; `astro dev` does not, so check it on the build (`wrangler dev -c dist/server/wrangler.json`). |
 
 ## At the edge (the zone)
 

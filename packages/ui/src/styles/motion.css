@@ -33,46 +33,67 @@
   }
 }
 
-/* A picture tube switching off: the picture folds to a line, then to a dot. */
-@keyframes o-crt-off {
-  45% {
-    filter: brightness(4);
-    transform: scale(1, 0.006);
-  }
-
-  75% {
-    filter: brightness(6);
-    transform: scale(0.02, 0.006);
-  }
-
+/* Something hanging, at rest in a draught (a pendant lamp): a slow sway of a degree or so. The
+   pointer's pushes are the physics of `near.ts`, not keyframes. */
+@keyframes o-sway {
+  0%,
   100% {
-    filter: brightness(8);
-    transform: scale(0, 0);
+    rotate: calc(var(--sway, 1deg) * -1);
+  }
+
+  50% {
+    rotate: var(--sway, 1deg);
   }
 }
 
-/* And on: a line opening into the picture. */
-@keyframes o-crt-on {
-  0% {
-    filter: brightness(6);
-    transform: scale(0, 0.006);
-  }
-
-  40% {
-    filter: brightness(4);
-    transform: scale(1, 0.006);
+/* ── Page changes: View Transitions (`apps/web/src/shared/router`, `shared/transitions`) ──── */
+/*
+ * The page changes in place (the router) or, for a full load, across documents
+ * (`transition-script.ts`); both give the transition the same types: `forward` or `back` (back in
+ * history), `to-*` and `from-*` (`home`, `project`, `post`, `page`). The masthead stays put.
+ *
+ * - Into a room (the house to a project's den or a post's study): we walk up to its door, the
+ *   house dimming as it comes closer, and the door opens from its crack onto the room.
+ * - Back to the house: the room draws back into its doorway as we step out, and the house's light
+ *   comes back around us.
+ * - From room to room: a walk along the corridor, the new room coming from the right (from the
+ *   left going back).
+ * - Anything else turns the channel: the old picture folds into a bright line and the new one
+ *   opens out of it, over the dark of a set between stations.
+ *
+ * Meanwhile a tape flies between its room and the VCR's slot, a cassette into the deck and back.
+ * About half a second, calm. No motion, no transition: the system setting turns them off here, the
+ * motion switch (`html.calm`) in the scripts that start them.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 
-/* Page changes: the old page flares like a channel being turned; the new one comes up. */
+.o-head {
+  view-transition-name: masthead;
+}
+
+::view-transition {
+  background: var(--o-paint-ink);
+}
+
 @keyframes o-channel-out {
   to {
-    filter: brightness(1.5);
-    opacity: 0;
+    filter: brightness(2.4);
+    transform: scaleY(0.004);
   }
 }
 
-/* Reduced motion: page changes only cross-fade. */
+@keyframes o-channel-in {
+  from {
+    filter: brightness(2.4);
+    transform: scaleY(0.004);
+  }
+}
+
+/* Reduced motion and arrivals: a fade. */
 @keyframes o-fade {
   from {
     opacity: 0;
@@ -80,9 +101,191 @@
 }
 
 ::view-transition-old(root) {
-  animation: var(--o-dur-quick) var(--o-ease-out) both o-channel-out;
+  animation: 0.2s ease-in both o-channel-out;
 }
 
 ::view-transition-new(root) {
-  animation: var(--o-dur-settle) var(--o-ease-out) both o-fade;
+  animation: 0.3s 0.16s var(--o-ease-out) both o-channel-in;
+}
+
+/* A door is a crack of light first: a narrow upright slit in the middle of the screen. */
+@keyframes o-door-open {
+  from {
+    clip-path: inset(9% 48.6% 0 48.6% round 3px);
+    filter: brightness(1.25);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+@keyframes o-door-close {
+  from {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+
+  to {
+    clip-path: inset(9% 48.6% 0 48.6% round 3px);
+    filter: brightness(0.8);
+    scale: 0.97;
+  }
+}
+
+/* The house as we walk up to the door: closer, its light dimming behind us. */
+@keyframes o-step-in {
+  to {
+    filter: brightness(0.5);
+    scale: 1.07;
+  }
+}
+
+/* The house as we step back out into it. */
+@keyframes o-step-out {
+  from {
+    filter: brightness(0.55);
+    scale: 1.05;
+  }
+}
+
+/* Along the corridor: the room we leave slides away, the next one comes in. */
+@keyframes o-walk-out {
+  to {
+    filter: brightness(0.6);
+    opacity: 0;
+    translate: calc(-14% * var(--o-walk, 1)) 0;
+  }
+}
+
+@keyframes o-walk-in {
+  from {
+    filter: brightness(0.7);
+    translate: calc(16% * var(--o-walk, 1)) 0;
+  }
+}
+
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root),
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-old(root),
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(to-project, to-post)::view-transition-old(root),
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root),
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-new(root),
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* Into a room. */
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root) {
+  animation: 0.6s var(--o-ease-out) both o-step-in;
+}
+
+:active-view-transition-type(from-home):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  animation: 0.5s 0.12s var(--o-ease-out) both o-door-open;
+}
+
+/* Back to the house: the room's picture stays on top while it draws back into its doorway. */
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-old(root) {
+  z-index: 1;
+  animation: 0.48s ease-in both o-door-close;
+}
+
+:active-view-transition-type(to-home):active-view-transition-type(
+    from-project, from-post
+  )::view-transition-new(root) {
+  animation: 0.6s var(--o-ease-out) both o-step-out;
+}
+
+/* From room to room along the corridor; back in history, the other way. */
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-old(root) {
+  animation: 0.42s ease-in both o-walk-out;
+}
+
+:active-view-transition-type(
+    from-project, from-post
+  ):active-view-transition-type(
+    to-project, to-post
+  )::view-transition-new(root) {
+  animation: 0.5s 0.08s var(--o-ease-out) both o-walk-in;
+}
+
+:root:active-view-transition-type(back) {
+  --o-walk: -1;
+}
+
+::view-transition-group(tape),
+::view-transition-group(cassette) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--o-ease-out);
+}
+
+/*
+ * The tape stands on end in its sleeve and lies flat over the slot (its box is turned a quarter
+ * left there), so the left edge of its picture is the one at the slot: it slides in that way and
+ * comes out that way.
+ */
+::view-transition-old(tape) {
+  animation: 0.5s var(--o-ease-out) both o-tape-in;
+  transform-origin: 0 50%;
+}
+
+::view-transition-new(tape) {
+  animation: 0.5s var(--o-ease-out) both o-tape-out;
+  transform-origin: 0 50%;
+}
+
+::view-transition-old(tape):only-child {
+  animation: var(--o-dur-quick) ease-in both o-fade reverse;
+}
+
+::view-transition-new(tape):only-child {
+  animation: 0.35s 0.15s var(--o-ease-out) both o-fade;
+}
+
+@keyframes o-tape-in {
+  0%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+}
+
+@keyframes o-tape-out {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+
+  28%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }

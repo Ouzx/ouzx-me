@@ -12,6 +12,7 @@
     "typecheck": "astro sync && tsc --noEmit && astro-check",
     "test": "vitest run",
     "media": "node scripts/media.ts",
+    "records": "node scripts/records.ts",
     "size": "size-limit",
     "test:e2e": "playwright test --grep-invert \"axe violations\"",
     "test:a11y": "playwright test e2e/accessibility.test.ts",

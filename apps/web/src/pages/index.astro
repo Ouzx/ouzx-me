@@ -2,10 +2,11 @@
 import { m } from "@orkide/i18n/messages";
 
 import { listPosts } from "@/modules/blog/blog.data.ts";
-import Rack from "@/modules/home/Rack.astro";
-import Radio from "@/modules/home/Radio.astro";
 import Room from "@/modules/home/Room.astro";
-import Shelf from "@/modules/home/Shelf.astro";
+import Door from "@/modules/home/rooms/Door.astro";
+import ProjectsRoom from "@/modules/home/rooms/ProjectsRoom.astro";
+import RecordsRoom from "@/modules/home/rooms/RecordsRoom.astro";
+import WritingRoom from "@/modules/home/rooms/WritingRoom.astro";
 import { loadSite } from "@/modules/home/site.server.ts";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
@@ -14,15 +15,16 @@ import { pageAlternates } from "@/shared/lib/i18n.ts";
 import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
- * The living room (ADR-036): the set with its television, the shelf of tapes (the latest
- * projects), the cassette rack (the latest posts), the radio (the site's links). The close-down
- * test card is the site's footer.
+ * The house (ADR-036), a tour: the living room with its television, then, through a door each, the
+ * den with every project on tape, the study with every post on cassette and the record room with
+ * the unused designs; the front door leads out to the garden, which is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
 
 const [posts, projects, site] = await Promise.all([
-  listPosts({ limit: 3, locale }),
+  // Every post, up to the API's largest page.
+  listPosts({ limit: 50, locale }),
   listProjects(locale),
   loadSite(locale),
 ]);
@@ -37,8 +39,17 @@ cachePage(Astro, "posts", "projects", "site");
   alternates={pageAlternates("/")}
   jsonLd={graph(locale)}
 >
-  <Room hero={site.hero} projects={tapes} posts={posts.items} />
-  <Shelf projects={tapes} total={projects.length} />
-  <Rack posts={posts.items} />
-  <Radio projects={projects} />
+  <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
+  <Door from="living" to="den" />
+  <ProjectsRoom projects={projects} />
+  <Door from="den" to="study" />
+  <WritingRoom posts={posts.items} />
+  <Door from="study" to="records" />
+  <RecordsRoom />
+  <Door from="records" to="outside" />
 </BaseLayout>
+
+<script>
+  import "@/shared/set/near.ts";
+  import "@/shared/set/poke.ts";
+</script>

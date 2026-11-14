@@ -1,9 +1,9 @@
 # ouzx.me design system · The living room
 
-The site is a 1960s living-room set (ADR-036). The home page is the room: a television that plays the station, a valve radio, a teak shelf of VHS tapes (the projects), a rack of cassettes (the posts). Every page closes down with the station's test card. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes, the television and the sound. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
+The site is a 1960s living-room set (ADR-036), grown into a house. The home page walks through it: the living room with a television that plays the station, the den with every project on tape, the study with every post on cassette (the tapes and cassettes are the house's own make, ouzx magnetic), the record room with the designs on vinyl. Every page ends outside the front door: the site's footer is the garden in front of the house. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes and the television. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
-- **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube; synthesized sound.
+- **Techniques:** flat cut-paper drawings as server-rendered SVG coloured by classes; light as blend layers over them (a multiply shade for the evening, a screen layer for what glows); a WebGL picture tube.
 
 ## Files
 
@@ -13,10 +13,10 @@ The site is a 1960s living-room set (ADR-036). The home page is the room: a tele
 | `scripts/tokens.ts` | Builds the two files below and the contrast table in this document: `pnpm --filter @orkide/ui tokens`. |
 | `src/styles/tokens.css` | Generated. Custom properties (`--o-*`) for `:root` and `.dark`, `--o-paint-*` and `--o-picture-*`, and the Tailwind `@theme` blocks. |
 | `src/tokens/tokens.ts` | Generated. The same values, typed, for scripts: the television draws with `tokens.paint` and `tokens.picture`. |
-| `src/styles/kit.css` | The component classes (`o-key`, `o-toggle`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-closedown`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
+| `src/styles/kit.css` | The component classes (`o-key`, `o-langsw`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
 | `src/styles/paint.css` | The drawings' paint: `c-*` fills, `s-*` strokes and `t-*` lettering for SVG. |
-| `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-crt-off`, `o-crt-on`, `o-channel-out`, `o-fade`) and the page-change transition. |
-| `src/effects/*.ts` | Typed presets: `sound` (the room's synthesizer, voice by voice) and `meters` (the admin's VU columns, the reading dial). |
+| `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-channel-out`, `o-fade`) and the page-change transition. |
+| `src/effects/*.ts` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
 | `src/kit/*.tsx` | The React kit for islands and the admin: the shadcn APIs the admin used, on Base UI behaviour and the kit classes. |
 | `src/styles/globals.css` | Imports the above; maps shadcn's names (`--background`, `--primary`…) onto the skin for the parked components; the prose of documents. |
 | `components.md` | Every component and every piece of the set: anatomy, API, states and the empty states. |
@@ -31,8 +31,9 @@ Two surfaces share every class. A surface class remaps the semantic tokens, so a
 | --- | --- | --- | --- |
 | Paper | none (`o-paper` inside the set) | the admin, documents, forms on paper | `case`, `ink`, `ink-2`, `line`, `focus`, `signal-ink` |
 | The set | `o-set` (the public `<body>`) | public pages | `wall`, `chalk`, `chalk-2`, `chalk-line`, `gold`, `gold-ink` |
-| Teak | `o-wood` | the tape shelf | as the set, on `wood` with its grain |
-| The darkened room | `o-cinema` | the close-down, project pages, off-air pages | as the set, on `cinema` |
+| Teak | `o-wood` | teak furniture (no page uses it since the shelf became the den) | as the set, on `wood` with its grain |
+| The darkened room | `o-cinema` | project pages, off-air pages | as the set, on `cinema` |
+| A sheet | `o-paper o-sheet` | a project's or a post's text on the set | paper, with an edge and a cast shadow; the raised paper in the evening |
 
 ## Using it
 
@@ -55,14 +56,13 @@ Tokens surface as Tailwind utilities and as custom properties.
 - Use `signal` (burnt orange) for one thing per view: the primary key, the on-air lamp. `gold` marks focus and lit lamps on the set; `gold-ink` is gold as text.
 - Letter devices in `font-label` caps (`tracking-widest`), titles in `font-display`, reading in `font-text`, screens in `font-led`, labels on tapes in `font-hand`.
 - Give every animated part a designed resting state first: its base style is what no-JS, reduced-motion and `html.calm` visitors see, and what axe checks. The global rules end every animation at once, so a keyframe never holds the resting look.
-- Let `ease-spring` carry releases (keys, a tape pulled from the shelf) and `ease-out` carry arrivals (the camera, the light, a page coming in).
+- Let `ease-spring` carry releases (keys, a tape pulled from the shelf) and `ease-out` carry arrivals (the light, a page coming in).
 
 **Don't**
 
 - Don't put `gold` as small text on the afternoon wall (3.4:1): use `gold-ink`. Don't put `danger` on the set: errors there read in `gold-ink`.
 - Don't add a second accent. Lamps (`ok`, `warn`, `hot`, `danger`) are states; the room's own colours (orange chair, mustard curtains) are paint, not interface.
 - Don't load the television where no set is shown, before first paint, or when `motionAllowed()` is false.
-- Don't start sound without the visitor's switch.
 - Don't use `style` attributes or `define:vars` (the CSP is hashed, ADR-015); scripts may set `element.style`.
 
 ## Type
@@ -82,17 +82,18 @@ Headings take `text-wrap: balance`, paragraphs `text-wrap: pretty`. Running text
 
 ## Light
 
-The two lights are the two themes, and the lamp in the masthead switches them (`ThemeSwitch.astro`): afternoon is light, evening dark; a choice that matches the system is stored as "system". On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
+The two lights are the two themes, and the day/night switch in the footer picks them (`ThemeSwitch.astro`): afternoon (day) is light and the default, evening (night) dark; the visitor's choice is stored in the browser. On the home page the same switch lights the room: `.dark` sets `--shade-on: 1`, which fades in the evening shade (a multiply layer in `paint-dusk` with the lamp's pool and the screen's light cut out of it), the lamp's bulb and pool, and the night outside the window, over `--o-dur-light` (1.2 s). The television's picture tints the room through `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script; at rest they hold a phosphor default.
 
 ## Motion
 
-- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the station: the ident, the name, a preview per tape, the cassettes' J-card. Valves warm up on the radio and the tuning eye drifts.
-- **Ambient:** clouds drift past the window, steam rises from the tea, the pothos sways, dust turns in the afternoon beam, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
-- **Scroll:** on wide screens the room is pinned for 55 vh while the camera moves in on the screen (up to 1.62×) and the programme note slides away; past 72 % the set turns to tonight's listings.
-- **Pointer:** the back and front layers drift a few pixels against the pointer (mouse only).
+- **Load:** the room is still at first paint. After first contentful paint, when motion is allowed, the television warms up (the picture opens from a line) and plays the programme on its slider (the ident and the name, a preview per tape, the cassettes' J-card), moving on by itself round and round; when the visitor drives it, it leaves the controls to them for a while, then carries on.
+- **Ambient:** clouds drift past the window, steam rises from the coffee, the pothos sways, the cat breathes and sways its tail, pendant lamps sway a little on their cords, dust turns in the light, stars and the town's windows blink in the evening. All CSS, all stopped by the global rules.
+- **The pointer:** with a fine pointer and motion allowed, things the pointer brushes move by one small physics (`near.ts`): a damped spring each, driven by the pointer's speed where it touches, from any side. Hanging lamps, chains and a pencil swing as pendulums both ways, plants and fabric lean away and spring back with a little overshoot, reels and the globe spin and slow, an aerial wobbles, the cats' tails and eyes follow it; the telephone rings, a mouse comes out to look. Touch and keyboards poke the same things.
+- **Switches:** every lamp in the house switches when clicked (`aria-pressed`), and the light it casts follows it: quick (`--o-dur-lamp`), as a lamp is.
+- **Doors:** each door between the rooms is a passage the visitor scrolls through: in a tall section its stage stays on screen while a CSS view timeline brings the leaving room's wall closer, opens the door onto the next room's light and passes through into its paper. The page keeps its own scroll; nothing is hijacked. At rest (no support, reduced motion, `html.calm`) a door is a short band standing open.
 - **Press:** a key drops 1 px on hover and 2 px on press (the primary key 4 px, losing its side); a tape leans and its cassette rises out of the sleeve; a cassette's reels turn under the pointer.
-- **Page changes:** cross-document View Transitions; the old page flares out like a channel being turned (`o-channel-out`), the new one fades up.
-- **Reduced motion:** the system setting and the set's power key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts, sways or zooms; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); page changes cross-fade (`--o-reduced-crossfade`). Switching the set off folds the footer's picture to a dot, then stops the motion; switching it on brings everything back without a reload.
+- **Page changes:** View Transitions that walk through the house (`components.md` · Page transitions): into a room through its door, back to the house out of it, from room to room along the corridor, the tape or the cassette flying between its room and the player; anything else turns the channel. The radio keeps playing: pages change in place.
+- **Reduced motion:** the system setting and the motion key in the footer (`html.calm`, `motionAllowed()`) give the resting state. The television never loads and its tube shows the still frame; nothing drifts or sways; keys, tapes and cassettes answer hover and press with colour (`--o-reduced-feedback`); pages change without a transition. Switching the set off stops the motion; switching it on brings everything back without a reload.
 
 ## Contrast
 
@@ -105,7 +106,7 @@ Ratios are computed by `scripts/tokens.ts` from the tokens (WCAG 2.2; translucen
 | `chalk` on `wall` | Text on the set (public pages) | 4.5:1 | 5.81 | 13.57 |
 | `chalk-2` on `wall` | Secondary text and meta lines on the set | 4.5:1 | 4.88 | 9.83 |
 | `gold-ink` on `wall` | Eyebrows and cues on the set | 4.5:1 | 4.58 | 9.59 |
-| `chalk` on `wall-deep` | The masthead, the radio section | 4.5:1 | 7.97 | 15.02 |
+| `chalk` on `wall-deep` | The masthead | 4.5:1 | 7.97 | 15.02 |
 | `chalk-2` on `wall-deep` | Secondary text in the masthead | 4.5:1 | 6.69 | 10.88 |
 | `gold-ink` on `wall-deep` | Eyebrows on the deep wall | 4.5:1 | 6.29 | 10.61 |
 | `chalk` on `wood` | Text on the tape shelf | 4.5:1 | 7.19 | 12.08 |
@@ -140,7 +141,7 @@ A product keeps Orkide's pages, components and APIs and changes how they look:
 
 1. **Tokens.** Edit `packages/ui/src/tokens/tokens.json` (colours for both lights, paint, picture, type scale, radii, shadows, motion) and run `pnpm --filter @orkide/ui tokens`. Keep the semantic token names: components use them. Check the contrast table this writes above.
 2. **Fonts.** Replace the six families in `apps/web/astro.config.ts` and the `<Font>` tags in `BaseLayout` and `AdminLayout`. Either keep the CSS variable names or point the `font.family` tokens at the new ones.
-3. **Drawings and motion.** The set's pieces are components in `apps/web/src/shared/set` and the room in `modules/home`; keyframes are in `src/styles/motion.css`, sounds in `src/effects/sound.ts`. A product that wants less motion sets amplitudes to 0 rather than deleting code paths.
+3. **Drawings and motion.** The set's pieces are components in `apps/web/src/shared/set` and the room in `modules/home`; keyframes are in `src/styles/motion.css`. A product that wants less motion sets amplitudes to 0 rather than deleting code paths.
 4. **Brand assets.** `pnpm --filter @orkide/web brand` (`apps/web/scripts/brand.ts`) draws the favicon, app icon, link previews and email header from the tokens (the station mark folded into a square on the wall's teal; the television on the papered wall); `pnpm --filter @orkide/web media` serves them (`add-media-asset` skill). Redraw them in the script's markup, or drop new originals into `design/incoming/`.
 
 What a product does **not** change for a reskin: page structure under `apps/web/src/pages`, component props, the `@orkide/*` package names, translated strings (Paraglide) or site content (`loadSite`).

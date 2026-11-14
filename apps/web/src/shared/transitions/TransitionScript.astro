@@ -1,0 +1,9 @@
+---
+/*
+ * Runs before the first render, so the page hears `pagereveal` (`transition-script.ts`). Its hash
+ * is allowed by the CSP via `astro.config.ts`.
+ */
+import { transitionScript } from "./transition-script.ts";
+---
+
+<script is:inline set:html={transitionScript} />

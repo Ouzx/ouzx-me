@@ -1,0 +1,52 @@
+---
+/*
+ * The receiver beside the turntable (145 × 42 drawing units): a walnut case, a silver face with
+ * the long tuning dial and its red needle, two knobs and the power lamp. After dark the dial is
+ * lit (`.rr-glow-dial`, laid over it above the evening shade).
+ */
+const ticks = Array.from({ length: 21 }, (_, index) => ({
+  long: index % 5 === 0,
+  x: 15 + index * 3.8,
+}));
+---
+
+<svg
+  class="rr-receiver"
+  viewBox="0 0 145 42"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse cx="72.5" cy="42" rx="74" ry="2" class="rr-contact"></ellipse>
+  <rect x="8" y="38" width="12" height="4" rx="1" class="c-ink2"></rect>
+  <rect x="125" y="38" width="12" height="4" rx="1" class="c-ink2"></rect>
+  <rect width="145" height="39" rx="3" class="c-wood"></rect>
+  <rect width="145" height="2.5" rx="1.25" class="c-wood4" opacity=".4"></rect>
+  <rect x="5" y="4" width="135" height="31" rx="2" class="c-chrome"></rect>
+  <rect x="5" y="27" width="135" height="8" rx="2" class="c-steel"></rect>
+  <rect x="11" y="9" width="86" height="13" rx="1.5" class="c-ink2"></rect>
+  <g class="c-steel2">
+    {ticks.map(({ long, x }) => (
+      <rect x={x} y={long ? 11 : 12.5} width="0.8" height={long ? 5 : 3} />
+    ))}
+  </g>
+  <rect
+    x="11"
+    y="18"
+    width="86"
+    height="1"
+    class="c-steel2"
+    opacity=".6"
+  ></rect>
+  <rect x="60" y="9.5" width="1.4" height="12" class="c-tomato"></rect>
+  <circle cx="113" cy="16" r="8.5" class="c-steel2"></circle>
+  <circle cx="113" cy="16" r="6" class="c-chrome"></circle>
+  <rect x="112.4" y="10.5" width="1.2" height="4" class="c-ink2"></rect>
+  <circle cx="131" cy="16" r="5.5" class="c-steel2"></circle>
+  <circle cx="131" cy="16" r="3.8" class="c-chrome"></circle>
+  <g class="c-steel2">
+    <rect x="16" y="29" width="9" height="4" rx="1"></rect>
+    <rect x="28" y="29" width="9" height="4" rx="1"></rect>
+    <rect x="40" y="29" width="9" height="4" rx="1"></rect>
+  </g>
+  <circle cx="132" cy="31" r="1.6" class="c-tomato"></circle>
+</svg>

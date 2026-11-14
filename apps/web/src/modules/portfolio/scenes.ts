@@ -1,13 +1,12 @@
 import {
-  cover,
-  drawMark,
+  drawLogo,
   ease,
   font,
   H,
-  paint,
   picture,
   rgba,
   seg,
+  SLEEVES,
   spaced,
   W,
   wrap,
@@ -17,45 +16,6 @@ import type { Scene } from "@/shared/tv/tv.ts";
 import type { Programme } from "./programme.ts";
 
 /* The pictures a tape plays on the VCR page's set: a title card, then one per chapter. */
-
-interface Sleeve {
-  readonly band: string;
-  readonly title: string;
-  readonly ink: string;
-  readonly dark: string;
-  readonly light: string;
-}
-
-const SLEEVES: readonly Sleeve[] = [
-  {
-    band: paint["sleeve-1"],
-    dark: paint["sleeve-1-dark"],
-    ink: paint["sleeve-1-ink"],
-    light: paint["sleeve-1-light"],
-    title: paint["sleeve-1-title"],
-  },
-  {
-    band: paint["sleeve-2"],
-    dark: paint["sleeve-2-dark"],
-    ink: paint["sleeve-2-ink"],
-    light: paint["sleeve-2-light"],
-    title: paint["sleeve-2-title"],
-  },
-  {
-    band: paint["sleeve-3"],
-    dark: paint["sleeve-3-dark"],
-    ink: paint["sleeve-3-ink"],
-    light: paint["sleeve-3-light"],
-    title: paint["sleeve-3-title"],
-  },
-  {
-    band: paint["sleeve-4"],
-    dark: paint["sleeve-4-dark"],
-    ink: paint["sleeve-4-ink"],
-    light: paint["sleeve-4-light"],
-    title: paint["sleeve-4-title"],
-  },
-];
 
 /** The largest size, down to 22 px, at which `text` fits `width`. */
 const fit = (
@@ -104,35 +64,30 @@ export const blue: Scene = {
 /** The scenes of a tape: its title card, then one per chapter, in order. */
 export const scenesOf = (programme: Programme): Scene[] => {
   const sleeve = SLEEVES[programme.colourway - 1] ?? SLEEVES[0];
-  if (!sleeve) {
-    return [];
-  }
   let image: HTMLImageElement | undefined;
-  if (programme.cover) {
+  if (programme.logo) {
     image = new Image();
     image.decoding = "async";
-    image.src = `${programme.cover}?w=640`;
+    image.src = `${programme.logo}?w=640`;
   }
 
-  /** The cover, framed at (`px`, `py`); without one, the sleeve's colour with the mark. */
-  const backdrop = (
-    ctx: CanvasRenderingContext2D,
-    zoom: number,
-    px: number,
-    py: number
-  ) => {
-    ctx.fillStyle = image ? picture.black : sleeve.dark;
+  /** The logo on the sleeve's paper, breathing; without one, the title's first letter. */
+  const backdrop = (ctx: CanvasRenderingContext2D, t: number) => {
+    const zoom = 1 + 0.02 * Math.sin(t * 0.4);
+    ctx.fillStyle = sleeve.light;
     ctx.fillRect(0, 0, W, H);
-    if (image) {
-      cover(ctx, image, [0, 0, W, H], zoom, px, py);
-    } else {
-      drawMark(ctx, 166, 110, 1.6, rgba(sleeve.light, 0.5));
-    }
+    drawLogo(
+      ctx,
+      image,
+      programme.title,
+      [320 - 240 * zoom, 150 - 90 * zoom, 480 * zoom, 180 * zoom],
+      sleeve.dark
+    );
   };
 
   const titleCard: Scene = {
     draw: (ctx, t) => {
-      backdrop(ctx, 1.06 + t * 0.012, 0.5 + 0.06 * Math.sin(t * 0.3), 0.2);
+      backdrop(ctx, t);
       const shade = ctx.createLinearGradient(0, 200, 0, H);
       shade.addColorStop(0, rgba(picture.black, 0));
       shade.addColorStop(1, rgba(picture.black, 0.92));
@@ -156,35 +111,27 @@ export const scenesOf = (programme: Programme): Scene[] => {
     label: programme.title,
   };
 
-  const chapterCard = (
-    chapter: Programme["chapters"][number],
-    index: number
-  ): Scene => {
-    // Each chapter frames another part of the cover.
-    const px = [0.2, 0.8, 0.5, 0.3, 0.7][index % 5] ?? 0.5;
-    const py = [0.1, 0.6, 0.9, 0.3, 0.5][index % 5] ?? 0.5;
-    return {
-      draw: (ctx, t) => {
-        backdrop(ctx, 1.2 + (index % 4) * 0.12 + t * 0.012, px, py);
-        const pin = ease.out(seg(t, 0.05, 0.5));
-        ctx.fillStyle = sleeve.band;
-        ctx.fillRect(0, 300, W * pin, 112);
-        ctx.fillStyle = sleeve.dark;
-        ctx.fillRect(0, 300, 10, 112);
-        ctx.save();
-        ctx.globalAlpha = seg(t, 0.25, 0.6);
-        ctx.fillStyle = sleeve.ink;
-        ctx.font = font.label(11);
-        spaced(ctx, chapter.label, 40, 334, 4);
-        ctx.fillStyle = sleeve.title;
-        fit(ctx, chapter.title, 800, 40, 560);
-        ctx.fillText(chapter.title, 40, 384);
-        ctx.restore();
-      },
-      dur: 9999,
-      label: chapter.title,
-    };
-  };
+  const chapterCard = (chapter: Programme["chapters"][number]): Scene => ({
+    draw: (ctx, t) => {
+      backdrop(ctx, t);
+      const pin = ease.out(seg(t, 0.05, 0.5));
+      ctx.fillStyle = sleeve.band;
+      ctx.fillRect(0, 300, W * pin, 112);
+      ctx.fillStyle = sleeve.dark;
+      ctx.fillRect(0, 300, 10, 112);
+      ctx.save();
+      ctx.globalAlpha = seg(t, 0.25, 0.6);
+      ctx.fillStyle = sleeve.ink;
+      ctx.font = font.label(11);
+      spaced(ctx, chapter.label, 40, 334, 4);
+      ctx.fillStyle = sleeve.title;
+      fit(ctx, chapter.title, 800, 40, 560);
+      ctx.fillText(chapter.title, 40, 384);
+      ctx.restore();
+    },
+    dur: 9999,
+    label: chapter.title,
+  });
 
   return [titleCard, ...programme.chapters.map(chapterCard)];
 };

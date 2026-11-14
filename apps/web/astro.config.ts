@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 import cloudflare from "@astrojs/cloudflare";
@@ -8,25 +7,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { themeScript } from "./src/shared/theme/theme-script.ts";
+import { transitionScript } from "./src/shared/transitions/transition-script.ts";
 
-/** The pre-paint theme script is the only hand-written inline script; allow exactly its bytes. */
-const themeScriptHash =
-  `sha256-${createHash("sha256").update(themeScript).digest("base64")}` as const;
-
-/** Short commit of this build, printed on the back panel as its serial number. */
-const build = (() => {
-  const ci = process.env.WORKERS_CI_COMMIT_SHA;
-  if (ci) {
-    return ci.slice(0, 7);
-  }
-  try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"])
-      .toString()
-      .trim();
-  } catch {
-    return "dev";
-  }
-})();
+/**
+ * The hand-written inline scripts (the pre-paint theme script and the page transitions, which must
+ * listen before the first render); allow exactly their bytes.
+ */
+const inlineHash = (script: string) =>
+  `sha256-${createHash("sha256").update(script).digest("base64")}` as const;
 
 /** Public origin. Canonical URLs, sitemaps, feeds and OpenGraph tags are built from it. */
 const site = "https://ouzx.me";
@@ -121,7 +109,7 @@ export default defineConfig({
         "worker-src 'self' blob:",
       ],
       scriptDirective: {
-        hashes: [themeScriptHash],
+        hashes: [inlineHash(themeScript), inlineHash(transitionScript)],
         resources: ["'self'", "https://challenges.cloudflare.com"],
       },
     },
@@ -136,7 +124,6 @@ export default defineConfig({
       // The largest chunk is the admin editor (Tiptap), loaded only in the dashboard.
       chunkSizeWarningLimit: 560,
     },
-    define: { "import.meta.env.PUBLIC_BUILD": JSON.stringify(build) },
     plugins: [tailwindcss()],
   },
 });

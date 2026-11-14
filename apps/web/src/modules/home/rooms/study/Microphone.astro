@@ -1,0 +1,78 @@
+---
+/*
+ * The desk microphone (80 × 200 drawing units): a chrome capsule with a slotted grille and a
+ * brass badge, in a yoke on a short stand with a heavy base. Poked, it sends a few rings of sound
+ * out of its grille (`.st-waves`, hidden at rest).
+ */
+const slots = Array.from({ length: 13 }, (_, index) => 22 + index * 6);
+const rings = [30, 38, 46];
+---
+
+<svg class="st-mic" viewBox="0 0 80 200" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="st-mic-head">
+      <path d="M40 10C62 10 70 34 70 58C70 84 60 106 40 106C20 106 10 84 10 58C10 34 18 10 40 10Z"></path>
+    </clipPath>
+  </defs>
+  <g class="st-waves" fill="none" stroke-width="2.4" stroke-linecap="round">
+    {rings.map((radius) => (
+      <Fragment>
+        <path
+          d={`M${40 - radius * 0.87} ${58 - radius * 0.5}A${radius} ${radius} 0 0 0 ${40 - radius * 0.87} ${58 + radius * 0.5}`}
+        />
+        <path
+          d={`M${40 + radius * 0.87} ${58 - radius * 0.5}A${radius} ${radius} 0 0 1 ${40 + radius * 0.87} ${58 + radius * 0.5}`}
+        />
+      </Fragment>
+    ))}
+  </g>
+  <path
+    d="M14 58C14 96 28 118 40 118C52 118 66 96 66 58"
+    fill="none"
+    class="s-chrome2"
+    stroke-width="4.5"
+  ></path>
+  <path
+    d="M40 10C62 10 70 34 70 58C70 84 60 106 40 106C20 106 10 84 10 58C10 34 18 10 40 10Z"
+    class="c-chrome"
+  ></path>
+  <g clip-path="url(#st-mic-head)">
+    {slots.map((y) => (
+      <rect x="8" y={y} width="64" height="3.2" rx="1.6" class="c-ink2" />
+    ))}
+    <rect x="35" y="8" width="10" height="100" class="c-chrome"></rect>
+    <rect
+      x="53"
+      y="8"
+      width="20"
+      height="100"
+      class="c-steel2"
+      opacity=".45"
+    ></rect>
+  </g>
+  <ellipse cx="40" cy="58" rx="5" ry="8" class="c-brass"></ellipse>
+  <ellipse
+    cx="39"
+    cy="55"
+    rx="1.6"
+    ry="3"
+    class="c-label"
+    opacity=".7"
+  ></ellipse>
+  <circle cx="14" cy="58" r="4" class="c-ink2"></circle>
+  <circle cx="66" cy="58" r="4" class="c-ink2"></circle>
+  <rect x="37.5" y="116" width="5" height="62" class="c-chrome"></rect>
+  <rect x="34" y="138" width="12" height="6" rx="2" class="c-steel2"></rect>
+  <path
+    d="M10 198C10 182 24 176 40 176C56 176 70 182 70 198Z"
+    class="c-ink2"
+  ></path>
+  <path
+    d="M20 184C26 180 32 179 40 179"
+    fill="none"
+    class="s-chrome2"
+    stroke-width="2"
+    opacity=".6"
+  ></path>
+  <rect x="8" y="196" width="64" height="4" rx="2" class="c-ink"></rect>
+</svg>

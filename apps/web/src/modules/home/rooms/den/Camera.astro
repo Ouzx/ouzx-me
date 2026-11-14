@@ -1,0 +1,91 @@
+---
+/*
+ * A shoulder camcorder of the eighties put down on the rug, switched off (236 × 122 drawing
+ * units, standing on its flat underside at y 118), its lens turned to the cabinet on its left:
+ * the long body with the house's mark, the lens with its cap on, the microphone on the handle,
+ * the eyepiece at the back, the REC lamp dark (`.den-rec`) and the strap lying behind it.
+ * Decorative.
+ */
+const ridges = Array.from({ length: 6 }, (_, index) => 30 + index * 4);
+---
+
+<svg
+  class="den-camera"
+  viewBox="0 0 236 122"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse
+    cx="112"
+    cy="119"
+    rx="104"
+    ry="3.5"
+    class="den-camera-shadow"
+  ></ellipse>
+  <path
+    d="M166 22c22 10 40 40 44 70 2 14 4 22 10 26h14"
+    fill="none"
+    class="s-ink"
+    stroke-width="4"
+    stroke-linecap="round"
+  ></path>
+  <rect x="70" y="16" width="102" height="9" rx="4.5" class="c-char"></rect>
+  <rect x="76" y="22" width="8" height="22" class="c-char"></rect>
+  <rect x="158" y="22" width="8" height="22" class="c-char"></rect>
+  <rect x="34" y="12" width="40" height="14" rx="7" class="c-steel"></rect>
+  <rect x="34" y="12" width="12" height="14" rx="6" class="c-steel2"></rect>
+  <rect x="168" y="30" width="34" height="18" rx="6" class="c-ink"></rect>
+  <rect x="198" y="27" width="12" height="24" rx="5" class="c-ink2"></rect>
+  <rect x="54" y="40" width="146" height="74" rx="12" class="c-char"></rect>
+  <rect x="54" y="98" width="146" height="20" rx="8" class="c-ink2"></rect>
+  <rect
+    x="62"
+    y="43"
+    width="130"
+    height="3"
+    rx="1.5"
+    class="c-steel2"
+    opacity=".35"
+  ></rect>
+  <rect x="64" y="56" width="128" height="4" rx="2" class="c-steel2"></rect>
+  <g
+    transform="translate(128 68) scale(.3)"
+    fill="none"
+    class="s-chrome"
+    stroke-width="9"
+  >
+    <circle cx="27" cy="33" r="18"></circle>
+    <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+    <path d="M106 15h34l-34 36h34"></path>
+    <path d="M152 15l36 36M188 15l-36 36"></path>
+  </g>
+  <rect x="72" y="72" width="40" height="16" rx="3" class="c-ink"></rect>
+  <circle cx="80" cy="80" r="3.2" class="c-steel2"></circle>
+  <circle cx="92" cy="80" r="3.2" class="c-steel2"></circle>
+  <circle cx="104" cy="80" r="3.2" class="c-steel2"></circle>
+  <rect x="22" y="50" width="34" height="52" rx="4" class="c-ink"></rect>
+  {ridges.map((x) => (
+    <rect x={x} y="52" width="2" height="48" class="c-ink2" />
+  ))}
+  <rect x="22" y="50" width="3" height="52" class="c-steel2"></rect>
+  <path d="M24 56L4 42v74l20-14z" class="c-ink2"></path>
+  <rect x="0" y="38" width="9" height="82" rx="3" class="c-ink"></rect>
+  <rect
+    x="2"
+    y="44"
+    width="2"
+    height="70"
+    rx="1"
+    class="c-steel2"
+    opacity=".5"
+  ></rect>
+  <path
+    d="M8 60c8 4 10 10 14 8"
+    fill="none"
+    class="s-ink"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  ></path>
+  <circle cx="66" cy="49" r="4.5" class="c-ink"></circle>
+  <circle cx="66" cy="49" r="3" class="den-rec"></circle>
+</svg>

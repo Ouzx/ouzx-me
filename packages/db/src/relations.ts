@@ -53,6 +53,7 @@ export const relations = defineRelations(schema, (r) => ({
   },
   project: {
     cover: r.one.media({ from: r.project.coverMediaId, to: r.media.id }),
+    logo: r.one.media({ from: r.project.logoMediaId, to: r.media.id }),
     tags: r.many.tag({
       from: r.project.id.through(r.projectTag.projectId),
       to: r.tag.id.through(r.projectTag.tagId),

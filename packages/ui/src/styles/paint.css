@@ -45,6 +45,46 @@
     stroke: var(--o-paint-wood-2);
   }
 
+  .s-brass {
+    stroke: var(--o-paint-brass);
+  }
+
+  .s-brass2 {
+    stroke: var(--o-paint-brass-2);
+  }
+
+  .s-lampshade2 {
+    stroke: var(--o-paint-lampshade-2);
+  }
+
+  .c-pad {
+    fill: var(--o-paint-pad);
+  }
+
+  .c-pad2 {
+    fill: var(--o-paint-pad-2);
+  }
+
+  .c-pad-print {
+    fill: var(--o-paint-pad-print);
+  }
+
+  .s-biro {
+    stroke: var(--o-paint-biro);
+  }
+
+  .c-den {
+    fill: var(--o-paint-den);
+  }
+
+  .c-study {
+    fill: var(--o-paint-study);
+  }
+
+  .c-moon {
+    fill: var(--o-paint-moon);
+  }
+
   .c-brass {
     fill: var(--o-paint-brass);
   }
@@ -63,6 +103,10 @@
 
   .s-chrome2 {
     stroke: var(--o-paint-chrome-2);
+  }
+
+  .s-steel2 {
+    stroke: var(--o-paint-steel-2);
   }
 
   .c-steel {
@@ -125,20 +169,8 @@
     stroke: var(--o-paint-leaf-2);
   }
 
-  .c-cloth {
-    fill: var(--o-paint-cloth);
-  }
-
-  .c-cloth2 {
-    fill: var(--o-paint-cloth-2);
-  }
-
   .c-ivory {
     fill: var(--o-paint-ivory);
-  }
-
-  .c-ivory2 {
-    fill: var(--o-paint-ivory-2);
   }
 
   .c-label {
@@ -222,10 +254,8 @@
     opacity: 0.92;
   }
 
-  .c-glass {
-    fill: var(--o-paint-glass);
-    stroke: var(--o-paint-glass-edge);
-    stroke-width: 1.2;
+  .c-coffee {
+    fill: var(--o-paint-coffee);
   }
 
   .s-glint {

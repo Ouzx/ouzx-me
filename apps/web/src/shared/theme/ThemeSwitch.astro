@@ -1,40 +1,49 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { Lamp } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 
 const { locale } = Astro.locals;
 const options = { locale };
 ---
 
 <!--
-  The lamp: pressed is the evening (the dark theme), released the afternoon. It starts where the
-  system is; a choice that matches the system is stored as "system", so it follows it again.
+  Day and night, a slide like the language switch: day is the light theme and the default, night
+  the dark one. The knob follows <html>'s `.dark`, which the head script sets before first paint.
 -->
-<button type="button" class="o-toggle" aria-pressed="false" data-lamp>
-  <span class="o-toggle-lamp" aria-hidden="true"></span>
-  <Lamp aria-hidden="true" />
-  <span class="o-toggle-text">
-    {m.lamp_label({}, options)}
-    <span class="sr-only">, {m.lamp_hint({}, options)}</span>
-  </span>
-</button>
+<div
+  class="o-langsw"
+  role="group"
+  aria-label={m.daynight_label({}, options)}
+  data-daynight
+>
+  <button type="button" value="day" aria-pressed="true">
+    <Sun aria-hidden="true" />
+    {m.daynight_day({}, options)}
+  </button>
+  <span class="o-langsw-track" aria-hidden="true"></span>
+  <button type="button" value="night" aria-pressed="false">
+    {m.daynight_night({}, options)}
+    <Moon aria-hidden="true" />
+  </button>
+</div>
 
 <script>
-  import { evening, followSystemTheme, toggleEvening } from "./theme.ts";
+  import { isNight, setNight } from "./theme.ts";
 
-  const lamps = document.querySelectorAll("[data-lamp]");
+  const buttons = document.querySelectorAll<HTMLButtonElement>(
+    "[data-daynight] button"
+  );
   const sync = () => {
-    for (const lamp of lamps) {
-      lamp.setAttribute("aria-pressed", String(evening()));
+    for (const button of buttons) {
+      const night = button.value === "night";
+      button.setAttribute("aria-pressed", String(night === isNight()));
     }
   };
   sync();
-  for (const lamp of lamps) {
-    lamp.addEventListener("click", toggleEvening);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      setNight(button.value === "night");
+      sync();
+    });
   }
-  // The room's own lamp and the system both change the light: follow <html>'s class.
-  new MutationObserver(sync).observe(document.documentElement, {
-    attributeFilter: ["class"],
-  });
-  followSystemTheme();
 </script>

@@ -1,0 +1,38 @@
+---
+/*
+ * A lava lamp (60 × 220 drawing units): a brass cone, the glass with red wax in yellow water, a
+ * cap. The wax rises and sinks while motion is allowed; at rest it pools at the bottom with one
+ * blob on its way up. It glows (`.den-lava-glow`), most after dark, until it is switched off.
+ */
+---
+
+<svg class="den-lava" viewBox="0 0 60 220" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="den-lava-glass">
+      <path d="M21.5 58h17L48 150H12z"></path>
+    </clipPath>
+  </defs>
+  <path d="M24 32h12l3 26H21z" class="c-brass"></path>
+  <path d="M32 32h4l3 26h-6z" class="c-brass2"></path>
+  <path d="M21.5 58h17L48 150H12z" class="den-water"></path>
+  <g clip-path="url(#den-lava-glass)">
+    <g class="den-wax">
+      <ellipse cx="30" cy="152" rx="22" ry="12"></ellipse>
+      <ellipse cx="25" cy="128" rx="7.5" ry="9" class="den-blob"></ellipse>
+      <ellipse cx="34" cy="104" rx="5.5" ry="7" class="den-blob"></ellipse>
+      <ellipse cx="28" cy="80" rx="4" ry="5" class="den-blob"></ellipse>
+    </g>
+    <path d="M34 58h5l9 92h-9z" class="den-glass-shade"></path>
+  </g>
+  <path
+    d="M24.6 64l-7.4 80"
+    fill="none"
+    class="s-glint"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    opacity=".5"
+  ></path>
+  <path d="M12 150h36l8 68H4z" class="c-brass"></path>
+  <path d="M38 150h10l8 68H42z" class="c-brass2"></path>
+  <path d="M11 150h38l.8 7H10.2z" class="c-brass2"></path>
+</svg>

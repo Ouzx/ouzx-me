@@ -4,8 +4,6 @@ import { CONTACT_BODY_MIN, TEXT_MAX } from "@orkide/validators/limits";
 import type { ReactNode, SubmitEvent } from "react";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 
-import { chime } from "@/shared/sound/sound.ts";
-
 import type { ContactLabels } from "./labels.ts";
 import { useTurnstile } from "./turnstile.ts";
 
@@ -38,7 +36,7 @@ const toFieldErrors = (problem: Problem): FormState["fieldErrors"] =>
  * Contact form island: the message pad beside the telephone. Constraint attributes mirror
  * `contactInputSchema`, so the browser validates (in the visitor's language) before anything is
  * sent; the API re-validates and answers with a localized RFC 9457 problem when something still
- * fails. While a message is on its way the telephone dials (`data-call` on the page's `.contact`).
+ * fails. Its state goes to the closest `[data-call]` (the outdoors), which the mailbox follows.
  */
 export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
   const pad = useRef<HTMLDivElement>(null);
@@ -63,7 +61,6 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
         },
       });
       if (response.ok) {
-        chime();
         return { status: "sent" };
       }
       // Tokens are single-use: every failed attempt needs a fresh challenge.
