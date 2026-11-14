@@ -56,14 +56,15 @@
  *   house dimming as it comes closer, and the door opens from its crack onto the room.
  * - Back to the house: the room draws back into its doorway as we step out, and the house's light
  *   comes back around us.
- * - From room to room: a walk along the corridor, the new room coming from the right (from the
- *   left going back).
+ * - From one tape or post to the next: the player stays where it is, ejects what it plays and
+ *   takes the next; the set's picture folds into its line and opens on the new tape; the sheet is
+ *   put away as the next one is laid down (the other way going back); the room only cross-fades.
  * - Anything else turns the channel: the old picture folds into a bright line and the new one
  *   opens out of it, over the dark of a set between stations.
  *
  * Meanwhile a tape flies between its room and the VCR's slot, a cassette into the deck and back.
- * About half a second, calm. No motion, no transition: the system setting turns them off here, the
- * motion switch (`html.calm`) in the scripts that start them.
+ * Half a second to most of one, calm. No motion, no transition: the system setting turns them off
+ * here, the motion switch (`html.calm`) in the scripts that start them.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -148,41 +149,17 @@
   }
 }
 
-/* Along the corridor: the room we leave slides away, the next one comes in. */
-@keyframes o-walk-out {
-  to {
-    filter: brightness(0.6);
-    opacity: 0;
-    translate: calc(-14% * var(--o-walk, 1)) 0;
-  }
-}
-
-@keyframes o-walk-in {
-  from {
-    filter: brightness(0.7);
-    translate: calc(16% * var(--o-walk, 1)) 0;
-  }
-}
-
 :active-view-transition-type(from-home):active-view-transition-type(
     to-project, to-post
   )::view-transition-old(root),
 :active-view-transition-type(to-home):active-view-transition-type(
     from-project, from-post
   )::view-transition-old(root),
-:active-view-transition-type(
-    from-project, from-post
-  ):active-view-transition-type(to-project, to-post)::view-transition-old(root),
 :active-view-transition-type(from-home):active-view-transition-type(
     to-project, to-post
   )::view-transition-new(root),
 :active-view-transition-type(to-home):active-view-transition-type(
     from-project, from-post
-  )::view-transition-new(root),
-:active-view-transition-type(
-    from-project, from-post
-  ):active-view-transition-type(
-    to-project, to-post
   )::view-transition-new(root) {
   mix-blend-mode: normal;
 }
@@ -214,13 +191,19 @@
   animation: 0.6s var(--o-ease-out) both o-step-out;
 }
 
-/* From room to room along the corridor; back in history, the other way. */
+/*
+ * From one tape or post to the next. The room is the same room: it only cross-fades, and the
+ * player standing in it stays put. The sheet is put away and the next one laid down, both moving
+ * down the page (up, going back in history). The deck's cassette springs up out of its window and
+ * the next drops in and settles; the VCR's tape slides out of the slot and away, the next comes
+ * down and slides in, while the set's picture folds into its line and opens on the new tape.
+ */
 :active-view-transition-type(
     from-project, from-post
   ):active-view-transition-type(
     to-project, to-post
   )::view-transition-old(root) {
-  animation: 0.42s ease-in both o-walk-out;
+  animation: 0.36s ease-in-out both o-fade reverse;
 }
 
 :active-view-transition-type(
@@ -228,11 +211,137 @@
   ):active-view-transition-type(
     to-project, to-post
   )::view-transition-new(root) {
-  animation: 0.5s 0.08s var(--o-ease-out) both o-walk-in;
+  animation: 0.36s ease-in-out both o-fade;
 }
 
 :root:active-view-transition-type(back) {
-  --o-walk: -1;
+  --o-way: -1;
+}
+
+::view-transition-group(player) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--o-ease-out);
+}
+
+/* A player off screen on one side (a phone at a post's end): the one on screen comes or goes as
+   the sheet does, so they never cross. */
+::view-transition-old(player):only-child {
+  animation: 0.24s ease-in both o-fade reverse;
+}
+
+::view-transition-new(player):only-child {
+  animation: 0.3s 0.18s var(--o-ease-out) both o-fade;
+}
+
+::view-transition-old(sheet-out) {
+  animation: 0.26s ease-in both o-sheet-out;
+}
+
+::view-transition-new(sheet-in) {
+  animation: 0.4s 0.24s var(--o-ease-out) both o-sheet-in;
+}
+
+@keyframes o-sheet-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(18px * var(--o-way, 1));
+  }
+}
+
+@keyframes o-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-18px * var(--o-way, 1));
+  }
+}
+
+::view-transition-old(eject-cassette) {
+  animation: 0.44s ease-in both o-eject-cassette;
+}
+
+::view-transition-new(insert-cassette) {
+  animation: 0.5s 0.26s var(--o-ease-out) both o-insert-cassette;
+}
+
+@keyframes o-eject-cassette {
+  22% {
+    translate: 0 -9%;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 -105%;
+    rotate: -4deg;
+  }
+}
+
+@keyframes o-insert-cassette {
+  0% {
+    opacity: 0;
+    translate: 0 -105%;
+    rotate: 3deg;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  78% {
+    translate: 0 3%;
+    rotate: 0deg;
+  }
+}
+
+/* The tape's box lies turned a quarter left over the slot: its left edge is at the slot, and up
+   the screen is along its width (`o-tape-in`, below). */
+::view-transition-old(eject-tape) {
+  animation: 0.46s var(--o-ease-out) both o-eject-tape;
+  transform-origin: 0 50%;
+}
+
+::view-transition-new(insert-tape) {
+  animation: 0.5s 0.3s ease-in-out both o-insert-tape;
+  transform-origin: 0 50%;
+}
+
+@keyframes o-eject-tape {
+  0% {
+    transform: scaleX(0.06);
+  }
+
+  42% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+}
+
+@keyframes o-insert-tape {
+  0% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    transform: scaleX(0.06);
+  }
+}
+
+::view-transition-old(screen) {
+  animation: 0.22s 0.06s ease-in both o-channel-out;
+}
+
+::view-transition-new(screen) {
+  animation: 0.3s 0.5s var(--o-ease-out) both o-channel-in;
 }
 
 ::view-transition-group(tape),

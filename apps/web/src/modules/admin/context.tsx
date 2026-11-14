@@ -11,7 +11,7 @@ export interface AdminContextValue {
   readonly locale: Locale;
   /** Paraglide message options for this locale (`m.key(params, options)`). */
   readonly options: { readonly locale: Locale };
-  /** Localized dashboard root, e.g. `/tr/admin`. */
+  /** Localized dashboard root, `/admin`. */
   readonly basePath: string;
   readonly siteHref: string;
   /**

@@ -1,15 +1,20 @@
+import { isHome } from "@/shared/router/paths.ts";
+
 /**
  * The names of an in-place page change (`shared/router/router.ts`), set through the CSSOM so the
  * HTML stays the same for every visitor. Leaving the house through a tape or a cassette on screen,
  * that piece flies into the VCR or the deck (`[data-piece]`); coming back, it flies to its place in
- * its room, scrolled into view along its shelf. Between two rooms nothing is named: the page walks
- * along the corridor whole. The page itself moves by the transition's types (`motion.css`): into a
- * room through its door, back to the house out of it, from room to room along the corridor. The
- * same rules as the cross-document `transition-script.ts`.
+ * its room, scrolled into view along its shelf. From one tape or post to the next, the player
+ * (`[data-player]`, `player`) stays where it is: it ejects its piece (`eject-tape`,
+ * `eject-cassette`) and takes the next (`insert-*`), the set's picture folds away and comes back
+ * (`screen`), and the sheet is put away (`sheet-out`) as the next one is laid down
+ * (`sheet-in`). The page itself moves by the transition's types (`motion.css`): into a room
+ * through its door, back to the house out of it. The cross-document `transition-script.ts` names
+ * the house's pieces the same way.
  */
 let named: HTMLElement[] = [];
 
-const home = (url: URL) => /^\/[a-z]{2}$/u.test(url.pathname);
+const home = (url: URL) => isHome(url.pathname);
 
 /** Only a piece on screen flies: one scrolled away would cross the page. */
 const name = (found: [HTMLElement, string] | undefined) => {
@@ -53,6 +58,24 @@ const player = (): [HTMLElement, string] | undefined => {
   return element?.dataset.piece ? [element, element.dataset.piece] : undefined;
 };
 
+/** From one tape or post to the next: what goes out (`out`) or comes in (`in`) on this page. */
+const change = (side: "in" | "out") => {
+  const found = player();
+  if (found) {
+    name([found[0], `${side === "out" ? "eject" : "insert"}-${found[1]}`]);
+  }
+  for (const [selector, label] of [
+    ["[data-player]", "player"],
+    [".vcr-screen", "screen"],
+    [".o-sheet", `sheet-${side}`],
+  ] as const) {
+    const element = document.querySelector<HTMLElement>(selector);
+    if (element) {
+      name([element, label]);
+    }
+  }
+};
+
 /** Every name given goes: the router calls this when a transition ends and before the next. */
 export const clearNames = (): void => {
   for (const element of named) {
@@ -68,6 +91,8 @@ export const nameOld = (from: URL, to: URL, _back: boolean): void => {
     name(piece(to));
   } else if (!home(from) && home(to)) {
     name(player());
+  } else if (!home(from)) {
+    change("out");
   }
 };
 
@@ -95,5 +120,7 @@ export const nameNew = (from: URL, to: URL, _back: boolean): void => {
     }
   } else if (!home(to) && home(from)) {
     name(player());
+  } else if (!home(to)) {
+    change("in");
   }
 };

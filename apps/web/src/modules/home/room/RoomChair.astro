@@ -1,14 +1,15 @@
 ---
 /*
  * The armchair, facing us: a channel-tufted back, two rolled arms, the seat cushion on a teak rail
- * and four tapered legs (the back pair in shadow), with the cat asleep on the seat. The cat lies
- * along it, its rump in the corner by the left arm and its head toward the television, turned to
- * us and resting on its white paws: two ears on top of its head, eyes shut, a white blaze and
- * whiskers. Its tail leaves the rump and hangs over the cushion's edge, the tip curled; it sways
- * and the cat breathes while motion is allowed. Poked, an ear twitches, the tail flicks and a snore
- * rises (`room.css`); a pointer near the tail draws it after itself (`near.ts`), one near the head
- * twitches an ear. Drawn around x 1250 and set in the room by `PLACE` (right of the reading lamp,
- * 1.18 times larger, its feet where they stand); phones bring it forward.
+ * and four tapered legs (the back pair in shadow), with the cat asleep on the seat. It is the cat
+ * on the garden's roof, drawn the same way (a tuxedo: black, a white bib, blaze and paws, a round
+ * head with pink-lined ears), dozing in a loaf: its body along the seat, its rump in the corner by
+ * the left arm, its head up toward the television and turned to us, eyes shut, over its bib and
+ * its white paws. Its tail leaves the rump and hangs over the cushion's edge, the tip curled; it
+ * sways and the cat breathes while motion is allowed. Poked, an ear twitches, the tail flicks and
+ * a snore rises (`room.css`); a pointer near the tail draws it after itself (`near.ts`), one near
+ * the head twitches an ear. Drawn around x 1250 and set in the room by `PLACE` (right of the
+ * reading lamp, 1.18 times larger, its feet where they stand); phones bring it forward.
  */
 const PLACE = "translate(286 958) scale(1.18) translate(-1250 -958)";
 /** A tapered leg from under the rail (x0, y0) to its shoe on the floor (x1, y1). */
@@ -26,7 +27,8 @@ const arms = [1104, 1342].map((x) => ({
   roll: `M${x} 804v-6a26 26 0 0 1 26-26h2a26 26 0 0 1 26 26v6c-8-10-17-14-27-14s-19 4-27 14z`,
 }));
 // The cat's whiskers, either side of its muzzle.
-const whiskers = "M38-7l-15-2M38-4l-15 2M62-7l15-2M62-4l15 2";
+const whiskers =
+  "M35.4-38l-18-2.4M35.4-35.4l-18 3.2M52.6-38l18-2.4M52.6-35.4l18 3.2";
 ---
 
 <svg
@@ -94,10 +96,10 @@ const whiskers = "M38-7l-15-2M38-4l-15 2M62-7l15-2M62-4l15 2";
       ))}
     </g>
     <g class="room-cat" transform="translate(1244 830)">
-      <ellipse cx="-14" cy="1.5" rx="84" ry="4" class="room-shadow"></ellipse>
+      <ellipse cx="-6" cy="1.4" rx="76" ry="4" class="room-shadow"></ellipse>
       <g
         class="room-tail"
-        transform="translate(-66 -5)"
+        transform="translate(-58 -9)"
         data-near="bend"
         data-follow
         data-pivot="top"
@@ -108,9 +110,9 @@ const whiskers = "M38-7l-15-2M38-4l-15 2M62-7l15-2M62-4l15 2";
         <g class="room-tail-flick">
           <path
             class="room-tail-sway"
-            d="M0 0C-9 10-8 28 1 40c7 10 19 14 24 7"
+            d="M0 0C-9 10-10 28-3 40c5 9 16 12 22 6"
             fill="none"
-            stroke-width="10"
+            stroke-width="9"
             stroke-linecap="round"
           ></path>
         </g>
@@ -118,63 +120,57 @@ const whiskers = "M38-7l-15-2M38-4l-15 2M62-7l15-2M62-4l15 2";
       <g class="room-cat-breath">
         <path
           class="c-ink"
-          d="M-66 0C-80-6-78-40-56-48C-36-56-8-52 10-42C20-36 26-26 28-14L32 0Z"
+          d="M-68 0C-73-24-57-52-29-53C-5-54 18-50 30-40L44 0Z"
         ></path>
         <path
-          d="M-54-46C-36-53-12-51 6-43"
-          fill="none"
           class="room-cat-sheen"
-          stroke-width="3.4"
-          stroke-linecap="round"
-        ></path>
-        <path
-          d="M-58-4c-7-14-1-30 18-36"
+          d="M-49-9c0-15 10-25 25-26"
           fill="none"
-          class="room-cat-sheen"
           stroke-width="2.6"
           stroke-linecap="round"
+        ></path>
+        <path
+          class="c-label"
+          d="M33-30c-3 10-3 20-1 28h24c2-8 2-18-1-28-6 3-16 3-22 0z"
         ></path>
       </g>
       <g
         class="room-cat-head"
-        transform="rotate(-5 50 -18)"
+        transform="rotate(-7 44 -46)"
         data-near="stir"
         data-reach="1.7"
       >
-        <path class="c-ink" d="M27-30l-2-22 16 12z"></path>
-        <path class="room-cat-ear" d="M29-33l-1-13 9 7z"></path>
+        <path class="c-ink" d="M19-55l2-29 18 14z"></path>
+        <path class="room-cat-ear" d="M22.6-60l1.3-14.4 9.6 7.2z"></path>
         <g class="room-cat-twitch">
-          <path class="c-ink" d="M73-30l2-22-16 12z"></path>
-          <path class="room-cat-ear" d="M71-33l1-13-9 7z"></path>
+          <path class="c-ink" d="M69-55l-2-29-18 14z"></path>
+          <path class="room-cat-ear" d="M65.4-60l-1.3-14.4-9.6 7.2z"></path>
         </g>
-        <path
-          class="c-ink"
-          d="M24-18c0-16 12-24 26-24s26 8 26 24c0 14-12 22-26 22S24-4 24-18z"
-        ></path>
+        <ellipse cx="44" cy="-46" rx="28" ry="23.6" class="c-ink"></ellipse>
         <path
           class="c-label"
-          d="M50-33c-3 8-6 14-12 20-3 4 1 13 12 13s15-9 12-13c-6-6-9-12-12-20z"
+          d="M44-49c-3 6-6.6 10.6-12 13.4-2.4 7 4.4 12.6 12 12.6s14.4-5.6 12-12.6C50.6-38.4 47-43 44-49z"
         ></path>
         <path
-          d="M32-20c3 4 8 4 11 0M57-20c3 4 8 4 11 0"
+          d="M27.4-50.4c3.2 3.6 8 3.6 11.2 0M49.4-50.4c3.2 3.6 8 3.6 11.2 0"
           fill="none"
           class="room-cat-lid"
-          stroke-width="2"
+          stroke-width="2.3"
           stroke-linecap="round"
         ></path>
-        <path class="room-cat-nose" d="M47-11h6l-3 3.4z"></path>
+        <path class="room-cat-nose" d="M41.2-41.6h5.6L44-38.2z"></path>
         <path
           d={whiskers}
           fill="none"
           class="room-cat-whisker"
-          stroke-width=".9"
+          stroke-width="1"
           stroke-linecap="round"
         ></path>
       </g>
-      <ellipse cx="39" cy="-3" rx="11" ry="5.2" class="c-label"></ellipse>
-      <ellipse cx="61" cy="-3" rx="11" ry="5.2" class="c-label"></ellipse>
+      <ellipse cx="34" cy="-4.8" rx="11.4" ry="5.6" class="c-label"></ellipse>
+      <ellipse cx="54" cy="-4.8" rx="11.4" ry="5.6" class="c-label"></ellipse>
       <path
-        d="M39-6v4M61-6v4"
+        d="M30-6.4v3.6M38-6.4v3.6M50-6.4v3.6M58-6.4v3.6"
         fill="none"
         class="room-cat-toe"
         stroke-width="1"

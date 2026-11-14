@@ -308,6 +308,27 @@
   opacity: 0;
 }
 
+/* Under the green glass the light falls on the books and the desk (`light.css`). */
+.st-scene:has(.st-lamp-at[aria-pressed="false"]) {
+  --lamp-on: 0;
+}
+
+.st-lamp-cone {
+  --x: 0;
+  --y: 376;
+  --w: 140;
+  --h: 86;
+  --spread: 14%;
+  --soft: calc(3 * var(--k));
+}
+
+.st-lamp-pool {
+  --x: -60;
+  --y: 445;
+  --w: 260;
+  --h: 34;
+}
+
 /* After dark the corner falls into shadow away from the lamp; with the lamp off, all of it. */
 .st-scene::after {
   position: absolute;
@@ -441,9 +462,69 @@
   transform-origin: 200px 52px;
 }
 
-/* The books: the ivory one comes half out and goes back. */
-.st-books-at[data-poked] .st-book-pop {
-  animation: st-pull 0.9s var(--o-ease-spring);
+/*
+ * The books (`Books.astro`): a poke, or now and then nothing at all, picks one at random. Every
+ * other one slides up out of the row and drops back; the rest tip against a neighbour and settle;
+ * the leaning one slides along its lean, the flat ones are drawn out a little.
+ */
+.st-books[data-poke] {
+  cursor: pointer;
+}
+
+.st-book {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+
+.st-book[data-poked] {
+  animation: st-book-slide 0.95s var(--o-ease-out);
+}
+
+.st-book:nth-of-type(2n)[data-poked] {
+  transform-origin: 0 100%;
+  animation-name: st-book-tip;
+}
+
+.st-book.st-book-flat[data-poked] {
+  animation-name: st-book-draw;
+}
+
+@keyframes st-book-slide {
+  32% {
+    translate: 0 -24%;
+  }
+
+  56% {
+    translate: 0 2%;
+  }
+
+  72% {
+    translate: 0 -4%;
+  }
+}
+
+@keyframes st-book-tip {
+  26% {
+    rotate: -9deg;
+  }
+
+  52% {
+    rotate: 3deg;
+  }
+
+  72% {
+    rotate: -1.4deg;
+  }
+}
+
+@keyframes st-book-draw {
+  34% {
+    translate: -16% 0;
+  }
+
+  62% {
+    translate: 2% 0;
+  }
 }
 
 /* ── The recorder: reels, tape, meters (paint the drawing doesn't carry) ────────────────── */
@@ -703,7 +784,7 @@
     transparent
   );
   mix-blend-mode: screen;
-  opacity: calc(0.16 + 0.84 * var(--shade-on));
+  opacity: calc(0.4 + 0.6 * var(--shade-on));
   pointer-events: none;
   transition: opacity var(--o-dur-lamp) var(--o-ease-out);
 }
@@ -913,9 +994,14 @@ a.st-key:is(:hover, :focus-visible) {
   transform: translateY(2px);
 }
 
-/* A free display bay: a blank cassette records the next post; books fill the rest. */
+/* A free display bay: a blank cassette records the next post; books fill the rest, standing on
+   the shelf under them. */
 .st-spare .st-label {
   justify-content: flex-end;
+}
+
+.st-spare:not(.st-blank) .st-label {
+  padding-bottom: 0;
 }
 
 .st-books {
@@ -1148,7 +1234,7 @@ a.st-key:is(:hover, :focus-visible) {
 
 .st-end .st-label {
   justify-content: flex-end;
-  padding-inline: calc(10 * var(--k));
+  padding: 0 calc(10 * var(--k));
 }
 
 .st-pothos {
@@ -1534,12 +1620,6 @@ a.st-key:is(:hover, :focus-visible) {
   60%,
   90% {
     transform: scale(0.96);
-  }
-}
-
-@keyframes st-pull {
-  40% {
-    transform: translateY(-34px);
   }
 }
 

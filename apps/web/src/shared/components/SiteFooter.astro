@@ -1,11 +1,11 @@
 ---
 import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
 import { env } from "cloudflare:workers";
 
 import { ContactForm } from "@/modules/contact/contact-form.tsx";
 import { contactLabels } from "@/modules/contact/labels.ts";
 import { getFlags } from "@/shared/lib/flags.ts";
-import type { Alternates } from "@/shared/lib/i18n.ts";
 import MotionSwitch from "@/shared/motion/MotionSwitch.astro";
 import { owner } from "@/shared/site.ts";
 import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
@@ -13,24 +13,20 @@ import ThemeSwitch from "@/shared/theme/ThemeSwitch.astro";
 import House from "./footer/House.astro";
 import Mailbox from "./footer/Mailbox.astro";
 import Socials from "./footer/Socials.astro";
-import LocaleSwitch from "./LocaleSwitch.astro";
 
+import "@/shared/set/light.css";
 import "./footer/footer.css";
-
-interface Props {
-  alternates: Alternates;
-}
 
 /*
  * The site's footer is the outdoors: every page ends where the house tour does, out of the front
  * door in the garden, under the afternoon sky or the stars (`html.dark`), the cat from the living
- * room up on the roof by the chimney. The contact form is the
- * note you leave (#contact: the message pad, its island loaded only when the garden comes into
- * view, so Turnstile does too) and the mailbox beside it takes it in. The pavement carries the
- * rest: the owner's profiles, the feeds, the files for agents, day or night, the language, the
- * motion switch and the copyright line.
+ * room up on the roof by the chimney. The contact form is the note you leave (#contact: the
+ * message pad, its island loaded only when the garden comes into view, so Turnstile does too)
+ * and the mailbox beside it takes it in. The birdhouse is the owner's X (a chick peeks out at a
+ * pointer), and the porch light and the garden lamp switch. The pavement carries the rest: the
+ * owner's profiles, the feeds, the files for agents, day or night, the motion switch and the
+ * copyright line.
  */
-const { alternates } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 // The 500 page renders this footer too, when the API may be the thing that is down.
@@ -41,9 +37,9 @@ const labels = {
   slip: m.outdoor_slip({}, options),
 };
 const feeds = [
-  { href: `/${locale}/rss.xml`, label: "RSS" },
-  { href: `/${locale}/atom.xml`, label: "Atom" },
-  { href: `/${locale}/feed.json`, label: "JSON Feed" },
+  { href: localizeHref("/rss.xml", options), label: "RSS" },
+  { href: localizeHref("/atom.xml", options), label: "Atom" },
+  { href: localizeHref("/feed.json", options), label: "JSON Feed" },
 ];
 const agents = [
   { href: "/llms.txt", label: "llms.txt" },
@@ -134,6 +130,14 @@ const cloud =
           aria-hidden="true"
         ></span>
         <span class="od-glow od-glow-lantern" aria-hidden="true"></span>
+        <span
+          class="od-lantern-light lamp-halo od-lantern-halo"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="od-lantern-light lamp-pool od-lantern-pool"
+          aria-hidden="true"
+        ></span>
         <button
           type="button"
           class="od-lantern"
@@ -141,6 +145,16 @@ const cloud =
           aria-pressed="true"
           data-poke="toggle"
         ></button>
+        <a
+          class="od-birdhouse"
+          href={owner.x}
+          target="_blank"
+          rel="me noopener"
+        >
+          <span class="sr-only">
+            {`${m.outdoor_x({ name: owner.name }, options)} ${m.records_new_tab({}, options)}`}
+          </span>
+        </a>
         <button
           type="button"
           class="od-poke"
@@ -156,11 +170,12 @@ const cloud =
           class="od-cat-poke"
           aria-label={m.outdoor_cat({}, options)}
           data-poke
+          data-idle="11"
         ></button>
       </div>
     </div>
-    <div class="od-lamp" aria-hidden="true">
-      <svg viewBox="0 0 60 260" focusable="false">
+    <div class="od-lamp">
+      <svg viewBox="0 0 60 260" aria-hidden="true" focusable="false">
         <ellipse
           cx="30"
           cy="256"
@@ -179,7 +194,26 @@ const cloud =
         ></path>
         <path d="M18 14h24l-4-8H22z" class="c-ink"></path>
       </svg>
-      <span class="od-glow od-glow-globe"></span>
+      <span
+        class="od-lamp-light lamp-halo od-lamp-halo"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-lamp-light lamp-cone od-lamp-cone"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="od-lamp-light lamp-pool od-lamp-pool"
+        aria-hidden="true"
+      ></span>
+      <span class="od-glow od-glow-globe" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="od-lamp-switch"
+        aria-label={m.outdoor_lamp({}, options)}
+        aria-pressed="true"
+        data-poke="toggle"
+      ></button>
     </div>
     <div class="od-post" data-call="idle">
       {flags?.["contact-form"] ? (
@@ -226,7 +260,6 @@ const cloud =
     <div class="od-kerb-row">
       <div class="o-switches">
         <ThemeSwitch />
-        <LocaleSwitch alternates={alternates} />
       </div>
       <MotionSwitch />
       <p class="o-small od-copy">

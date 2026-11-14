@@ -1,55 +1,74 @@
 ---
 /*
- * The cat's ball of yarn on the hall floor (64 × 22 drawing units, the ball resting on y 22): a
- * tomato-red ball wound in crossing strands, and its loose thread trailing behind it in loops
- * across the boards. Brushed by a passing pointer it rolls the way it was pushed and back to where
- * it lay, the thread dragging after it (`near.ts`, `--a`); poked, it rocks and bobs (`.cor-yarn`).
- * Decorative inside its button.
+ * The cat's ball of yarn on the hall floor (64 × 22 drawing units, the ball resting on y 22 at
+ * x 50): a tomato-red ball wound in crossing strands, its loose thread leaving it at the floor and
+ * lying in loose loops under the table behind it (they reach out of the box to the left). Brushed
+ * by a passing pointer it rolls the way it was pushed, inside the corridor (`near.ts`,
+ * `data-span`), and back to where it lay: the ball turns as it goes (`--a`, degrees; a radius of
+ * 8, so 0.1396 units a degree) and the thread between the loops and the ball pays out and is taken
+ * up again, always leaving the ball itself. Poked, it rocks and bobs (`.cor-yarn`). Decorative
+ * inside its button.
  */
 const strands = [
-  "M47 8.4c4 3.4 6 8 5.6 12.4",
-  "M43 7.2c5.6 1.2 10.2 5.2 11.8 10",
-  "M39.6 9.6c4.4 4.8 6.2 9.4 5.4 12.2",
-  "M37.8 15c4-3.6 10.4-5 16-3.4",
-  "M38.6 19.8c5.6-2.6 11.6-2.6 15.6 0",
+  "M51 8.4c4 3.4 6 8 5.6 12.4",
+  "M47 7.2c5.6 1.2 10.2 5.2 11.8 10",
+  "M43.6 9.6c4.4 4.8 6.2 9.4 5.4 12.2",
+  "M41.8 15c4-3.6 10.4-5 16-3.4",
+  "M42.6 19.8c5.6-2.6 11.6-2.6 15.6 0",
 ] as const;
 ---
 
 <svg class="cor-yarn" viewBox="0 0 64 22" aria-hidden="true" focusable="false">
-  <ellipse
-    cx="46"
-    cy="21.6"
-    rx="10.4"
-    ry="1.4"
-    class="cor-floorshade"
-  ></ellipse>
   <g class="cor-yarn-roll">
     <path
-      d="M37.4 20.2c-6 1.6-9.4-3.6-6-5.8 3.4-2.2 6.6 3 3 5.4-4.6 3-12.6-.2-18.6.8-4.6.8-6.6 2.2-12.4 1"
+      d="M6 21.3c-4.4.5-8.4-1.6-7-4.4 1.4-2.8 5.4-.6 3.6 2.2-2.4 3.6-10.6 1.2-15.4 2-3.2.5-5 1.6-9.2.8"
       fill="none"
       class="cor-yarn-thread"
       stroke-width="1.1"
       stroke-linecap="round"
     ></path>
+    <path
+      class="cor-yarn-thread cor-yarn-run"
+      d="M6 21.3c14 .3 27 .4 40.4 0"
+      fill="none"
+      stroke-width="1.1"
+      stroke-linecap="round"
+    ></path>
     <g class="cor-yarn-ball">
-      <circle cx="46" cy="14" r="8" class="c-tomato"></circle>
-      <g
-        fill="none"
-        class="cor-yarn-strand"
-        stroke-width=".9"
-        stroke-linecap="round"
-      >
-        {strands.map((d) => (
-          <path d={d} />
-        ))}
+      <ellipse
+        cx="50"
+        cy="21.6"
+        rx="9.4"
+        ry="1.3"
+        class="cor-floorshade"
+      ></ellipse>
+      <g class="cor-yarn-turn">
+        <circle cx="50" cy="14" r="8" class="c-tomato"></circle>
+        <g
+          fill="none"
+          class="cor-yarn-strand"
+          stroke-width=".9"
+          stroke-linecap="round"
+        >
+          {strands.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
       </g>
       <path
-        d="M40.6 9.4a8 8 0 0 1 6.4-3.3"
+        d="M44.6 9.4a8 8 0 0 1 6.4-3.3"
         fill="none"
         class="s-glint"
         stroke-width="1.2"
         stroke-linecap="round"
         opacity=".45"
+      ></path>
+      <path
+        d="M46.4 21.3c-1.6-.2-3.2-1.4-4-3.2"
+        fill="none"
+        class="cor-yarn-thread"
+        stroke-width="1.1"
+        stroke-linecap="round"
       ></path>
     </g>
   </g>

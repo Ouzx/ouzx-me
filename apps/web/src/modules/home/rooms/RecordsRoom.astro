@@ -6,7 +6,6 @@ import Pendant from "@/shared/set/Pendant.astro";
 
 import { records } from "./records.ts";
 import Deck from "./records/Deck.astro";
-import Headset from "./records/Headset.astro";
 import Lamp from "./records/Lamp.astro";
 import Plant from "./records/Plant.astro";
 import Receiver from "./records/Receiver.astro";
@@ -14,20 +13,22 @@ import RecordArt from "./records/RecordArt.astro";
 import RecordCover from "./records/RecordCover.astro";
 import RecordSleeve from "./records/RecordSleeve.astro";
 import Speaker from "./records/Speaker.astro";
+import SpineMark from "./records/SpineMark.astro";
 import Stack from "./records/Stack.astro";
 import Window from "./records/Window.astro";
 
+import "@/shared/set/light.css";
 import "./records/records.css";
 
 /*
  * The record room (#records): a music corner, drawn flat from the front, lived in. A teak
  * sideboard stands on a rug against the mustard wall, with a speaker at each end (the mushroom
  * lamp stands on the right one, a switch), a turntable that plays its record facing the room, a
- * pile of records left on the top with a mug on it, the receiver and the pothos; headphones stand
- * on the rug in front, their cord curled beside them, and a cane lamp hangs over it all. The
- * records are inside it, each one a design prototype the owner made and didn't use (records.ts),
- * in a worn sleeve with a cover designed after it (`RecordCover.astro`). The newest three face
- * out, the rest stand as spines and scroll sideways. Picking one (a radio button, so it works
+ * pile of records left on the top with a mug on it, the receiver and the pothos, and a cane lamp
+ * hangs over it all. The records are inside it, each one a design prototype the owner made and
+ * didn't use (records.ts), in a worn sleeve with a cover designed after it (`RecordCover.astro`).
+ * The newest three face out, the rest stand as spines, their title and their cover's mark on
+ * them (`SpineMark.astro`), and scroll sideways. Picking one (a radio button, so it works
  * without JavaScript) puts it on the turntable, leaves its empty sleeve leaning against the wall
  * on the floor under its card (on narrower screens, propped behind the pile), and the card on the
  * wall offers to open the prototype, a sandboxed copy under /records (public/_headers).
@@ -116,9 +117,6 @@ const motes = [
       <span class="rr-at rr-receiver-at">
         <Receiver />
       </span>
-      <span class="rr-at rr-headset-at" aria-hidden="true">
-        <Headset />
-      </span>
       <span class="rr-at rr-stack-at" aria-hidden="true">
         <Stack />
       </span>
@@ -181,6 +179,9 @@ const motes = [
                           />
                         </svg>
                         <span>{record.title[locale]}</span>
+                        <i class="rr-spine-mark">
+                          <SpineMark record={record} />
+                        </i>
                       </span>
                     )}
                   </label>
@@ -273,6 +274,18 @@ const motes = [
         </svg>
       ))}
       <span class="rr-glow rr-glow-pool" aria-hidden="true"></span>
+      <span
+        class="rr-lamp-light lamp-halo rr-lamp-halo"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="rr-lamp-light lamp-cone rr-lamp-cone"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="rr-lamp-light lamp-pool rr-lamp-pool"
+        aria-hidden="true"
+      ></span>
       <span class="rr-glow rr-glow-shade" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-dial" aria-hidden="true"></span>
       <span class="rr-glow rr-glow-strobe" aria-hidden="true"></span>

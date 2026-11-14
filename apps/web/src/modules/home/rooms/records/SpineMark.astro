@@ -1,0 +1,87 @@
+---
+import type { DesignRecord } from "../records.ts";
+
+interface Props {
+  record: DesignRecord;
+}
+
+/*
+ * A record's mark on its spine (20 × 20 drawing units), under its title, as a label prints its
+ * emblem there: the cover's picture in small. Bias Light its dark screen and glowing trace,
+ * Receiver its FM dial and red needle, Playback the test card's bars, Edge to Pixel its globe
+ * printed in one bit, its orbit and its spot. Decorative.
+ */
+const { record } = Astro.props;
+const { art } = record;
+const bars = [1, 2, 3, 4, 5, 6, 7];
+/** The globe's dots (ordered dither, lit from the top left), on a grid of 2.5 units. */
+const dots: string[] = [];
+for (let row = 0; row < 7; row += 1) {
+  for (let column = 0; column < 7; column += 1) {
+    const x = -7.5 + column * 2.5;
+    const y = -7.5 + row * 2.5;
+    const inside = 1 - (x * x + y * y) / 72;
+    if (inside > 0) {
+      const light = (-x * 0.55 - y * 0.6) / 8.5 + Math.sqrt(inside) * 0.58;
+      const threshold = ((row % 2) * 2 + (column % 2) + 0.5) / 4;
+      if (1 - light > threshold) {
+        dots.push(`M${(x + 9).toFixed(1)} ${(y + 10.4).toFixed(1)}h2v2h-2z`);
+      }
+    }
+  }
+}
+---
+
+<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+  {art === "wave" && (
+    <Fragment>
+      <rect x="1" y="3" width="18" height="14" rx="2.4" class="c-pic-black" />
+      <path
+        d="M3.4 11.6c1.8-5 3.8-5 5.6 0s3.8 5 5.6 0c.6-1.6 1.2-2.6 2-2.6"
+        fill="none"
+        class="rr-trace"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </Fragment>
+  )}
+  {art === "dial" && (
+    <Fragment>
+      <rect x="1" y="4" width="18" height="12" rx="1.6" class="c-label2" />
+      <path
+        d="M3.6 6.4v3M6.4 6.4v1.8M9.2 6.4v3M12 6.4v1.8M14.8 6.4v3"
+        fill="none"
+        class="s-ink"
+        stroke-width=".8"
+      />
+      <rect x="12.8" y="4" width="1.4" height="12" class="c-tomato" />
+    </Fragment>
+  )}
+  {art === "bars" && (
+    <Fragment>
+      <rect x="1" y="3" width="18" height="14" rx="1" class="c-pic-black" />
+      {bars.map((bar, index) => (
+        <rect
+          x={2.4 + index * 2.17}
+          y="5"
+          width="2.17"
+          height="10"
+          class={`c-bar-${bar}`}
+        />
+      ))}
+    </Fragment>
+  )}
+  {art === "dither" && (
+    <Fragment>
+      <path d={dots.join("")} class="c-ink" />
+      <path
+        d="M2.6 16C5.6 7.4 13.4 4.6 17.4 7.2"
+        fill="none"
+        class="rr-orbit"
+        stroke-width="1.2"
+        stroke-linecap="round"
+      />
+      <rect x="15.8" y="2.4" width="3.2" height="3.2" class="c-bar-7" />
+    </Fragment>
+  )}
+</svg>

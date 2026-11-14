@@ -346,6 +346,14 @@
   color: var(--o-paint-chrome);
 }
 
+/* The maker's mark and, opposite it, the tape counter. */
+.deck-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
 .deck-logo {
   width: 46px;
   height: auto;
@@ -434,6 +442,24 @@
 .deck-key:focus-visible {
   outline: 3px solid var(--o-gold);
   outline-offset: 3px;
+}
+
+/* PLAY latches down while the tape plays, its triangle lit. */
+.deck-key[aria-pressed="true"] {
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--o-paint-ivory-2) 55%, var(--o-paint-ink)),
+    0 3px 6px var(--o-shade);
+  color: var(--o-paint-ink);
+  transform: translateY(4px);
+}
+
+.deck-play svg {
+  transition: fill var(--o-dur-lamp);
+}
+
+.deck-play[aria-pressed="true"] svg {
+  fill: var(--o-ok);
+  filter: drop-shadow(0 0 3px var(--o-ok));
 }
 
 .deck-eject {
@@ -609,13 +635,15 @@
 @media (prefers-reduced-motion: reduce) {
   .blog-next:hover,
   .blog-next:focus-visible,
-  .deck-key:active {
+  .deck-key:active,
+  .deck-key[aria-pressed="true"] {
     transform: none;
   }
 }
 
 :root.calm .blog-next:hover,
 :root.calm .blog-next:focus-visible,
-:root.calm .deck-key:active {
+:root.calm .deck-key:active,
+:root.calm .deck-key[aria-pressed="true"] {
   transform: none;
 }
