@@ -922,7 +922,15 @@
   --swing-by: 2.4deg;
   z-index: 3;
   top: 0;
-  left: 76%;
+  left: 80%;
+  display: none;
+}
+
+/* Only a landscape room leaves the lamp the wall beside the cabinet to hang over. */
+@media (min-aspect-ratio: 1/1) and (width >= 40rem) {
+  .den-pendant {
+    display: block;
+  }
 }
 
 /* After dark the cabinet is in the evening too, a little lighter than the walls. */
@@ -1072,15 +1080,10 @@
   outline-offset: 2px;
 }
 
-/* Phones: the newest tapes stand from the shelf's left end, so the first is whole at rest; the
-   heading and the keys take the ceiling's height, so no lamp hangs there. */
+/* Phones: the newest tapes stand from the shelf's left end, so the first is whole at rest. */
 @media (width < 40rem) {
   .den-new {
     justify-content: flex-start;
-  }
-
-  .den-pendant {
-    display: none;
   }
 }
 
