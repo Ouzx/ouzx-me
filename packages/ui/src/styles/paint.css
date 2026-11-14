@@ -57,6 +57,34 @@
     stroke: var(--o-paint-lampshade-2);
   }
 
+  .c-pad {
+    fill: var(--o-paint-pad);
+  }
+
+  .c-pad2 {
+    fill: var(--o-paint-pad-2);
+  }
+
+  .c-pad-print {
+    fill: var(--o-paint-pad-print);
+  }
+
+  .s-biro {
+    stroke: var(--o-paint-biro);
+  }
+
+  .c-den {
+    fill: var(--o-paint-den);
+  }
+
+  .c-study {
+    fill: var(--o-paint-study);
+  }
+
+  .c-moon {
+    fill: var(--o-paint-moon);
+  }
+
   .c-brass {
     fill: var(--o-paint-brass);
   }
