@@ -701,6 +701,25 @@
   animation: den-rustle 0.9s var(--o-ease-out);
 }
 
+/* A passing pointer: the plant leans away from it and rustles as it comes; brushing past the
+   reels rolls them a quarter turn the way it went (`near.ts`). */
+.den-herb .den-blades {
+  rotate: calc(var(--nx, 0) * var(--near, 0) * -7deg);
+  transition: rotate 0.9s var(--o-ease-spring);
+}
+
+.den-herb[data-stirred] .den-blades {
+  animation: den-rustle 0.9s var(--o-ease-out);
+}
+
+.den-reels-key[data-swing] .den-reel {
+  animation: den-roll 1.3s var(--o-ease-out);
+}
+
+.den-reels-key[data-swing="left"] {
+  --roll: -100deg;
+}
+
 /* The snake plant on the floor at the cabinet's left end, in front of it. */
 .den-herb {
   z-index: 2;
@@ -800,22 +819,26 @@
   opacity: 0;
 }
 
-/* ── The camcorder on its tripod, at the cabinet's right end ──────────────────────────── */
+/* ── The camcorder, put down on the rug at the cabinet's right end, switched off ────────── */
 .den-camera-stand {
   position: relative;
-  margin-left: calc(var(--tape) * 0.08);
+  margin-left: calc(var(--tape) * 0.16);
 }
 
 .den-camera {
   display: block;
   width: auto;
-  height: calc(var(--tape) * 4.7);
+  height: calc(var(--tape) * 0.94);
 }
 
-/* Its REC lamp: lit, and blinking while motion is allowed. */
+.den-camera-shadow {
+  fill: var(--o-shade);
+  opacity: 0.4;
+}
+
+/* Its REC lamp is dark: nothing is being recorded. */
 .den-rec {
-  fill: var(--o-paint-led-red);
-  animation: o-blink 2.4s var(--o-ease-blink) infinite;
+  fill: color-mix(in srgb, var(--o-paint-led-red) 30%, var(--o-paint-ink));
 }
 
 /* ── Light: the afternoon through a blind with dust turning in it; the evening ────────── */
@@ -889,6 +912,17 @@
 
 .den-dust line:nth-child(7n + 2) {
   animation-delay: -11s;
+}
+
+/* A flowerpot lamp hangs over the cabinet's right end and the camcorder; after dark it lights
+   them. Above the evening shade, which it darkens itself. */
+.den-pendant {
+  --size: clamp(64px, calc(var(--tape) * 1.06), 170px);
+  --drop: calc((100svh - var(--o-header)) * 0.26);
+  --swing-by: 2.4deg;
+  z-index: 3;
+  top: 0;
+  left: 76%;
 }
 
 /* After dark the cabinet is in the evening too, a little lighter than the walls. */
@@ -978,6 +1012,16 @@
   }
 }
 
+@keyframes den-roll {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: var(--roll, 100deg);
+  }
+}
+
 @keyframes den-rustle {
   0%,
   100% {
@@ -1028,10 +1072,15 @@
   outline-offset: 2px;
 }
 
-/* Phones: the newest tapes stand from the shelf's left end, so the first is whole at rest. */
+/* Phones: the newest tapes stand from the shelf's left end, so the first is whole at rest; the
+   heading and the keys take the ceiling's height, so no lamp hangs there. */
 @media (width < 40rem) {
   .den-new {
     justify-content: flex-start;
+  }
+
+  .den-pendant {
+    display: none;
   }
 }
 
