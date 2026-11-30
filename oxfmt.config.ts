@@ -9,6 +9,7 @@ export default defineConfig({
   ignorePatterns: [
     ...(ultracite.ignorePatterns ?? []),
     "apps/web/public/records/**",
+    "docs/**",
   ],
   // Tailwind v4 reads the theme (custom utilities like `text-display`) from the stylesheet.
   sortTailwindcss: {
