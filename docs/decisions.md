@@ -46,8 +46,10 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 │   └── ADR-036 · The living-room skin (supersedes ADR-031) ← see [[docs/house]]
 ├── Pages changed in place, 2026-11-14
 │   └── ADR-037 · Our own router, so the radio plays on ← see [[docs/router]]
-└── English only, 2026-11-14
-    └── ADR-038 · One language, no prefix ← see [[docs/request]]
+├── English only, 2026-11-14
+│   └── ADR-038 · One language, no prefix ← see [[docs/request]]
+└── Every doc a tree doc, 2026-11-30
+    └── ADR-039 · Every doc a tree doc, Orkide's flows adapted ← see [[docs/index]]
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
@@ -274,3 +276,10 @@ Short, dated records of decisions that shape the codebase, numbered in order. Ea
 - **Context:** the owner does not want to keep the site in Turkish for now, nor `/en` in every address.
 - **Decision:** the site serves English at unprefixed paths (`/`, `/blog/<slug>`, `/portfolio/<slug>`, `rss.xml`). Paraglide keeps both locales: English's URL patterns have no prefix, Turkish's keep theirs (listed first, since the English catch-all would match them too) so its old addresses are still recognised. The middleware moves `/en/...` to the same path without the prefix and a Turkish address to its English page (a post or project by its English slug, looked up through the API; anything else by its de-localized path), both 301 and shared-cacheable. `siteLocales` (`shared/lib/i18n.ts`) is the list of served languages: `hreflang` alternates, the sitemap and `llms.txt` follow it. The footer's language switch is gone. The content, the admin and `tr.json` keep Turkish untouched.
 - **Consequences:** bringing Turkish back is adding it to `siteLocales`, dropping the middleware's Turkish redirect and restoring the switch. Old links and feeds keep working through the redirects.
+
+## ADR-039 · Every doc a tree doc, Orkide's flows adapted
+
+- **Context:** ouzx.me had six flows of its own as tree docs (the request, the house, the router, the radio, publishing, the message pad) and its records as plain Markdown. Orkide then recorded its own flows as tree docs under `docs/flows/` (Orkide's ADR-036), and the merge of its `main` brought them here, written against Orkide's code: the Blueprint skin, two served languages, list pages ouzx.me no longer has. A reviewer who asks which flow a change touches got Orkide's answer.
+- **Decision:** every doc of the repo is a tree doc reached from the root tree `docs/index.md`: the product's own flows first, Orkide's flows (`docs/flows/index.md`) under one node, the records (this log, operations, security, analysis, the to-do list, the deslop test, the media prompts and the UI kit's two docs) under the last. Each inherited flow is rewritten for ouzx.me's code: the house skin, English only, pages changed in place, its own modules. One tree doc per process: where ouzx.me already had a doc, it absorbs the inherited flow's facts and the inherited flow goes (`flows/web-request` and `flows/api-request` into `request.md`, `flows/publishing` into `publishing.md`, `flows/contact` into `contact.md`). What ouzx.me has and Orkide doesn't gets a flow of its own: a project on tape (`vcr.md`) and the off-air pages (`offair.md`). The records are converted in place: their text stays, a tree of their parts comes first. Nodes where a careless change costs security, data or performance are marked must-read. The formatter leaves every tree doc as written (`oxfmt.config.ts`).
+- **Rules:** a change reads the tree docs that name its files first, updates them in the same commit, and runs `treefy review` before committing (`CLAUDE.md`). A new process gets a tree doc attached under a node of the root tree; a new ADR is a node and a section here.
+- **Consequences:** a merge from Orkide that touches a flow conflicts with ouzx.me's version; ouzx.me's text wins and the code fact Orkide added is carried over. The docs are a cost: moving a symbol or a file updates the node that names it.
