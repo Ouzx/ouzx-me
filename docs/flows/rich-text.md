@@ -10,11 +10,14 @@ Rich text: a Tiptap document is the one source of truth, and everything readers 
 │   ├── Links → the editor and the validators apply the same rule → packages/content/src/extensions.ts#isSafeHref
 │   └── Images → a media id, intrinsic size and alt, so a render can pick variants and avoid layout shift → packages/content/src/extensions.ts#MediaImage
 ├── 3. Edited → the admin's editor, a toolbar over the same extensions, with images chosen from the media library ← see [[docs/flows/admin]] → apps/web/src/modules/admin/editor/rich-text-editor.tsx
-├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/flows/publishing]] → packages/content/src/render.ts#renderDocument
+├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/publishing]] → packages/content/src/render.ts#renderDocument
 │   └── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
-└── 5. Slugs → a title becomes a URL slug, transliterating Turkish and other accented letters → packages/content/src/slug.ts#slugify
+├── 5. Read → the stored HTML split at its H2s, each with an anchor and a start in seconds of reading ← see [[docs/publishing]]
+│   ├── A post → its cassette's tracks, the reading time shared out by words → apps/web/src/modules/blog/tracks.ts#sideA
+│   └── A project → its tape's chapters and running time → apps/web/src/modules/portfolio/tape.ts#toTape
+└── 6. Slugs → a title becomes a URL slug, transliterating Turkish and other accented letters → packages/content/src/slug.ts#slugify
     ├── The rule → lowercase ASCII, digits and single dashes, at most 96 characters → packages/content/src/slug.ts#SLUG_PATTERN
-    └── Used by → the validators, and the admin's forms while a title is typed ← see [[docs/flows/types-contract]]
+    └── Used by → the validators, the admin's forms while a title is typed, and the anchors of tracks and chapters ← see [[docs/flows/types-contract]]
 ```
 
 Whole files, for a change outside the symbols the nodes name:

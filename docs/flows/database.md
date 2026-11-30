@@ -1,9 +1,11 @@
 # The database
 
 ```tree
-Database: D1 through Drizzle, tables declared once with shared column helpers, relations declared once, migrations generated and applied by Wrangler
+Legend: ① must read
+① Database: D1 through Drizzle, tables declared once with shared column helpers, relations declared once, migrations generated and applied by Wrangler
 ├── 1. Tables → camelCase keys map to snake_case columns, ids are UUIDv7 text, times are milliseconds, translated rows carry a locale and a slug ← see [[docs/flows/types-contract]] → packages/db/src/columns.ts
 │   ├── Content → posts, projects and their translations, tags and attachments, the site's blocks → packages/db/src/schema/content.ts
+│   │     a project's cover and logo are media; deleting the file leaves the project without it
 │   ├── Taxonomy → categories (a tree) and tags, each with translations → packages/db/src/schema/taxonomy.ts
 │   ├── Media → a content-addressed file and its per-language alt text → packages/db/src/schema/media.ts
 │   ├── Engagement → contact messages and the daily page-view roll-up → packages/db/src/schema/engagement.ts
@@ -20,7 +22,9 @@ Database: D1 through Drizzle, tables declared once with shared column helpers, r
 │   ├── The first → packages/db/migrations/20261001132854_init/migration.sql
 │   ├── A snapshot of it → packages/db/migrations/20261001132854_init/snapshot.json
 │   ├── Site blocks → packages/db/migrations/20261018113223_site_block/migration.sql
-│   └── And its snapshot → packages/db/migrations/20261018113223_site_block/snapshot.json
+│   ├── And its snapshot → packages/db/migrations/20261018113223_site_block/snapshot.json
+│   ├── A project's logo → ouzx.me's own, one nullable column → packages/db/migrations/20261113192643_project_logo/migration.sql
+│   └── And its snapshot → packages/db/migrations/20261113192643_project_logo/snapshot.json
 ├── 6. Applied → locally with `db:migrate:local`, remotely with `db:migrate:remote`; the API build runs it before every deploy ← see [[docs/flows/ci-deploy]] → apps/api/package.json
 └── 7. Tested → every API test file gets its own storage, migrated once and emptied before each test ← see [[docs/flows/testing]] → apps/api/vitest.config.ts
 ```
@@ -37,7 +41,7 @@ Whole files, for a change outside the symbols the nodes name:
 | Table | Holds |
 | --- | --- |
 | `post`, `post_translation`, `post_tag`, `post_attachment` | a post, its per-language body, its tags, its attached files |
-| `project`, `project_translation`, `project_tag` | the same for projects |
+| `project`, `project_translation`, `project_tag` | the same for projects, a project with a logo too (`logo_media_id`) |
 | `site_block` | an edited section of the home page, per language and key |
 | `category`, `category_translation`, `tag`, `tag_translation` | terms |
 | `media`, `media_translation` | files and their alt text |

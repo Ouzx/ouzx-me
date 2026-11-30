@@ -1,13 +1,13 @@
 # The site's own words
 
 ```tree
-Site content: the home page's copy is a set of sections the owner edits, saved per language over the text the site ships (ADR-030)
+Site content: the living room's words are a section the owner edits, saved per language over the text the site ships (ADR-030)
 ├── 1. Shipped → each section's default text, per language, in code ← see [[docs/flows/types-contract]] → packages/validators/src/site-defaults.ts#siteDefaults
 ├── 2. Described → one schema per section is both the validator and, as JSON Schema, the admin's form → packages/validators/src/site.ts#siteSchemas
-│   ├── Keys → hero, stack, inside and derive, in the order the site shows them → packages/validators/src/site.ts#siteKeys
-│   └── A product adds its own sections here, with their defaults and admin labels
+│   ├── Keys → hero, stack, inside and derive, in the order the admin lists them → packages/validators/src/site.ts#siteKeys
+│   └── Kept for the merges → stack, inside and derive are Orkide's; ouzx.me keeps them so upstream merges stay clean, and shows none of them
 ├── 3. Edited → the admin picks a language and a section, edits a form built from the schema, and saves it whole ← see [[docs/flows/admin]]
-│   ├── The page → apps/web/src/modules/admin/site/site-page.tsx#SitePage
+│   ├── The page → every section in English and Turkish → apps/web/src/modules/admin/site/site-page.tsx#SitePage
 │   ├── The form → built from the JSON Schema with no Zod in the browser: objects, lists, fixed-length lists, text, numbers, switches, choices → apps/web/src/modules/admin/site/schema-form.tsx#blankOf
 │   └── Labels → every section and field name, translated → apps/web/src/modules/admin/site/labels.ts
 ├── 4. Saved → `PUT /api/admin/site/{key}`, guarded by the `site` update permission; reading and resetting are routed beside it → apps/api/src/modules/site/site.routes.ts#siteRoutes
@@ -18,12 +18,8 @@ Site content: the home page's copy is a set of sections the owner edits, saved p
 ├── 5. Read for editing → every section's saved or shipped content, when it was saved, and its schema → apps/api/src/modules/site/site.service.ts#readForEditing
 ├── 6. Read for pages → only the sections that were saved; a row that no longer matches its schema is skipped, so an old shape never breaks a page → apps/api/src/modules/site/site.service.ts#read
 ├── 7. Merged → the page checks each saved section again and falls back to the shipped one; an unreachable API leaves the shipped text → apps/web/src/modules/home/site.server.ts#loadSite
-└── 8. Shown → the home page hands each section to its component, and is cached under `site` ← see [[docs/flows/pages]]
-    ├── Cover → the title, buttons and parts list beside the drawing → apps/web/src/modules/home/Hero.astro
-    ├── Stack → the request's five stages → apps/web/src/modules/home/Stack.astro
-    │   └── Their symbols → edge, worker, D1, browser, pixel → apps/web/src/modules/home/StageIcon.astro
-    ├── Inside → readings and features → apps/web/src/modules/home/Inside.astro
-    └── Derive → the steps to start a product → apps/web/src/modules/home/Derive.astro
+└── 8. Shown → the home page loads the site's words in English and is cached under `site` ← see [[docs/house]] → apps/web/src/pages/index.astro
+    └── The living room → `hero` only: its eyebrow, title and lead beside the television, and the two keys to the den and the garden → apps/web/src/modules/home/Room.astro
 ```
 
 Whole files, for a change outside the symbols the nodes name:

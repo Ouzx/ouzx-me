@@ -5,7 +5,7 @@ Errors: every failure the API answers is an RFC 9457 problem, and clients branch
 ├── 1. Raised → a handler or service throws `ApiError(code)`; nothing returns ad-hoc error JSON → apps/api/src/core/errors.ts#ApiError
 │   ├── Validation → a route's schema fails: one `validation_failed` with every field's issue → apps/api/src/core/factory.ts#createRouter
 │   │     zod issues become problem issues → apps/api/src/core/errors.ts#toIssues
-│   ├── Rendering → a document the editor could not have produced is a 422 too, not a 500 ← see [[docs/flows/publishing]]
+│   ├── Rendering → a document the editor could not have produced is a 422 too, not a 500 ← see [[docs/publishing]]
 │   └── Other → Hono's own HTTP exceptions map by status; a UNIQUE violation anywhere in the cause chain is a `conflict`; anything else is `internal`, logged once → apps/api/src/core/errors.ts#onError
 ├── 2. Shaped → code, status, a localized title, the request id, the path and the optional issues → apps/api/src/core/problem.ts#problemSchema
 │   ├── Codes → twelve, each with one status and one translated title ← see [[docs/flows/i18n]] → apps/api/src/core/problem.ts#errorCodes
@@ -14,7 +14,7 @@ Errors: every failure the API answers is an RFC 9457 problem, and clients branch
 └── 4. Read → the browser takes the problem out of the failed call and shows its title or its field issues
     ├── Admin → `problemOf`, `errorMessage`, and one toast for every failed write ← see [[docs/flows/admin]] → apps/web/src/modules/admin/api.ts#problemOf
     ├── Forms → issues keyed by JSON path, shown beside the field → apps/web/src/modules/admin/components/document-form.tsx#issuesFrom
-    └── Contact form → the same, in the visitor's language ← see [[docs/flows/contact]] → apps/web/src/modules/contact/contact-form.tsx
+    └── The message pad → the issues beside their fields, the title as its message ← see [[docs/contact]] → apps/web/src/modules/contact/contact-form.tsx#ContactForm
 ```
 
 Whole files, for a change outside the symbols the nodes name:
@@ -47,4 +47,4 @@ Clients branch on `code`, never on `detail`. Retry advice travels as headers on 
 
 ## Shaped
 
-The `type` of a problem is a URI under `https://orkide.dev/problems/` built from the code. The title is translated into the request's language (`c.var.language`), so a Turkish visitor reads a Turkish error.
+The `type` of a problem is a URI under `https://orkide.dev/problems/` built from the code. The title is translated into the request's language (`c.var.language`): `?locale=`, else the `PARAGLIDE_LOCALE` cookie, else `Accept-Language` (`apps/api/src/core/middleware/context.ts#requestContext`). ouzx.me serves English only and sets no locale cookie, and the browser's own calls (the message pad's, most of the admin's) carry no `?locale=`, so their titles follow the browser's `Accept-Language`: a browser that prefers Turkish reads a Turkish title.

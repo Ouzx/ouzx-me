@@ -1,7 +1,8 @@
 # CI and deploy
 
 ```tree
-CI and deploy: every push and pull request runs the checks in parallel; a push to main deploys each Worker through Workers Builds
+Legend: ① must read
+① CI and deploy: every push and pull request runs the checks in parallel; a push to main deploys each Worker (`ouzx-me-web`, `ouzx-me-api`) through Workers Builds
 ├── 1. Setup → one composite action installs the pinned Node and pnpm and the frozen lockfile, shared by every job → .github/actions/setup/action.yml
 ├── 2. Jobs → a workflow runs them at once, cancelling an older run of the same ref, with read-only permissions and an optional Turborepo remote cache → .github/workflows/ci.yml
 │   ├── Lint → Ultracite, Sherif (catalog and range consistency), the i18n build so Knip resolves its output, then Knip for unused files and dependencies
@@ -10,11 +11,13 @@ CI and deploy: every push and pull request runs the checks in parallel; a push t
 │   ├── Build → both Workers
 │   ├── e2e → after the build, against a local stack, with Playwright's Chromium; a failure uploads its report
 │   │   └── The local stack → throwaway secrets, a forced rebuild so a cached build's missing `.dev.vars` cannot fail it, then migrate and seed → .github/actions/local-stack/action.yml
-│   └── Size → after the build, the bundle budgets
+│   └── Size → after the build, the bundle budgets ← see [[docs/flows/testing]]
 ├── 3. Deploy → a push to `main` builds each Worker, with watch paths per app; the API build runs the remote migrations first ← see [[docs/flows/database]]
 │   ├── Manually → build, then `deploy` in the app → ./turbo.json
-│   ├── Workers → the API has no public address, the web Worker owns the domain ← see [[docs/flows/web-request]] → apps/api/wrangler.jsonc
-│   └── A build's revision → the commit is shown in the site's title block ← see [[docs/flows/pages]]
+│   ├── Remote migrations by hand → `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json
+│   ├── The API → `ouzx-me-api`, with no public address: no workers.dev, no preview URLs; only the web Worker's binding reaches it → apps/api/wrangler.jsonc
+│   ├── The web Worker → `ouzx-me-web`, the apex ouzx.me as its custom domain; its workers.dev address moves to the site → apps/web/wrangler.jsonc ← see [[docs/request]]
+│   └── Secrets → put in Cloudflare with `wrangler secret put` inside apps/api, never in git; a build needs none → apps/api/.dev.vars.example
 ├── 4. Dependencies → Renovate groups the catalog into one pull request, and keeps TypeScript and Vitest majors back until their blockers clear → ./renovate.json
 ├── 5. Contributing → the issue forms and the pull request checklist
 │   ├── Bug → .github/ISSUE_TEMPLATE/bug.yml
@@ -35,6 +38,12 @@ CI and deploy: every push and pull request runs the checks in parallel; a push t
 | E2E | `pnpm test:e2e` | Build |
 | Bundle size | `pnpm build`, `pnpm size` | Build |
 
+The remote cache needs the repository secret `TURBO_TOKEN` and the variable `TURBO_TEAM`; without them Turbo runs uncached.
+
 ## Deploy
 
-Task dependencies are in `turbo.json`: a build, typecheck and test first run the dependencies' builds, `cf-typegen` and the declaration types; `deploy` waits for build, typecheck and test. The ADR log (`docs/decisions.md`) records why the setup is so.
+Task dependencies are in `turbo.json`: a build, typecheck and test first run the dependencies' builds, `cf-typegen` and the declaration types; `deploy` waits for build, typecheck and test. By hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`. The ADR log (`docs/decisions.md`) records why the setup is so: one Workers Build per Worker (ADR-020), and the API only behind the web Worker (ADR-035).
+
+## Secrets
+
+The API needs `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ANALYTICS_API_TOKEN`; the rest of its settings are plain `vars` in `apps/api/wrangler.jsonc`. Which of them are still placeholders in production is in `docs/operations.md`.

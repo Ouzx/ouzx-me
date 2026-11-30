@@ -8,21 +8,23 @@ Types: a table is declared once, and every type, validator, route and client cal
 │   ├── Base before refine → Zod forbids `.extend()` on a refined object, so a base stays unrefined and the edge refines → packages/validators/src/content.ts#postInputSchema
 │   ├── Shared pieces → ids, slugs, locales, dates, pagination, safe rich-text links → packages/validators/src/common.ts#slugSchema
 │   ├── Limits → the allowed upload types, text lengths and widths, with no imports so a bundle never pulls the models → packages/validators/src/limits.ts#TEXT_MAX
-│   └── Per area → posts and projects, taxonomy, media, contact, site, stats ← see [[docs/flows/publishing]]
+│   └── Per area → posts and projects, taxonomy, media, contact, site, stats ← see [[docs/publishing]]
 │       ├── Content → packages/validators/src/content.ts
+│       │     a project carries a logo beside its cover (`logoMediaId` in, `logo` out)
 │       ├── Taxonomy → packages/validators/src/taxonomy.ts
 │       ├── Media → packages/validators/src/media.ts
 │       ├── Contact → packages/validators/src/contact.ts
 │       ├── Site → packages/validators/src/site.ts
 │       └── Stats → packages/validators/src/stats.ts
-├── 4. Routes → `createRoute` declares input and output with those schemas; the handler is typed from them ← see [[docs/flows/api-request]] → apps/api/src/core/responses.ts#json
+├── 4. Routes → `createRoute` declares input and output with those schemas; the handler is typed from them ← see [[docs/request]] → apps/api/src/core/responses.ts#json
 ├── 5. Client → the API's route types become a Hono client, exported as a declaration so consumers never compile the API
 │   ├── The type → apps/api/src/client.ts#hcWithType
 │   ├── The factory → packages/api-client/src/index.ts#createApiClient
 │   └── The contract test → a type test that stops compiling when a route changes shape → packages/api-client/src/contract.test-d.ts
-└── 6. Used → the web app's server calls and the admin's browser calls share it
+└── 6. Used → the web app's server calls and the browser's calls share it
     ├── Server → over the Service Binding ← see [[docs/flows/reading-content]] → apps/web/src/shared/lib/api.ts#api
-    └── Browser → same origin, so the session cookie rides along ← see [[docs/flows/admin]] → apps/web/src/modules/admin/api.ts#api
+    ├── The admin → same origin, so the session cookie rides along ← see [[docs/flows/admin]] → apps/web/src/modules/admin/api.ts#api
+    └── The message pad → its one call, from the footer ← see [[docs/contact]] → apps/web/src/modules/contact/contact-form.tsx#ContactForm
 ```
 
 Whole files, for a change outside the symbols the nodes name:

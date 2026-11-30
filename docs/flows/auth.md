@@ -1,7 +1,8 @@
 # Sign-in and roles
 
 ```tree
-Sign-in and roles: sign-up is closed, an allow-listed email becomes the owner, and one table of permissions guards the API and the admin alike (packages/auth/src/permissions.ts)
+Legend: ① must read
+① Sign-in and roles: sign-up is closed, an allow-listed email becomes the owner, and one table of permissions guards the API and the admin alike (packages/auth/src/permissions.ts)
 ├── 1. Signing in → the admin's sign-in page offers GitHub or a passkey → apps/web/src/modules/admin/sign-in.tsx#SignIn
 │   ├── GitHub → OAuth through Better Auth at `/api/auth`; the first sign-in with an address in `ADMIN_EMAILS` creates the account
 │   │   └── Sign-up is closed → a new user needs a verified email that is on the allow-list, and becomes an `owner`; anyone else gets a 403 → packages/auth/src/server.ts#auth
@@ -17,7 +18,7 @@ Sign-in and roles: sign-up is closed, an allow-listed email becomes the owner, a
 │   ├── Anonymous → redirected to the sign-in page (303); a signed-in user on sign-in goes to the dashboard → `apps/web/src/pages/admin/[...path].astro`
 │   ├── Rate limited → a 429 page with `retry-after`, not a redirect to sign-in → apps/web/src/modules/admin/session.ts#resolveAdminSession
 │   └── The check → over the Service Binding with the visitor's cookie; a 429 is retried twice with backoff → apps/web/src/modules/admin/session.server.ts#getAdminSession
-├── 5. On every call → the API resolves the session, then a route's guard checks the role ← see [[docs/flows/api-request]]
+├── 5. On every call → the API resolves the session, then a route's guard checks the role ← see [[docs/request]]
 │   ├── Session → apps/api/src/core/middleware/auth.ts#session
 │   ├── Guard → a route lists the permissions it needs → apps/api/src/core/middleware/auth.ts#requirePermission
 │   ├── In a handler → publishing is a separate permission from editing, asked after the body is read → apps/api/src/core/middleware/auth.ts#assertPermission

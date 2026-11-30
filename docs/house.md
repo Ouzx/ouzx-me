@@ -1,6 +1,7 @@
 # The house tour
 
 ```tree
+Legend: ① must read
 The house tour: the home page is one scroll through a house drawn flat, each room a part of the site (apps/web/src/pages/index.astro, ADR-036)
 ├── 1. The page → every post, every project and the site's words in one render, tagged posts, projects and site → apps/web/src/pages/index.astro
 │     the words are the ones the admin edits (apps/web/src/modules/home/site.server.ts#loadSite)
@@ -13,16 +14,18 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 │     without scroll-driven animations or without motion, a short band with the door standing open
 ├── 4. The den → every project on a tape in a teak cabinet → apps/web/src/modules/home/rooms/ProjectsRoom.astro
 │   ├── A shelf longer than the room → scrolls sideways; its keys page through it → apps/web/src/modules/home/rooms/sideways.ts
-│   └── A tape → its project's page, played in the VCR → apps/web/src/modules/portfolio/vcr.ts
+│   └── A tape → its project's page, played in the VCR ← see [[docs/vcr]]
 ├── 5. The study → every post on a cassette → apps/web/src/modules/home/rooms/WritingRoom.astro
 │   └── A cassette → the post's page ← see [[docs/publishing#Read]]
 ├── 6. The record room → the unused designs, each a sandboxed copy on a record → apps/web/src/modules/home/rooms/RecordsRoom.astro
 │     the records are listed in apps/web/src/modules/home/rooms/records.ts; the turntable's show in apps/web/src/modules/home/rooms/records/records-room.ts
+│   └── A new record → imported as a copy that cannot call out ← see [[docs/flows/brand-assets#The record room's records]]
 ├── 7. The garden → out of the front door: every page's footer → apps/web/src/shared/components/SiteFooter.astro
 │   ├── The message pad ← see [[docs/contact]]
 │   └── The switches → day or night, motion or calm
-└── 8. A poke or a brush → lamps light, the pothos and the cat answer → apps/web/src/shared/set/poke.ts
-      what moves when a pointer passes (apps/web/src/shared/set/near.ts); every room's script runs again on each page swapped in ← see [[docs/router]]
+├── 8. A poke or a brush → lamps light, the pothos and the cat answer → apps/web/src/shared/set/poke.ts
+│     what moves when a pointer passes (apps/web/src/shared/set/near.ts); every room's script runs again on each page swapped in ← see [[docs/router]]
+└── 9. ① Budgets → the room at rest 2.2 kB, the shelves' keys 1 kB, the television 10.5 kB after first paint → apps/web/.size-limit.json
 ```
 
 ## The page

@@ -3,7 +3,7 @@
 ```tree
 Scheduled work: one cron every five minutes publishes what has come due, and once a day rolls yesterday's page views into a table
 ├── 1. Fired → the single trigger, `*/5 * * * *`, because the free plan allows five per account and every product shares the one → apps/api/src/scheduled.ts#scheduled
-├── 2. Posts and projects → every scheduled document whose time has passed becomes published, `publishedAt` taking the scheduled time ← see [[docs/flows/publishing]]
+├── 2. Posts and projects → every scheduled document whose time has passed becomes published, `publishedAt` taking the scheduled time ← see [[docs/publishing]]
 │   ├── Posts → apps/api/src/modules/post/post.service.ts#publishDue
 │   ├── Projects → apps/api/src/modules/project/project.service.ts#publishDue
 │   └── Purge → only when something was published ← see [[docs/flows/http-cache]]

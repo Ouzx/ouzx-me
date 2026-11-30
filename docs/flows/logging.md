@@ -7,7 +7,7 @@ Logging: structured JSON through one logger, never `console.*` (packages/logger/
 │   └── Sink → Workers Logs get JSON lines, split by severity; local development gets pretty ANSI output
 │       ├── JSON → re-parsed so the dashboard filters on every key → packages/logger/src/index.ts#consoleSink
 │       └── Pretty → loaded only behind `import.meta.env.DEV`, so no production bundle holds it → packages/logger/src/pretty.ts#prettySink
-├── 2. Per request → a child carrying the request id, `cf-ray`, method and path; handlers use `c.var.logger` ← see [[docs/flows/api-request]] → apps/api/src/core/middleware/context.ts
+├── 2. Per request → a child carrying the request id, `cf-ray`, method and path; handlers use `c.var.logger` ← see [[docs/request]] → apps/api/src/core/middleware/context.ts
 ├── 3. Redacted → passwords, tokens, secrets, authorization and cookie headers are always `[redacted]` → packages/logger/src/index.ts#DEFAULT_REDACT_PATHS
 └── 4. Who logs → the access line, unhandled errors, queue jobs and the cron ← see [[docs/flows/jobs]], [[docs/flows/scheduled]]
 ```
@@ -24,4 +24,4 @@ Workers have no `worker_threads`, so Pino transports are unavailable: a sink is 
 
 ## Who logs
 
-The queue consumer logs each job with its attempt count; the cron logs how many posts and projects it published. Never log a visitor's address: see [[docs/flows/visitor-privacy]].
+The queue consumer logs each job with its attempt count; the cron logs how many posts and projects it published, and on its 00:15 UTC tick the day it rolled up and how many paths. Never log a visitor's address: see [[docs/flows/visitor-privacy]].

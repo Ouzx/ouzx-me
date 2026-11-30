@@ -1,22 +1,32 @@
 # Brand and static media
 
 ```tree
-Brand assets: the favicon, link previews and email banner are drawn from the skin, then turned into the files the site serves at stable URLs
+Legend: ① must read
+Brand assets: the favicon, the app icons, link previews and the email banner are drawn from the skin, then turned into the files the site serves at stable URLs
 ├── 1. Drawn → `pnpm --filter @orkide/web brand` renders originals into `design/incoming/` (git-ignored) with Playwright's Chromium → apps/web/scripts/brand.ts
-│   ├── The mark → the orchid on a sheet of blueprint paper
-│   ├── Link previews → a drawing sheet with its title block and the stack in isometric, drawn by the cover's own geometry ← see [[docs/flows/skin]] → apps/web/src/modules/home/axo.ts#resting
-│   └── The email header → a strip of the sheet
+│   ├── The mark → the station mark's four letters folded into a square on the papered wall, for the favicon and the app icon
+│   ├── Link previews → the television on the wall, showing the station ident, one each for the site, the blog and the portfolio
+│   └── The email header → the mark on the masthead
 ├── 2. Processed → `pnpm --filter @orkide/web media` turns originals into web-ready outputs, idempotently → apps/web/scripts/media.ts
 │   ├── Stable URLs → link previews, the email banner and the portrait go to `public/media/`, where crawlers, email clients and structured data can reach them
 │   └── Icons → favicon, apple-touch icon and PWA icons go to `public/`
 ├── 3. Served → by the web Worker as static assets, outside the locale routing ← see [[docs/flows/i18n]] → apps/web/wrangler.jsonc
-├── 4. Used → the SEO tags and JSON-LD point at them, and the email layout loads its banner ← see [[docs/flows/seo-discovery]], [[docs/flows/jobs]]
-└── 5. Replaced → a product with its own artwork drops originals into `design/incoming/` and runs the second step; the `add-media-asset` skill does it
+├── 4. Used → the SEO tags pick a section's preview when a page has no image of its own, the JSON-LD names the portrait, the email layout loads its banner ← see [[docs/flows/seo-discovery]], [[docs/flows/jobs]]
+│     apps/web/src/shared/seo/Seo.astro, apps/web/src/shared/seo/json-ld.ts#personNode, packages/email/src/layout.tsx
+├── 5. Replaced → new artwork goes into `design/incoming/`, then the second step runs; the `add-media-asset` skill does it ← see [[docs/media-prompts]]
+└── 6. The record room's records → each a design prototype copied as a single-file page into `public/records/<slug>/`, served sandboxed → apps/web/scripts/records.ts
+    ├── Imported → `pnpm --filter @orkide/web records <slug> <prototype.html>`; re-running replaces the copy
+    ├── Fonts → the subsets the page needs are downloaded next to the copy, so Google never sees a visitor's address
+    ├── Anything else from another host → the import stops: the copy must not call out
+    ├── ① Sandboxed → an opaque origin with no reach to the site's cookies, storage or API; nothing sent anywhere; out of search results → apps/web/public/_headers
+    └── Listed → the records the room shows ← see [[docs/house#The record room]] → apps/web/src/modules/home/rooms/records.ts
 ```
 
 Whole files, for a change outside the symbols the nodes name:
 
-- `apps/web/src/modules/home/axo.ts`
+- `apps/web/scripts/brand.ts`
+- `apps/web/scripts/media.ts`
+- `apps/web/scripts/records.ts`
 
 ## Served
 
@@ -32,8 +42,8 @@ Whole files, for a change outside the symbols the nodes name:
 
 ## Drawn
 
-Fonts come from Google Fonts, so the first step needs the network. A product with its own skin edits the markup in the script, or skips it.
+Fonts come from Google Fonts, so the first step needs the network. The drawings take their colours from the tokens (`packages/ui/src/tokens/tokens.ts`). A product with its own skin edits the markup in the script, or drops its own originals into `design/incoming/` instead.
 
-## Processed
+## The record room's records
 
-The prompts that produced hand-made artwork are in `docs/media-prompts.md`.
+The artifact editor's runtime (its code highlighter, its meta tags) is dropped from the copy. Check the copy's words after an import. The copies are kept byte for byte: the formatter ignores `apps/web/public/records/**` (`oxfmt.config.ts`). Font requests are CORS requests from the sandbox's opaque origin, so `public/_headers` lets the fonts folder answer any origin.

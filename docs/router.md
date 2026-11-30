@@ -1,6 +1,7 @@
 # Pages in place
 
 ```tree
+Legend: ① must read
 Pages in place: a click on a link of the site swaps the page's content inside a view transition, so the masthead and its radio never reload (apps/web/src/shared/router/router.ts, ADR-037)
 ├── 1. A click → apps/web/src/shared/router/router.ts
 │   ├── A modifier key, a target, a download, another origin → the browser's own
@@ -8,7 +9,7 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │   └── The same page → a fragment scrolls; without one, back to the top
 ├── 2. Fetch the page → apps/web/src/shared/router/router.ts#navigate
 │   ├── Not HTML, an error, another language, no #main → a normal page load
-│   └── Its styles kept aside → added as constructed style sheets, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
+│   └── ① Its styles kept aside → added as constructed style sheets, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
 ├── 3. The swap → inside a view transition while motion is allowed → apps/web/src/shared/router/router.ts#navigate
 │   ├── The old page's scripts clean up → apps/web/src/shared/router/page.ts#leavePage
 │   ├── #main and the masthead's navigation replaced, the head's title and meta too → apps/web/src/shared/router/router.ts#swap

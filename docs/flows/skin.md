@@ -1,95 +1,70 @@
-# The Blueprint skin
+# The house skin
 
 ```tree
-The skin: tokens, a stylesheet of component classes, a React kit and one motion layer in packages/ui, so a product restyles by replacing the skin and touching no page (ADR-032)
-├── 1. Tokens → one JSON file of W3C design tokens is the source of truth; the blue print is the value, the white print an extension → packages/ui/src/tokens/tokens.json
-│   ├── Built → `pnpm --filter @orkide/ui tokens` writes the custom properties, the Tailwind theme, the typed tokens and the contrast table in the design doc → packages/ui/scripts/tokens.ts
+The skin: tokens, a stylesheet of kit classes and paint, a React kit and the set's drawn pieces, so the whole house is drawn in code and pages only arrange it (ADR-036) ← see [[packages/ui/DESIGN_SYSTEM]]
+├── 1. Tokens → one JSON file of W3C design tokens: the afternoon (light), the evening (dark), and the paint and the picture, the same in both → packages/ui/src/tokens/tokens.json
+│   ├── Built → `pnpm --filter @orkide/ui tokens` writes the custom properties, the typed tokens and the contrast table in the design doc, then formats them → packages/ui/scripts/tokens.ts
 │   ├── Generated, never edited → the stylesheet of properties → packages/ui/src/styles/tokens.css
-│   ├── And the typed copy → packages/ui/src/tokens/tokens.ts
-│   └── The design doc → files, utilities, contrast, how to replace the skin → packages/ui/DESIGN_SYSTEM.md
-├── 2. The stylesheet → `globals.css` imports Tailwind, the tokens, the page motion and the kit; the kit sits in `@layer components` so utilities win ← see [[docs/flows/pages]] → packages/ui/src/styles/globals.css
-│   ├── The kit classes → the sheet frame, strip, buttons, switches, index, plates, the title block and the rest, shared by Astro markup and React → packages/ui/src/styles/kit.css
-│   └── Page-level motion → sheets slide out and in, back reverses; an opened row morphs into its sheet → packages/ui/src/styles/motion.css
-├── 3. The React kit → Base UI's behaviour with the kit's classes, for islands and the admin ← see [[docs/flows/admin]] → packages/ui/components.md
+│   └── And the typed copy → for scripts, the brand drawings and the theme colour → packages/ui/src/tokens/tokens.ts
+├── 2. The stylesheet → `globals.css` imports Tailwind, the tokens, the keyframes, the paint and the kit; the kit sits in `@layer components` so utilities win ← see [[docs/flows/pages]] → packages/ui/src/styles/globals.css
+│   ├── The kit classes → `o-*`: keys, switches, wells, pads, sheets and the set's surfaces, shared by Astro markup and React → packages/ui/src/styles/kit.css
+│   ├── The paint → the drawings' `c-*` fills, `s-*` strokes and `t-*` lettering → packages/ui/src/styles/paint.css
+│   ├── Keyframes → a lamp breathing, a VFD's colon, a reel turning, and the cross-document page change → packages/ui/src/styles/motion.css
+│   └── Inlined → the whole stylesheet goes into each page, hashed into the CSP ← see [[docs/request#The strict policy]] → apps/web/astro.config.ts
+├── 3. The React kit → Base UI's behaviour with the kit's classes, for islands and the admin ← see [[docs/flows/admin]] → packages/ui/package.json
 │   ├── Class merging → packages/ui/src/lib/utils.ts
-│   ├── The parked shadcn set → components that nothing imports yet, kept untouched and ignored by Knip → packages/ui/components.json
+│   ├── Indicators → the admin's VU columns and the reading dial → packages/ui/src/effects/meters.ts#meters
+│   ├── The parked shadcn set → components nothing imports yet, kept untouched and ignored by Knip → packages/ui/components.json
 │   └── The web app's shadcn aliases → apps/web/components.json
-├── 4. Motion → at rest every drawing is complete; motion only draws it, and only when allowed
+├── 4. The set → every object in the house is a server-rendered SVG coloured through the paint classes, never through fill attributes ← see [[docs/house]]
+│   ├── Its pieces → tapes, cassettes, the VCR, the television's body, the pendant, labels, the station mark, the test card → apps/web/src/shared/set/Tape.astro
+│   │     the other pieces beside it, each described in packages/ui/components.md
+│   ├── The television → a canvas picture over a still, mounted after first paint → apps/web/src/shared/tv/tv.ts#mountTelevision
+│   ├── The rooms and the doors → apps/web/src/modules/home/Room.astro
+│   └── The garden → apps/web/src/shared/components/SiteFooter.astro
+├── 5. Motion → at rest every piece is complete; motion only adds to it, and only when allowed
 │   ├── Allowed → not when the visitor switched it off (`html.calm`) nor when the system asks for less → apps/web/src/shared/motion/motion.ts#motionAllowed
-│   ├── The loop → one animation loop for everything that moves each frame, running only while something is registered and the tab is visible → apps/web/src/shared/motion/frame.ts#onFrame
-│   ├── The site layer → rules and bubbles draw as sections arrive, plates are plotted, numbers count up, buttons lean toward the pointer, fine pointers get a CAD cursor → apps/web/src/shared/motion/blueprint.ts
-│   ├── Revision cloud → the scalloped outline around the newest entry → apps/web/src/shared/motion/cloud.ts
-│   ├── Values → easings, durations, staggers and springs for scripts → packages/ui/src/motion/motion.ts
-│   └── Presets → one typed object per effect → packages/ui/src/effects/axo.ts
-├── 5. Two prints → blue by default, also without JavaScript; white is the visitor's choice, stored in the browser so the cached HTML is the same for everyone
-│   ├── Before first paint → a hashed inline script applies the print and the motion choice, directs page changes and marks the first page of a visit → apps/web/src/shared/theme/theme-script.ts#themeScript
+│   ├── After first paint → the television and the VCR's picture start only then → apps/web/src/shared/motion/motion.ts#afterFirstPaint
+│   ├── A poke or a brush → lamps switch, the pothos and the cat answer, a damped spring each → apps/web/src/shared/set/poke.ts
+│   │     apps/web/src/shared/set/near.ts
+│   └── Page changes → View Transitions that walk through the house ← see [[docs/router]] → apps/web/src/shared/transitions/transition-script.ts#transitionScript
+├── 6. Day and night → afternoon (light) by default, also without JavaScript; evening is the visitor's choice, stored in the browser so the cached HTML is the same for everyone
+│   ├── Before first paint → a hashed inline script applies the light and the motion choice → apps/web/src/shared/theme/theme-script.ts#themeScript
 │   ├── Where the script is inlined → apps/web/src/shared/theme/ThemeScript.astro
-│   ├── The print switch → a double-throw switch whose blade points at the print in use; a lamp sweeps across the sheet → apps/web/src/shared/theme/ThemeSwitch.astro
-│   ├── Its storage → apps/web/src/shared/theme/theme.ts#storeWhite
-│   ├── The motion switch → pressed means reduced; hidden for visitors whose system already asks for less → apps/web/src/shared/motion/MotionSwitch.astro
+│   ├── The day/night switch → in the garden; the knob follows `html.dark` → apps/web/src/shared/theme/ThemeSwitch.astro
+│   ├── Its storage → apps/web/src/shared/theme/theme.ts#setNight
+│   ├── The motion key → pressed, the house holds still; hidden for visitors whose system already asks for less → apps/web/src/shared/motion/MotionSwitch.astro
 │   └── Its storage → apps/web/src/shared/motion/motion.ts#storeCalm
-├── 6. The cover drawing → the stack as an exploded isometric, pure geometry shared by the server and the browser ← see [[docs/flows/site-content]] → apps/web/src/modules/home/axo.ts#draw
-│   ├── Alive → it turns when dragged, and with motion spreads its layers on scroll and sends a request down the stack → apps/web/src/modules/home/axo-motion.ts
-│   └── The readings → how long this page load took to reach each stage → apps/web/src/modules/home/stack.ts
-└── 7. Emails → they copy the white print's colours, as email clients take no custom properties ← see [[docs/flows/jobs]] → packages/email/src/layout.tsx
+└── 7. Emails → they copy the afternoon paper's colours, as email clients take no custom properties ← see [[docs/flows/jobs]] → packages/email/src/layout.tsx
 ```
 
 Whole files, for a change outside the symbols the nodes name:
 
 - `apps/web/src/shared/motion/motion.ts`
-- `apps/web/src/shared/motion/frame.ts`
 - `apps/web/src/shared/theme/theme-script.ts`
 - `apps/web/src/shared/theme/theme.ts`
-- `apps/web/src/modules/home/axo.ts`
+- `packages/ui/src/styles/globals.css`
 
 ## Tokens
 
-The skin is three fonts (Archivo with its width axis, Chivo Mono, Shantell Sans for redline notes), the colours of two prints, type and motion scales, and shadows. Utilities such as `bg-paper`, `text-ink-2`, `font-display` and `ease-spring` come from the theme blocks.
+The skin is six font families, one per role (Jost, Newsreader, Michroma, VT323, Courier Prime and Caveat Brush, from Google through Astro's font provider), the colours of two lights, the paint and the picture, type and motion scales, radii and shadows. Utilities such as `bg-wall`, `text-ink-2`, `font-label`, `shadow-raised`, `text-display` and `ease-spring` come from the theme blocks. `pnpm --filter @orkide/ui tokens` reports every contrast pair below its minimum.
 
 ## The React kit
 
 | Kit component | Classes |
 | --- | --- |
-| `packages/ui/src/kit/button.tsx` | `o-btn` |
-| `packages/ui/src/kit/toggle.tsx`, `packages/ui/src/kit/toggle-group.tsx` | `o-tabs`, `o-tab` |
-| `packages/ui/src/kit/switch.tsx`, `packages/ui/src/kit/checkbox.tsx` | `o-toggle`, `o-check` |
-| `packages/ui/src/kit/input.tsx`, `packages/ui/src/kit/textarea.tsx`, `packages/ui/src/kit/label.tsx` | `o-input`, `o-label` |
-| `packages/ui/src/kit/badge.tsx`, `packages/ui/src/kit/avatar.tsx`, `packages/ui/src/kit/skeleton.tsx` | `o-badge`, `o-avatar`, `o-skeleton` |
-| `packages/ui/src/kit/table.tsx`, `packages/ui/src/kit/tabs.tsx` | `o-table`, `o-tabs` |
-| `packages/ui/src/kit/dialog.tsx`, `packages/ui/src/kit/alert-dialog.tsx`, `packages/ui/src/kit/sheet.tsx` | `o-card`, `o-backdrop` |
-| `packages/ui/src/kit/dropdown-menu.tsx` | `o-popup`, `o-item` |
-| `packages/ui/src/kit/sonner.tsx` | `o-toaster` |
+| `packages/ui/src/kit/button.tsx` | `o-key`, `o-key-sm`, `o-key-icon`, `o-link` |
+| `packages/ui/src/kit/toggle.tsx`, `packages/ui/src/kit/toggle-group.tsx`, `packages/ui/src/kit/tabs.tsx` | `o-tabs`, `o-tab` |
+| `packages/ui/src/kit/switch.tsx`, `packages/ui/src/kit/checkbox.tsx` | `o-slot`, `o-thumb`, `o-check` |
+| `packages/ui/src/kit/input.tsx`, `packages/ui/src/kit/textarea.tsx`, `packages/ui/src/kit/label.tsx` | `o-well`, `o-label` |
+| `packages/ui/src/kit/badge.tsx`, `packages/ui/src/kit/avatar.tsx`, `packages/ui/src/kit/skeleton.tsx` | `o-lamp`, `o-lampline`, `o-avatar`, `o-skeleton` |
+| `packages/ui/src/kit/table.tsx` | `o-table` |
+| `packages/ui/src/kit/dialog.tsx`, `packages/ui/src/kit/alert-dialog.tsx`, `packages/ui/src/kit/sheet.tsx` | `o-backdrop`, `o-popup`, `o-unit-title` |
+| `packages/ui/src/kit/dropdown-menu.tsx` | `o-popup`, `o-item`, `o-eng` |
+| `packages/ui/src/kit/sonner.tsx` | none: toasts read out on a small LED screen through Sonner's own variables |
 
 The kit's declaration for the sonner stylesheet is `packages/ui/src/css.d.ts`. The sonner patch (`patches/sonner.patch`) ships its styles as a file instead of a runtime `<style>`, which the hashed CSP would block ([[docs/flows/workspace]]).
 
-## The parked shadcn set
+## Day and night
 
-Untouched components with their tokens aliased onto the skin in `globals.css`; whatever stays unused is ignored by Knip, not deleted.
-
-- `packages/ui/src/shadcn/alert-dialog.tsx`
-- `packages/ui/src/shadcn/avatar.tsx`
-- `packages/ui/src/shadcn/badge.tsx`
-- `packages/ui/src/shadcn/button.tsx`
-- `packages/ui/src/shadcn/card.tsx`
-- `packages/ui/src/shadcn/checkbox.tsx`
-- `packages/ui/src/shadcn/dialog.tsx`
-- `packages/ui/src/shadcn/dropdown-menu.tsx`
-- `packages/ui/src/shadcn/field.tsx`
-- `packages/ui/src/shadcn/input.tsx`
-- `packages/ui/src/shadcn/label.tsx`
-- `packages/ui/src/shadcn/select.tsx`
-- `packages/ui/src/shadcn/separator.tsx`
-- `packages/ui/src/shadcn/sheet.tsx`
-- `packages/ui/src/shadcn/skeleton.tsx`
-- `packages/ui/src/shadcn/sonner.tsx`
-- `packages/ui/src/shadcn/switch.tsx`
-- `packages/ui/src/shadcn/table.tsx`
-- `packages/ui/src/shadcn/tabs.tsx`
-- `packages/ui/src/shadcn/textarea.tsx`
-- `packages/ui/src/shadcn/toggle-group.tsx`
-- `packages/ui/src/shadcn/toggle.tsx`
-- `packages/ui/src/shadcn/tooltip.tsx`
-
-## Motion
-
-The visitor's motion choice lives in `localStorage` (`orkide-motion`), the print in `orkide-theme`. The pointer-driven effects are `packages/ui/src/effects/cad.ts` (the CAD cursor with its object snap), `packages/ui/src/effects/magnet.ts` (buttons leaning toward the pointer) and `packages/ui/src/effects/plot.ts` (the admin's plot). New motion checks `motionAllowed()`.
+The visitor's motion choice lives in `localStorage` (`orkide-motion`), the light in `orkide-theme`; the keys keep Orkide's names so upstream merges stay clean. Without storage the choice lasts for the page. New motion checks `motionAllowed()`.
