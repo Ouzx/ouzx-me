@@ -1,5 +1,51 @@
 # ouzx.me design system · The living room
 
+```tree
+ouzx.me design system: the living room, a skin of tokens, six fonts, the drawings' paint, the kit classes and the television, which a product replaces without touching page structure ← see [[docs/flows/skin]]
+├── Files
+│   ├── Tokens → the source of truth: the afternoon (light), the evening (dark), and `paint` and `picture` the same in both → packages/ui/src/tokens/tokens.json
+│   ├── The build → `pnpm --filter @orkide/ui tokens` writes the generated files and this document's contrast table → packages/ui/scripts/tokens.ts
+│   ├── Generated → never edited by hand: the custom properties and Tailwind's theme, and the same values typed for scripts → packages/ui/src/styles/tokens.css, packages/ui/src/tokens/tokens.ts
+│   ├── The kit classes → the `o-*` component classes and the surfaces, shared by Astro markup and the React kit → packages/ui/src/styles/kit.css
+│   ├── The paint → the drawings' `c-*` fills, `s-*` strokes and `t-*` lettering → packages/ui/src/styles/paint.css
+│   ├── Keyframes → and the page-change transition → packages/ui/src/styles/motion.css
+│   ├── Effects → `meters`, the admin's VU columns and the reading dial → packages/ui/src/effects/meters.ts#meters
+│   ├── The React kit → `@orkide/ui/kit/<name>`: shadcn's APIs on Base UI behaviour and the kit classes → packages/ui/package.json
+│   ├── Globals → imports the above, maps shadcn's names onto the skin, the prose of documents → packages/ui/src/styles/globals.css
+│   ├── Components → every component and every piece of the set ← see [[packages/ui/components]]
+│   └── The web app's pieces → the drawings in `apps/web/src/shared/set`, the television, the room → apps/web/src/shared/tv/tv.ts, apps/web/src/modules/home/Room.astro
+├── Surfaces → two that share every class: a surface class remaps the semantic tokens → packages/ui/src/styles/kit.css
+│   ├── Paper → the admin, documents, forms on paper
+│   ├── The set → `o-set`, the public `<body>`
+│   ├── Teak → `o-wood`, teak furniture
+│   ├── The darkened room → `o-cinema`, project pages and the off-air pages
+│   └── A sheet → `o-paper o-sheet`, a project's or a post's text on the set
+├── Using it → tokens as Tailwind utilities and as custom properties → packages/ui/src/styles/tokens.css
+│   ├── Do → every value from a token, drawings coloured by classes, one `signal` per view, a designed resting state first
+│   └── Don't → `gold` as small text on the afternoon wall, a second accent, the television where no set is shown, `style` attributes or `define:vars`
+├── Type → six families, one per role: Jost, Newsreader, Michroma, VT323, Courier Prime and Caveat Brush
+│   └── Font loading → the Astro Fonts API from Google, `latin` and `latin-ext`; Jost and Newsreader preloaded → apps/web/astro.config.ts
+│         a script reads a hashed family from its CSS variable before drawing (apps/web/src/shared/tv/tv.ts#font)
+├── Light → afternoon (light, the default) or evening (dark), picked by the footer's day/night switch → apps/web/src/shared/theme/ThemeSwitch.astro
+│   ├── The room after dark → `.dark` sets `--shade-on: 1`: the evening shade, the lamp and the night fade in → apps/web/src/modules/home/room/room.css
+│   └── The television's light → `--tv-glow`, `--tv-tint` and `--tv-amount`, set by its script → apps/web/src/modules/home/room/room-tv.ts#switchOn
+├── Motion
+│   ├── Load → the room still at first paint, then the television warms up and plays its programmes → apps/web/src/shared/motion/motion.ts#afterFirstPaint
+│   ├── Ambient → CSS life stopped by the global rules; now and then one thing in view stirs by itself → apps/web/src/shared/set/poke.ts
+│   ├── The pointer → one small physics, a damped spring each, with a fine pointer and motion allowed → apps/web/src/shared/set/near.ts
+│   ├── Switches → every lamp switches when clicked, and its light follows it → apps/web/src/shared/set/light.css
+│   ├── Doors → a passage scrolled through on a CSS view timeline; nothing is hijacked → apps/web/src/modules/home/rooms/door.css
+│   ├── Press → a key drops 1 px on hover and 2 px on press → packages/ui/src/styles/kit.css
+│   ├── Page changes → View Transitions that walk through the house, pages changed in place ← see [[docs/router]]
+│   └── Reduced motion → the system setting and the footer's motion key give the resting state → apps/web/src/shared/motion/motion.ts#motionAllowed
+├── Contrast → computed from the tokens by the build (WCAG 2.2), written between the `contrast` markers → packages/ui/scripts/tokens.ts
+└── Replacing the skin → a product keeps Orkide's pages, components and APIs and changes how they look
+    ├── 1. Tokens → both lights, paint, picture, type, radii, shadows and motion; keep the semantic names → packages/ui/src/tokens/tokens.json
+    ├── 2. Fonts → the six families and the `<Font>` tags → apps/web/astro.config.ts, apps/web/src/shared/layouts/BaseLayout.astro, apps/web/src/modules/admin/AdminLayout.astro
+    ├── 3. Drawings and motion → the set's pieces, the room and the keyframes; less motion is amplitudes at 0 → packages/ui/src/styles/motion.css
+    └── 4. Brand assets → drawn from the tokens, then served → apps/web/scripts/brand.ts ← see [[docs/media-prompts]]
+```
+
 The site is a 1960s living-room set (ADR-036), grown into a house. The home page walks through it: the living room with a television that plays the station, the den with every project on tape, the study with every post on cassette (the tapes and cassettes are the house's own make, ouzx magnetic), the record room with the designs on vinyl. Every page ends outside the front door: the site's footer is the garden in front of the house. The look is a **skin**: tokens, six fonts, the drawings' paint, the kit classes and the television. A product built on Orkide replaces the skin without touching page structure (see [Replacing the skin](#replacing-the-skin)).
 
 - **Prototype:** the living-room artifact, https://claude.ai/artifact/W3c8AQE3DK5WHXiPrFXTzW (November 2026). It is the visual and motion reference for every page: the room, the tape cabinet and the VCR, the cassette rack and deck, the label maker and the divider, the telephone and the off-air pages.
@@ -16,8 +62,8 @@ The site is a 1960s living-room set (ADR-036), grown into a house. The home page
 | `src/styles/kit.css` | The component classes (`o-key`, `o-langsw`, `o-sleeve`, `o-cassette`, `o-tag`, `o-tube`, `o-unit`…), shared by Astro markup and the React kit, and the surfaces. |
 | `src/styles/paint.css` | The drawings' paint: `c-*` fills, `s-*` strokes and `t-*` lettering for SVG. |
 | `src/styles/motion.css` | Keyframes (`o-pulse`, `o-blink`, `o-spin`, `o-segment`, `o-channel-out`, `o-fade`) and the page-change transition. |
-| `src/effects/*.ts` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
-| `src/kit/*.tsx` | The React kit for islands and the admin: the shadcn APIs the admin used, on Base UI behaviour and the kit classes. |
+| `src/effects/` | Typed presets: `meters` (the admin's VU columns, the reading dial). |
+| `src/kit/` | The React kit for islands and the admin: the shadcn APIs the admin used, on Base UI behaviour and the kit classes. |
 | `src/styles/globals.css` | Imports the above; maps shadcn's names (`--background`, `--primary`…) onto the skin for the parked components; the prose of documents. |
 | `components.md` | Every component and every piece of the set: anatomy, API, states and the empty states. |
 

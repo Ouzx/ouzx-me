@@ -1,18 +1,38 @@
 # Operations
 
+```tree
+Legend: ① must read
+Operations: how ouzx.me runs in production, what is still set up by hand, and the day-to-day commands
+├── ① Production → apps/web/wrangler.jsonc
+│   ├── The web Worker `ouzx-me-web` → the apex `ouzx.me` as its custom domain (`routes`), `www.ouzx.me` redirected to it by a zone rule → apps/web/wrangler.jsonc
+│   ├── Its workers.dev address → redirects to the apex (`WORKERS_DEV_HOST`) ← see [[docs/security]]
+│   ├── The API Worker `ouzx-me-api` → no public address, reached only through the Service Binding → apps/api/wrangler.jsonc
+│   └── Own resources → D1, R2, queues, the Analytics Engine dataset, the Flagship app, rate-limit namespaces, the Turnstile widget and one cron trigger → apps/api/wrangler.jsonc
+├── Local setup → `.dev.vars` from the example file, then `pnpm dev` ← see [[docs/flows/local-setup]]
+├── Claude Code on the web → cloud sessions start from the workspace
+├── Pending production setup
+│   ├── 1. ① GitHub OAuth app → needed to sign in; its two secrets are placeholders until then ← see [[docs/flows/auth]]
+│   ├── 2. ① `RESEND_API_KEY` → a placeholder: messages are stored, the owner notification is not sent ← see [[docs/contact]]
+│   └── 3. ① `ANALYTICS_API_TOKEN` → a placeholder: stats and vitals are empty until then ← see [[docs/flows/analytics]]
+├── Day to day ← see [[docs/flows/ci-deploy]]
+│   ├── ① Deploys → from `main` through Workers Builds, one build per Worker, watch paths per app → apps/api/package.json, apps/web/package.json
+│   │     by hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`
+│   ├── ① Remote migrations → the API build runs them before every deploy; by hand `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json ← see [[docs/flows/database]]
+│   ├── ① Secrets → `wrangler secret put <NAME>` inside `apps/api`, never in git → apps/api/.dev.vars.example
+│   │     required: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ANALYTICS_API_TOKEN`
+│   └── Turborepo Remote Cache in CI → the repo secret `TURBO_TOKEN` and the variable `TURBO_TEAM` → .github/workflows/ci.yml
+└── ① Rate limiting is approximate → the bindings are soft abuse damping, not a guarantee → apps/api/src/core/middleware/rate-limit.ts#rateLimit
+```
+
+## Production
+
 Production is `https://ouzx.me`: the web Worker `ouzx-me-web` serves the apex as its custom domain, and `www.ouzx.me` redirects to it (a zone Single Redirect rule). Its workers.dev address `https://ouzx-me-web.ouzx.workers.dev` redirects there too (`WORKERS_DEV_HOST`). The API Worker `ouzx-me-api` has no public address (no workers.dev, no preview URLs, ADR-035) and is reached only through the web Worker's Service Binding. Decisions behind this setup: ADR-019 to ADR-021; the security gates in code and at the edge are in `security.md`.
 
 Own resources, all on the account that holds the `ouzx.me` zone: D1 `ouzx-me`, R2 `ouzx-me-media`, queues `ouzx-me-jobs` and `ouzx-me-jobs-dlq`, the Analytics Engine dataset `ouzx_me_events`, the Flagship app `ouzx-me` (`contact-form`, `live-visitors`), rate-limit namespaces 3001/3002, the Turnstile widget `ouzx-me-web` (hostname `ouzx.me`) and one cron trigger.
 
-## Local setup
-
-1. `pnpm install`, then create `apps/api/.dev.vars` from `apps/api/.dev.vars.example`. `BETTER_AUTH_SECRET` needs 32+ characters (any value locally); `BETTER_AUTH_URL` is `http://localhost:4321`; GitHub, Resend and Turnstile values may be placeholders unless you exercise those flows (Turnstile's test secret `1x0000000000000000000000000000000AA` always passes). Set `ENVIRONMENT=development` (this also switches the per-IP rate limits off).
-2. `pnpm dev` for the live stack. For the production build: `pnpm build`, `pnpm e2e:prepare` (migrates and seeds the local D1), then `pnpm test:e2e` / `pnpm lighthouse`.
-3. The file is copied into the API build output, so a missing or incomplete `.dev.vars` makes the Worker fail at boot with a ZodError. `pnpm dev` and `pnpm preview` in `apps/api` check it first and say what is missing; builds themselves never need secrets (production secrets live in Cloudflare).
-
 ## Claude Code on the web
 
-Cloud sessions start from the `orkide-solutions` workspace; see its `docs/agent-setup.md`.
+Cloud sessions start from the `orkide-solutions` workspace; see `agent-setup.md` in its `docs/`.
 
 ## Pending production setup
 
@@ -25,13 +45,6 @@ Cloud sessions start from the `orkide-solutions` workspace; see its `docs/agent-
    Both are placeholders until then, so nobody can sign in yet. The first sign-in with an `ADMIN_EMAILS` address creates the `owner` account (sign-up is otherwise closed); add a passkey afterwards.
 2. **`RESEND_API_KEY`** is a placeholder: contact messages are stored, but the owner notification is not sent. `pnpm exec wrangler secret put RESEND_API_KEY` with a key from the Resend account (ADR-027).
 3. **`ANALYTICS_API_TOKEN`** is a placeholder: create an API token with _Account Analytics: Read_, then `pnpm exec wrangler secret put ANALYTICS_API_TOKEN` (stats and vitals are empty until then).
-
-## Day to day
-
-- Deploys happen from `main` through Workers Builds (one build per Worker, watch paths per app). Manual deploy: `pnpm turbo run build` then `pnpm --filter @orkide/<app> deploy`.
-- Remote migrations: `pnpm --filter @orkide/api db:migrate:remote` (the API build runs it before every deploy).
-- Secrets: `wrangler secret put <NAME>` inside `apps/api`; values never go in git. Required: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ANALYTICS_API_TOKEN`.
-- Turborepo Remote Cache in CI: set repo secret `TURBO_TOKEN` and variable `TURBO_TEAM`.
 
 ## Rate limiting is approximate
 
