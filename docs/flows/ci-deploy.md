@@ -12,8 +12,8 @@ Legend: ① must read
 │   ├── e2e → after the build, against a local stack, with Playwright's Chromium; a failure uploads its report
 │   │   └── The local stack → throwaway secrets, a forced rebuild so a cached build's missing `.dev.vars` cannot fail it, then migrate and seed → .github/actions/local-stack/action.yml
 │   └── Size → after the build, the bundle budgets ← see [[docs/flows/testing]]
-├── 3. Deploy → a push to `main` builds each Worker, with watch paths per app; the API build runs the remote migrations first ← see [[docs/flows/database]]
-│   ├── Manually → build, then `deploy` in the app → ./turbo.json
+├── 3. Deploy → a push to `main` builds each Worker, with watch paths per app; the API's build command, set in the Workers Builds dashboard (ADR-020), runs the remote migrations first ← see [[docs/flows/database]]
+│   ├── Manually → build, then `deploy` in the app; the API's `deploy` does not migrate, so run `db:migrate:remote` first → ./turbo.json
 │   ├── Remote migrations by hand → `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json
 │   ├── The API → `ouzx-me-api`, with no public address: no workers.dev, no preview URLs; only the web Worker's binding reaches it → apps/api/wrangler.jsonc
 │   ├── The web Worker → `ouzx-me-web`, the apex ouzx.me as its custom domain; its workers.dev address moves to the site → apps/web/wrangler.jsonc ← see [[docs/request]]

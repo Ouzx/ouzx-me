@@ -32,10 +32,10 @@ Legend: ① must read
     │   └── Typed → the per-request values handlers read through `c.var`, and the bindings → apps/api/src/core/env.ts#AppEnv
     ├── The cache → private, no-store unless a route opts in ← see [[docs/flows/http-cache]] → apps/api/src/core/cache.ts#noStoreByDefault
     │   └── A reader's route → shared-cached under its tag, when the locale is in the URL → apps/api/src/core/cache.ts#shareable
-    ├── Security → strict headers, an Origin check on writes, a 256 KB body cap → apps/api/src/core/middleware/security.ts#security
+    ├── Security → strict headers, an Origin check on form writes (JSON writes rely on no CORS), a 256 KB body cap → apps/api/src/core/middleware/security.ts#security
     │   └── Uploads → `/api/admin/media` takes its own, larger cap ← see [[docs/flows/media]]
     ├── ETag → every response but `/api/live/*`, whose stream must not be buffered → apps/api/src/app.ts
-    ├── Sign-in → `/auth/*` is throttled hard and handed to Better Auth ← see [[docs/flows/auth]]
+    ├── Sign-in → all of `/auth/*` (sign-in, sign-out, passkeys, sessions) is throttled hard and handed to Better Auth ← see [[docs/flows/auth]]
     ├── A rate limit per IP and scope → 429, retry after 60 s → apps/api/src/core/middleware/rate-limit.ts#rateLimit
     │     no IP (the web Worker's own renders) or local development → not counted
     ├── The session → the cookie cache first, D1 only on a miss → apps/api/src/core/middleware/auth.ts#session
@@ -69,7 +69,7 @@ Whole files, for a change outside the symbols the nodes name:
 
 ## The web Worker
 
-Workers Cache is per Worker, so the API can't purge the rendered pages itself: a write reports the tags it purged in a header, and the web Worker purges its own copies before the answer goes on to the browser ([[docs/publishing#The caches purged]]). The header never reaches the browser.
+Workers Cache is per Worker, so the API can't purge the rendered pages itself: a write reports the tags it purged in a header, and the web Worker removes the header and purges its own copies in the background (`waitUntil`), unchecked: a failed page purge is silent, and those pages catch up within their 5 fresh minutes ([[docs/publishing#The caches purged]]). The header never reaches the browser.
 
 ## Its workers.dev address
 
@@ -77,7 +77,7 @@ The workers.dev address is kept only for old links: a 301 for GET and HEAD, a 30
 
 ## The middleware
 
-Turkish stays in the content and the messages but is not served (ADR-038). The redirects depend on the URL alone, so they are shared-cached like the pages.
+Turkish stays in the content and the messages but is not served (ADR-038). Every move is a 301 cached for a day, with no cache tag. The `/en` and old-list moves depend on the URL alone. A Turkish document's move depends on its English alternate, looked up through the API (`english()`), and no write purges it: a changed English slug or a deleted document leaves the old 301 for up to a day, and a lookup that finds nothing caches a 301 to a page that will 404.
 
 ## The strict policy
 
@@ -105,13 +105,13 @@ The order matters: the request id comes first (an incoming `x-request-id` is kep
 
 | Layer | What it does |
 | --- | --- |
-| Secure headers | A CSP that denies everything (the API never serves HTML), `frame-ancestors 'none'`, HSTS, same-site resource policy |
-| CSRF | A write must carry the site's own `Origin` (`BETTER_AUTH_URL`) |
+| Secure headers | A CSP that denies everything (the API's one HTML page, the Scalar reference at `/api/docs`, has its scripts blocked by it and renders blank), `frame-ancestors 'none'`, HSTS, same-site resource policy |
+| CSRF | A form-type write (urlencoded, multipart, plain text) must carry the site's own `Origin` (`BETTER_AUTH_URL`) or `Sec-Fetch-Site: same-origin`; a JSON write (the admin's writes, `/api/contact`, `/api/track`) is not checked, and is safe only because the API sends no CORS headers, so a cross-site JSON request fails its preflight. Adding CORS needs a CSRF review |
 | Body limit | `DEFAULT_BODY_LIMIT_BYTES` (256 KB) except the upload path, which sets its own |
 
 ## A rate limit per IP and scope
 
-`rateLimit(binding, scope)` keys a Workers Rate Limiting binding by client IP and scope. Two bindings exist (`apps/api/wrangler.jsonc`): `RATE_LIMIT_API`, 120 a minute for all traffic, and `RATE_LIMIT_STRICT`, 10 a minute for sign-in, uploads and the message pad.
+`rateLimit(binding, scope)` keys a Workers Rate Limiting binding by client IP and scope. Two bindings exist (`apps/api/wrangler.jsonc`): `RATE_LIMIT_API`, 120 a minute for all traffic, and `RATE_LIMIT_STRICT`, 10 a minute for all of `/api/auth/*` (sign-in, sign-out, passkeys, sessions), uploads and the message pad.
 
 | Request | Counted? |
 | --- | --- |

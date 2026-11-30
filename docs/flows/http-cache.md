@@ -16,7 +16,7 @@ Legend: ① must read
 │   ├── Tags per page → the house tour under `posts`, `projects` and `site`; a post under `posts`; a project under `projects` ← see [[docs/house]] → apps/web/src/pages/index.astro
 │   │     the feeds under `posts`; the sitemap and the files for agents under `posts` and `projects`; robots.txt under none
 │   ├── A document's Markdown → served at the same URL to a client that asks for it, so the page varies on `accept` → apps/web/src/shared/lib/markdown.ts#markdownResponse
-│   ├── Redirects → the middleware's moves depend on the URL alone, so they are cached for a day → apps/web/src/middleware.ts#onRequest
+│   ├── Redirects → the middleware's moves are cached for a day with no tag; `/en` and the old lists depend on the URL alone, a Turkish document's move on its English alternate, which no write purges → apps/web/src/middleware.ts#onRequest
 │   │     `/en/...`, a Turkish address, the old lists ← see [[docs/request]]
 │   ├── The workers.dev move → never cached: the cache keys by path alone, so a cached redirect would loop the domain → apps/web/src/worker.ts
 │   ├── A page is a pure function of its URL → no cookies or per-visitor data in the HTML; preferences live in the browser ← see [[docs/flows/pages]]
@@ -25,7 +25,7 @@ Legend: ① must read
 │   ├── The API's own cache → purged in every data center; a failure throws, so a write never reports success over a stale cache
 │   ├── The web Worker's cache → the response carries the targets in a header → apps/api/src/client.ts#PURGE_TAGS_HEADER
 │   └── No tag → a media file is cached for a year as `immutable`; a deleted one is purged by its path prefix ← see [[docs/flows/media]] → apps/api/src/client.ts#purgeOptions
-├── 5. The web Worker → on the way back to the browser it reads the header, purges its own copies and removes the header → apps/web/src/worker.ts
+├── 5. The web Worker → on the way back to the browser it reads and removes the header, and purges its own copies in the background (`waitUntil`), unchecked → apps/web/src/worker.ts
 │   └── Why → Workers Cache is scoped per Worker, so the API cannot purge the pages
 ├── 6. Who writes → posts and projects, taxonomy (also posts and projects), media (posts, projects, and the file), site ← see [[docs/flows/site-content]]
 └── 7. Rate limits → a server render whose URL the visitor chose counts against that visitor, the rest do not ← see [[docs/request]]

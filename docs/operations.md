@@ -17,7 +17,7 @@ Operations: how ouzx.me runs in production, what is still set up by hand, and th
 ├── Day to day ← see [[docs/flows/ci-deploy]]
 │   ├── ① Deploys → from `main` through Workers Builds, one build per Worker, watch paths per app → apps/api/package.json, apps/web/package.json
 │   │     by hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`
-│   ├── ① Remote migrations → the API build runs them before every deploy; by hand `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json ← see [[docs/flows/database]]
+│   ├── ① Remote migrations → the API's Workers Builds command runs them before every deploy (ADR-020); `package.json`'s `build` and `deploy` don't, so before a manual deploy run `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json ← see [[docs/flows/database]]
 │   ├── ① Secrets → `wrangler secret put <NAME>` inside `apps/api`, never in git → apps/api/.dev.vars.example
 │   │     required: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ANALYTICS_API_TOKEN`
 │   └── Turborepo Remote Cache in CI → the repo secret `TURBO_TOKEN` and the variable `TURBO_TEAM` → .github/workflows/ci.yml
