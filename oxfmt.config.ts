@@ -6,6 +6,7 @@ export default defineConfig({
   // `.astro` files too, through Oxfmt's bundled prettier-plugin-astro (needs `@astrojs/compiler-rs`).
   astro: true,
   // The record room's prototypes are copies made by apps/web/scripts/records.ts, kept byte for byte.
+  // Tree docs: Oxfmt's printer rewrites their trees and breaks their tables, so the flows stay as written.
   ignorePatterns: [
     ...(ultracite.ignorePatterns ?? []),
     "apps/web/public/records/**",
