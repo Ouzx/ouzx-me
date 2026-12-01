@@ -29,7 +29,7 @@ interface Props {
  * first five in the API's order (featured, the owner's order, then the newest) stand face out on
  * its upper shelf, each with its play key on the rail under it; the rest stand spine out on the
  * shelf below, as many as there are, and sliding doors close what the spines leave empty. A VCR
- * blinks 12:00 on top beside a fat lava pot and two film reels, a lava lamp glows at the end of the
+ * shows the visitor's time on top (12:00, blinking, without JavaScript: `clock.ts`) beside a fat lava pot and two film reels, a lava lamp glows at the end of the
  * upper shelf, a snake plant at its left end and the camcorder, put down and switched off, at its
  * right, all on the rug; a flowerpot lamp hangs over them. The afternoon falls through a blind
  * with dust turning in it; after dark the lamps light the room.
@@ -170,8 +170,10 @@ const motes = Array.from({ length: 30 }, () => {
             focusable="false"
           >
             <VcrBody />
-            <text x="232" y="30" class="den-clock">
-              12:00
+            <text x="232" y="30" class="den-clock" data-vcr-clock>
+              <tspan data-hh>12</tspan>
+              <tspan class="o-colon">:</tspan>
+              <tspan data-mm>00</tspan>
             </text>
           </svg>
           <button

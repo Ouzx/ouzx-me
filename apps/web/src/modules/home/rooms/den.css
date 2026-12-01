@@ -644,11 +644,20 @@
   );
 }
 
-/* The clock nobody set: 12:00, blinking. */
+/* The clock: 12:00 blinking until the script sets it to the visitor's time (`clock.ts`). */
 .den-clock {
   fill: var(--o-paint-vfd);
   font: var(--font-weight-regular) 20px var(--o-font-led);
   text-anchor: middle;
+  animation: o-blink 1s var(--o-ease-blink) infinite;
+}
+
+/* Set: only the colon blinks. */
+.den-clock[data-set] {
+  animation: none;
+}
+
+.den-clock[data-set] .o-colon {
   animation: o-blink 1s var(--o-ease-blink) infinite;
 }
 
@@ -836,9 +845,58 @@
   opacity: 0.4;
 }
 
-/* Its REC lamp is dark: nothing is being recorded. */
+/* Its tally lamp is dark: nothing is being recorded. */
 .den-rec {
   fill: color-mix(in srgb, var(--o-paint-led-red) 30%, var(--o-paint-ink));
+}
+
+/* Its status lights: REC standby blinks slowly, the battery and the power glow steady. */
+.den-led {
+  --led: var(--o-paint-led-red);
+}
+
+.den-led[data-tone="battery"] {
+  --led: var(--o-paint-dial);
+}
+
+.den-led[data-tone="power"] {
+  --led: var(--o-paint-eye);
+}
+
+.den-led-lens {
+  fill: var(--led);
+}
+
+.den-led-glow {
+  fill: var(--led);
+  opacity: 0.28;
+}
+
+.den-led-glint {
+  fill: var(--o-paint-glint);
+  opacity: 0.7;
+}
+
+.den-led[data-tone="rec"] {
+  animation: den-rec-standby 2.8s ease-in-out infinite;
+}
+
+/* After dark the lights bloom a little more on the rug. */
+.dark .den-led-glow {
+  opacity: 0.45;
+}
+
+@keyframes den-rec-standby {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+
+  60%,
+  85% {
+    opacity: 0.18;
+  }
 }
 
 /* ── Light: the afternoon through a blind with dust turning in it; the evening ────────── */

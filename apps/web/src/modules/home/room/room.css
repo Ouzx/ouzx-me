@@ -765,7 +765,15 @@
   line-height: 1;
 }
 
-.room-vfd span {
+.room-vfd [data-vcr-clock] {
+  animation: o-blink 1s var(--o-ease-blink) infinite;
+}
+
+.room-vfd [data-set] {
+  animation: none;
+}
+
+.room-vfd [data-set] .o-colon {
   animation: o-blink 1s var(--o-ease-blink) infinite;
 }
 

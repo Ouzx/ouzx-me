@@ -200,7 +200,11 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
         </div>
       </TvScreen>
       <span class="room-at room-vfd o-vfd" aria-hidden="true">
-        <span>12:00</span>
+        <span data-vcr-clock>
+          <span data-hh>12</span>
+          <span class="o-colon">:</span>
+          <span data-mm>00</span>
+        </span>
       </span>
       <span class="room-at room-led" aria-hidden="true"></span>
       <span class="room-at room-bulb" aria-hidden="true"></span>
@@ -351,4 +355,5 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
 
 <script>
   import "./room/room.ts";
+  import "@/shared/set/clock.ts";
 </script>

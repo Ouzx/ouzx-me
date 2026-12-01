@@ -1,12 +1,18 @@
 ---
 /*
- * A shoulder camcorder of the eighties put down on the rug, switched off (236 × 122 drawing
- * units, standing on its flat underside at y 118), its lens turned to the cabinet on its left:
- * the long body with the house's mark, the lens with its cap on, the microphone on the handle,
- * the eyepiece at the back, the REC lamp dark (`.den-rec`) and the strap lying behind it.
- * Decorative.
+ * A shoulder camcorder of the eighties put down on the rug, on standby (236 × 122 drawing units,
+ * standing on its flat underside at y 118), its lens turned to the cabinet on its left: the long
+ * body with the house's mark, the lens with its cap on, the microphone on the handle, the eyepiece
+ * at the back, the tally lamp dark (`.den-rec`: nothing is being recorded) and the strap lying
+ * behind it. Its three status lights glow beside the mark (`.den-led`): REC standby in red,
+ * blinking slowly, the battery in amber and the power in green, steady. Decorative.
  */
 const ridges = Array.from({ length: 6 }, (_, index) => 30 + index * 4);
+const leds = [
+  { cx: 80, tone: "rec" },
+  { cx: 92, tone: "battery" },
+  { cx: 104, tone: "power" },
+] as const;
 ---
 
 <svg
@@ -60,9 +66,13 @@ const ridges = Array.from({ length: 6 }, (_, index) => 30 + index * 4);
     <path d="M152 15l36 36M188 15l-36 36"></path>
   </g>
   <rect x="72" y="72" width="40" height="16" rx="3" class="c-ink"></rect>
-  <circle cx="80" cy="80" r="3.2" class="c-steel2"></circle>
-  <circle cx="92" cy="80" r="3.2" class="c-steel2"></circle>
-  <circle cx="104" cy="80" r="3.2" class="c-steel2"></circle>
+  {leds.map(({ cx, tone }) => (
+    <g class="den-led" data-tone={tone}>
+      <circle cx={cx} cy="80" r="5.4" class="den-led-glow" />
+      <circle cx={cx} cy="80" r="3.2" class="den-led-lens" />
+      <circle cx={cx - 1} cy="79" r="1" class="den-led-glint" />
+    </g>
+  ))}
   <rect x="22" y="50" width="34" height="52" rx="4" class="c-ink"></rect>
   {ridges.map((x) => (
     <rect x={x} y="52" width="2" height="48" class="c-ink2" />
