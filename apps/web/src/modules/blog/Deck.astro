@@ -17,13 +17,14 @@ interface Props {
 }
 
 /*
- * The cassette deck on a post page: the post's cassette in the window, the tape counter, the keys
- * and the J-card with the tracklist (a link to every H2). Without JavaScript the tracklist and the
- * eject key work, and the reels turn (CSS, motion allowed). The deck script plays the side from the
- * moment the page opens (motion allowed): the counter runs a second a second, the reels turn and
- * the tape winds from reel to reel. PLAY stops it and plays it on (`aria-pressed`); REW and FF wind
- * to the track before or after the one playing and bring it into view, and a track picked from the
- * list plays from its start. The tape keeps its own time: reading and scrolling leave it be.
+ * The cassette deck on a post page: the post's cassette in the window, the tape counter with the
+ * auto-reverse lamps, the keys and the J-card with the tracklist (a link to every H2). Without
+ * JavaScript the tracklist and the eject key work. The deck script plays the side from the moment
+ * the page opens (motion allowed): the counter runs a second a second, the reels turn and the tape
+ * winds from the left reel to the right one; at the end of the side it auto-reverses, like a car
+ * deck, and winds back, round and round. PLAY stops it and plays it on (`aria-pressed`); REW and FF
+ * wind to the track before or after the one playing and bring it into view, and a track picked
+ * from the list plays from its start. The tape keeps its own time: the page's scroll never moves it.
  */
 const { post, tracks, roomPath } = Astro.props;
 const { locale } = Astro.locals;
@@ -40,8 +41,12 @@ const options = { locale };
   <div class="deck-body">
     <div class="deck-top">
       <Logo class="deck-logo" />
-      <span class="deck-counter" aria-hidden="true" data-counter>
-        0:00
+      <span class="deck-readout" aria-hidden="true">
+        <span class="deck-way" data-way="back"></span>
+        <span class="deck-way" data-way="fwd"></span>
+        <span class="deck-counter" data-counter>
+          0:00
+        </span>
       </span>
     </div>
     <div class="deck-window">
@@ -172,8 +177,10 @@ const options = { locale };
       Math.max(0, starts.filter((start) => start <= at).length - 1);
 
     // The tape: it plays from the moment the page opens, a second a second, while motion is
-    // allowed; PLAY stops it and plays it on. Reading and scrolling leave it be.
+    // allowed; PLAY stops it and plays it on. At either end it turns round (auto-reverse) and the
+    // counter runs the other way. The page's scroll never moves it.
     let at = 0;
+    let way = 1;
     let playing = false;
     let last = performance.now();
 
@@ -182,21 +189,31 @@ const options = { locale };
     const FULL = 28;
     const AREA = FULL * FULL - HUB * HUB;
     let frame = 0;
-    const play = (on: boolean) => {
-      playing = on && at < seconds;
+    const sync = () => {
       playKey?.setAttribute("aria-pressed", String(playing));
-      cassette?.toggleAttribute("data-rolling", playing);
+      deck.dataset.way = way > 0 ? "fwd" : "back";
+      if (!cassette) {
+        return;
+      }
+      if (playing) {
+        cassette.dataset.rolling = way > 0 ? "" : "back";
+      } else {
+        delete cassette.dataset.rolling;
+      }
+    };
+    const play = (on: boolean) => {
+      playing = on;
+      sync();
     };
     const paint = (now: number) => {
       frame = 0;
       if (playing) {
         // A frame's time can precede the moment the tape started: never run it backwards.
-        at = Math.min(
-          seconds,
-          at + Math.min(0.25, Math.max(0, (now - last) / 1000))
-        );
-        if (at >= seconds) {
-          play(false);
+        at += way * Math.min(0.25, Math.max(0, (now - last) / 1000));
+        if (way > 0 ? at >= seconds : at <= 0) {
+          at = Math.max(0, Math.min(seconds, at));
+          way = -way;
+          sync();
         }
       }
       last = now;
@@ -239,9 +256,6 @@ const options = { locale };
     if (playKey) {
       playKey.hidden = false;
       playKey.addEventListener("click", () => {
-        if (at >= seconds) {
-          at = 0;
-        }
         play(!playing);
         schedule();
       });

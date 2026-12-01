@@ -380,6 +380,33 @@
   align-items: center;
 }
 
+/* The counter and, before it, the auto-reverse lamps: the lit one points the way the tape runs. */
+.deck-readout {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.deck-way {
+  width: 9px;
+  height: 10px;
+  background: color-mix(in srgb, var(--o-paint-chrome) 22%, transparent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition:
+    background-color var(--o-dur-hover),
+    filter var(--o-dur-hover);
+}
+
+.deck-way[data-way="back"] {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.deck[data-way="fwd"] .deck-way[data-way="fwd"],
+.deck[data-way="back"] .deck-way[data-way="back"] {
+  background: var(--o-paint-led-red);
+  filter: drop-shadow(0 0 4px var(--o-paint-led-red));
+}
+
 /* The tape counter: number wheels behind a slot, showing where the reading is. */
 .deck-counter {
   padding: 4px 8px;

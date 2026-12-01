@@ -976,10 +976,24 @@
     transform: translateY(-8px) rotate(-1.2deg);
   }
 
-  a:hover > .o-cassette .o-reel,
-  a:focus-visible > .o-cassette .o-reel,
-  .o-cassette[data-rolling] .o-reel {
+  /* The tape on a reel: its outer turns catch the light, so a turning pack shows it rolls. */
+  .o-pack {
+    stroke: color-mix(in srgb, var(--o-paint-glint) 30%, transparent);
+    stroke-dasharray: 2 5;
+    stroke-width: 1.2;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  a:hover > .o-cassette :is(.o-reel, .o-pack),
+  a:focus-visible > .o-cassette :is(.o-reel, .o-pack),
+  .o-cassette[data-rolling] :is(.o-reel, .o-pack) {
     animation: o-spin 1.6s linear infinite;
+  }
+
+  /* Auto-reverse: the tape runs back, the reels turn the other way. */
+  .o-cassette[data-rolling="back"] :is(.o-reel, .o-pack) {
+    animation-direction: reverse;
   }
 
   /* A cassette case seen from its spine, in a rack. `data-band` picks the stripe. */

@@ -83,7 +83,7 @@ const screws = [
     <g clip-path={`url(#window-${id})`}>
       {reels.map(({ cx, pack }) => (
         <g transform={`translate(${cx} 58)`}>
-          <circle r={pack} class="c-tape" />
+          <circle r={pack} class="c-tape o-pack" />
           <g class="o-reel">
             <circle r="13" class="c-reel" />
             {spokes.map((angle) => (
