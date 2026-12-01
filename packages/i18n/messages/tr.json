@@ -385,5 +385,8 @@
   "corridor_yarn": "Yün yumağını yuvarla",
   "outdoor_cat": "Çatıdaki kedi",
   "room_testcard": "Test kartı",
-  "outdoor_lamp": "Bahçe lambası"
+  "outdoor_lamp": "Bahçe lambası",
+  "admin_field_project": "Proje",
+  "admin_editor_code_language": "Kod dili",
+  "admin_editor_plain_text": "Düz metin"
 }

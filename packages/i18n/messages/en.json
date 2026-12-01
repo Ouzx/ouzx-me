@@ -394,5 +394,8 @@
   "corridor_yarn": "Roll the ball of yarn",
   "outdoor_cat": "The cat on the roof",
   "room_testcard": "Test card",
-  "outdoor_lamp": "The garden lamp"
+  "outdoor_lamp": "The garden lamp",
+  "admin_field_project": "Project",
+  "admin_editor_code_language": "Code language",
+  "admin_editor_plain_text": "Plain text"
 }

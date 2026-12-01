@@ -8,10 +8,13 @@ Rich text: a Tiptap document is the one source of truth, and everything readers 
 ├── 2. The extensions → StarterKit plus an image node backed by the media library, shared by the editor and every renderer → packages/content/src/extensions.ts#contentExtensions
 │   ├── Why one set → editing with one and rendering with another would silently drop content
 │   ├── Links → the editor and the validators apply the same rule → packages/content/src/extensions.ts#isSafeHref
-│   └── Images → a media id, intrinsic size and alt, so a render can pick variants and avoid layout shift → packages/content/src/extensions.ts#MediaImage
+│   ├── Images → a media id, intrinsic size and alt, so a render can pick variants and avoid layout shift → packages/content/src/extensions.ts#MediaImage
+│   └── A code block's language → picked from a short list, stored on the block → packages/content/src/extensions.ts#CODE_LANGUAGES
 ├── 3. Edited → the admin's editor, a toolbar over the same extensions, with images chosen from the media library ← see [[docs/flows/admin]] → apps/web/src/modules/admin/editor/rich-text-editor.tsx
 ├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/publishing]] → packages/content/src/render.ts#renderDocument
-│   └── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
+│   ├── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
+│   ├── Code blocks → highlighted on the server as `hljs-*` classes, so no highlighter reaches the browser; an unknown language is a plain block (ADR-040) → packages/content/src/highlight.ts#renderCodeBlock
+│   └── Re-rendered → when the renderer changes, stored bodies are derived again by a script ← see [[docs/operations]] → apps/api/scripts/rerender-documents.ts
 ├── 5. Read → the stored HTML split at its H2s, each with an anchor and a start in seconds of reading ← see [[docs/publishing]]
 │   ├── A post → its cassette's tracks, the reading time shared out by words → apps/web/src/modules/blog/tracks.ts#sideA
 │   └── A project → its tape's chapters and running time → apps/web/src/modules/portfolio/tape.ts#toTape

@@ -40,7 +40,8 @@ if (!project) {
 }
 
 const path = localizeHref(`/portfolio/${project.slug}`, options);
-cachePage(Astro, "projects");
+// The page ends with the posts about the project, so a post write purges it too.
+cachePage(Astro, "projects", "posts");
 // `<url>.md` and `Accept: text/markdown` (rewritten by the middleware) get the Markdown variant.
 if (markdown) {
   return markdownResponse(project, absoluteUrl(path));

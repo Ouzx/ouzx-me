@@ -3,7 +3,7 @@
 ```tree
 Reading: a page asks the API for published documents in English, the one language served, and gets an answer every visitor shares, cached until a write purges it
 ├── 1. Asked → the web Worker renders a page and calls the API over the Service Binding, with `?locale=en` ← see [[docs/flows/pages]] → apps/web/src/shared/lib/api.ts#api
-│   ├── Posts → a page of them, newest first → apps/web/src/modules/blog/blog.data.ts#listPosts
+│   ├── Posts → a page of them, newest first; a project's page asks for the posts about it the same way → apps/web/src/modules/blog/blog.data.ts#listPosts
 │   │     the house tour asks for 50, the API's largest page; a post's page for the latest 3; the feeds for 20
 │   ├── Every post → the sitemap and the files for agents follow the cursor to the end → apps/web/src/modules/discovery/discovery.data.ts#allPosts
 │   ├── One → a post or project by its slug in this language, `undefined` on a 404 → apps/web/src/modules/blog/blog.data.ts#getPost
@@ -17,7 +17,8 @@ Reading: a page asks the API for published documents in English, the one languag
 │   ├── Order → publication date then id, both descending, so no two rows tie → apps/api/src/modules/post/post.repository.ts#listPublished
 │   ├── Page → one more row than asked tells whether another page exists, with no COUNT → apps/api/src/shared/cursor.ts#paginate
 │   ├── Cursor → an opaque URL-safe token of the last row's date and id; a bad one is a 400 → apps/api/src/shared/cursor.ts#decodeCursor
-│   ├── One document → its body is read in the same round trip → apps/api/src/modules/post/post.repository.ts#findPublishedBySlug
+│   ├── One document → its body is read in the same round trip, and a post's project with it → apps/api/src/modules/post/post.repository.ts#findPublishedBySlug
+│   ├── About a project → `?project=` keeps the posts that reference that published project, by its slug in this language (ADR-041)
 │   └── Projects → featured first, then by hand, then newest; cover, logo and tags in the same query → apps/api/src/modules/project/project.repository.ts#listPublished
 ├── 4. Shaped → one translation is picked; a document without one is not served in that language
 │   ├── Translation → apps/api/src/shared/documents.ts#pickTranslation
@@ -25,6 +26,7 @@ Reading: a page asks the API for published documents in English, the one languag
 │   ├── Alternates → every language it exists in → apps/api/src/shared/documents.ts#toAlternates
 │   │     the pages keep only English ones for `hreflang` (apps/web/src/shared/lib/i18n.ts#documentAlternates); the middleware follows a Turkish one to English
 │   ├── Terms and media → in the same language; a media URL points at the media route → apps/api/src/shared/documents.ts#toMedia
+│   ├── A post's project → its card (slug, title, summary, cover, logo) when it is published in this language, else `null` → apps/api/src/modules/post/post.service.ts#getPublished
 │   └── The service → apps/api/src/modules/post/post.service.ts#listPublished
 ├── 5. Only with an explicit language → a request with `?locale=` is shared-cacheable; one that leaves it to negotiation stays private ← see [[docs/flows/i18n]] → apps/api/src/core/cache.ts#shareable
 │     every read above sends one, so all of them are shared

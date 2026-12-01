@@ -6,6 +6,8 @@ import { api, orNotFound, parseResponse } from "@/shared/lib/api.ts";
 export interface PostListQuery {
   readonly locale: Locale;
   readonly cursor?: string | undefined;
+  /** Posts about the project with this localized slug. */
+  readonly project?: string | undefined;
   readonly limit?: number;
 }
 

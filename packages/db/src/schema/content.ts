@@ -52,6 +52,27 @@ const document = () => ({
   ...timestamps(),
 });
 
+export const project = defineTable(
+  "project",
+  {
+    id: id(),
+    coverMediaId: ref().references(() => media.id, { onDelete: "set null" }),
+    /** The project's logo: what stands for it on its tape and on the television. */
+    logoMediaId: ref().references(() => media.id, { onDelete: "set null" }),
+    websiteUrl: text(),
+    repositoryUrl: text(),
+    featured: integer({ mode: "boolean" }).notNull().default(false),
+    position: integer().notNull().default(0),
+    startedAt: timestamp(),
+    completedAt: timestamp(),
+    ...publication(),
+    ...timestamps(),
+  },
+  (table) => [
+    index("project_status_position_idx").on(table.status, table.position),
+  ]
+);
+
 export const post = defineTable(
   "post",
   {
@@ -59,12 +80,15 @@ export const post = defineTable(
     authorId: ref().references(() => user.id, { onDelete: "set null" }),
     categoryId: ref().references(() => category.id, { onDelete: "set null" }),
     coverMediaId: ref().references(() => media.id, { onDelete: "set null" }),
+    /** The project this post is about, if any. */
+    projectId: ref().references(() => project.id, { onDelete: "set null" }),
     ...publication(),
     ...timestamps(),
   },
   (table) => [
     index("post_status_published_idx").on(table.status, table.publishedAt),
     index("post_category_idx").on(table.categoryId),
+    index("post_project_idx").on(table.projectId),
   ]
 );
 
@@ -111,27 +135,6 @@ export const postAttachment = defineTable(
     position: integer().notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.postId, table.mediaId] })]
-);
-
-export const project = defineTable(
-  "project",
-  {
-    id: id(),
-    coverMediaId: ref().references(() => media.id, { onDelete: "set null" }),
-    /** The project's logo: what stands for it on its tape and on the television. */
-    logoMediaId: ref().references(() => media.id, { onDelete: "set null" }),
-    websiteUrl: text(),
-    repositoryUrl: text(),
-    featured: integer({ mode: "boolean" }).notNull().default(false),
-    position: integer().notNull().default(0),
-    startedAt: timestamp(),
-    completedAt: timestamp(),
-    ...publication(),
-    ...timestamps(),
-  },
-  (table) => [
-    index("project_status_position_idx").on(table.status, table.position),
-  ]
 );
 
 export const projectTranslation = defineTable(

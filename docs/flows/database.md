@@ -24,7 +24,9 @@ Legend: ① must read
 │   ├── Site blocks → packages/db/migrations/20261018113223_site_block/migration.sql
 │   ├── And its snapshot → packages/db/migrations/20261018113223_site_block/snapshot.json
 │   ├── A project's logo → ouzx.me's own, one nullable column → packages/db/migrations/20261113192643_project_logo/migration.sql
-│   └── And its snapshot → packages/db/migrations/20261113192643_project_logo/snapshot.json
+│   ├── And its snapshot → packages/db/migrations/20261113192643_project_logo/snapshot.json
+│   ├── A post's project → `post.project_id`, nullable, set to null when the project is deleted (ADR-041) → packages/db/migrations/20261201231743_post_project/migration.sql
+│   └── And its snapshot → packages/db/migrations/20261201231743_post_project/snapshot.json
 ├── 6. Applied → locally with `db:migrate:local`, remotely with `db:migrate:remote`; the API's Workers Builds command (set in the dashboard, not in the repo) runs it before every deploy, a manual `deploy` does not ← see [[docs/flows/ci-deploy]] → apps/api/package.json
 └── 7. Tested → every API test file gets its own storage, migrated once and emptied before each test ← see [[docs/flows/testing]] → apps/api/vitest.config.ts
 ```

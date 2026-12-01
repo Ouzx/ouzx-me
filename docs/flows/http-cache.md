@@ -6,6 +6,7 @@ Legend: ① must read
 ├── 1. Default → every API response is `private, no-store` until a handler marks it otherwise → apps/api/src/core/cache.ts#noStoreByDefault
 ├── 2. Opted in → a reader route that is identical for every visitor says so with its tags ← see [[docs/flows/reading-content]] → apps/api/src/core/cache.ts#shareable
 │   ├── Tags → `posts`, `projects`, `site`, `taxonomy` → apps/api/src/client.ts#CacheTag
+│   ├── A response tags the data it shows → a post carries `projects` too, for the project it references (ADR-041) → apps/api/src/modules/post/post.routes.ts
 │   ├── Lifetime → a minute in the browser, a day in the shared cache, refreshed in the background
 │   ├── A failed response → never marked shareable
 │   └── No explicit `?locale=` → private, because a negotiated language makes it visitor-specific
@@ -13,7 +14,7 @@ Legend: ① must read
 ├── 3. Pages → a rendered page is cached by the web Worker the same way, under the tags of the data it shows → apps/web/src/shared/lib/cache.ts#cachePage
 │   ├── Lifetime → 5 minutes fresh, a day stale while revalidating; five minutes is the cadence of the publishing cron, which cannot purge this cache
 │   │     every deploy starts a fresh cache
-│   ├── Tags per page → the house tour under `posts`, `projects` and `site`; a post under `posts`; a project under `projects` ← see [[docs/house]] → apps/web/src/pages/index.astro
+│   ├── Tags per page → the house tour under `posts`, `projects` and `site`; a post and a project each under `posts` and `projects`, since each shows the other (ADR-041) ← see [[docs/house]] → apps/web/src/pages/index.astro
 │   │     the feeds under `posts`; the sitemap and the files for agents under `posts` and `projects`; robots.txt under none
 │   ├── A document's Markdown → served at the same URL to a client that asks for it, so the page varies on `accept` → apps/web/src/shared/lib/markdown.ts#markdownResponse
 │   ├── Redirects → the middleware's moves are cached for a day with no tag; `/en` and the old lists depend on the URL alone, a Turkish document's move on its English alternate, which no write purges → apps/web/src/middleware.ts#onRequest
