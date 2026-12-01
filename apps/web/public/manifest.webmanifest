@@ -1,7 +1,7 @@
 {
   "name": "ouzx.me",
   "short_name": "ouzx.me",
-  "description": "Full-stack developer. Web products on Cloudflare Workers, the open-source template behind them, and notes from building them.",
+  "description": "Software engineer who loves technology. The things I build, and a blog of what I learn, try and find out.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#2d6a62",

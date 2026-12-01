@@ -28,8 +28,8 @@ The living room (ADR-036) draws its imagery in code: the room, the television, t
 | --- | --- | --- | --- |
 | `favicon` | SVG + 1024×1024 PNG | the station mark folded into a square ("ou" over "zx"), chalk strokes thickened for 16 px on a rounded tile of the wall's teal (visible on light and dark tab bars) | browser tab (`favicon.svg`, `favicon.ico`) |
 | `app-icon` | 1024×1024 | the same folded mark, full bleed on the teal (inside the maskable safe zone) | Apple touch icon, installable app icons |
-| `og-default` | 1200×630 | the television on the papered wall, its screen showing the station ident (the mark and ".me" in phosphor); beside it the owner's name and "Full-stack developer" | link preview of every page without its own |
-| `og-blog` | 1200×630 | the same set; beside it the owner's name, "Blog" and "Notes from my projects" | link preview of the blog |
+| `og-default` | 1200×630 | the television on the papered wall, its screen showing the station ident (the mark and ".me" in phosphor); beside it the owner's name and "Software engineer" | link preview of every page without its own |
+| `og-blog` | 1200×630 | the same set; beside it the owner's name, "Blog" and "What I learn and try" | link preview of the blog |
 | `og-portfolio` | 1200×630 | the same set; beside it the owner's name, "Portfolio" and "Selected projects" | link preview of the portfolio |
 | `email-header` | 1200×300 | the masthead: the station mark and ".me" on the deep wall, the owner's name | transactional email banner |
 | `portrait` | 512×512 | a photo of the owner (hand-made, not drawn) | JSON-LD `Person.image` |
