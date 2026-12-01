@@ -17,7 +17,8 @@ export type RecordPaint =
   | "wood";
 
 /**
- * One record in the record room: a design prototype the owner made and didn't use. Its page is a
+ * One record in the record room: a design the owner made, liked and later replaced with a better
+ * one, from any of their projects. Its page is a
  * copy under `public/records/<slug>/` (`node scripts/records.ts <slug> <file>` imports one), served
  * sandboxed. The sleeve and its label are drawn from `art`, in the record's paint.
  */
@@ -31,7 +32,7 @@ export interface DesignRecord {
   /** One line about what the design is. */
   readonly note: Readonly<Record<Locale, string>>;
   /** The label's drawing (`RecordArt.astro`), after the prototype's own look. */
-  readonly art: "bars" | "dial" | "dither" | "wave";
+  readonly art: "bars" | "dial" | "dither" | "panel" | "wave";
   readonly paint: {
     /** The sleeve's card. */
     readonly sleeve: RecordPaint;
@@ -44,15 +45,35 @@ export interface DesignRecord {
   };
 }
 
-/** Newest first: the record room shows the first three face out and plays the first one. */
+/**
+ * The record room shows the first three face out and plays the first one: Edge to Pixel, then the
+ * rest newest first.
+ */
 export const records: readonly DesignRecord[] = [
+  {
+    art: "dither",
+    date: "2026-10-21",
+    for: "Orkide",
+    note: {
+      en: "Orkide printed in one bit: a dithered globe of edge locations that sharpens, pass by pass.",
+      tr: "Tek bitlik baskıda Orkide: uç konumlarından taranmış bir küre, geçiş geçiş netleşiyor.",
+    },
+    paint: {
+      accent: "bar-7",
+      ink: "ink",
+      label: "paper",
+      sleeve: "paper",
+    },
+    slug: "edge-to-pixel",
+    title: { en: "Edge to Pixel", tr: "Edge to Pixel" },
+  },
   {
     art: "wave",
     date: "2026-11-12",
     for: "ouzx.me",
     note: {
-      en: "Every picture is a dark screen, and the wall around it glows in the colours of its edges.",
-      tr: "Her görsel karanlık bir ekran; çevresindeki duvar, ekranın kenarlarındaki renklerle parlıyor.",
+      en: "The site is a screen in a dark room: 65 LEDs behind it light the wall in the colours of its edges, and my name glows in their light.",
+      tr: "Site karanlık bir odada bir ekran: arkasındaki 65 LED duvarı ekranın kenarlarındaki renklerle aydınlatıyor, adım da bu ışıkta parlıyor.",
     },
     paint: {
       accent: "bar-2",
@@ -98,20 +119,20 @@ export const records: readonly DesignRecord[] = [
     title: { en: "Playback", tr: "Playback" },
   },
   {
-    art: "dither",
-    date: "2026-10-21",
+    art: "panel",
+    date: "2026-10-18",
     for: "Orkide",
     note: {
-      en: "Orkide printed in one bit: a dithered globe of edge locations that sharpens, pass by pass.",
-      tr: "Tek bitlik baskıda Orkide: uç konumlarından taranmış bir küre, geçiş geçiş netleşiyor.",
+      en: "Orkide as a hand-built device: a front panel with an LED display, knobs that click into place, and posts as pages of its manual.",
+      tr: "Elde yapılmış bir cihaz olarak Orkide: LED ekranlı bir ön panel, yerine oturan düğmeler ve kılavuzunun sayfaları olan yazılar.",
     },
     paint: {
-      accent: "bar-7",
+      accent: "label2",
       ink: "ink",
-      label: "paper",
-      sleeve: "paper",
+      label: "ivory",
+      sleeve: "ivory",
     },
-    slug: "edge-to-pixel",
-    title: { en: "Edge to Pixel", tr: "Edge to Pixel" },
+    slug: "instrument",
+    title: { en: "Instrument", tr: "Instrument" },
   },
 ];

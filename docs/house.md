@@ -17,8 +17,8 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 │   └── A tape → its project's page, played in the VCR ← see [[docs/vcr]]
 ├── 5. The study → every post on a cassette → apps/web/src/modules/home/rooms/WritingRoom.astro
 │   └── A cassette → the post's page ← see [[docs/publishing#Read]]
-├── 6. The record room → the unused designs, each a sandboxed copy on a record → apps/web/src/modules/home/rooms/RecordsRoom.astro
-│     the records are listed in apps/web/src/modules/home/rooms/records.ts; the turntable's show in apps/web/src/modules/home/rooms/records/records-room.ts
+├── 6. The record room → designs the owner liked and later replaced with better ones, from any project, each a sandboxed copy on a record → apps/web/src/modules/home/rooms/RecordsRoom.astro
+│     the records are listed in apps/web/src/modules/home/rooms/records.ts (Edge to Pixel first, on the turntable when the room loads, then newest first); the turntable's show in apps/web/src/modules/home/rooms/records/records-room.ts
 │   └── A new record → imported as a copy that cannot call out ← see [[docs/flows/brand-assets#The record room's records]]
 ├── 7. The garden → out of the front door: every page's footer → apps/web/src/shared/components/SiteFooter.astro
 │   ├── The message pad ← see [[docs/contact]]

@@ -22,8 +22,10 @@ describe("the record room's records", () => {
     }
   );
 
-  it("lists the newest record first", () => {
-    const dates = records.map(({ date }) => date);
+  it("plays Edge to Pixel first, then lists the rest newest first", () => {
+    const [first, ...rest] = records;
+    expect(first?.slug).toBe("edge-to-pixel");
+    const dates = rest.map(({ date }) => date);
     expect(dates).toStrictEqual(dates.toSorted().toReversed());
   });
 

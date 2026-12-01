@@ -642,6 +642,10 @@
   font-size: 34px;
 }
 
+.rr-cover-led {
+  font-size: 34px;
+}
+
 .rr-mosaic {
   fill: var(--o-paint-sleeve-4-light);
 }

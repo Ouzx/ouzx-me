@@ -9,7 +9,7 @@ interface Props {
  * A record's front cover (200 × 200 drawing units), designed after its prototype the way a label
  * would have printed it in the seventies: Bias Light a dark screen and its trace glowing on grey
  * card, Receiver a walnut set with its FM dial and knob, Playback a teletext page, Edge to Pixel a
- * globe printed in one bit. The title is part of each design; the house's mark (the station's
+ * globe printed in one bit, Instrument the device's front panel: its LED display, knobs and switches. The title is part of each design; the house's mark (the station's
  * four letters) is printed small in a corner, as a label's would be. Rendered once per record in the room's <defs> and placed
  * with <use> on its sleeve and on the sleeve propped behind the turntable while it plays.
  */
@@ -42,6 +42,13 @@ const grain = Array.from({ length: 12 }, (_, index) => 8 + index * 16);
 
 /** Teletext: the test card's bars along the foot of the Playback page. */
 const bars = [1, 2, 3, 4, 5, 6, 7];
+
+/** Instrument's knobs, each with its detents (eleven stops over 270°) and where it points. */
+const knobs = [
+  { at: 52, turn: -40 },
+  { at: 112, turn: 62 },
+];
+const detents = Array.from({ length: 11 }, (_, index) => -135 + index * 27);
 
 /** A globe lit from the top left, in 1-bit dots (ordered dither), for Edge to Pixel. */
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -269,6 +276,82 @@ for (let row = 0; row < 30; row += 1) {
       </text>
       <g
         transform="translate(154 178) scale(.15)"
+        fill="none"
+        class="s-ink"
+        stroke-width="11"
+      >
+        <circle cx="27" cy="33" r="18"></circle>
+        <path d="M58 10.5V33a18 18 0 0 0 36 0V10.5"></path>
+        <path d="M106 15h34l-34 36h34"></path>
+        <path d="M152 15l36 36M188 15l-36 36"></path>
+      </g>
+    </Fragment>
+  )}
+  {art === "panel" && (
+    <Fragment>
+      <rect width="200" height="200" class="c-ivory"></rect>
+      {[
+        [10, 10],
+        [190, 10],
+        [10, 190],
+        [190, 190],
+      ].map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r="2.6" class="c-screw" />
+      ))}
+      <rect
+        x="18"
+        y="24"
+        width="164"
+        height="58"
+        rx="4"
+        class="c-pic-black"
+      ></rect>
+      <text x="30" y="64" class="rr-cover-pixel rr-cover-led">
+        {title}
+      </text>
+      <rect x="30" y="70" width="40" height="2" class="c-label2"></rect>
+      {knobs.map(({ at, turn }) => (
+        <g transform={`translate(${at} 126)`}>
+          <g class="c-ink">
+            {detents.map((angle) => (
+              <rect
+                x="-.6"
+                y="-30"
+                width="1.2"
+                height="4"
+                transform={`rotate(${angle})`}
+              />
+            ))}
+          </g>
+          <circle r="22" class="c-ink2" />
+          <circle r="18" class="c-ink" />
+          <rect
+            x="-1.2"
+            y="-17"
+            width="2.4"
+            height="9"
+            rx="1.2"
+            class="c-label"
+            transform={`rotate(${turn})`}
+          />
+        </g>
+      ))}
+      {[150, 166].map((x, index) => (
+        <Fragment>
+          <rect x={x} y="104" width="10" height="44" rx="5" class="c-ink2" />
+          <circle cx={x + 5} cy={index ? 140 : 112} r="4" class="c-chrome" />
+        </Fragment>
+      ))}
+      <rect
+        x="150"
+        y="156"
+        width="26"
+        height="10"
+        rx="2"
+        class="c-label2"
+      ></rect>
+      <g
+        transform="translate(18 178) scale(.15)"
         fill="none"
         class="s-ink"
         stroke-width="11"

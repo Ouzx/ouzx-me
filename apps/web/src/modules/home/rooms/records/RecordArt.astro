@@ -8,7 +8,7 @@ interface Props {
 /*
  * A record's label, after its prototype's look, drawn around (0, 0) with a radius of 50: the dark
  * screen and its trace (wave), the radio's dial (dial), the test card's bars (bars), a dithered
- * globe in one bit (dither). Rendered once per record inside the room's <defs> and placed with
+ * globe in one bit (dither), a knob on the device's front panel with its detents and its LED (panel). Rendered once per record inside the room's <defs> and placed with
  * <use> on the record peeking out of its sleeve and on the one turning on the turntable. Everything
  * is filled through paint classes, so the label's colours come from the record's paint.
  */
@@ -40,6 +40,9 @@ const ticks = Array.from({ length: 21 }, (_, index) => ({
 /** The test card's bars and the strip under them, left to right. */
 const bars = [1, 2, 3, 4, 5, 6, 7];
 const strip = [7, 8, 5, 8, 3, 8, 1];
+
+/** The panel knob's detents: eleven stops over 270°. */
+const detents = Array.from({ length: 11 }, (_, index) => -135 + index * 27);
 
 /** A globe lit from the top left, in 1-bit dots (ordered dither). */
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -162,6 +165,47 @@ for (let row = 0; row < 24; row += 1) {
         fill-rule="evenodd"
         class={c(paint.accent)}
       ></path>
+    </Fragment>
+  )}
+  {art === "panel" && (
+    <Fragment>
+      <g class={c(paint.ink)}>
+        {detents.map((angle) => (
+          <rect
+            x="-0.8"
+            y="-40"
+            width="1.6"
+            height="6"
+            transform={`rotate(${angle})`}
+          />
+        ))}
+      </g>
+      <circle r="28" class="c-ink2"></circle>
+      <circle r="23" class="c-ink"></circle>
+      <rect
+        x="-1.4"
+        y="-22"
+        width="2.8"
+        height="12"
+        rx="1.4"
+        class={c(paint.accent)}
+        transform="rotate(-54)"
+      ></rect>
+      <rect
+        x="-7"
+        y="34"
+        width="14"
+        height="7"
+        rx="1.4"
+        class="c-pic-black"
+      ></rect>
+      <rect
+        x="-4"
+        y="36.4"
+        width="8"
+        height="2.2"
+        class={c(paint.accent)}
+      ></rect>
     </Fragment>
   )}
   <circle r="2.6" class="c-chrome"></circle>

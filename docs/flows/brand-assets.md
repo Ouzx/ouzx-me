@@ -46,4 +46,4 @@ Fonts come from Google Fonts, so the first step needs the network. The drawings 
 
 ## The record room's records
 
-The artifact editor's runtime (its code highlighter, its meta tags) is dropped from the copy. Check the copy's words after an import. The copies are kept byte for byte: the formatter ignores `apps/web/public/records/**` (`oxfmt.config.ts`). Font requests are CORS requests from the sandbox's opaque origin, so `public/_headers` lets the fonts folder answer any origin.
+A record can come from any project: the owner shares the prototype's page and it is imported as is. The artifact editor's runtime (its code highlighter, its meta tags) is dropped from the copy. Check the copy's words after an import: the copies don't name the owner's city. The copies are kept byte for byte: the formatter ignores `apps/web/public/records/**` (`oxfmt.config.ts`). Font requests are CORS requests from the sandbox's opaque origin, so `public/_headers` lets the fonts folder answer any origin.
