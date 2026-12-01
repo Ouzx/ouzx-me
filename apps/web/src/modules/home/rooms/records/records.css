@@ -129,6 +129,29 @@
   justify-self: stretch;
   align-self: start;
   max-width: 40rem;
+  /* The lede in the title's ink, as the study's words are all one chalk. */
+  --o-ink-2: var(--o-ink);
+}
+
+/*
+ * By day the words are lit like the study's are shaded: a soft pool of plain, paler mustard behind
+ * them hides the lattice, and the eyebrow takes a darker wood. At night the wall is dark enough.
+ */
+:root:not(.dark) .rr-head::before {
+  position: absolute;
+  inset: -2em -3em;
+  z-index: -1;
+  content: "";
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--o-paint-mustard) 58%, var(--o-paint-ivory)) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+:root:not(.dark) .rr-head .o-eyebrow {
+  color: color-mix(in srgb, var(--o-paint-wood-2) 40%, var(--o-paint-ink));
 }
 
 /* ── The set: the sideboard and everything on it ────────────────────────────────────────── */
