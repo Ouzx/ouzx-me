@@ -139,10 +139,10 @@ const motes = [
                     id={id}
                     value={record.slug}
                     checked={index === 0}
-                    aria-labelledby={`${id}-title`}
                     aria-describedby={`${id}-meta ${id}-note`}
                   />
                   <label class="rr-label" for={id}>
+                    <span class="sr-only">{record.title[locale]}</span>
                     {face ? (
                       <span class="rr-sleeve">
                         <svg

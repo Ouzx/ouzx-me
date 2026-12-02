@@ -70,7 +70,7 @@ Components: every part of the living room's interface and every piece of the set
 │   └── No motion → no transition
 ├── The record room → designs the owner liked and later replaced with better ones, each a sandboxed copy on a record → apps/web/src/modules/home/rooms/RecordsRoom.astro
 │   ├── The room → a teak sideboard with the turntable, the speakers, the receiver and the lamp → apps/web/src/modules/home/rooms/records/records.css
-│   ├── The records → inside the sideboard, Edge to Pixel first (on the turntable when the room loads), then newest first; each a radio button → apps/web/src/modules/home/rooms/records.ts#records, apps/web/src/modules/home/rooms/records/records-room.ts
+│   ├── The records → inside the sideboard, Edge to Pixel first (on the turntable when the room loads), then newest first; each a radio button named by its title in a visually hidden part of its label → apps/web/src/modules/home/rooms/records.ts#records, apps/web/src/modules/home/rooms/records/records-room.ts
 │   │     each in a sleeve with a cover, a label and a spine mark drawn after its prototype (apps/web/src/modules/home/rooms/records/RecordCover.astro, apps/web/src/modules/home/rooms/records/RecordArt.astro, apps/web/src/modules/home/rooms/records/SpineMark.astro)
 │   ├── Things to poke → the speaker, the lamp, the pothos, the cane lamp's shade
 │   ├── Light → the afternoon from the window, a warm shade after dark
