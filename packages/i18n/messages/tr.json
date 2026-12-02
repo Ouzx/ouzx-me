@@ -403,7 +403,7 @@
   "privacy_live_title": "Şu an okuyanlar",
   "privacy_live_body": "Bir sayfa açıkken, şu anda kaç kişinin okuduğunu sayan bir bağlantı tutar. Bağlantı, IP adresinizin kısa bir özetini yalnızca tek bir adresten gelen bağlantıları sınırlamak için taşır; kapandığında ondan geriye hiçbir şey kalmaz.",
   "privacy_contact_title": "Not defteri",
-  "privacy_contact_body": "Bahçedeki not defterinden bir not gönderilmeden önce Cloudflare Turnstile gönderenin bir insan olduğunu denetler. Yalnızca bahçe görünür olduğunda yüklenir ve okuduğu sinyaller Cloudflare'in gizlilik politikasına tabidir. Not; adınız, e-posta adresiniz, mesaj, tarayıcı kimliğiniz ve IP adresinizin tuzlanmış bir özetiyle (asla adresin kendisi değil) saklanır ve bana e-postayla gönderilir. Ben silene kadar saklanır.",
+  "privacy_contact_body": "Bahçedeki not defterinden bir not gönderilmeden önce Cloudflare Turnstile gönderenin bir insan olduğunu denetler. Yalnızca bahçe görünür olduğunda yüklenir ve okuduğu sinyaller Cloudflare'in gizlilik politikasına tabidir. Not; adınız, e-posta adresiniz, mesaj (verildiyse konusuyla birlikte), yazıldığı dil, tarayıcı kimliğiniz ve IP adresinizin tuzlanmış bir özetiyle (asla adresin kendisi değil) saklanır ve bana e-postayla gönderilir. Ben silene kadar saklanır.",
   "privacy_signin_title": "Oturum açma",
   "privacy_signin_body": "Siteyi düzenlemek için yalnızca ben oturum açarım. Oturum açmak oturum çerezleri koyar ve oturum, açıldığı IP adresini ve tarayıcı kimliğini kaydeder. Ziyaretçilerden asla oturum açmaları istenmez.",
   "privacy_hosting_title": "Barındırma",
