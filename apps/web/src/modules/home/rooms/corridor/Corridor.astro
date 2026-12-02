@@ -27,10 +27,11 @@ interface Props {
   from: Room;
   /**
    * `things`: what stands and hangs on the wall, under the room's shade; `light`: the corridor's
-   * lamp, the dark when it is switched off and the switch, over the door, and the ball of yarn,
-   * which may roll in front of the door.
+   * lamp, the dark when it is switched off and the switch, over the casing, and the ball of yarn,
+   * which may roll in front of it; `sill`: what is at the door itself, over its leaf (the light
+   * under it, the music getting out).
    */
-  part: "light" | "things";
+  part: "light" | "sill" | "things";
 }
 
 /*
@@ -155,6 +156,15 @@ const lamps = {
       </Fragment>
     )}
   </Fragment>
+) : part === "sill" ? (
+  <Fragment>
+    <span class="cor-crack"></span>
+    {from === "study" && (
+      <span class="cor-at cor-notes" data-near="stir" data-reach=".9">
+        <Notes />
+      </span>
+    )}
+  </Fragment>
 ) : (
   <Fragment>
     {from === "living" && (
@@ -181,13 +191,7 @@ const lamps = {
       class={`cor-pendant cor-lamp-${from}`}
     />
     {from === "den" && <GrowthChart />}
-    {from === "study" && (
-      <span class="cor-at cor-notes" data-near="stir" data-reach=".9">
-        <Notes />
-      </span>
-    )}
     <span class="cor-dim"></span>
-    <span class="cor-crack"></span>
     <button
       type="button"
       class="door-switch"

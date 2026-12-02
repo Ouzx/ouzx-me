@@ -14,14 +14,16 @@ interface Props {
 
 /*
  * A door between two rooms of the house, as a passage the visitor scrolls through (`door.css`): in
- * a tall section a stage stays on screen while the leaving room's wall comes closer until its door
- * fills the screen, the door opens onto the next room's light, and we pass through into its
- * colour; the next room follows. The page scrolls as it always does (a CSS view timeline, no
- * script). Without scroll-driven animations or without motion, it is a short band with the door
- * standing open. The front door (`to="outside"`) is teal, as it is from the garden, and opens onto
- * the sky. Each passage is a corridor with its own lamp, things and light switch (`Corridor.astro`).
- * The drawings are decorative (every room has its own heading); the corridor's switch and the few
- * things that answer are named buttons and links.
+ * a tall section a stage stays on screen while the leaving room's wall comes closer and its door
+ * swings open onto the next room itself, which waits behind it, held in its place, and we pass
+ * through until the casing has left the screen. The stage is the wall's side (`.door-near`, with
+ * a hole where the doorway is), the doorway with its leaf, and what is at the sill. The page
+ * scrolls as it always does (a CSS view timeline, no script). Without scroll-driven animations or
+ * without motion, it is a short band with the door standing open onto the next room's paper
+ * (`.door-beyond`). The front door (`to="outside"`) is teal, as it is from the garden, and opens
+ * onto the garden. Each passage is a corridor with its own lamp, things and light switch
+ * (`Corridor.astro`). The drawings are decorative (every room has its own heading); the
+ * corridor's switch and the few things that answer are named buttons and links.
  */
 const { from, to } = Astro.props;
 const front = to === "outside";
@@ -68,206 +70,205 @@ const stars = [
 >
   <div class="door-stage">
     <div class="door-scene">
-      <DoorPaper room={from} id={`${key}-wall`} class="door-wall" />
-      <span class="door-floor"></span>
-      <span class="door-mat"></span>
-      <Corridor from={from} part="things" />
-      <span class="door-shade"></span>
-      <div class="door-frame">
-        <div class="door-way">
-          <div class="door-beyond">
-            {front ? (
-              <svg
-                class="door-garden"
-                viewBox="0 0 100 210"
-                preserveAspectRatio="xMidYMax slice"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  <linearGradient id={`${key}-sky`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" class="door-sky-top" />
-                    <stop offset="1" class="door-sky-low" />
-                  </linearGradient>
-                </defs>
-                <rect width="100" height="210" fill={`url(#${key}-sky)`} />
-                <g class="door-day">
-                  <ellipse cx="30" cy="44" rx="13" ry="4.4" class="c-cloud" />
-                  <ellipse cx="37" cy="41" rx="8" ry="5" class="c-cloud" />
-                  <ellipse cx="78" cy="70" rx="10" ry="3.4" class="c-cloud" />
-                  <circle cx="74" cy="22" r="7" class="door-sun" />
-                </g>
-                <g class="door-night">
-                  {stars.map(([x, y]) => (
-                    <circle cx={x} cy={y} r=".9" class="door-star" />
-                  ))}
-                  <circle cx="74" cy="26" r="6" class="door-moon" />
-                </g>
-                <g class="door-yard">
-                  {hedge.map(([x, y, r]) => (
-                    <circle cx={x} cy={y} r={r} class="c-leaf2" />
-                  ))}
-                  <g class="c-frame">
-                    <rect y="126" width="100" height="2.4" />
-                    {[4, 16, 28, 40, 52, 64, 76, 88].map((x) => (
-                      <path d={`M${x} 140v-17l2.5-3 2.5 3v17z`} />
-                    ))}
-                  </g>
-                  <rect y="138" width="100" height="72" class="c-leaf" />
-                  {stones.map(([y, width]) => (
-                    <ellipse
-                      cx="50"
-                      cy={y}
-                      rx={width / 2}
-                      ry={width / 7}
-                      class="c-pot2"
-                    />
-                  ))}
-                </g>
-              </svg>
-            ) : (
-              <Fragment>
-                <DoorPaper room={to} id={`${key}-room`} class="door-room" />
-                <span class="door-room-floor"></span>
-              </Fragment>
-            )}
-          </div>
-          <div class="door-leaf">
+      <div class="door-near">
+        <DoorPaper room={from} id={`${key}-wall`} class="door-wall" />
+        <span class="door-floor"></span>
+        <span class="door-mat"></span>
+        <Corridor from={from} part="things" />
+        <span class="door-shade"></span>
+        <span class="door-frame"></span>
+        <Corridor from={from} part="light" />
+        <span class="door-spill"></span>
+      </div>
+      <div class="door-way">
+        <div class="door-beyond">
+          {front ? (
             <svg
+              class="door-garden"
               viewBox="0 0 100 210"
-              preserveAspectRatio="none"
+              preserveAspectRatio="xMidYMax slice"
               aria-hidden="true"
               focusable="false"
             >
-              {front ? (
-                <Fragment>
-                  <rect width="100" height="210" class="c-wall" />
-                  <rect
-                    x="10"
-                    y="88"
-                    width="80"
-                    height="110"
-                    rx="2"
-                    class="c-wall2"
-                  />
-                  {lights.map(([x, y]) => (
-                    <Fragment>
-                      <rect
-                        x={x - 1.5}
-                        y={y - 1.5}
-                        width="21"
-                        height="21"
-                        rx="2"
-                        class="c-frame"
-                      />
-                      <rect
-                        x={x}
-                        y={y}
-                        width="18"
-                        height="18"
-                        rx="1"
-                        class="door-glass"
-                      />
-                      <path
-                        d={`M${x + 4} ${y + 13}l9-9`}
-                        class="s-glint"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                      />
-                    </Fragment>
+              <defs>
+                <linearGradient id={`${key}-sky`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" class="door-sky-top" />
+                  <stop offset="1" class="door-sky-low" />
+                </linearGradient>
+              </defs>
+              <rect width="100" height="210" fill={`url(#${key}-sky)`} />
+              <g class="door-day">
+                <ellipse cx="30" cy="44" rx="13" ry="4.4" class="c-cloud" />
+                <ellipse cx="37" cy="41" rx="8" ry="5" class="c-cloud" />
+                <ellipse cx="78" cy="70" rx="10" ry="3.4" class="c-cloud" />
+                <circle cx="74" cy="22" r="7" class="door-sun" />
+              </g>
+              <g class="door-night">
+                {stars.map(([x, y]) => (
+                  <circle cx={x} cy={y} r=".9" class="door-star" />
+                ))}
+                <circle cx="74" cy="26" r="6" class="door-moon" />
+              </g>
+              <g class="door-yard">
+                {hedge.map(([x, y, r]) => (
+                  <circle cx={x} cy={y} r={r} class="c-leaf2" />
+                ))}
+                <g class="c-frame">
+                  <rect y="126" width="100" height="2.4" />
+                  {[4, 16, 28, 40, 52, 64, 76, 88].map((x) => (
+                    <path d={`M${x} 140v-17l2.5-3 2.5 3v17z`} />
                   ))}
-                  <rect
-                    x="30"
-                    y="116"
-                    width="40"
-                    height="9"
-                    rx="2"
-                    class="c-brass"
+                </g>
+                <rect y="138" width="100" height="72" class="c-leaf" />
+                {stones.map(([y, width]) => (
+                  <ellipse
+                    cx="50"
+                    cy={y}
+                    rx={width / 2}
+                    ry={width / 7}
+                    class="c-pot2"
                   />
-                  <rect
-                    x="33"
-                    y="119"
-                    width="34"
-                    height="3"
-                    rx="1.5"
-                    class="c-brass2"
-                  />
-                  <rect x="97" width="3" height="210" class="c-wall3" />
-                  <rect
-                    x="9"
-                    y="104"
-                    width="6"
-                    height="16"
-                    rx="3"
-                    class="c-brass2"
-                  />
-                  <circle cx="12" cy="112" r="6.5" class="c-brass2" />
-                  <circle cx="12" cy="112" r="4.6" class="c-brass" />
-                  <circle cx="10.6" cy="110.4" r="1.4" class="door-shine" />
-                </Fragment>
-              ) : (
-                <Fragment>
-                  <rect width="100" height="210" class="c-wood" />
-                  <rect width="100" height="4" class="c-wood4" opacity=".3" />
-                  {panels.map(([y, height]) => (
-                    <Fragment>
-                      <rect
-                        x="13"
-                        y={y - 3}
-                        width="74"
-                        height={height + 6}
-                        rx="3"
-                        class="c-wood2"
-                        opacity=".55"
-                      />
-                      <rect
-                        x="16"
-                        y={y}
-                        width="68"
-                        height={height}
-                        rx="2"
-                        class="c-wood3"
-                      />
-                      <rect
-                        x="16"
-                        y={y}
-                        width="68"
-                        height="3"
-                        rx="1.5"
-                        class="c-wood4"
-                        opacity=".55"
-                      />
-                    </Fragment>
-                  ))}
-                  <rect width="3" height="210" class="c-wood2" opacity=".5" />
-                  <rect
-                    x="84"
-                    y="108"
-                    width="6"
-                    height="18"
-                    rx="3"
-                    class="c-brass2"
-                  />
-                  <circle cx="87" cy="117" r="6.5" class="c-brass2" />
-                  <circle cx="87" cy="117" r="4.6" class="c-brass" />
-                  <circle cx="85.6" cy="115.4" r="1.4" class="door-shine" />
-                </Fragment>
-              )}
+                ))}
+              </g>
             </svg>
-            <span class="door-turn"></span>
-          </div>
+          ) : (
+            <Fragment>
+              <DoorPaper room={to} id={`${key}-room`} class="door-room" />
+              <span class="door-room-floor"></span>
+            </Fragment>
+          )}
+        </div>
+        <div class="door-leaf">
+          <svg
+            viewBox="0 0 100 210"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {front ? (
+              <Fragment>
+                <rect width="100" height="210" class="c-wall" />
+                <rect
+                  x="10"
+                  y="88"
+                  width="80"
+                  height="110"
+                  rx="2"
+                  class="c-wall2"
+                />
+                {lights.map(([x, y]) => (
+                  <Fragment>
+                    <rect
+                      x={x - 1.5}
+                      y={y - 1.5}
+                      width="21"
+                      height="21"
+                      rx="2"
+                      class="c-frame"
+                    />
+                    <rect
+                      x={x}
+                      y={y}
+                      width="18"
+                      height="18"
+                      rx="1"
+                      class="door-glass"
+                    />
+                    <path
+                      d={`M${x + 4} ${y + 13}l9-9`}
+                      class="s-glint"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </Fragment>
+                ))}
+                <rect
+                  x="30"
+                  y="116"
+                  width="40"
+                  height="9"
+                  rx="2"
+                  class="c-brass"
+                />
+                <rect
+                  x="33"
+                  y="119"
+                  width="34"
+                  height="3"
+                  rx="1.5"
+                  class="c-brass2"
+                />
+                <rect x="97" width="3" height="210" class="c-wall3" />
+                <rect
+                  x="9"
+                  y="104"
+                  width="6"
+                  height="16"
+                  rx="3"
+                  class="c-brass2"
+                />
+                <circle cx="12" cy="112" r="6.5" class="c-brass2" />
+                <circle cx="12" cy="112" r="4.6" class="c-brass" />
+                <circle cx="10.6" cy="110.4" r="1.4" class="door-shine" />
+              </Fragment>
+            ) : (
+              <Fragment>
+                <rect width="100" height="210" class="c-wood" />
+                <rect width="100" height="4" class="c-wood4" opacity=".3" />
+                {panels.map(([y, height]) => (
+                  <Fragment>
+                    <rect
+                      x="13"
+                      y={y - 3}
+                      width="74"
+                      height={height + 6}
+                      rx="3"
+                      class="c-wood2"
+                      opacity=".55"
+                    />
+                    <rect
+                      x="16"
+                      y={y}
+                      width="68"
+                      height={height}
+                      rx="2"
+                      class="c-wood3"
+                    />
+                    <rect
+                      x="16"
+                      y={y}
+                      width="68"
+                      height="3"
+                      rx="1.5"
+                      class="c-wood4"
+                      opacity=".55"
+                    />
+                  </Fragment>
+                ))}
+                <rect width="3" height="210" class="c-wood2" opacity=".5" />
+                <rect
+                  x="84"
+                  y="108"
+                  width="6"
+                  height="18"
+                  rx="3"
+                  class="c-brass2"
+                />
+                <circle cx="87" cy="117" r="6.5" class="c-brass2" />
+                <circle cx="87" cy="117" r="4.6" class="c-brass" />
+                <circle cx="85.6" cy="115.4" r="1.4" class="door-shine" />
+              </Fragment>
+            )}
+          </svg>
+          <span class="door-turn"></span>
         </div>
       </div>
-      <Corridor from={from} part="light" />
+      <Corridor from={from} part="sill" />
       <span class="door-glow">
         {Array.from({ length: 9 }, () => (
           <i />
         ))}
       </span>
-      <span class="door-spill"></span>
-    </div>
-    <div class="door-flood">
-      {!front && <DoorPaper room={to} id={`${key}-flood`} class="door-room" />}
     </div>
   </div>
 </div>

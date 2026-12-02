@@ -2,21 +2,26 @@
  * The doors between the rooms of the house (`Door.astro`).
  *
  * At rest (no scroll-driven animations, reduced motion or `html.calm`) a door is a short band of
- * the leaving room's wall with the door standing open onto the next room. With motion it is a
- * passage: a tall section whose stage stays on screen (sticky) while a view timeline runs over the
- * section's pinned stretch (`contain`, the masthead inset): the wall comes closer until the door
- * fills the screen (0–38 %), the door opens and the next room's light spills out (38–62 %), and we
- * pass through into the next room's colour (62–100 %), which the room itself then continues.
- * Only `scale`, `translate` and `opacity` move, so the compositor runs it; the page scrolls as it
- * always does.
+ * the leaving room's wall with the door standing open onto the next room's paper. With motion it
+ * is a passage: a tall section whose stage stays on screen (sticky) while a view timeline runs
+ * over its held stretch (`--door-pass` of scrolling from where its top meets the masthead): the
+ * wall comes closer until the door fills the screen (0–30 %), the door swinging open as we come
+ * (12–40 %); a moment in the doorway (30–46 %), then through it (46–100 %). The next room itself
+ * is behind the door the whole time: it lies under the
+ * passage's last screen and is held at the top of the screen while the stage is (`door-hold`), and
+ * the doorway is a hole in the wall's side of the stage (`.door-near`), so what shows through the
+ * opening door is the room, heading and all, and as the casing passes out of the screen the room
+ * is simply there, in its place. Only `scale`, `translate`, `opacity` and `visibility` move, so
+ * the compositor runs it; the page scrolls as it always does.
  *
  * Geometry is in shares of the stage's height (`cqh`): the doorway's height `--dh`, its centre
  * `--cy`, its width `--dw`, the casing `--case` and the floor line `--fl`.
  *
  * Colours: the leaving room's paper is its `DoorPaper` (`.door-paper-<room>`); the next room is
  * set by the door's `door-to-<room>` class (`door-out` for the front door): `--door-flood` (its
- * wall as the room begins), `--door-light` (its light through the doorway). A room that changes its
- * colours overrides them on the same classes.
+ * wall, the band's ground at rest), `--door-light` (its light under the door and on the floor) and
+ * `--door-line` (the passage's timeline, which the room behind it follows). A room that changes
+ * its colours overrides them on the same classes.
  */
 .door {
   --shade-on: 0;
@@ -55,6 +60,79 @@
   position: absolute;
   inset: 0;
   transform-origin: 50% var(--cy);
+}
+
+/*
+ * Through the door the walk goes on until the casing and the open leaf have left the screen, and
+ * no further, so the last stretch of the passage never stands still: a narrow screen is through
+ * sooner. Steps of the same ratio from the doorway's 2.1 to `--door-end`, by the stage's shape.
+ */
+.door-scene {
+  --door-k1: 3.41;
+  --door-k2: 5.54;
+  --door-end: 9;
+}
+
+@container (aspect-ratio < 0.6) {
+  .door-scene {
+    --door-k1: 2.45;
+    --door-k2: 2.87;
+    --door-end: 3.35;
+  }
+}
+
+@container (0.6 <= aspect-ratio < 0.8) {
+  .door-scene {
+    --door-k1: 2.71;
+    --door-k2: 3.49;
+    --door-end: 4.5;
+  }
+}
+
+@container (0.8 <= aspect-ratio < 1) {
+  .door-scene {
+    --door-k1: 2.91;
+    --door-k2: 4.04;
+    --door-end: 5.6;
+  }
+}
+
+@container (1 <= aspect-ratio < 1.3) {
+  .door-scene {
+    --door-k1: 3.18;
+    --door-k2: 4.82;
+    --door-end: 7.3;
+  }
+}
+
+@container (1.6 <= aspect-ratio < 1.9) {
+  .door-scene {
+    --door-k1: 3.61;
+    --door-k2: 6.22;
+    --door-end: 10.7;
+  }
+}
+
+@container (1.9 <= aspect-ratio < 2.3) {
+  .door-scene {
+    --door-k1: 3.85;
+    --door-k2: 7.05;
+    --door-end: 12.9;
+  }
+}
+
+@container (aspect-ratio >= 2.3) {
+  .door-scene {
+    --door-k1: 4.13;
+    --door-k2: 8.13;
+    --door-end: 16;
+  }
+}
+
+/* The leaving room's side of the wall, everything but the leaf and what is at its sill. */
+.door-near {
+  position: absolute;
+  inset: 0;
 }
 
 /* ── The leaving room: its papered wall, the skirting and the floor, a mat, a switch ─────── */
@@ -184,7 +262,6 @@
   left: calc(50% - var(--dw) / 2 - var(--case));
   width: calc(var(--dw) + var(--case) * 2);
   height: calc(var(--dh) + var(--case));
-  padding: var(--case) var(--case) 0;
   border-radius: calc(var(--case) * 0.3) calc(var(--case) * 0.3) 0 0;
   background: linear-gradient(
     90deg,
@@ -198,9 +275,13 @@
       var(--o-shade);
 }
 
+/* The doorway, inside the casing: the leaf hangs in it, and the next room is through it. */
 .door-way {
-  position: relative;
-  height: 100%;
+  position: absolute;
+  top: calc(var(--cy) - var(--dh) / 2);
+  left: calc(50% - var(--dw) / 2);
+  width: var(--dw);
+  height: var(--dh);
   overflow: hidden;
   background: var(--door-case-dark);
 }
@@ -317,6 +398,19 @@
     color-mix(in srgb, var(--o-shade) 40%, transparent),
     var(--o-shade)
   );
+}
+
+/* With the hall light off the leaf dims with the corridor (`.cor-dim`). */
+.door-leaf::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  background: var(--o-paint-dusk);
+  mix-blend-mode: multiply;
+  opacity: calc((1 - var(--lit)) * (0.7 + 0.25 * var(--shade-on)));
+  pointer-events: none;
+  transition: opacity var(--o-dur-quick) var(--o-ease-out);
 }
 
 /* After dark the leaf is in the leaving room's dusk. */
@@ -488,34 +582,37 @@
   translate: -50% 0;
 }
 
-/* The next room's wall at its own scale, all over the screen as we come through. */
-.door-flood {
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  background: var(--door-flood);
-  opacity: 0;
-}
-
-.door-flood::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: var(--o-paint-dusk);
-  mix-blend-mode: multiply;
-  opacity: calc(var(--shade-on) * 0.88);
-}
-
-.door-out .door-flood::after {
-  content: none;
-}
-
 /* ── The passage ───────────────────────────────────────────────────────────────────────── */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* How long the stage is held: the walk to the door, through it and into the room. */
+    :root:not(.calm) {
+      --door-pass: calc(150svh + var(--o-header));
+    }
+
+    /* A tall screen has less to pass: the doorway is nearly its width already. */
+    @media (aspect-ratio < 0.8) {
+      :root:not(.calm) {
+        --door-pass: calc(120svh + var(--o-header));
+      }
+    }
+
+    /* Each door's timeline is named for the room behind it, which follows it (a sibling). */
+    :root:not(.calm) body {
+      timeline-scope: --door-den, --door-study, --door-records, --door-out;
+    }
+
+    /*
+     * Over the next room's first screen and transparent, so the room shows through the doorway;
+     * only what is drawn on the stage takes a pointer, and through the doorway it reaches the room.
+     */
     :root:not(.calm) .door {
-      height: calc(100lvh + 150svh);
-      view-timeline: --door block;
+      z-index: 1;
+      height: calc(100lvh - var(--o-header) + var(--door-pass));
+      background: none;
+      pointer-events: none;
+      view-timeline-name: var(--door-line);
+      view-timeline-axis: block;
       view-timeline-inset: var(--o-header) 0px;
     }
 
@@ -527,19 +624,82 @@
       height: calc(100lvh - var(--o-header));
     }
 
+    :root:not(.calm) :is(.door-near, .door-leaf) {
+      pointer-events: auto;
+    }
+
+    /* The doorway is a hole in the wall's side: through it, the room behind the door. */
+    :root:not(.calm) .door-near {
+      --l: calc(50% - var(--dw) / 2);
+      --r: calc(50% + var(--dw) / 2);
+      --t: calc(var(--cy) - var(--dh) / 2);
+      clip-path: polygon(
+        evenodd,
+        -50% -50%,
+        150% -50%,
+        150% 150%,
+        -50% 150%,
+        -50% -50%,
+        var(--l) var(--t),
+        var(--r) var(--t),
+        var(--r) var(--fl),
+        var(--l) var(--fl),
+        var(--l) var(--t)
+      );
+    }
+
+    :root:not(.calm) .door-way {
+      background: none;
+    }
+
+    :root:not(.calm) :is(.door-beyond, .door-glow) {
+      display: none;
+    }
+
+    /*
+     * The next room (or the garden) lies under the passage's last screen, and while the stage is
+     * held the room is held too, at the top of the screen behind it (its scroll undone by
+     * `door-hold`), so it is in place, heading and all, as the casing passes out of the screen.
+     * Above the passage it has no transform, so a link to it lands on it, past its door.
+     */
+    :root:not(.calm) .door + *,
+    :root:not(.calm) #main:has(> .door:last-child) + .od {
+      margin-top: calc(var(--o-header) - 100lvh);
+      animation-name: door-hold;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+      animation-range: contain 0% contain var(--door-pass);
+      /* Flush under the masthead, where the passage leaves it. */
+      scroll-margin-top: -20px;
+    }
+
+    :root:not(.calm) .door-to-den + * {
+      animation-timeline: --door-den;
+    }
+
+    :root:not(.calm) .door-to-study + * {
+      animation-timeline: --door-study;
+    }
+
+    :root:not(.calm) .door-to-records + * {
+      animation-timeline: --door-records;
+    }
+
+    :root:not(.calm) #main:has(> .door-out:last-child) + .od {
+      animation-timeline: --door-out;
+    }
+
     :root:not(.calm)
-      :is(
-        .door-scene,
-        .door-leaf,
-        .door-turn,
-        .door-glow,
-        .door-spill,
-        .door-flood
-      ) {
+      :is(.door-stage, .door-scene, .door-leaf, .door-turn, .door-spill) {
       animation-timing-function: linear;
       animation-fill-mode: both;
-      animation-timeline: --door;
-      animation-range: contain 0% contain 100%;
+      animation-timeline: var(--door-line);
+      animation-range: contain 0% contain var(--door-pass);
+    }
+
+    /* Once through, the stage is gone: nothing of it is left to see, to point at or to focus. */
+    :root:not(.calm) .door-stage {
+      animation-name: door-past;
     }
 
     :root:not(.calm) .door-scene {
@@ -555,132 +715,131 @@
       animation-name: door-turn;
     }
 
-    :root:not(.calm) .door-glow {
-      animation-name: door-light;
-    }
-
     :root:not(.calm) .door-spill {
       animation-name: door-spill;
-    }
-
-    :root:not(.calm) .door-flood {
-      animation-name: door-flood;
     }
   }
 }
 
-/* Each step nearer is a little larger than the last, so the walk feels steady. */
+/* The room behind the door keeps its place on the screen while the stage is held. */
+@keyframes door-hold {
+  from {
+    translate: 0 calc(-1 * var(--door-pass));
+  }
+
+  to {
+    translate: none;
+  }
+}
+
+@keyframes door-past {
+  0%,
+  92% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/*
+ * Each step nearer is a little larger than the last, so the walk feels steady: up to the door
+ * (0–30 %), a moment in the open doorway with the room before us (30–46 %), then through it.
+ */
 @keyframes door-near {
   0% {
     scale: 1;
     translate: 0 0;
   }
 
-  13% {
+  10% {
     scale: 1.3;
     translate: 0 calc((50cqh - var(--cy)) * 0.3);
   }
 
-  26% {
+  20% {
     scale: 1.68;
     translate: 0 calc((50cqh - var(--cy)) * 0.65);
   }
 
-  38%,
-  62% {
+  30%,
+  46% {
     scale: 2.1;
     translate: 0 calc(50cqh - var(--cy));
   }
 
-  74% {
-    scale: 3.3;
+  64% {
+    scale: var(--door-k1);
     translate: 0 calc(50cqh - var(--cy));
   }
 
-  87% {
-    scale: 5.6;
+  82% {
+    scale: var(--door-k2);
     translate: 0 calc(50cqh - var(--cy));
   }
 
   100% {
-    scale: 11;
+    scale: var(--door-end);
     translate: 0 calc(50cqh - var(--cy));
   }
 }
 
-/* The leaf swings: its width follows the cosine of a steady turn. */
+/* The leaf swings open as we come up to it: its width follows the cosine of a steady turn. */
 @keyframes door-open {
   0%,
-  38% {
+  12% {
     scale: 1 1;
   }
 
-  44% {
+  19% {
     scale: 0.93 1;
   }
 
-  50% {
+  26% {
     scale: 0.72 1;
   }
 
-  56% {
+  33% {
     scale: 0.42 1;
   }
 
-  62%,
-  100% {
+  40% {
     scale: 0.1 1;
+  }
+
+  /* Passing it, we see little more than its edge. */
+  100% {
+    scale: 0.02 1;
   }
 }
 
 @keyframes door-turn {
   0%,
-  38% {
+  12% {
     opacity: 0;
   }
 
-  62%,
+  40%,
   100% {
     opacity: 0.7;
-  }
-}
-
-@keyframes door-light {
-  0%,
-  39% {
-    opacity: 0;
-  }
-
-  58%,
-  100% {
-    opacity: 1;
   }
 }
 
 /* Under the shut door the light already reaches the floor, a little. */
 @keyframes door-spill {
   0%,
-  39% {
+  13% {
     opacity: calc(0.12 + 0.2 * var(--shade-on));
     scale: 0.45 0.5;
   }
 
-  58%,
+  34%,
   100% {
     opacity: 1;
     scale: 1;
-  }
-}
-
-@keyframes door-flood {
-  0%,
-  85% {
-    opacity: 0;
-  }
-
-  97%,
-  100% {
-    opacity: 1;
   }
 }
 
@@ -689,6 +848,7 @@
  * (multiply, ~0.9) leaves of it.
  */
 .door-to-den {
+  --door-line: --door-den;
   --door-flood: var(--o-paint-den);
 }
 
@@ -697,6 +857,7 @@
 }
 
 .door-to-study {
+  --door-line: --door-study;
   --door-flood: var(--o-paint-study);
 }
 
@@ -705,6 +866,7 @@
 }
 
 .door-to-records {
+  --door-line: --door-records;
   --door-flood: var(--o-paint-mustard);
 }
 
@@ -714,6 +876,7 @@
 
 /* The front door opens onto the sky: daylight, or the moon's. */
 .door-out {
+  --door-line: --door-out;
   --door-flood: var(--o-sky);
   --door-light: color-mix(in srgb, var(--o-paint-cloud) 30%, transparent);
 }
