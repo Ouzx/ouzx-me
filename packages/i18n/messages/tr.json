@@ -392,5 +392,21 @@
   "radio_hint": "Lo-fi radyo · çalmak için bas",
   "blog_project": "Proje",
   "vcr_from_blog": "Blogdan",
-  "vcr_from_blog_lede": "Bu proje üzerine yazılan notlar, her biri bir kasette."
+  "vcr_from_blog_lede": "Bu proje üzerine yazılan notlar, her biri bir kasette.",
+  "nav_privacy": "Gizlilik",
+  "privacy_title": "Gizlilik",
+  "privacy_description": "Bu site bir ziyaret hakkında neyi saklar, neyi asla yapmaz. Çerez uyarısı yok, çünkü burada onayınızı gerektiren bir şey yok: reklam yok, siteler arası izleme yok, hakkınızda profil yok.",
+  "privacy_browser_title": "Tarayıcınızda",
+  "privacy_browser_body": "Seçimleriniz tarayıcınızın kendi deposunda kalır ve oradan çıkmaz: gündüz ya da gece, hareket anahtarı, radyoyu çalıp çalmadığınız ve ipucunu görüp görmediğiniz (yerel depo); sekme açıkken radyodaki şarkı ve ne kadarının çaldığı, sayfadan sayfaya sürsün diye (oturum deposu). Site ziyaretçiler için çerez koymaz, dil için bile: yalnızca İngilizcedir.",
+  "privacy_stats_title": "Ziyaret istatistikleri",
+  "privacy_stats_body": "Her sayfa görüntülemesi sayfanın adresini, dilini ve başka bir siteden geldiyseniz o sayfanın sorgusuz adresini bildirir; bir sayfa yüklemesi ayrıca ne kadar hızlı olduğunu da bildirir (Core Web Vitals). Ülkeniz ağdan gelir. Günlük tekil ziyaretçileri saymak için IP adresiniz ve tarayıcı kimliğiniz bir gizli anahtar ve tarihle birleştirilip özetlenir; ikisi de saklanmaz ve özet her gün değişir, böylece farklı günlerdeki ziyaretler birbirine bağlanamaz. Çerez ya da tarayıcı deposu kullanılmaz, bilinen botlar sayılmaz. Cloudflare bu olayları en çok üç ay saklar; ziyaretçiler hakkında hiçbir şey içermeyen sayfa başına günlük toplamlar saklanır.",
+  "privacy_live_title": "Şu an okuyanlar",
+  "privacy_live_body": "Bir sayfa açıkken, şu anda kaç kişinin okuduğunu sayan bir bağlantı tutar. Bağlantı, IP adresinizin kısa bir özetini yalnızca tek bir adresten gelen bağlantıları sınırlamak için taşır; kapandığında ondan geriye hiçbir şey kalmaz.",
+  "privacy_contact_title": "Not defteri",
+  "privacy_contact_body": "Bahçedeki not defterinden bir not gönderilmeden önce Cloudflare Turnstile gönderenin bir insan olduğunu denetler. Yalnızca bahçe görünür olduğunda yüklenir ve okuduğu sinyaller Cloudflare'in gizlilik politikasına tabidir. Not; adınız, e-posta adresiniz, mesaj, tarayıcı kimliğiniz ve IP adresinizin tuzlanmış bir özetiyle (asla adresin kendisi değil) saklanır ve bana e-postayla gönderilir. Ben silene kadar saklanır.",
+  "privacy_signin_title": "Oturum açma",
+  "privacy_signin_body": "Siteyi düzenlemek için yalnızca ben oturum açarım. Oturum açmak oturum çerezleri koyar ve oturum, açıldığı IP adresini ve tarayıcı kimliğini kaydeder. Ziyaretçilerden asla oturum açmaları istenmez.",
+  "privacy_hosting_title": "Barındırma",
+  "privacy_hosting_body": "Site Cloudflare üzerinde çalışır; sayfaları, yazı tiplerini, görselleri ve müziği iletmek için her isteği kendi ağında işler ve bunun için kendi gizlilik politikası geçerlidir. Bir sayfanın yüklediği her şey, Turnstile denetimi dışında, bu siteden gelir.",
+  "privacy_questions": "Verilerinizle ilgili bir sorunuz mu var? Not defterine bana bir not bırakın."
 }

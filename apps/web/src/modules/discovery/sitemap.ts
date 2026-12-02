@@ -19,8 +19,10 @@ const escapeXml = (value: string): string =>
     .replaceAll('"', "&quot;");
 
 const collectEntries = (inventory: readonly LocaleInventory[]): Entry[] => {
-  // The home page is the house: every room is on it.
-  const entries: Entry[] = [{ alternates: pageAlternates("/") }];
+  // The home page is the house (every room is on it); the privacy note is the one page beside it.
+  const entries: Entry[] = ["/", "/privacy"].map((path) => ({
+    alternates: pageAlternates(path),
+  }));
 
   // Group translations of the same document by id, so each URL lists its siblings.
   const documents = new Map<string, Entry>();

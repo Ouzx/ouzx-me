@@ -8,7 +8,7 @@ Discovery: the same published content is offered to search engines, feed readers
 │   ├── The owner → the one identity the schema, the feeds, the footer and the living room read → apps/web/src/shared/site.ts#owner
 │   ├── Languages → only the served one is an alternate; a document's Turkish translation is left out → apps/web/src/shared/lib/i18n.ts#documentAlternates
 │   └── Link previews → a document's cover, else the section's artwork ← see [[docs/flows/brand-assets]]
-├── 2. Sitemap → the home page and every post and project → apps/web/src/modules/discovery/sitemap.ts#buildSitemap
+├── 2. Sitemap → the home page, the privacy page and every post and project → apps/web/src/modules/discovery/sitemap.ts#buildSitemap
 │   ├── The inventory → everything published in the served language, following the cursor to the end → apps/web/src/modules/discovery/discovery.data.ts#inventory
 │   └── The route → `apps/web/src/pages/sitemap.xml.ts`
 ├── 3. Feeds → the latest 20 posts, with full content, linking to the study → apps/web/src/modules/discovery/feed.ts#buildFeed
@@ -43,7 +43,7 @@ The home page's graph holds the site and the owner only; a post adds a `BlogPost
 
 ## Sitemap
 
-The home page is the only page that isn't a document: the old list pages are now rooms on it, and there are no category or tag pages. Translations of a document are grouped by id so each URL lists its siblings; with English alone served, each lists only itself.
+The home page and the privacy page are the only pages that aren't documents: the old list pages are now rooms on it, and there are no category or tag pages. Translations of a document are grouped by id so each URL lists its siblings; with English alone served, each lists only itself.
 
 ## Feeds
 

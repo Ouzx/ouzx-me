@@ -263,6 +263,10 @@ const cloud =
           { name: owner.name, year: new Date().getFullYear().toString() },
           options
         )}
+        {" · "}
+        <a href={localizeHref("/privacy", options)}>
+          {m.nav_privacy({}, options)}
+        </a>
       </p>
     </div>
   </div>

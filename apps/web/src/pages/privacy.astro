@@ -1,0 +1,58 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+
+import BaseLayout from "@/shared/layouts/BaseLayout.astro";
+import { cachePage } from "@/shared/lib/cache.ts";
+import { pageAlternates } from "@/shared/lib/i18n.ts";
+import { breadcrumbNode, graph } from "@/shared/seo/json-ld.ts";
+
+/*
+ * The privacy note: what ouzx.me keeps about a visit, as a quiet sheet of paper on the hall's wall,
+ * not a room. Every word is a message; a change to what the site stores changes them too
+ * (`docs/flows/visitor-privacy.md`).
+ */
+const { locale } = Astro.locals;
+const options = { locale };
+const notes = [
+  [m.privacy_browser_title, m.privacy_browser_body],
+  [m.privacy_stats_title, m.privacy_stats_body],
+  [m.privacy_live_title, m.privacy_live_body],
+  [m.privacy_contact_title, m.privacy_contact_body],
+  [m.privacy_signin_title, m.privacy_signin_body],
+  [m.privacy_hosting_title, m.privacy_hosting_body],
+] as const;
+const path = localizeHref("/privacy", options);
+cachePage(Astro);
+---
+
+<BaseLayout
+  title={m.privacy_title({}, options)}
+  description={m.privacy_description({}, options)}
+  alternates={pageAlternates("/privacy")}
+  jsonLd={graph(
+    locale,
+    breadcrumbNode([
+      { name: m.nav_home({}, options), path: localizeHref("/", options) },
+      { name: m.privacy_title({}, options), path },
+    ])
+  )}
+>
+  <div class="o-wrap pt-8 pb-16 md:pt-14 md:pb-24">
+    <article class="o-paper o-sheet mx-auto grid max-w-184 gap-4.5">
+      <h1 class="o-page-title">{m.privacy_title({}, options)}</h1>
+      <p class="o-summary">{m.privacy_description({}, options)}</p>
+      <div class="prose-orkide">
+        {notes.map(([title, body]) => (
+          <>
+            <h2>{title({}, options)}</h2>
+            <p>{body({}, options)}</p>
+          </>
+        ))}
+        <p>
+          <a href="#contact">{m.privacy_questions({}, options)}</a>
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
