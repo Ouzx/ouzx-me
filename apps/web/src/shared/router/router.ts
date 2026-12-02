@@ -181,7 +181,7 @@ const swap = (doc: Document) => {
 };
 
 /** Back or forward: where the reader was; otherwise the link's target, or the top. */
-const place = (url: URL, scroll: number | undefined) => {
+const place = (url: URL, scroll?: number) => {
   const target = url.hash
     ? document.querySelector(
         `#${CSS.escape(decodeURIComponent(url.hash.slice(1)))}`
