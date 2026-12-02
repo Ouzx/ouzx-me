@@ -214,6 +214,7 @@ Short, dated records of decisions that shape the codebase, numbered in order. Ea
 - **Consequences:** a dependency bump that grows a bundle fails the Bundle size job and must either be justified by raising the number in the same PR, or fixed.
 - **Update 2026-10-18:** the hero-scene budget went with the scene; a budget for the skin's motion and front panel (8 kB) was added and all client JavaScript lowered to 380 kB (ADR-031).
 - **Update 2026-11-13:** the front panel's budget went with the Instrument; the living room has three (ADR-036): the room at rest and the radio 2.2 kB, the television and camera 11.5 kB (loaded after first paint, only where a set is shown), the sound 1.5 kB.
+- **Update 2026-12-02:** Orkide's content round brought the admin editor's tables and blocks (ADR-042), its kept drafts and its preview button: the editor's budget is 140 kB as in Orkide, and all client JavaScript reached 389.7 kB, over its 380 kB budget, so that budget is 400 kB. The public pages' own budgets are unchanged; the video facade (`shared/media/embed.ts`) is under half a kilobyte.
 
 ## ADR-026 · Treat Workers Rate Limiting as best-effort
 
