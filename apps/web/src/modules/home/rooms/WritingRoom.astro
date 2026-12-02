@@ -42,9 +42,8 @@ interface Props {
  * (`shared/set/poke.ts`: a book picked at random slides out or tips, and now and then one does
  * by itself). Afternoon sun falls from the right with dust in it; after dark the lamp and the
  * picture lights light the room. A note is pinned on the wall, the site's `now` section: what the
- * owner is building, reading and listening to, each line left out when it is empty; on wide
- * screens it hangs over the cabinet, elsewhere under the room's words. Each post's place is
- * `#cassette-<slug>`.
+ * owner is building, reading and listening to, each line left out when it is empty; it hangs over
+ * the cabinet. Each post's place is `#cassette-<slug>`.
  */
 const { posts, now } = Astro.props;
 const { locale } = Astro.locals;
@@ -95,21 +94,6 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
           </svg>
           {m.study_archive({}, options)}
         </a>
-        {notes.length > 0 && (
-          <aside class="st-now" aria-labelledby="st-now-title">
-            <h3 id="st-now-title" class="st-now-title">
-              {m.study_now({}, options)}
-            </h3>
-            <dl>
-              {notes.map(([label, text]) => (
-                <div>
-                  <dt>{label}</dt>
-                  <dd>{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </aside>
-        )}
       </header>
 
       <div class="st-scene">
@@ -209,6 +193,22 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
         </svg>
       </div>
     </div>
+
+    {notes.length > 0 && (
+      <aside class="st-now" aria-labelledby="st-now-title">
+        <h3 id="st-now-title" class="st-now-title">
+          {m.study_now({}, options)}
+        </h3>
+        <dl>
+          {notes.map(([label, text]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    )}
 
     <div class="st-cabinet">
       {[1, 2, 3].map((column) => (

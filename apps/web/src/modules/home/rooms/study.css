@@ -156,6 +156,8 @@
   position: relative;
   display: grid;
   grid-row: 1;
+  /* The wall's free space, then the note over the cabinet, then the cabinet. */
+  grid-template-rows: minmax(0, 1fr) auto auto;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: calc(40 * var(--k));
   align-items: end;
@@ -165,6 +167,7 @@
 
 .st-corner {
   display: grid;
+  grid-row: 1 / -1;
   grid-template-rows: auto minmax(0, 1fr);
   align-self: stretch;
   gap: calc(24 * var(--k));
@@ -196,14 +199,16 @@
 
 /*
  * The note pinned on the wall (the site's `now`): an index card under a red pin, its red rule
- * under the heading and the owner's words in felt-tip. On wide screens it hangs on the wall over
- * the cabinet; on narrower ones it follows the room's words. Paint, the same in both lights.
+ * under the heading and the owner's words in felt-tip, hung on the wall over the cabinet (a row of
+ * its own, so it never meets the cabinet, whatever the words). Paint, the same in both lights.
  */
 .st-now {
-  position: absolute;
-  top: calc(44 * var(--k));
-  right: calc(var(--gutter) + 72 * var(--kw));
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: end;
   width: max(250px, calc(300 * var(--kw)));
+  margin: calc(20 * var(--k)) calc(72 * var(--kw)) calc(26 * var(--k)) 0;
   padding: 16px 18px 15px;
   border-radius: 2px;
   background: var(--o-paint-label);
@@ -671,6 +676,8 @@
 
 /* ── The cassette cabinet ─────────────────────────────────────────────────────────────── */
 .st-cabinet {
+  grid-row: 3;
+  grid-column: 2;
   --bay: calc(230 * var(--kw));
   --end: calc(140 * var(--kw));
   --stile: calc(10 * var(--kw));
@@ -1432,6 +1439,7 @@ a.st-key:is(:hover, :focus-visible) {
   }
 
   .st-room {
+    grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(28 * var(--k));
   }
@@ -1442,13 +1450,17 @@ a.st-key:is(:hover, :focus-visible) {
     align-items: end;
   }
 
+  .st-corner,
+  .st-now,
+  .st-cabinet {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
   .st-now {
-    position: relative;
-    top: auto;
-    right: auto;
     justify-self: start;
     width: min(100%, 21rem);
-    margin: 14px 0 6px 4px;
+    margin: 8px 0 4px 4px;
   }
 
   .st-scene {
