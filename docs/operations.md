@@ -11,9 +11,10 @@ Operations: how ouzx.me runs in production, what is still set up by hand, and th
 ├── Local setup → `.dev.vars` from the example file, then `pnpm dev` ← see [[docs/flows/local-setup]]
 ├── Claude Code on the web → cloud sessions start from the workspace
 ├── Pending production setup
-│   ├── 1. ① The first owner → no GitHub needed: set `SETUP_TOKEN`, sign in once with it and add a passkey, then delete the secret (ADR-045); the GitHub OAuth app is optional ← see [[docs/flows/auth]] → packages/auth/src/setup-owner.ts#setupOwner
+│   ├── 1. ① The first owner → nobody can sign in yet: a setup token (below), or the GitHub OAuth app, now optional ← see [[docs/flows/auth]]
 │   ├── 2. ① `RESEND_API_KEY` → a placeholder: messages are stored, the owner notification is not sent ← see [[docs/contact]]
 │   └── 3. ① `ANALYTICS_API_TOKEN` → a placeholder: stats and vitals are empty until then ← see [[docs/flows/analytics]]
+├── ① First owner without GitHub → set `SETUP_TOKEN`, sign in once with it and add a passkey, then delete the secret (ADR-045) → packages/auth/src/setup-owner.ts#setupOwner
 ├── Day to day ← see [[docs/flows/ci-deploy]]
 │   ├── ① Deploys → from `main` through Workers Builds, one build per Worker, watch paths per app → apps/api/package.json, apps/web/package.json
 │   │     by hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`

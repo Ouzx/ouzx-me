@@ -10,7 +10,7 @@ Search: every translation of a post or project is kept in a full-text index by t
 ├── 2. Asked → `GET /api/search?q=&locale=&page=`, a page of ten, ten pages at most → apps/api/src/modules/search/search.routes.ts#searchRoutes
 │   ├── Validated → two to a hundred characters, a page from 1 to 10 → packages/validators/src/search.ts#searchQuerySchema
 │   ├── Words → letters and digits only, each one quoted, the last one a prefix, so no FTS5 syntax reaches the database → apps/api/src/modules/search/search.service.ts#toMatch
-│   └── Throttled → the API's per-visitor rate limit ← see [[docs/flows/api-request]]
+│   └── Throttled → the API's per-visitor rate limit ← see [[docs/request#A rate limit per IP and scope]]
 ├── 3. ① Ranked → only published documents, in the asked locale, a title match above a summary match above a body match → apps/api/src/modules/search/search.repository.ts#search
 │   └── Snippet → the best passage, its matched words between two control characters, then split into text and matches so no markup is ever sent → apps/api/src/modules/search/search.service.ts#search
 ├── 4. Cached → per URL under the `posts` and `projects` tags, so every write purges it ← see [[docs/flows/http-cache]]
