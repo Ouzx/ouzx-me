@@ -10,22 +10,27 @@ interface Props {
   from: Room;
   /** The room the door opens into, or `outside`: the front door, out to the garden. */
   to: Exclude<Room, "living"> | "outside";
+  /** The room's address on the page (`#projects`): a link to it lands past its door, in the room. */
+  id?: string;
 }
 
 /*
- * A door between two rooms of the house, as a passage the visitor scrolls through (`door.css`): in
- * a tall section a stage stays on screen while the leaving room's wall comes closer and its door
- * swings open onto the next room itself, which waits behind it, held in its place, and we pass
- * through until the casing has left the screen. The stage is the wall's side (`.door-near`, with
- * a hole where the doorway is), the doorway with its leaf, and what is at the sill. The page
- * scrolls as it always does (a CSS view timeline, no script). Without scroll-driven animations or
- * without motion, it is a short band with the door standing open onto the next room's paper
- * (`.door-beyond`). The front door (`to="outside"`) is teal, as it is from the garden, and opens
- * onto the garden. Each passage is a corridor with its own lamp, things and light switch
- * (`Corridor.astro`). The drawings are decorative (every room has its own heading); the
- * corridor's switch and the few things that answer are named buttons and links.
+ * A door between two rooms of the house, and the room behind it (the slot), as a passage the
+ * visitor scrolls through (`door.css`). The door is a mask: the room and the stage over it (the
+ * wall's side, `.door-near`, with a hole where the doorway is, the doorway with its leaf and what
+ * is at the sill) both stick under the masthead, and while the room stays exactly where it will
+ * be, the wall comes closer, the door swings open onto it and we pass through until the casing has
+ * left the screen; the room then stays a while longer before the page scrolls on through it. Only
+ * the door moves (a CSS view timeline); `position: sticky` alone holds the room, so nothing of it
+ * moves under the door whatever the browser's scrolling does. Without scroll-driven animations or
+ * without motion, the door is a short band standing open onto the next room's paper
+ * (`.door-beyond`), the room after it. The front door (`to="outside"`) is teal, as it is from the
+ * garden, and opens onto the garden, which is the page's footer and is held the same way. Each
+ * passage is a corridor with its own lamp, things and light switch (`Corridor.astro`). The
+ * drawings are decorative (every room has its own heading); the corridor's switch and the few
+ * things that answer are named buttons and links.
  */
-const { from, to } = Astro.props;
+const { from, to, id } = Astro.props;
 const front = to === "outside";
 const key = `door-${from}-${to}`;
 // The inside door's two panels (y, height); the front door's three staggered lights (x, y).
@@ -271,4 +276,9 @@ const stars = [
       </span>
     </div>
   </div>
+  {Astro.slots.has("default") && (
+    <div id={id} class="door-next">
+      <slot />
+    </div>
+  )}
 </div>

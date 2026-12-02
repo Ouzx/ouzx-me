@@ -18,6 +18,8 @@ import { graph } from "@/shared/seo/json-ld.ts";
  * The house (ADR-036), a tour: the living room with its television, then, through a door each, the
  * den with every project on tape, the study with the latest posts on cassette and the record room with
  * the designs replaced by better ones; the front door leads out to the garden, which is the site's footer.
+ * Each door holds the room behind it (`Door.astro`) and carries its address (`#projects`), so a link
+ * to a room lands past its door.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -41,12 +43,15 @@ cachePage(Astro, "posts", "projects", "site");
   frontDoor
 >
   <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
-  <Door from="living" to="den" />
-  <ProjectsRoom projects={projects} />
-  <Door from="den" to="study" />
-  <WritingRoom posts={posts.items} now={site.now} />
-  <Door from="study" to="records" />
-  <RecordsRoom />
+  <Door from="living" to="den" id="projects">
+    <ProjectsRoom projects={projects} />
+  </Door>
+  <Door from="den" to="study" id="writing">
+    <WritingRoom posts={posts.items} now={site.now} />
+  </Door>
+  <Door from="study" to="records" id="records">
+    <RecordsRoom />
+  </Door>
   <Door from="records" to="outside" />
 </BaseLayout>
 
