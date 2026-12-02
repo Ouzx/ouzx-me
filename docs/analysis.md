@@ -5,6 +5,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 ├── How to run
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
+├── 2026-12-02 · The doors after review: focus past the holds, a turned phone, a hidden room's motion
 ├── 2026-12-02 · The doors as masks: the room held still, page changes and a door scroll
 ├── 2026-12-02 · Page changes once the doors open onto the rooms, without content-visibility
 ├── 2026-12-02 · Lighthouse before shipping wt/house
@@ -26,6 +27,28 @@ How to run (after `pnpm build` and `pnpm e2e:prepare`):
 - `pnpm lighthouse`: Lighthouse CI, default mobile profile, 3 runs per URL against `scripts/preview-stack.ts`; `apps/web/lighthouserc.json` holds the reference thresholds (ADR-024).
 
 Blind spot of both: they run in headless Chromium and never move the pointer, so tilt, typing and other motion is measured only as it starts. Check frame rates in headless Firefox too (software compositing, like many Linux browsers).
+
+## 2026-12-02 · The doors after review: focus past the holds, a turned phone, a hidden room's motion
+
+- **Asked by:** the owner's coordinator, after a fresh review of the doors as masks (the entry below).
+- **Code:** `wt/doors` with the review's fixes (`door.ts`, `door.css`, `names.ts`), local `pnpm build` preview with the same content; the page changes and the door scroll against `wt/house` cfca152, alternated. Scripts and results in the workspace's `worktrees/.prototypes/doors-max-2026-12-02/` (`focus.cjs`, `rotate.cjs`, `back.cjs`, `doorperf.cjs`; results under `jiggle/`, `perf/door-scroll/` and `perf-hover/`).
+- **Keyboard focus** (`focus.cjs`): Tab through the whole house and back with Shift+Tab at 1440 × 900, 768 × 1024, 1280 × 640 and 390 × 844: 401 stops a size in the rooms and the garden, none off the screen or under a door's stage. Before: the garden's porch light under the front door's stage at every size, two of the study's bays and the record room's keys below the fold at 390 × 844, two of the study's buttons at 1280 × 640. A study link focused by script from the page's top lands on screen at every size (before, the page did not scroll). Left: the radio's paper tag still hangs over the den's shelf keys just under the masthead, and the garden's bird over the birdhouse's link; neither is the doors'.
+- **A turned phone** (`rotate.cjs`, 390 × 844 to 844 × 390 and back): landed on each room, the reader stays in its dwell (`#writing`: the heading 153 → 121 in the landscape layout → 153; before, −1319); partway down the study they stay where they were (its first bay 476 → 353 → 475).
+- **Back into a room after a page change** (`back.cjs`, a post's page to `/#writing`, in place): the study lands in its dwell, its heading on screen at 390 × 844 and 1440 × 900. On a phone the post's cassette is below the fold there: the router used to bring it into view with `scrollIntoView({ block: "nearest" })`, which, the room being held, overshot the dwell (the study's heading ended at −369); now the cassette moves along its shelf only and the house scrolls it into view (`house:reveal`) from the second arrival of a visit on, once the doors' script is loaded; on the first, the study stays in its dwell.
+- **A hidden room's motion held** (tried, not kept): a mark at 30 % of each passage, an IntersectionObserver setting `data-covered` on the room until it was passed and `animation-play-state: paused` under it, against the same build with the marks hidden, three runs each, alternated. The finger drag through the first two doors (412 × 839, 6× CPU) got slower: long-animation-frame blocking 292 → 335 ms and 307 → 366 ms, the style and layout in them 41 → 60 and 53 → 92 ms, the longest frame 117 → 133–150 ms. Restyling a whole room each time its state flips costs more than its animations do. Page changes moved both ways, home → project after a post 720 → 953 ms.
+- **The room held still, again**: the heading at 48 steps of each passage and dwell, four doors, four sizes, no movement past the stick line in Chrome 153 and in Firefox 155 with scroll-driven animations (16 of 16 each), every link landing in place; Chrome's compositor frames at 0 px for all four doors at 1440 × 900 (106 to 112 frames each) and under a finger at 6× CPU; a real Firefox window, 0 px in all 99 frames that show the room (no reversal, no jump).
+- **Page changes** (`flows-hover.cjs`: the pointer resting on each link first, 412 × 839, 6× CPU, click to transition ready, median of 3, alternated with `wt/house` cfca152). They ran before the tracker's reads moved into a frame (below); it reads 200 ms after a scroll settles, more than a second before each click.
+
+| Flow | `wt/house` cfca152 | `wt/doors` |
+| --- | --- | --- |
+| home → project | 753 ms | 766 ms |
+| project → home | 1041 ms | 970 ms |
+| home → post | 755 ms | 829 ms |
+| post → post | 241 ms | 259 ms |
+| post → home (brand) | 1103 ms | 1021 ms |
+| home → project, again | 782 ms | 764 ms |
+
+- **A door scroll** (`doorperf.cjs`: a finger dragging the 412 × 839 phone through the first two doors at 6× CPU, median of 5, alternated): long-animation-frame blocking 298 → 296 ms and 291 → 425 ms, frames over 50 ms 15 → 13 and 16 → 17, the median frame 33.3 ms in both. The second door's extra is the masks' own, there before `door.ts` (235 → 396 ms in the entry below). `door.ts` alone, the same build with its module served empty and without, alternated: 316 → 294 ms and 263 → 324 ms, frames over 50 ms 13 → 13 and 15 → 15, within the noise. Its tracker first read the layout from a timer once a scroll had settled, forcing a style and layout of the whole house after each swipe (the first door 278 → 544 ms, median of 3); it now reads in the next frame, which lays the page out anyway.
 
 ## 2026-12-02 · The doors as masks: the room held still, page changes and a door scroll
 
