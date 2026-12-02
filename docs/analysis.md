@@ -6,6 +6,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
 ├── 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
+├── 2026-12-02 · On the owner's phone
 ├── 2026-10-18 · Spec-font preloads scoped to the blog listings
 ├── 2026-10-18 · After the two fixes from the entry below
 ├── 2026-10-18 · After the security and performance review (725c8ab)
@@ -26,17 +27,37 @@ Blind spot of both: they run in headless Chromium and never move the pointer, so
 ## 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
 
 - **Asked by:** the owner, after a ~1 s freeze on page changes in Chrome on Android. The audit (its traces and scripts in `worktrees/.prototypes/audit-2026-12-02/`) found the house restyled whole three times per change: about 8,800 nodes, 276 KB of inlined CSS and 318 never-ending animations, plus each page's whole stylesheet adopted again.
-- **Fixes (wt/house):** every room, door and the garden is `content-visibility: auto`; the router adopts only the CSS rules the document lacks; the router asks for a page on pointer or touch and the click reuses it (Astro's prefetch off); the passage's stage is hidden once passed.
-- **How:** the audit's `flows.cjs` in `throttled` mode (412 × 839, 6× CPU) against `pnpm build` previews on localhost, so the network is local; the "before" numbers are the audit's, against production.
+- **Fixes (wt/house):** every room, door and the garden is `content-visibility: auto`; the router adopts only the CSS rules the document lacks; the router asks for a page on a mouse resting on its link or a pointer pressing it, and the click reuses it (Astro's prefetch off); the passage's stage is hidden once passed; a page's new modules load after the transition has played.
+- **How:** the audit's `flows.cjs` in `throttled` mode (412 × 839, 6× CPU), the same way for both columns: `pnpm build` previews on localhost with the same content, ouzx-me `main` (6f71f7f) in a temporary worktree against `wt/house` at cea53a0, two runs each. An earlier version of this entry compared production with the local build; that was not like for like.
 
-| Flow | Click to ready, before (prod) | After (local build) | Update callback after | Longest frame gap after |
-| --- | --- | --- | --- | --- |
-| home → project | 2939 ms | 920 ms | 369 ms | 733 ms |
-| project → home | 1973 ms | 897 ms | 498 ms | 783 ms |
-| home → post | 2870 ms | 821 ms | 441 ms | 50 ms |
-| post → post | 654 ms | 339 ms | 151 ms | 33 ms |
+| Flow (click to transition ready) | `main`, local build | `wt/house`, local build |
+| --- | --- | --- |
+| home → project | 1687, 2149 ms | 1130, 1305 ms |
+| project → home | 1543, 1444 ms | 781, 698 ms |
+| home → post | 1653, 1789 ms | 804, 628 ms |
+| post → post | 498, 602 ms | 286, 327 ms |
+| post → home (brand) | 1977, 1785 ms | 490, 608 ms |
+| home → project, again | 1472, 1657 ms | 744, 768 ms |
 
-- **Left:** the transition's own restyle at `startViewTransition` still costs a 700 ms frame on the slowed phone from or to the house; not measured on a real phone.
+- **Longest frame gap** from click to the end of the transition: 1150–1933 ms on `main`, 300–1100 ms on `wt/house`.
+- **Cold project → home** (a visit that starts on a project page, so the house's modules load for the first time): the transition finished at 2071, 2395 and 2440 ms with the modules loading during it, 1955, 1789 and 1829 ms once they wait for it to end (f365c60).
+
+- **Left, recorded only:**
+  - The transition's own restyle at `startViewTransition` still costs a 600–1000 ms frame on the slowed phone from or to the house.
+  - Project → home lays out the whole house in the router's update (`place()` scrolling to `#projects`).
+  - The first time the den comes into view, Chrome styles and lays it out in one go: 160–220 ms on the phone. A closer `contain-intrinsic-size` would not spread that work, and rendering the next room ahead when idle has no simple, reliable hook for `content-visibility: auto`; not tried.
+
+## 2026-12-02 · On the owner's phone
+
+```tree
+On the owner's phone: Realme C55, Chrome 158, production against the wt/house build, click to transition ready
+├── home → project → 1433 ms before, 851 ms after
+├── home → post → 1129 ms before, 552 ms after
+├── project → home → 754 ms before, 634 ms after
+└── post → post → 243 ms before, 187 ms after
+```
+
+Measured by the coordinator; summaries in `worktrees/.prototypes/audit-2026-12-02/summaries/phone-{before,after}/`. The deck's counter runs on the phone: the reported "stuck at 0:02" was the transition freeze.
 
 ## 2026-10-18 · Spec-font preloads scoped to the blog listings
 
