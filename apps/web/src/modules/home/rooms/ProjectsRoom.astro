@@ -31,8 +31,9 @@ interface Props {
  * shelf below, as many as there are, and sliding doors close what the spines leave empty. A VCR
  * shows the visitor's time on top (12:00, blinking, without JavaScript: `clock.ts`) beside a fat lava pot and two film reels, a lava lamp glows at the end of the
  * upper shelf, a snake plant at its left end and the camcorder, put down and switched off, at its
- * right, all on the rug; a flowerpot lamp hangs over them. The afternoon falls through a blind
- * with dust turning in it; after dark the lamps light the room.
+ * right, all on the rug; a flowerpot lamp hangs over them. The words hang on the frieze, the top
+ * of the wall painted deep avocado above a teak picture rail. The afternoon falls through a blind
+ * onto the paper below it, with dust turning in it; after dark the lamps light the room.
  * The cabinet scrolls sideways when it is longer than the room (`sideways.ts`); the plant, the
  * pot, the reels and the lava lamp answer a poke (`poke.ts`), and a passing pointer stirs the
  * plant, rolls the reels and swings the lamp (`near.ts`). Each tape is `#tape-<slug>`.
@@ -95,6 +96,7 @@ const motes = Array.from({ length: 30 }, () => {
     <span class="den-dusk"></span>
     <span class="den-lamplight"></span>
   </div>
+  <span class="den-frieze" aria-hidden="true"></span>
 
   <header class="den-head o-wrap">
     <p class="o-eyebrow">{m.den_eyebrow({}, options)}</p>

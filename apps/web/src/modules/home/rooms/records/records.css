@@ -111,6 +111,55 @@
   transition: opacity var(--o-dur-light) var(--o-ease-out);
 }
 
+/*
+ * The frieze: above a teak picture rail the top of the wall is painted plain butter, and the words
+ * are on it, as easy to read as the study's (ink about 11:1, the eyebrow's wood 7.6:1); the
+ * lattice paper begins under the rail, the window hangs on the frieze. It reaches down to the
+ * words' end (anchor positioning) at every width, over the day's falloff and under the evening,
+ * which darkens it with the room. Without anchor positioning there is no frieze and the words
+ * stay on the paper.
+ */
+.rr-frieze {
+  display: none;
+}
+
+@supports (anchor-name: --rr-words) {
+  .rr {
+    --frieze-pad: clamp(14px, 2.8svh, 28px);
+    --picture-rail: max(6px, calc(0.05 * var(--lp)));
+  }
+
+  .rr-head {
+    anchor-name: --rr-words;
+  }
+
+  .rr-frieze {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: calc(anchor(--rr-words bottom) - var(--frieze-pad));
+    left: 0;
+    display: block;
+    border-bottom: var(--picture-rail) solid var(--o-paint-wood-3);
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--o-shade) 22%, transparent),
+        transparent 18px
+      ),
+      color-mix(in srgb, var(--o-paint-label) 55%, var(--o-paint-mustard));
+    box-shadow:
+      0 2px 0 var(--o-paint-wood-4),
+      0 10px 16px -8px var(--o-shade);
+  }
+
+  /* The window hangs on the frieze. */
+  .rr-wall {
+    z-index: 1;
+  }
+}
+
 /* ── The room: the words on the wall, the set on the floor ──────────────────────────────── */
 .rr-room {
   display: grid;
@@ -131,6 +180,11 @@
   max-width: 40rem;
 }
 
+/* The lede in the title's ink, as the study's words are all one chalk. */
+.rr-head .o-shead-lede {
+  color: var(--o-ink);
+}
+
 /* ── The set: the sideboard and everything on it ────────────────────────────────────────── */
 .rr-set {
   /* The phone's sideboard; wider screens set their own below. */
@@ -148,8 +202,8 @@
   align-self: end;
   width: calc(var(--sbw) * var(--lp));
   min-inline-size: 0;
-  /* Space for the card on narrow screens, where it hangs over the set. */
-  margin: 15rem 0 0;
+  /* Space for the card on narrow screens, where it hangs over the set, under the frieze. */
+  margin: calc(15rem + var(--frieze-pad, 0px) + var(--picture-rail, 0px)) 0 0;
   padding: calc((var(--above) + 0.14) * var(--lp)) calc(0.07 * var(--lp))
     calc(0.33 * var(--lp));
   border: 0;
@@ -1154,7 +1208,7 @@
     --lamp-x: 5.3;
     --lamp-y: 1.06;
     --spk-r: 5.24;
-    margin-top: 16rem;
+    margin-top: calc(16rem + var(--frieze-pad, 0px) + var(--picture-rail, 0px));
   }
 
   .rr-stack-at {

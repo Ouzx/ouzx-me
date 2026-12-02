@@ -8,6 +8,9 @@
 .den {
   --shade-on: 0;
   --head: 250px;
+  /* How far the frieze reaches under the words, and its picture rail. */
+  --frieze-pad: clamp(14px, 2.8svh, 28px);
+  --picture-rail: max(6px, calc(var(--tape) * 0.05));
   --tape: clamp(104px, (100svh - var(--o-header) - var(--head)) / 5.64, 220px);
   --sleeve: calc(var(--tape) * 186 / 104);
   --gap: calc(var(--tape) * 0.16);
@@ -158,6 +161,40 @@
 /* The flowerpot lamp switched off: its light leaves the room, the lava lamp's glow stays. */
 .den:has(.den-pendant .pendant-switch[aria-pressed="false"]) .den-lamplight {
   opacity: calc(var(--shade-on) * 0.22);
+}
+
+/*
+ * The frieze: the top of the wall, above a teak picture rail, painted a deep avocado, where the
+ * words hang. It is as dark and quiet as the study's paper (chalk about 10:1, the eyebrow's gold
+ * 8:1), so the words read as easily; the medallion paper and the afternoon's stripes begin under
+ * the rail. It is the heading's row of the room's grid, so it is as tall as the words at every
+ * width, and reaches a little below them.
+ */
+.den-frieze {
+  position: absolute;
+  grid-row: 1 / 2;
+  inset: 0 0 calc(-1 * var(--frieze-pad));
+  border-bottom: var(--picture-rail) solid var(--o-paint-wood-3);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-shade) 30%, transparent),
+      transparent 18px
+    ),
+    color-mix(in srgb, var(--o-paint-den) 60%, var(--o-paint-ink));
+  box-shadow:
+    0 2px 0 var(--o-paint-wood-4),
+    0 10px 14px -8px var(--o-shade);
+  transition:
+    background-color var(--o-dur-light) var(--o-ease-out),
+    border-color var(--o-dur-light) var(--o-ease-out);
+}
+
+/* After dark the frieze is in the evening with the walls, its rail a dark line. */
+.dark .den-frieze {
+  border-bottom-color: color-mix(in srgb, var(--o-paint-wood-3) 30%, black);
+  background-color: color-mix(in srgb, var(--o-paint-den) 24%, black);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--o-paint-wood-4) 24%, black);
 }
 
 /* ── The heading on the wall, with the cabinet's keys ────────────────────────────────── */
@@ -908,12 +945,14 @@
   pointer-events: none;
 }
 
+/* The afternoon falls on the paper under the frieze's rail. */
 .den-sun,
 .den-dust {
-  top: 0;
+  top: calc(var(--frieze-pad) + var(--picture-rail));
   left: 12%;
+  grid-row: 2 / 4;
   width: 52%;
-  height: 92%;
+  height: calc(92% - var(--frieze-pad) - var(--picture-rail));
 }
 
 .den-sun {
@@ -927,7 +966,7 @@
   mask-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--o-paint-ink) 35%, transparent),
-    var(--o-paint-ink) 40%
+    var(--o-paint-ink) 24%
   );
   mix-blend-mode: soft-light;
   opacity: calc(1 - var(--shade-on));
