@@ -628,11 +628,15 @@
       pointer-events: auto;
     }
 
-    /* The doorway is a hole in the wall's side: through it, the room behind the door. */
+    /*
+     * The doorway is a hole in the wall's side: through it, the room behind the door. Two pixels
+     * inside the casing all round, so the shut leaf leaves no seam of the room at its edges.
+     */
     :root:not(.calm) .door-near {
-      --l: calc(50% - var(--dw) / 2);
-      --r: calc(50% + var(--dw) / 2);
-      --t: calc(var(--cy) - var(--dh) / 2);
+      --l: calc(50% - var(--dw) / 2 + 2px);
+      --r: calc(50% + var(--dw) / 2 - 2px);
+      --t: calc(var(--cy) - var(--dh) / 2 + 2px);
+      --b: calc(var(--fl) - 2px);
       clip-path: polygon(
         evenodd,
         -50% -50%,
@@ -642,8 +646,8 @@
         -50% -50%,
         var(--l) var(--t),
         var(--r) var(--t),
-        var(--r) var(--fl),
-        var(--l) var(--fl),
+        var(--r) var(--b),
+        var(--l) var(--b),
         var(--l) var(--t)
       );
     }
