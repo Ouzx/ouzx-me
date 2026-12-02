@@ -19,7 +19,7 @@ Admin: a private, client-side app at /admin where the owner and editors manage c
 ├── 5. Screens
 │   ├── Dashboard → the last seven days' views and visitors, the live count, quick actions and the latest posts → apps/web/src/modules/admin/dashboard.tsx#Dashboard
 │   ├── Posts and projects → one list page, one table, a confirmed delete → apps/web/src/modules/admin/components/documents-page.tsx ← see [[docs/publishing]]
-│   ├── Site → the home page's words, every section in English and Turkish; the living room shows only `hero` → apps/web/src/modules/admin/site/site-page.tsx#SitePage ← see [[docs/flows/site-content]]
+│   ├── Site → the living room's words (`hero`, the only section), in English and Turkish → apps/web/src/modules/admin/site/site-page.tsx#SitePage ← see [[docs/flows/site-content]]
 │   ├── Taxonomy → apps/web/src/modules/admin/taxonomy/taxonomy-page.tsx ← see [[docs/flows/taxonomy]]
 │   ├── Media → apps/web/src/modules/admin/media/media-page.tsx ← see [[docs/flows/media]]
 │   ├── ① Inbox → the garden's messages, for the owner only → apps/web/src/modules/admin/inbox/inbox-page.tsx ← see [[docs/contact]]
@@ -90,7 +90,7 @@ The traffic meter is `apps/web/src/modules/admin/stats/traffic-chart.tsx` and th
 
 ## Site
 
-The editor lists every section the API returns, in either language, and saves one section at a time; a saved section can be reset to its shipped text. `stack`, `inside` and `derive` stay in the schema, so upstream merges stay clean, but no page shows them: editing them changes nothing a visitor sees. The section and field names are in `apps/web/src/modules/admin/site/labels.ts`, the form drawn from each section's JSON Schema in `apps/web/src/modules/admin/site/schema-form.tsx`.
+The editor lists every section the API returns, in either language, and saves one section at a time; a saved section can be reset to its shipped text. ouzx.me has one section, `hero`: Orkide's `stack`, `inside` and `derive` are gone from the schema (2026-12-02). The section and field names are in `apps/web/src/modules/admin/site/labels.ts`, the form drawn from each section's JSON Schema in `apps/web/src/modules/admin/site/schema-form.tsx`.
 
 ## The editor
 
