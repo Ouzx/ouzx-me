@@ -22,9 +22,7 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │         each registers with onPage and returns its clean-up (apps/web/src/shared/router/page.ts#onPage)
 ├── 4. After → focus on #main, a page view sent, then, once the transition has played, the modules new to this visit imported (their first setup would stall it) → apps/web/src/shared/router/router.ts#runScripts
 │     apps/web/src/shared/analytics/beacon.ts#sendPageview
-├── 5. Back and forward → popstate swaps the page in the other direction, its scroll restored
-└── 6. Opened at a fragment → once the page has loaded it lands on it again, since rooms off screen first have estimated heights (`content-visibility`) ← see [[docs/house]] → apps/web/src/shared/router/router.ts
-    └── Not when the reader moved first → a wheel, a touch move or a key before `load`, another page, or no element with that id leave the page where it is
+└── 5. Back and forward → popstate swaps the page in the other direction, its scroll restored
 ```
 
 ## Fetch the page

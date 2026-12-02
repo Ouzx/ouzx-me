@@ -31,9 +31,6 @@
   --door-flood: var(--o-wall);
   position: relative;
   background: var(--door-flood);
-  /* Off screen it is skipped like the rooms (`rooms.css`), its dust and lamps with it. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 46svh;
 }
 
 .dark .door {

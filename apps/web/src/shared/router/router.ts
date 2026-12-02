@@ -371,38 +371,6 @@ const saved = (history.state as State | null)?.scroll;
 if (entry?.type !== "navigate" && saved !== undefined && !location.hash) {
   scrollTo({ behavior: "instant", left: 0, top: saved });
 }
-// A page opened at a fragment: the browser lands on it while the rooms off screen still have their
-// estimated heights (`content-visibility`); once the page has loaded, land on it again, unless the
-// reader has moved on meanwhile (scrolled, pressed a key, gone to another page) or nothing has
-// that id.
-if (location.hash) {
-  const opened = location.href;
-  let moved = false;
-  const MOVES = ["wheel", "touchmove", "keydown"] as const;
-  const move = () => {
-    moved = true;
-  };
-  for (const type of MOVES) {
-    addEventListener(type, move, { once: true, passive: true });
-  }
-  addEventListener(
-    "load",
-    () => {
-      requestAnimationFrame(() => {
-        for (const type of MOVES) {
-          removeEventListener(type, move);
-        }
-        const target = document.querySelector(
-          `#${CSS.escape(decodeURIComponent(location.hash.slice(1)))}`
-        );
-        if (!moved && target && location.href === opened) {
-          target.scrollIntoView({ behavior: "instant" });
-        }
-      });
-    },
-    { once: true }
-  );
-}
 
 /** A link the router would take: same origin, a page, not the one shown. */
 const pageLink = (target: EventTarget | null) => {

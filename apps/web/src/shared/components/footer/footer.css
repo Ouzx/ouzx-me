@@ -23,10 +23,7 @@
   initial-value: transparent;
 }
 
-/* Off screen, the garden is skipped like the house's rooms (`rooms.css`). */
 .od {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 100lvh;
   --shade-on: 0;
   --od-gutter: max(var(--o-gutter), env(safe-area-inset-left, 0px));
   --od-lawn: clamp(56px, 7vw, 104px);
