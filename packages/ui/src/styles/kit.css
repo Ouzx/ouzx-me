@@ -177,19 +177,6 @@
     text-transform: uppercase;
   }
 
-  /* A channel number in a ring. */
-  .o-badge {
-    display: inline-grid;
-    flex: none;
-    width: 26px;
-    height: 26px;
-    place-items: center;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    font: var(--font-weight-extrabold) var(--text-sm) / 1 var(--o-font-display);
-    letter-spacing: 0;
-  }
-
   /* A section head: eyebrow, title, lede. */
   .o-shead {
     display: grid;

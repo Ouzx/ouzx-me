@@ -62,7 +62,6 @@ onPage(() => {
   const status = room.querySelector<HTMLElement>("[data-now]");
   const title = status?.querySelector("b");
   const count = room.querySelector<HTMLElement>("[data-count]");
-  const badge = room.querySelector<HTMLElement>("[data-channel-number]");
   const knob = room.querySelector<SVGGElement>("[data-tv-body] .tv-knob");
   const screen = room.querySelector<HTMLElement>("[data-tv]");
   const card = room.querySelector<HTMLElement>("[data-testcard]");
@@ -113,9 +112,6 @@ onPage(() => {
       }
     }
     knob?.style.setProperty("transform", `rotate(${dial(current + 2)}deg)`);
-    if (badge) {
-      badge.textContent = String(current + 2);
-    }
     if (title) {
       title.textContent = slides[current]?.dataset.label ?? "";
     }
