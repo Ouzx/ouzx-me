@@ -33,6 +33,7 @@
   overflow: clip;
   color: var(--o-ink);
   container-type: inline-size;
+  scroll-margin-top: var(--o-header);
 }
 
 .dark .rr {

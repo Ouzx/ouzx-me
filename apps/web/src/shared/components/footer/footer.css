@@ -71,8 +71,7 @@
     var(--od-sky-low) 62%,
     var(--od-sky-low)
   );
-  /* Flush under the masthead, like the house's rooms (`rooms.css`). */
-  scroll-margin-top: -20px;
+  scroll-margin-top: var(--o-header);
   transition:
     --od-sky var(--o-dur-light) var(--o-ease-out),
     --od-sky-low var(--o-dur-light) var(--o-ease-out);

@@ -4,12 +4,6 @@
  * of a tape's width.
  */
 
-#main > section {
-  /* A room lands flush under the masthead, where a passage leaves it (the page's scroll padding
-     keeps 20px for headings in running text). */
-  scroll-margin-top: -20px;
-}
-
 /* ── A shelf that scrolls sideways: native overflow, snapping to each piece ─────────────────── */
 .sideways {
   --fade-start: 0px;

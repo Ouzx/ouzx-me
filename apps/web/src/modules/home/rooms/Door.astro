@@ -15,8 +15,8 @@ interface Props {
 /*
  * A door between two rooms of the house, as a passage the visitor scrolls through (`door.css`): in
  * a tall section a stage stays on screen while the leaving room's wall comes closer until its door
- * fills the screen, the door opens onto the next room's light, and as we pass through the stage
- * fades onto the next room itself, which lies under the passage's last screen. The page scrolls as it always does (a CSS view timeline, no
+ * fills the screen, the door opens onto the next room's light, and we pass through into its
+ * colour; the next room follows. The page scrolls as it always does (a CSS view timeline, no
  * script). Without scroll-driven animations or without motion, it is a short band with the door
  * standing open. The front door (`to="outside"`) is teal, as it is from the garden, and opens onto
  * the sky. Each passage is a corridor with its own lamp, things and light switch (`Corridor.astro`).
@@ -265,6 +265,9 @@ const stars = [
         ))}
       </span>
       <span class="door-spill"></span>
+    </div>
+    <div class="door-flood">
+      {!front && <DoorPaper room={to} id={`${key}-flood`} class="door-room" />}
     </div>
   </div>
 </div>

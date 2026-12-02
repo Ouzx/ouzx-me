@@ -10,7 +10,7 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 │   │     its keys, the arrow keys, a swipe or a drag; while motion is allowed it moves on by itself
 │   └── The live picture → after first paint, while motion is allowed → apps/web/src/modules/home/room/room-tv.ts#switchOn
 │         drawn on a canvas from the station's JSON island (apps/web/src/shared/tv/station.ts#programmes, apps/web/src/shared/tv/tv.ts#mountTelevision)
-├── 3. A door → a passage the visitor scrolls through, on a CSS view timeline; as the door opens it fades onto the next room, which lies under its last screen → apps/web/src/modules/home/rooms/Door.astro
+├── 3. A door → a passage the visitor scrolls through, on a CSS view timeline → apps/web/src/modules/home/rooms/Door.astro
 │     without scroll-driven animations or without motion, a short band with the door standing open
 ├── 4. The den → every project on a tape in a teak cabinet → apps/web/src/modules/home/rooms/ProjectsRoom.astro
 │   ├── A shelf longer than the room → scrolls sideways; its keys page through it → apps/web/src/modules/home/rooms/sideways.ts
