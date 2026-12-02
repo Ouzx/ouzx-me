@@ -53,6 +53,7 @@ Lighthouse and accessibility are analysis, not autopilot: no rule or budget is a
 | --- | --- |
 | The room at rest: the clock, the television's slider and its aerial's test card (home page only) | 2.2 kB |
 | The rooms' shelves: rewind and fast-forward (home page) | 1 kB |
+| The doors: focus kept in view past the holds, a turned phone kept in its room (home page) | 1.1 kB |
 | The television (after first paint, only where a set is shown) | 10.5 kB |
 | The VCR: the deck, then its set and hyper-sync's strip after first paint (project pages) | 13 kB |
 | React runtime (shared by every island) | 60 kB |

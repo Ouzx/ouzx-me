@@ -747,9 +747,11 @@
 
     /*
      * Keyboard focus inside the room (a tape, a cassette, a record) puts the stage away, so what
-     * has focus is never behind the wall.
+     * has focus is never behind the wall; so does focus in the garden, behind the front door
+     * (`data-garden`, set by `door.ts`: the garden comes after `#main`).
      */
-    :root:not(.calm) .door:has(> .door-next :focus-visible) > .door-stage {
+    :root:not(.calm) .door:has(> .door-next :focus-visible) > .door-stage,
+    :root:not(.calm) .door-out[data-garden] > .door-stage {
       visibility: hidden !important;
     }
 

@@ -87,7 +87,11 @@ export const transitionScript = `(() => {
       // Only back into its own room: a link to another room gets the channel change.
       if (found && room && room.contains(found[0])) {
         room.scrollIntoView({ behavior: "instant" });
+        // Along its shelf only: a room held by its door does not follow the page (door.ts reveals it).
+        const top = scrollY;
         found[0].scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" });
+        scrollTo({ behavior: "instant", top });
+        document.dispatchEvent(new CustomEvent("house:reveal", { detail: found[0] }));
         name(found);
       } else if (!room) name(found);
     } else if (!home(here) && home(from)) name(player());
