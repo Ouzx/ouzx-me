@@ -246,16 +246,17 @@
     }
 
     /*
-     * Highlighted code (highlight.js classes, rendered on the server): redline keywords, the
-     * print's green and amber for values, comments in the secondary ink. Every colour is a token,
-     * so both prints follow.
+     * Highlighted code (highlight.js classes, rendered on the server), on the house's dark code
+     * sheet in both lights: keywords in the radio dial's amber, values in the VFD's cyan, strings
+     * a faded leaf, attributes a faded orange, comments dimmed chalk. Each reads at 6.7:1 or more
+     * on `--o-screen`, day and night.
      */
     & pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-tag, .hljs-section) {
-      color: var(--o-mark-ink);
+      color: var(--o-paint-dial);
     }
 
     & pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-selector-attr) {
-      color: var(--o-ok);
+      color: color-mix(in srgb, var(--o-paint-leaf) 40%, var(--o-paint-ivory));
     }
 
     &
@@ -267,7 +268,7 @@
         .hljs-bullet,
         .hljs-variable.language_
       ) {
-      color: var(--o-warn);
+      color: var(--o-paint-vfd);
     }
 
     &
@@ -280,20 +281,29 @@
         .hljs-selector-class,
         .hljs-selector-id
       ) {
+      color: var(--o-chalk);
       font-weight: var(--font-weight-semibold);
     }
 
     & pre :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-meta) {
-      color: var(--o-ink-2);
+      color: color-mix(
+        in srgb,
+        var(--o-paint-orange) 50%,
+        var(--o-paint-ivory)
+      );
     }
 
     & pre :is(.hljs-comment, .hljs-quote) {
-      color: var(--o-ink-2);
+      color: color-mix(in srgb, var(--o-chalk) 60%, var(--o-screen));
       font-style: italic;
     }
 
     & pre .hljs-deletion {
-      color: var(--o-danger);
+      color: color-mix(
+        in srgb,
+        var(--o-paint-led-red) 75%,
+        var(--o-paint-ivory)
+      );
     }
 
     & pre .hljs-emphasis {
