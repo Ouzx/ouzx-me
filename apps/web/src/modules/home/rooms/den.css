@@ -59,24 +59,6 @@
   pointer-events: none;
 }
 
-/*
- * The top of the wall in the ceiling's shade, where the heading hangs: its words read as clearly as
- * the study's on its dark paper, and the afternoon falls on the cabinet below (`.den-sun`'s mask),
- * so neither the medallions' light nor the sun's stripes cross a letter.
- */
-.den-back::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--head) * 1.7);
-  content: "";
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--o-paint-den) 35%, var(--o-paint-ink)) 45%,
-    transparent
-  );
-  opacity: 0.8;
-}
-
 .den-paper {
   position: absolute;
   inset: 0;
@@ -942,7 +924,11 @@
   );
   clip-path: polygon(18% 0, 74% 0, 100% 100%, 34% 100%);
   filter: blur(1.5px);
-  mask-image: linear-gradient(180deg, transparent 22%, var(--o-paint-ink) 45%);
+  mask-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--o-paint-ink) 35%, transparent),
+    var(--o-paint-ink) 40%
+  );
   mix-blend-mode: soft-light;
   opacity: calc(1 - var(--shade-on));
   transition: opacity var(--o-dur-light) var(--o-ease-out);
