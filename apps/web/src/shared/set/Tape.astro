@@ -10,6 +10,8 @@ interface Props {
   href: string;
   /** The sleeve's print: 1 blue, 2 rose, 3 mustard, 4 midnight. */
   colourway: number;
+  /** The title's element: a heading on the shelf, plain text where it is a fact beside a post. */
+  titleTag?: "h3" | "p";
 }
 
 /*
@@ -20,7 +22,7 @@ interface Props {
  * of the sleeve on hover. The whole piece is the link to the project; what the caller puts in the
  * slot (a key, a caption) goes under the sleeve, inside the link.
  */
-const { project, href, colourway } = Astro.props;
+const { project, href, colourway, titleTag: Title = "h3" } = Astro.props;
 const { locale } = Astro.locals;
 const year = project.publishedAt?.slice(0, 4);
 const { logo } = project;
@@ -63,12 +65,12 @@ const wide =
           </svg>
         )}
       </div>
-      <h3
+      <Title
         class="o-sleeve-title"
         data-long={project.title.length > 9 ? "" : undefined}
       >
         {project.title}
-      </h3>
+      </Title>
       <p class="o-sleeve-line" aria-hidden="true">
         {project.summary.split(/(?<=[.!?])\s/u)[0]}
       </p>

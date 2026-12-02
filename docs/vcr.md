@@ -6,13 +6,15 @@ A project on tape: a project's page is its tape in the VCR, in the den; the set 
 ├── 1. The page → the project by its slug, with every project to know its place on the shelf → apps/web/src/modules/portfolio/portfolio.data.ts#getProject
 │   ├── None → the off-air 404 ← see [[docs/offair]]
 │   ├── .md, or `Accept: text/markdown` → the Markdown, with where it came from → apps/web/src/shared/lib/markdown.ts#markdownResponse
-│   └── Cached under projects → so any write to a project purges it; it varies on `accept` ← see [[docs/flows/http-cache]] → apps/web/src/shared/lib/cache.ts#cachePage
+│   ├── The posts about it → the list endpoint with `?project=` (ADR-041) → apps/web/src/modules/blog/blog.data.ts#listPosts
+│   └── Cached under projects and posts → so any write to either purges it; it varies on `accept` ← see [[docs/flows/http-cache]] → apps/web/src/shared/lib/cache.ts#cachePage
 ├── 2. The tape → its H2s are the chapters, the counter runs at reading speed → apps/web/src/modules/portfolio/tape.ts#toTape
 │   ├── The counter → `h:mm:ss`, the same on the server and in the deck → apps/web/src/modules/portfolio/tape.ts#counter
 │   └── The programme → the chapters, the title, the first line of the summary, the logo, the colourway from its place on the shelf, as a JSON island → apps/web/src/modules/portfolio/programme.ts#readProgramme
 ├── 3. The set and the deck → the tube's still is the cover; eject is a link back to the den; on phones a bar keeps the counter and the keys → apps/web/src/modules/portfolio/Player.astro
 │     the tape flies into the slot from the den on the way in (apps/web/src/shared/transitions/transition-script.ts#transitionScript)
 ├── 4. The sheet → the title, summary, dates, links, runtime and tags as labels, then the body, each chapter marked → `apps/web/src/pages/portfolio/[slug].astro`
+│   └── From the blog → after the end of the tape, the posts about the project, each on its cassette as in the study; none, no row
 ├── 5. The deck → plays from the moment the page opens, while motion is allowed → apps/web/src/modules/portfolio/vcr.ts
 │   ├── PLAY → stops the tape and plays it on from where it stopped
 │   ├── The chapter keys and the channel dial → wind to the chapter before or after and bring it into view

@@ -3,6 +3,7 @@ import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 import { isVideo } from "@orkide/validators/media";
 
+import { listPosts } from "@/modules/blog/blog.data.ts";
 import Player from "@/modules/portfolio/Player.astro";
 import {
   getProject,
@@ -17,6 +18,8 @@ import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import { markdownResponse, parseDocumentParam } from "@/shared/lib/markdown.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
 import { breadcrumbNode, graph, projectNode } from "@/shared/seo/json-ld.ts";
+import { cassetteLook } from "@/shared/set/cassette-look.ts";
+import Cassette from "@/shared/set/Cassette.astro";
 import LabelTag from "@/shared/set/LabelTag.astro";
 import { absoluteUrl } from "@/shared/site.ts";
 
@@ -26,7 +29,8 @@ import "@/modules/portfolio/portfolio.css";
  * A project as a tape in the VCR, in the den: the set plays it chapter by chapter (its H2s) while
  * the body reads beside it on a sheet of paper; on phones the set comes first. The den's avocado
  * paper, its afternoon light with dust in it and its lamp after dark are on the wall behind
- * (`portfolio.css`). hyper-sync's tape adds its remote, keyed by its slug.
+ * (`portfolio.css`). hyper-sync's tape adds its remote, keyed by its slug. After the end of the
+ * tape, the posts written about the project, each on its cassette as in the study, when there are.
  */
 const { locale } = Astro.locals;
 const options = { locale };
@@ -46,6 +50,12 @@ cachePage(Astro, "projects", "posts");
 if (markdown) {
   return markdownResponse(project, absoluteUrl(path));
 }
+// The posts about this project, for the cassettes after the end of the tape.
+const posts = await listPosts(
+  { limit: 12, locale, project: project.slug },
+  asVisitor(Astro.request)
+);
+const strip = [m.tv_side_a({}, options), "C-60"] as const;
 Astro.response.headers.set("vary", "accept");
 
 const projectsRoom = roomHref("projects", locale);
@@ -226,6 +236,36 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
             )}
           </div>
         </footer>
+
+        {posts.items.length > 0 && (
+          <section class="vcr-blog" aria-labelledby="vcr-blog-title">
+            <h2 id="vcr-blog-title" class="o-eyebrow">
+              {m.vcr_from_blog({}, options)}
+            </h2>
+            <p class="vcr-blog-lede">{m.vcr_from_blog_lede({}, options)}</p>
+            <ul class="vcr-blog-row">
+              {posts.items.map((post) => (
+                <li>
+                  <a href={localizeHref(`/blog/${post.slug}`, options)}>
+                    <Cassette
+                      id={`vcr-blog-${post.slug}`}
+                      title={post.title}
+                      {...cassetteLook(post.id)}
+                      strip={strip}
+                    />
+                    <span class="vcr-blog-title">{post.title}</span>
+                    <span class="vcr-blog-time">
+                      {m.blog_reading_time(
+                        { minutes: post.readingTimeMinutes.toString() },
+                        options
+                      )}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
     <script type="application/json" data-programme set:html={island} />

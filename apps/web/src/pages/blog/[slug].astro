@@ -4,6 +4,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 
 import { getPost, listPosts } from "@/modules/blog/blog.data.ts";
 import PostPage from "@/modules/blog/PostPage.astro";
+import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
 import { cachePage } from "@/shared/lib/cache.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
 import { parseDocumentParam, markdownResponse } from "@/shared/lib/markdown.ts";
@@ -30,8 +31,15 @@ cachePage(Astro, "posts", "projects");
 if (markdown) {
   return markdownResponse(post, absoluteUrl(path));
 }
-// The latest posts, for the end of the side.
-const latest = await listPosts({ limit: 3, locale }, asVisitor(Astro.request));
+// The latest posts, for the end of the side; and the shelf, for the tape of the post's project
+// (its sleeve and its colourway, from its place on the shelf as in the den).
+const [latest, shelf] = await Promise.all([
+  listPosts({ limit: 3, locale }, asVisitor(Astro.request)),
+  post.project ? listProjects(locale) : [],
+]);
+const at = shelf.findIndex((project) => project.slug === post.project?.slug);
+const onShelf = shelf[at];
+const tape = onShelf && { colourway: (at % 4) + 1, project: onShelf };
 // The same URL also serves Markdown to clients that ask for it.
 Astro.response.headers.set("vary", "accept");
 ---
@@ -40,6 +48,7 @@ Astro.response.headers.set("vary", "accept");
   post={post}
   path={path}
   others={latest.items.filter((other) => other.id !== post.id).slice(0, 2)}
+  tape={tape}
   jsonLd={graph(
     locale,
     blogPostingNode(post, path),

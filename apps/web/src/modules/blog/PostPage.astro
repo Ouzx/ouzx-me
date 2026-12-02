@@ -1,7 +1,11 @@
 ---
 import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
-import type { PostDetail, PostSummary } from "@orkide/validators/content";
+import type {
+  PostDetail,
+  PostSummary,
+  ProjectSummary,
+} from "@orkide/validators/content";
 import { isVideo } from "@orkide/validators/media";
 import { Paperclip } from "lucide-react";
 import type { Graph } from "schema-dts";
@@ -11,6 +15,7 @@ import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import MediaImage from "@/shared/media/MediaImage.astro";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
 import LabelTag from "@/shared/set/LabelTag.astro";
+import Tape from "@/shared/set/Tape.astro";
 
 import "./blog.css";
 import Deck from "./Deck.astro";
@@ -22,6 +27,8 @@ interface Props {
   path: string;
   /** Other posts for the end of the side (the latest ones). */
   others: readonly PostSummary[];
+  /** The project the post is about, as its tape from the den's shelf. */
+  tape?: { project: ProjectSummary; colourway: number } | undefined;
   jsonLd: Graph;
 }
 
@@ -31,8 +38,10 @@ interface Props {
  * beside the text; on phones the deck comes first. The study's oxblood paper, its afternoon sun
  * with dust in it and the desk lamp's light after dark are on the wall behind (`blog.css`). Each
  * H2 is a track, marked with its number and start time. The category and the tags are labels.
+ * A post about a project shows that project's tape among its facts, as it stands in the den, a
+ * link to its page.
  */
-const { post, path, others, jsonLd } = Astro.props;
+const { post, path, others, tape, jsonLd } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 const writingRoom = roomHref("writing", locale);
@@ -134,6 +143,22 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
                       </li>
                     ))}
                   </ul>
+                </dd>
+              </div>
+            )}
+            {tape && (
+              <div class="blog-project">
+                <dt>{m.blog_project({}, options)}</dt>
+                <dd>
+                  <Tape
+                    project={tape.project}
+                    href={localizeHref(
+                      `/portfolio/${tape.project.slug}`,
+                      options
+                    )}
+                    colourway={tape.colourway}
+                    titleTag="p"
+                  />
                 </dd>
               </div>
             )}

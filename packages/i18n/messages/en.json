@@ -398,5 +398,8 @@
   "admin_field_project": "Project",
   "admin_editor_code_language": "Code language",
   "admin_editor_plain_text": "Plain text",
-  "radio_hint": "Lo-fi radio · press to play"
+  "radio_hint": "Lo-fi radio · press to play",
+  "blog_project": "Project",
+  "vcr_from_blog": "From the blog",
+  "vcr_from_blog_lede": "Notes written about this project, one cassette each."
 }

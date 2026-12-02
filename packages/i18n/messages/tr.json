@@ -389,5 +389,8 @@
   "admin_field_project": "Proje",
   "admin_editor_code_language": "Kod dili",
   "admin_editor_plain_text": "Düz metin",
-  "radio_hint": "Lo-fi radyo · çalmak için bas"
+  "radio_hint": "Lo-fi radyo · çalmak için bas",
+  "blog_project": "Proje",
+  "vcr_from_blog": "Blogdan",
+  "vcr_from_blog_lede": "Bu proje üzerine yazılan notlar, her biri bir kasette."
 }

@@ -188,7 +188,7 @@
   border-top: 1px solid var(--o-line);
 }
 
-.blog-facts div {
+.blog-facts > div {
   display: grid;
   grid-template-columns: 9rem minmax(0, 1fr);
   gap: 14px;
@@ -209,9 +209,34 @@
 
 /* A narrow sheet files each fact under its label. */
 @media (width < 34rem) {
-  .blog-facts div {
+  .blog-facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+}
+
+/* The project's tape, as it stands in the den: a sleeve small enough to sit among the facts. */
+.blog-project .o-tape {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 10rem);
+  padding-top: 6px;
+}
+
+/* On a phone, a smaller sleeve, so the post starts soon after the facts; its title as the den's
+   narrow sleeves letter theirs. */
+@media (width < 34rem) {
+  .blog-project .o-tape {
+    width: 7.5rem;
+  }
+}
+
+@container (width < 160px) {
+  .blog-project .o-sleeve-title {
+    color: var(--box-ink);
+  }
+
+  .blog-project .o-sleeve-title[data-long] {
+    font-size: 12cqw;
   }
 }
 
@@ -651,7 +676,7 @@
     border-top: 2px solid var(--o-line);
   }
 
-  .blog-facts div {
+  .blog-facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin-bottom: 12px;
