@@ -1,18 +1,22 @@
 /*
- * The study (`WritingRoom.astro`), drawn straight on like a stage set: oxblood striped wallpaper,
- * a teak floor with a kilim runner, the writing desk with the recording gear and the teak cassette
- * cabinet. Unlayered page CSS (a layer here would fix the layer order before globals.css). Sizes
- * follow one drawing unit, `--k` (1px on a 1440 × 900 screen); text keeps a readable floor. Light
- * works as in the living room: blend layers, `--shade-on` after dark.
+ * The study (`WritingRoom.astro`), drawn straight on like a stage set: oxblood striped wallpaper
+ * under a frieze where the words hang, a teak floor with a kilim runner, the writing desk with the
+ * recording gear and the teak cassette cabinet. Unlayered page CSS (a layer here would fix the
+ * layer order before globals.css). Sizes follow one drawing unit, `--k` (1px on a 1440 × 960
+ * screen); text keeps a readable floor. Light works as in the living room: blend layers,
+ * `--shade-on` after dark.
  */
 .study {
   --shade-on: 0;
-  --k: clamp(0.8px, min(100vw / 1440, (100svh - var(--o-header)) / 840), 1.9px);
+  --k: clamp(0.8px, min(100vw / 1440, (100svh - var(--o-header)) / 900), 1.9px);
   /* Widths follow the window's width alone, so short and wide windows keep readable bays. */
   --kw: clamp(0.8px, 100vw / 1440, 1.9px);
   --floor: calc(84 * var(--k));
   --into: calc(var(--floor) * 0.36);
   --gutter: max(var(--o-gutter), calc(48 * var(--k)));
+  /* How far the frieze reaches under the words, and its picture rail (as in the den). */
+  --frieze-pad: clamp(14px, 2.8svh, 28px);
+  --picture-rail: max(6px, calc(6 * var(--k)));
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) var(--floor);
@@ -151,13 +155,13 @@
   transition: opacity var(--o-dur-light) var(--o-ease-out);
 }
 
-/* ── The room: the corner with the desk, the cabinet ──────────────────────────────────── */
+/* ── The room: the words on the frieze, the corner with the desk, the cabinet ───────────── */
 .st-room {
   position: relative;
   display: grid;
   grid-row: 1;
-  /* The wall's free space, then the note over the cabinet, then the cabinet. */
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  /* The words on the frieze, the wall's free space under its rail, then the cabinet. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: calc(40 * var(--k));
   align-items: end;
@@ -165,19 +169,65 @@
   padding: calc(30 * var(--k)) var(--gutter) 0;
 }
 
-.st-corner {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-self: stretch;
-  gap: calc(24 * var(--k));
+/*
+ * The frieze: the top of the wall, above a teak picture rail, painted a deep oxblood, plain, where
+ * the words hang, as in the den and the record room; the striped paper begins under the rail. It is
+ * the words' row of the room's grid, so it is as tall as they are at every width, from the room's
+ * top to a little below them.
+ */
+.st-frieze {
+  position: absolute;
+  grid-row: 1 / 2;
+  inset: calc(-30 * var(--k)) 0 calc(-1 * var(--frieze-pad));
+  border-bottom: var(--picture-rail) solid var(--o-paint-wood-3);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-shade) 30%, transparent),
+      transparent 18px
+    ),
+    color-mix(in srgb, var(--o-paint-study) 62%, var(--o-paint-ink));
+  box-shadow:
+    0 2px 0 var(--o-paint-wood-4),
+    0 10px 14px -8px var(--o-shade);
+  pointer-events: none;
+  transition:
+    background-color var(--o-dur-light) var(--o-ease-out),
+    border-color var(--o-dur-light) var(--o-ease-out);
 }
 
-.st-head {
+/* After dark the frieze is in the evening with the walls, its rail a dark line. */
+.dark .st-frieze {
+  border-bottom-color: color-mix(in srgb, var(--o-paint-wood-3) 30%, black);
+  background-color: color-mix(in srgb, var(--o-paint-study) 24%, black);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--o-paint-wood-4) 24%, black);
+}
+
+.st-corner {
   display: grid;
-  gap: 14px;
-  align-content: start;
+  grid-row: 2 / -1;
+  grid-column: 1;
+}
+
+/*
+ * The words along the frieze: the eyebrow over the title, the lede beside it, the key to the tape
+ * library after it (under it when the row is short), clear of the note pinned at the frieze's end.
+ */
+.st-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  gap: 12px calc(36 * var(--kw));
+  align-items: flex-end;
+  padding-right: calc(max(250px, 300 * var(--kw)) + 72 * var(--kw) + 24px);
   text-shadow: 0 2px 18px var(--o-shade);
+}
+
+.st-head .o-eyebrow {
+  flex-basis: 100%;
 }
 
 .st-head .o-shead-title {
@@ -185,30 +235,34 @@
 }
 
 .st-head .o-shead-lede {
-  max-width: 30em;
+  flex: 1 1 15em;
+  max-width: 26em;
+  padding-bottom: 0.3em;
   color: var(--o-chalk);
   font-size: max(var(--text-lead), calc(20 * var(--k)));
 }
 
-/* The way into the tape library, every post on cassette: an ivory key under the room's words. */
+/* The way into the tape library, every post on cassette: an ivory key beside the room's words. */
 .st-head .st-archive {
-  justify-self: start;
-  margin-top: 4px;
+  flex: none;
+  margin-bottom: 0.45em;
   text-shadow: none;
 }
 
 /*
  * The note pinned on the wall (the site's `now`): an index card under a red pin, its red rule
- * under the heading and the owner's words in felt-tip, hung on the wall over the cabinet (a row of
- * its own, so it never meets the cabinet, whatever the words). Paint, the same in both lights.
+ * under the heading and the owner's words in felt-tip, pinned on the frieze over the cabinet and
+ * hanging over the rail as far as its words go (it spans the frieze's row and the wall's free
+ * space, so it never meets the cabinet). Paint, the same in both lights.
  */
 .st-now {
   position: relative;
-  grid-row: 2;
+  grid-row: 1 / 3;
   grid-column: 2;
   justify-self: end;
+  align-self: start;
   width: max(250px, calc(300 * var(--kw)));
-  margin: calc(20 * var(--k)) calc(72 * var(--kw)) calc(26 * var(--k)) 0;
+  margin: 0 calc(72 * var(--kw)) calc(26 * var(--k)) 0;
   padding: 16px 18px 15px;
   border-radius: 2px;
   background: var(--o-paint-label);
@@ -678,6 +732,8 @@
 .st-cabinet {
   grid-row: 3;
   grid-column: 2;
+  /* It stands clear of the frieze's rail, however short the room. */
+  margin-top: calc(var(--frieze-pad) + var(--picture-rail) + 14 * var(--k));
   --bay: calc(230 * var(--kw));
   --end: calc(140 * var(--kw));
   --stile: calc(10 * var(--kw));
@@ -1427,9 +1483,9 @@ a.st-key:is(:hover, :focus-visible) {
 }
 
 /*
- * Narrow and tall windows: the corner over the cabinet. The desk's top hangs on the wall (the
- * cabinet alone stands on the floor), beside the heading on tablets, under it on phones. The room
- * may run taller than the screen.
+ * Narrow and tall windows: the words on the frieze, one under the other, the note and the corner
+ * over the cabinet. The desk's top hangs on the wall (the cabinet alone stands on the floor),
+ * beside the note on tablets, over it on phones. The room may run taller than the screen.
  */
 @media (width < 64rem), (max-aspect-ratio: 5/4) {
   .study {
@@ -1440,27 +1496,44 @@ a.st-key:is(:hover, :focus-visible) {
 
   .st-room {
     grid-template-rows: none;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     row-gap: calc(28 * var(--k));
   }
 
-  .st-corner {
-    grid-template-rows: auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
+  .st-head {
+    display: grid;
+    gap: 14px;
+    padding-right: 0;
   }
 
-  .st-corner,
-  .st-now,
-  .st-cabinet {
-    grid-row: auto;
-    grid-column: auto;
+  .st-head .o-shead-lede {
+    max-width: 30em;
+    padding-bottom: 0;
+  }
+
+  .st-head .st-archive {
+    justify-self: start;
+    margin: 4px 0 0;
   }
 
   .st-now {
+    grid-row: 2;
+    grid-column: 1;
     justify-self: start;
+    align-self: center;
     width: min(100%, 21rem);
     margin: 8px 0 4px 4px;
+  }
+
+  .st-corner {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .st-cabinet {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
   .st-scene {
@@ -1485,8 +1558,15 @@ a.st-key:is(:hover, :focus-visible) {
 
 /* Phones: the heading over the shelves; each new cassette beside its label; the rack two wide. */
 @media (width < 40rem) {
-  .st-corner {
+  .st-room {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st-corner,
+  .st-now,
+  .st-cabinet {
+    grid-row: auto;
+    grid-column: auto;
   }
 
   .st-scene {

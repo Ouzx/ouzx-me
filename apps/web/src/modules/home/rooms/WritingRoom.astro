@@ -30,10 +30,11 @@ interface Props {
 }
 
 /*
- * The study, where the writing is recorded: drawn straight on, like a stage set. On the left, the
- * radio-cassette and books on a wall shelf over the writing desk, with the banker's lamp, the
- * reel-to-reel recorder (its reels turn while motion is allowed) and the microphone; on the right,
- * the teak cassette cabinet. Its top shelf shows the three newest posts face out, each with its
+ * The study, where the writing is recorded: drawn straight on, like a stage set. The words hang on
+ * the frieze, the top of the wall painted a deep oxblood above a teak picture rail, as in the den
+ * and the record room. Under it, on the left, the radio-cassette and books on a wall shelf over the
+ * writing desk, with the banker's lamp, the reel-to-reel recorder (its reels turn while motion is
+ * allowed) and the microphone; on the right, the teak cassette cabinet. Its top shelf shows the three newest posts face out, each with its
  * title, summary, running time, labels and play key; the next ones stand spine out in the rack
  * below, four to a row, books filling what the cassettes leave free. Every post is in the tape
  * library (`/blog`), and the key under the room's words opens it. Each kind of post is a tape of
@@ -42,8 +43,8 @@ interface Props {
  * (`shared/set/poke.ts`: a book picked at random slides out or tips, and now and then one does
  * by itself). Afternoon sun falls from the right with dust in it; after dark the lamp and the
  * picture lights light the room. A note is pinned on the wall, the site's `now` section: what the
- * owner is building, reading and listening to, each line left out when it is empty; it hangs over
- * the cabinet. Each post's place is `#cassette-<slug>`.
+ * owner is building, reading and listening to, each line left out when it is empty; on wide screens
+ * it is pinned on the frieze over the cabinet. Each post's place is `#cassette-<slug>`.
  */
 const { posts, now } = Astro.props;
 const { locale } = Astro.locals;
@@ -81,21 +82,22 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
   </div>
 
   <div class="st-room">
-    <div class="st-corner">
-      <header class="st-head">
-        <p class="o-eyebrow">{m.study_eyebrow({}, options)}</p>
-        <h2 id="writing-title" class="o-shead-title">
-          {m.study_title({}, options)}
-        </h2>
-        <p class="o-shead-lede">{m.rack_lede({}, options)}</p>
-        <a class="st-key st-archive" href={localizeHref("/blog", options)}>
-          <svg viewBox="0 0 10 12" aria-hidden="true" focusable="false">
-            <path d="M0 0v12l10-6z" />
-          </svg>
-          {m.study_archive({}, options)}
-        </a>
-      </header>
+    <span class="st-frieze" aria-hidden="true"></span>
+    <header class="st-head">
+      <p class="o-eyebrow">{m.study_eyebrow({}, options)}</p>
+      <h2 id="writing-title" class="o-shead-title">
+        {m.study_title({}, options)}
+      </h2>
+      <p class="o-shead-lede">{m.rack_lede({}, options)}</p>
+      <a class="st-key st-archive" href={localizeHref("/blog", options)}>
+        <svg viewBox="0 0 10 12" aria-hidden="true" focusable="false">
+          <path d="M0 0v12l10-6z" />
+        </svg>
+        {m.study_archive({}, options)}
+      </a>
+    </header>
 
+    <div class="st-corner">
       <div class="st-scene">
         <span class="st-at st-pool" aria-hidden="true"></span>
         <span class="st-at st-shelf-at">
