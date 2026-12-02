@@ -5,6 +5,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 ├── How to run
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
+├── 2026-12-02 · Page changes once the doors open onto the rooms, without content-visibility
 ├── 2026-12-02 · Lighthouse before shipping wt/house
 ├── 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
 ├── 2026-12-02 · On the owner's phone
@@ -24,6 +25,23 @@ How to run (after `pnpm build` and `pnpm e2e:prepare`):
 - `pnpm lighthouse`: Lighthouse CI, default mobile profile, 3 runs per URL against `scripts/preview-stack.ts`; `apps/web/lighthouserc.json` holds the reference thresholds (ADR-024).
 
 Blind spot of both: they run in headless Chromium and never move the pointer, so tilt, typing and other motion is measured only as it starts. Check frame rates in headless Firefox too (software compositing, like many Linux browsers).
+
+## 2026-12-02 · Page changes once the doors open onto the rooms, without content-visibility
+
+- **Asked by:** the owner, with the redesign of the doors: removing `content-visibility` (it made the rooms' estimated heights move the page under the reader) should not leave page changes slower than `main`.
+- **How:** the audit's `flows.cjs` in `throttled` mode (412 × 839, 6× CPU, traced), three runs per build, local `pnpm build` previews with the same content: `main` (6f71f7f) in a temporary worktree, the previous head of `wt/house` (39d3d8f, with `content-visibility`) and `wt/house` at d46c95e. Scripts and summaries in `worktrees/.prototypes/house-max-2026-12-02/` (`flows.cjs`, `perf/`).
+
+| Flow (click to transition ready, median of 3) | `main` | `wt/house` 39d3d8f | `wt/house` d46c95e |
+| --- | --- | --- | --- |
+| home → project | 1258 ms | 846 ms | 1190 ms |
+| project → home | 899 ms | 731 ms | 1160 ms |
+| home → post | 1140 ms | 634 ms | 875 ms |
+| post → post | 336 ms | 215 ms | 290 ms |
+| post → home (brand) | 1018 ms | 470 ms | 1042 ms |
+| home → project, again | 1064 ms | 687 ms | 918 ms |
+
+- **Found and fixed on the way:** the front door reached the garden through `#main:has(> .door:last-child) + .od`; a `:has()` on `#main` made Chrome restyle the whole house (about 3,500 elements) in each layout pass of a change into it, so the update took 660–1000 ms (6× CPU, traced) against 595 ms before the doors' redesign. `#main[data-front-door]` (set by the home page) replaced it: 489 ms, against `main`'s 420 ms (style 190 against 148 ms, layout 267 against 245 ms). And the router's rule-level CSS copy, which lost declarations, now copies rules as written (e2d5e9a).
+- **Where it stands:** without `content-visibility` every change into the house styles and lays out all of it again, so the previous head's gains on those flows are gone (post → home 470 → 1042 ms). Against `main` the house is faster or level everywhere but project → home, about 260 ms slower: after the update the house's scripts leave it dirty and the record room's bin (it overflows on phones since the fifth record) scrolls into its snap, which forces one more full style and layout (65–110 ms) before the first frame. No scroll-safe change found for that one.
 
 ## 2026-12-02 · Lighthouse before shipping wt/house
 
