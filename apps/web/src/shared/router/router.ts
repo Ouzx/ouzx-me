@@ -144,25 +144,87 @@ const kind = (doc: Document, url: URL) =>
  */
 const STYLE = /<style\b[^>]*>(?<css>[\s\S]*?)<\/style>/giu;
 
-/** The text of a sheet's top-level rules (a sheet from another origin has none to read). */
-const rulesOf = (sheet: CSSStyleSheet) => {
-  try {
-    return [...sheet.cssRules].map((rule) => rule.cssText);
-  } catch {
-    return [];
+/** Where a token that may hold braces ends: an escape, a string, a comment or a bare address. */
+const tokenEnd = (css: string, at: number): number => {
+  const char = css[at];
+  if (char === "\\") {
+    return at + 1;
   }
+  if (char === '"' || char === "'") {
+    let end = at + 1;
+    while (end < css.length && css[end] !== char) {
+      end += css[end] === "\\" ? 2 : 1;
+    }
+    return end;
+  }
+  if (char === "/" && css[at + 1] === "*") {
+    const end = css.indexOf("*/", at + 2);
+    return end === -1 ? css.length : end + 1;
+  }
+  if (
+    char === "u" &&
+    css.startsWith("url(", at) &&
+    !/["'\s]/u.test(css[at + 4] ?? "")
+  ) {
+    const end = css.indexOf(")", at);
+    return end === -1 ? css.length : end;
+  }
+  return at;
 };
-/** Every top-level rule this document already has, read on the first page change. */
+
+/** A named layer's block: each anonymous one is a layer of its own, so it stays whole. */
+const LAYER = /^@layer\s+(?<name>[^\s{;][^{;]*)\{/u;
+
+/**
+ * The top-level rules of a style sheet's text, as written: a rule ends at the brace that closes
+ * it or, outside any block, at a semicolon (`@layer a, b;`). A named `@layer` block is split into
+ * its own rules, each kept as `@layer name{rule}`, so a layer two pages share in part adds only
+ * what is new.
+ */
+const rulesIn = (css: string): string[] => {
+  const rules: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let at = 0; at < css.length; at += 1) {
+    const end = tokenEnd(css, at);
+    const char = css[at];
+    if (end !== at) {
+      at = end;
+    } else if (char === "{") {
+      depth += 1;
+    } else if (char === "}" || (char === ";" && depth === 0)) {
+      depth -= char === "}" ? 1 : 0;
+      if (depth === 0) {
+        rules.push(css.slice(start, at + 1).trim());
+        start = at + 1;
+      }
+    }
+  }
+  return rules.flatMap((rule) => {
+    const layer = LAYER.exec(rule);
+    const name = layer?.groups?.name?.trim();
+    return layer && name
+      ? rulesIn(rule.slice(layer[0].length, -1)).map(
+          (inner) => `@layer ${name}{${inner}}`
+        )
+      : [rule].filter(Boolean);
+  });
+};
+/** Every rule this document already has, by its text, read on the first page change. */
 let known: Set<string> | undefined;
 
 /**
- * Adds only the rules this document lacks: a page's inlined CSS is mostly the house's own, and
- * adopting it whole would restyle every element (its keyframes and properties included) for
- * nothing. Parsing a sheet that is not adopted costs no style work.
+ * Adds only the rules this document lacks, as they were written: a page's inlined CSS is mostly
+ * the house's own, and adopting it whole would restyle every element (its keyframes and
+ * properties included) for nothing. Rules are compared and copied by their source text, never
+ * re-serialized: the CSSOM writes a shorthand with `var()` that a longhand then overrides as empty
+ * longhands, which would come back broken.
  */
 const addStyles = (css: string[]) => {
   known ??= new Set(
-    [...document.styleSheets, ...document.adoptedStyleSheets].flatMap(rulesOf)
+    [...document.querySelectorAll("style")].flatMap((style) =>
+      rulesIn(style.textContent ?? "")
+    )
   );
   const fresh: string[] = [];
   for (const text of css) {
@@ -170,9 +232,7 @@ const addStyles = (css: string[]) => {
       continue;
     }
     styles.add(text);
-    const parsed = new CSSStyleSheet();
-    parsed.replaceSync(text);
-    for (const rule of rulesOf(parsed)) {
+    for (const rule of rulesIn(text)) {
       if (!known.has(rule)) {
         known.add(rule);
         fresh.push(rule);
