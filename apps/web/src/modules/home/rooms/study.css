@@ -187,6 +187,13 @@
   font-size: max(var(--text-lead), calc(20 * var(--k)));
 }
 
+/* The way into the tape library, every post on cassette: an ivory key under the room's words. */
+.st-head .st-archive {
+  justify-self: start;
+  margin-top: 4px;
+  text-shadow: none;
+}
+
 /* ── The desk with the recording gear: a stage in drawing units (440 wide) ───────────── */
 .st-scene {
   --sh: 610;
@@ -1140,6 +1147,10 @@ a.st-key:is(:hover, :focus-visible) {
 
 .st-spine[data-band="orange"] {
   --band: var(--o-paint-orange);
+}
+
+.st-spine[data-band="leaf"] {
+  --band: var(--o-paint-leaf);
 }
 
 .st-spine-band {

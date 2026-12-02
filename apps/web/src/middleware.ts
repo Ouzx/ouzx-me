@@ -10,10 +10,12 @@ import { roomHref } from "@/shared/lib/i18n.ts";
 import type { Room } from "@/shared/lib/i18n.ts";
 import { markdownAlternate } from "@/shared/lib/markdown.ts";
 
-/** The list pages the home page's rooms replaced, by their de-localized paths. */
+/**
+ * The list pages the home page's rooms replaced, by their de-localized paths. The blog's archive,
+ * its kinds and its labels are pages again (`/blog`, `/blog/category/x`, `/blog/tag/x`).
+ */
 const MOVED: readonly (readonly [RegExp, Room])[] = [
   [/^\/portfolio$/u, "projects"],
-  [/^\/blog(?:\/(?:category|tag)\/[^/]+)?$/u, "writing"],
   [/^\/contact$/u, "contact"],
 ];
 
@@ -52,8 +54,8 @@ const english = async (pathname: string, request: Request) => {
  * - An address under the old `/en` prefix moves to the same path without it.
  * - A Turkish address (`/tr`, `/tr/portfolyo/x`, `/tr/blog/<Turkish slug>`) moves to its English
  *   page; Turkish stays in the content and the messages but is not served.
- * - The old list pages (`/portfolio`, `/blog/tag/x`, `/contact`) move to their room on the home
- *   page, and `/search` to the blog.
+ * - The old list pages (`/portfolio`, `/contact`) move to their room on the home page, and
+ *   `/search` to the blog's archive.
  * - Every other page renders from its de-localized path, a pure function of its URL.
  *
  * Agents that ask for `text/markdown` get the Markdown alternate of a document page.

@@ -1,6 +1,7 @@
 ---
 import { m } from "@orkide/i18n/messages";
 
+import { languageTag } from "@/shared/lib/i18n.ts";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
 import Cassette from "@/shared/set/Cassette.astro";
 import Logo from "@/shared/set/Logo.astro";
@@ -9,11 +10,18 @@ import { timecode, trackName } from "./tracks.ts";
 import type { Track } from "./tracks.ts";
 
 interface Props {
-  /** The post: its id picks its cassette, its title is written on the label. */
-  post: { id: string; title: string; readingTimeMinutes: number };
+  /** The post: its kind (or its id) picks its cassette, its title is written on the label. */
+  post: {
+    id: string;
+    title: string;
+    readingTimeMinutes: number;
+    category: { slug: string } | null;
+  };
   tracks: readonly Track[];
   /** Where ejecting goes: the writing room. */
   roomPath: string;
+  /** A part of a series: its side of the box set (`Side 2 of 4`), printed on the strip. */
+  side?: string | undefined;
 }
 
 /*
@@ -27,7 +35,7 @@ interface Props {
  * wind to the track before or after the one playing and bring it into view, and a track picked
  * from the list plays from its start. The tape keeps its own time: the page's scroll never moves it.
  */
-const { post, tracks, roomPath } = Astro.props;
+const { post, tracks, roomPath, side } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 ---
@@ -55,8 +63,12 @@ const options = { locale };
         <Cassette
           id="deck"
           title={post.title}
-          {...cassetteLook(post.id)}
-          strip={[m.tv_side_a({}, options), "C-60"]}
+          {...cassetteLook(post)}
+          strip={[
+            side?.toLocaleUpperCase(languageTag[locale]) ??
+              m.tv_side_a({}, options),
+            "C-60",
+          ]}
           rolling
         />
       </div>

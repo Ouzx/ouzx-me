@@ -3,10 +3,11 @@
  * Objects take their paint (the same in both lights); the sheet takes paper's tokens.
  */
 
-/* The post's category: a divider's manila tab, lettered in caps. */
+/* The post's category: a divider's manila tab, lettered in caps, a link to its kind's rack. */
 .blog-tab {
   display: inline-flex;
   align-items: center;
+  min-height: 32px;
   padding: 9px 16px 8px;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   background: var(--o-paint-ivory);
@@ -15,7 +16,36 @@
   color: var(--o-paint-ink);
   font: var(--font-weight-regular) var(--text-2xs) / 1 var(--o-font-label);
   letter-spacing: var(--tracking-widest);
+  text-decoration: none;
   text-transform: uppercase;
+}
+
+.blog-tab:hover {
+  box-shadow: inset 0 -3px 0 var(--o-paint-tomato);
+}
+
+/* The tags: each label-maker tag a link to the rack of what it labels. */
+.blog-label {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+}
+
+:is(.blog-tab, .blog-label):focus-visible {
+  outline: 3px solid var(--o-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm) .blog-label .o-tag {
+    transition: transform var(--o-dur-spring) var(--o-ease-spring);
+  }
+
+  :root:not(.calm) .blog-label:hover .o-tag {
+    transform: translateY(-2px) rotate(-1deg);
+  }
 }
 
 /* ── A post, in the study: the deck first on phones, at the far left on wide screens ─── */
@@ -242,6 +272,123 @@
 
 .blog-facts .o-tags {
   gap: 8px 10px;
+}
+
+/*
+ * A series: its box set, the parts' cases standing in a red card slipcase with the series' name
+ * on its lid, each case's spine numbered; the one playing is drawn half out. Paint, the same in
+ * both lights.
+ */
+.box-set {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 19rem);
+  margin-top: 4px;
+  padding: 10px 10px 12px;
+  border-radius: 4px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--o-paint-glint) 22%, transparent),
+      transparent 38%
+    ),
+    var(--o-paint-label-red);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--o-paint-ink) 22%, transparent),
+    0 14px 24px -14px var(--o-shade);
+  color: var(--o-paint-label);
+}
+
+.box-set-title {
+  margin: 0 2px;
+  font: var(--font-weight-regular) var(--text-2xs) / 1.4 var(--o-font-label);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.box-set-tapes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 2px;
+  background: color-mix(
+    in srgb,
+    var(--o-paint-ink) 62%,
+    var(--o-paint-label-red)
+  );
+  box-shadow: inset 0 4px 8px -2px
+    color-mix(in srgb, var(--o-paint-ink) 70%, transparent);
+  list-style: none;
+}
+
+.box-set-tape {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  padding-right: 10px;
+  border-radius: 2px;
+  background: var(--o-paint-label);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--o-paint-glint) 55%, transparent),
+    0 2px 2px color-mix(in srgb, var(--o-paint-ink) 45%, transparent);
+  color: var(--o-paint-label-ink);
+  text-decoration: none;
+  transition: transform var(--o-dur-spring) var(--o-ease-spring);
+}
+
+.box-set-no {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  width: 32px;
+  place-items: center;
+  border-radius: 2px 0 0 2px;
+  background: var(--o-paint-ink);
+  color: var(--o-paint-label);
+  font: var(--font-weight-bold) 0.95rem / 1 var(--o-font-display);
+}
+
+.box-set-name {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-block: 4px;
+  -webkit-box-orient: vertical;
+  font: var(--font-weight-regular) 1.05rem / 1.05 var(--o-font-hand);
+  -webkit-line-clamp: 2;
+}
+
+.box-set-tape[aria-current] {
+  background: var(--o-paint-ivory);
+  transform: translateX(16px);
+}
+
+.box-set-tape[aria-current] .box-set-no {
+  background: var(--o-paint-tomato);
+}
+
+.box-set-tape:focus-visible {
+  outline: 3px solid var(--o-paint-mustard);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm) .box-set-tape:not([aria-current]):hover {
+    transform: translateX(6px);
+  }
+}
+
+.box-set-side {
+  margin: 0 2px;
+  font: var(--font-weight-regular) var(--text-2xs) / 1.4 var(--o-font-label);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+/* The next side of a series, first at the end of this one. */
+.blog-turn {
+  text-transform: none;
 }
 
 .blog-post-body {

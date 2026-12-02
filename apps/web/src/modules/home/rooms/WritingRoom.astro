@@ -3,6 +3,7 @@ import { m } from "@orkide/i18n/messages";
 import { localizeHref } from "@orkide/i18n/runtime";
 import type { PostSummary } from "@orkide/validators/content";
 
+import { languageTag } from "@/shared/lib/i18n.ts";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
 import Cassette from "@/shared/set/Cassette.astro";
 import LabelTag from "@/shared/set/LabelTag.astro";
@@ -21,7 +22,7 @@ import "@/shared/set/light.css";
 import "./study.css";
 
 interface Props {
-  /** Every published post, newest first. */
+  /** The latest published posts, newest first: three face out, then a rack of spines. */
   posts: readonly PostSummary[];
 }
 
@@ -30,8 +31,10 @@ interface Props {
  * radio-cassette and books on a wall shelf over the writing desk, with the banker's lamp, the
  * reel-to-reel recorder (its reels turn while motion is allowed) and the microphone; on the right,
  * the teak cassette cabinet. Its top shelf shows the three newest posts face out, each with its
- * title, summary, running time, labels and play key; every older post stands spine out in the rack
- * below, four to a row, books filling what the cassettes leave free. The lamp and the three
+ * title, summary, running time, labels and play key; the next ones stand spine out in the rack
+ * below, four to a row, books filling what the cassettes leave free. Every post is in the tape
+ * library (`/blog`), and the key under the room's words opens it. Each kind of post is a tape of
+ * its own make (`cassette-look.ts`), its name on the strip. The lamp and the three
  * picture lights over the bays switch; the microphone, the radio and the books answer a poke
  * (`shared/set/poke.ts`: a book picked at random slides out or tips, and now and then one does
  * by itself). Afternoon sun falls from the right with dust in it; after dark the lamp and the
@@ -42,6 +45,7 @@ const { locale } = Astro.locals;
 const options = { locale };
 const strip = [m.tv_side_a({}, options), "C-60"] as const;
 const href = (post: PostSummary) => localizeHref(`/blog/${post.slug}`, options);
+const upper = (text: string) => text.toLocaleUpperCase(languageTag[locale]);
 
 const shown = posts.slice(0, 3);
 const shelved = posts.slice(3);
@@ -71,6 +75,12 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
           {m.study_title({}, options)}
         </h2>
         <p class="o-shead-lede">{m.rack_lede({}, options)}</p>
+        <a class="st-key st-archive" href={localizeHref("/blog", options)}>
+          <svg viewBox="0 0 10 12" aria-hidden="true" focusable="false">
+            <path d="M0 0v12l10-6z" />
+          </svg>
+          {m.study_archive({}, options)}
+        </a>
       </header>
 
       <div class="st-scene">
@@ -204,8 +214,13 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
                   <Cassette
                     id={`st-${post.slug}`}
                     title={post.title}
-                    {...cassetteLook(post.id)}
-                    strip={strip}
+                    {...cassetteLook(post)}
+                    strip={[
+                      post.category
+                        ? upper(post.category.name)
+                        : m.tv_side_a({}, options),
+                      "C-60",
+                    ]}
                   />
                 </span>
                 <span class="st-label">
@@ -295,7 +310,7 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
         {shelved.length > 0 && (
           <ol class="st-rack" start="4">
             {shelved.map((post) => {
-              const { stripe } = cassetteLook(post.id);
+              const { stripe } = cassetteLook(post);
               return (
                 <li class="st-slot" id={`cassette-${post.slug}`}>
                   <a class="st-spine-link" href={href(post)}>

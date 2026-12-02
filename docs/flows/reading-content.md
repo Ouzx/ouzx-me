@@ -5,7 +5,7 @@ Reading: a page asks the API for published documents in English, the one languag
 ├── 1. Asked → the web Worker renders a page and calls the API over the Service Binding, with `?locale=en` ← see [[docs/flows/pages]] → apps/web/src/shared/lib/api.ts#api
 │   ├── Posts → a page of them, newest first; a project's page asks for the posts about it the same way → apps/web/src/modules/blog/blog.data.ts#listPosts
 │   │     the house tour asks for 50, the API's largest page; a post's page for the latest 3; the feeds for 20
-│   ├── Every post → the sitemap and the files for agents follow the cursor to the end → apps/web/src/modules/discovery/discovery.data.ts#allPosts
+│   ├── Every post → the tape library, the sitemap and the files for agents follow the cursor to the end → apps/web/src/modules/blog/blog.data.ts#allPosts
 │   ├── One → a post or project by its slug in this language, `undefined` on a 404; with a preview token, the saved document it opens ← see [[docs/publishing#Previewed]] → apps/web/src/modules/blog/blog.data.ts#getPost
 │   ├── Projects → the whole portfolio, featured and hand-ordered first, for the den and a project's page → apps/web/src/modules/portfolio/portfolio.data.ts#listProjects
 │   ├── A project by slug → apps/web/src/modules/portfolio/portfolio.data.ts#getProject

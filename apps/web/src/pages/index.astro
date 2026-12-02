@@ -16,15 +16,15 @@ import { graph } from "@/shared/seo/json-ld.ts";
 
 /*
  * The house (ADR-036), a tour: the living room with its television, then, through a door each, the
- * den with every project on tape, the study with every post on cassette and the record room with
+ * den with every project on tape, the study with the latest posts on cassette and the record room with
  * the designs replaced by better ones; the front door leads out to the garden, which is the site's footer.
  */
 const { locale } = Astro.locals;
 const options = { locale };
 
 const [posts, projects, site] = await Promise.all([
-  // Every post, up to the API's largest page.
-  listPosts({ limit: 50, locale }),
+  // The latest posts: three face out in the study and a rack of spines; the rest are in the archive.
+  listPosts({ limit: 15, locale }),
   listProjects(locale),
   loadSite(locale),
 ]);

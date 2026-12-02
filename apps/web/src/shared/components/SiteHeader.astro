@@ -12,9 +12,9 @@ const { locale } = Astro.locals;
 const options = { locale };
 
 /*
- * The rooms of the house, on the home page. A project's page belongs to the projects room and a
- * post's to the writing room, so their room is marked (`aria-current="true"`: it is where the page
- * lives, not the page itself). The middleware rewrote the localized URL to its de-localized path.
+ * The rooms of the house, on the home page. A project's page belongs to the projects room, and a
+ * post's and the tape library's to the writing room, so their room is marked (`aria-current="true"`:
+ * it is where the page lives, not the page itself). The middleware rewrote the localized URL to its de-localized path.
  * Contact is the garden in every page's footer, so it stays on the page.
  */
 const path = Astro.url.pathname;
@@ -22,9 +22,9 @@ const links: { room: Room; label: string; section?: string }[] = [
   {
     label: m.nav_projects({}, options),
     room: "projects",
-    section: "/portfolio/",
+    section: "/portfolio",
   },
-  { label: m.nav_writing({}, options), room: "writing", section: "/blog/" },
+  { label: m.nav_writing({}, options), room: "writing", section: "/blog" },
   { label: m.nav_records({}, options), room: "records" },
   { label: m.nav_contact({}, options), room: "contact" },
 ];
@@ -58,7 +58,8 @@ const [track] = playlist;
                   : roomHref(link.room, locale)
               }
               aria-current={
-                link.section && path.startsWith(link.section)
+                link.section &&
+                (path === link.section || path.startsWith(`${link.section}/`))
                   ? "true"
                   : undefined
               }

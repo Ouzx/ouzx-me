@@ -1,0 +1,242 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+import type { PostSummary } from "@orkide/validators/content";
+
+import { formatDate, languageTag, roomHref } from "@/shared/lib/i18n.ts";
+import { cassetteLook, KINDS } from "@/shared/set/cassette-look.ts";
+import Cassette from "@/shared/set/Cassette.astro";
+import LabelTag from "@/shared/set/LabelTag.astro";
+
+import "./archive.css";
+
+interface Term {
+  readonly name: string;
+  readonly slug: string;
+}
+
+interface Props {
+  /** Every published post, newest first. */
+  posts: readonly PostSummary[];
+  /** The blog's categories, in their order: the kinds of tape. */
+  kinds: readonly Term[];
+  /** The rack narrowed to one kind or one label; none for the whole library. */
+  filter?: { readonly by: "category" | "tag"; readonly term: Term } | undefined;
+}
+
+/*
+ * The tape library: every post on cassette in the study's teak cabinet, against the study's
+ * oxblood paper, newest first, a shelf for each year. Each kind of post is a tape of its own make
+ * (`cassette-look.ts`); the kinds are the manila dividers along the top, each with its tape's
+ * colours and how many it holds, and the labels under them narrow the rack to what a label marks.
+ * Every cassette's labels link to their own rack. Pure from the URL: the filter is in the path.
+ */
+const { posts, kinds, filter } = Astro.props;
+const { locale } = Astro.locals;
+const options = { locale };
+const upper = (text: string) => text.toLocaleUpperCase(languageTag[locale]);
+const kindHref = (slug: string) =>
+  localizeHref(`/blog/category/${slug}`, options);
+const labelHref = (slug: string) => localizeHref(`/blog/tag/${slug}`, options);
+
+const shown = filter
+  ? posts.filter((post) =>
+      filter.by === "category"
+        ? post.category?.slug === filter.term.slug
+        : post.tags.some((tag) => tag.slug === filter.term.slug)
+    )
+  : posts;
+
+// The kinds that hold a post, with how many; the one shown stays even when empty.
+const byKind = Map.groupBy(posts, (post) => post.category?.slug ?? "");
+const counted = kinds.flatMap((kind) => {
+  const count = byKind.get(kind.slug)?.length ?? 0;
+  const shownKind = filter?.by === "category" && filter.term.slug === kind.slug;
+  return count > 0 || shownKind ? [{ ...kind, count }] : [];
+});
+
+// Every label on a published post, the most used first.
+const labels = [
+  ...Map.groupBy(
+    posts.flatMap((post) => post.tags),
+    (tag) => tag.slug
+  ),
+]
+  .map(([slug, tags]) => ({
+    count: tags.length,
+    name: tags[0]?.name ?? slug,
+    slug,
+  }))
+  .toSorted(
+    (one, other) =>
+      other.count - one.count || one.name.localeCompare(other.name, locale)
+  );
+
+// A shelf for each year, newest first, as the posts come.
+const years = Map.groupBy(shown, (post) => post.publishedAt?.slice(0, 4) ?? "");
+
+const titles = {
+  category: () => filter?.term.name ?? "",
+  tag: () => m.archive_tag_title({ name: filter?.term.name ?? "" }, options),
+};
+const title = filter ? titles[filter.by]() : m.archive_title({}, options);
+const lede = filter
+  ? (filter.by === "category" ? m.archive_kind_lede : m.archive_tag_lede)(
+      { count: shown.length.toString() },
+      options
+    )
+  : m.archive_lede({}, options);
+const current = (by: "category" | "tag", slug?: string) =>
+  (
+    slug === undefined
+      ? !filter
+      : filter?.by === by && filter.term.slug === slug
+  )
+    ? "page"
+    : undefined;
+---
+
+<div class="ar">
+  <div class="o-wrap ar-wrap">
+    <header class="ar-head">
+      <p class="o-eyebrow">{m.archive_eyebrow({}, options)}</p>
+      <h1 class="o-shead-title">{title}</h1>
+      <p class="o-shead-lede">{lede}</p>
+    </header>
+
+    <nav class="ar-kinds" aria-label={m.archive_kinds({}, options)}>
+      <ul>
+        <li>
+          <a
+            class="ar-kind"
+            href={localizeHref("/blog", options)}
+            aria-current={current("category")}
+          >
+            <span class="ar-swatch" data-all aria-hidden="true"></span>
+            <span class="ar-kind-name">{m.archive_all({}, options)}</span>
+            <span class="ar-count">{posts.length}</span>
+          </a>
+        </li>
+        {counted.map((kind) => {
+          const look = KINDS[kind.slug] ?? cassetteLook({ id: kind.slug });
+          return (
+            <li>
+              <a
+                class="ar-kind"
+                href={kindHref(kind.slug)}
+                aria-current={current("category", kind.slug)}
+              >
+                <span
+                  class="ar-swatch"
+                  data-shell={look.shell}
+                  data-stripe={look.stripe}
+                  aria-hidden="true"
+                />
+                <span class="ar-kind-name">{kind.name}</span>
+                <span class="ar-count">{kind.count}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    {labels.length > 0 && (
+      <nav class="ar-labels" aria-label={m.archive_labels({}, options)}>
+        <ul class="o-tags">
+          {labels.map((label) => (
+            <li>
+              <a
+                class="ar-label"
+                href={labelHref(label.slug)}
+                aria-current={current("tag", label.slug)}
+              >
+                <LabelTag text={label.name} colourKey={label.slug} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="ar-cabinet">
+      {shown.length === 0 ? (
+        <p class="ar-empty">{m.archive_empty({}, options)}</p>
+      ) : (
+        [...years].map(([year, list]) => (
+          <section class="ar-year" aria-labelledby={`ar-year-${year}`}>
+            <h2 id={`ar-year-${year}`} class="ar-plate">
+              {year}
+            </h2>
+            <ol class="ar-shelf">
+              {list.map((post) => (
+                <li class="ar-item" id={`tape-${post.slug}`}>
+                  <a
+                    class="ar-play"
+                    href={localizeHref(`/blog/${post.slug}`, options)}
+                    aria-describedby={`ar-summary-${post.slug}`}
+                  >
+                    <span class="ar-niche">
+                      <Cassette
+                        id={`ar-${post.slug}`}
+                        title={post.title}
+                        {...cassetteLook(post)}
+                        strip={[
+                          post.category
+                            ? upper(post.category.name)
+                            : m.tv_side_a({}, options),
+                          "C-60",
+                        ]}
+                      />
+                    </span>
+                    <h3 class="ar-title">{post.title}</h3>
+                  </a>
+                  <p class="ar-meta">
+                    {post.publishedAt && (
+                      <time datetime={post.publishedAt}>
+                        {formatDate(post.publishedAt, locale)}
+                      </time>
+                    )}
+                    <span>
+                      {m.blog_reading_time(
+                        { minutes: post.readingTimeMinutes.toString() },
+                        options
+                      )}
+                    </span>
+                    {post.category && <span>{post.category.name}</span>}
+                  </p>
+                  <p class="ar-summary" id={`ar-summary-${post.slug}`}>
+                    {post.summary}
+                  </p>
+                  {post.tags.length > 0 && (
+                    <ul class="o-tags ar-tags">
+                      {post.tags.map((tag) => (
+                        <li>
+                          <a class="ar-label" href={labelHref(tag.slug)}>
+                            <LabelTag text={tag.name} colourKey={tag.slug} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      )}
+    </div>
+
+    <p class="ar-foot">
+      {filter && (
+        <a class="ar-key" href={localizeHref("/blog", options)}>
+          {m.archive_every({}, options)}
+        </a>
+      )}
+      <a class="ar-key" href={roomHref("writing", locale)}>
+        <span aria-hidden="true">⏏</span>
+        {m.archive_back({}, options)}
+      </a>
+    </p>
+  </div>
+</div>

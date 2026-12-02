@@ -47,8 +47,15 @@ Publishing: the owner writes a post or a project in the admin; the API renders i
     │   └── The page → its cassette in the deck, the post on a sheet beside it, each H2 a track → apps/web/src/modules/blog/tracks.ts#sideA
     │         apps/web/src/modules/blog/PostPage.astro; the study on the home page lists it ← see [[docs/house#The study]]
     │       ├── The project it is about → its tape from the den among the facts (sleeve and colourway from its place on the shelf), a link to its page; none, nothing → apps/web/src/modules/blog/PostPage.astro
+    │       ├── Its kind and its labels → the manila tab and the label-maker tags among the facts, each a link to its rack in the tape library
+    │       ├── A part of a series → its box set among the facts, the parts' cases in a slipcase, the one playing drawn out, each a link; the deck's strip says `SIDE 2 OF 4`, and the next side leads the end of this one (ADR-043)
+    │       ├── Its body's blocks → tables, callouts, folded sections, footnotes and videos in the house's look; a video loads its player only when pressed ← see [[docs/flows/rich-text#Orkide's blocks]] → apps/web/src/shared/media/embed.ts
     │       └── The deck → plays from the moment the page opens, while motion is allowed, a side in 20 seconds whatever the post's length, and auto-reverses at either end of the side; the scroll never moves it → apps/web/src/modules/blog/Deck.astro
-    └── A project → its tape, played in the VCR in the den ← see [[docs/vcr]]
+    ├── A project → its tape, played in the VCR in the den ← see [[docs/vcr]]
+    └── ① The tape library → every post on cassette at `/blog`, a shelf a year; its kinds and its labels narrow it → apps/web/src/modules/blog/Archive.astro
+        ├── Every post → the API's pages followed to the end, so nothing is capped → apps/web/src/modules/blog/blog.data.ts#allPosts
+        ├── A kind → `/blog/category/<slug>`, an unknown one the off-air 404 → `apps/web/src/pages/blog/category/[slug].astro`
+        └── A label → `/blog/tag/<slug>` → `apps/web/src/pages/blog/tag/[slug].astro`
 ```
 
 Whole files, for a change outside the symbols the nodes name:
@@ -97,6 +104,10 @@ A project also keeps `featured`, `position`, `startedAt`, `completedAt`, two lin
 ## Read
 
 The page caches under `posts`, so any write to a post purges it. The same URL serves Markdown to a client that asks for it, so it varies on `accept`.
+
+## The tape library
+
+The blog's archive, back in the house's look at `/blog` (ADR-049): the study's oxblood paper behind the teak cabinet, the kinds of tape as manila dividers with their colours and counts, the labels as label-maker tags, and every post on cassette in a bay of its own, newest first, a brass plate for each year. Every page of it is a pure function of its URL, cached under `posts` and `taxonomy`. The home page's study shows the latest fifteen and opens the library with the key under its words; a post's `⏏ See the whole rack` key ends there too.
 
 ## Previewed
 

@@ -8,7 +8,7 @@ Discovery: the same published content is offered to search engines, feed readers
 │   ├── The owner → the one identity the schema, the feeds, the footer and the living room read → apps/web/src/shared/site.ts#owner
 │   ├── Languages → only the served one is an alternate; a document's Turkish translation is left out → apps/web/src/shared/lib/i18n.ts#documentAlternates
 │   └── Link previews → a document's drawn card, else its cover, else the section's artwork, in `og:image` and `twitter:image` ← see [[docs/flows/link-previews]], [[docs/flows/brand-assets]]
-├── 2. Sitemap → the home page, the privacy page and every post and project → apps/web/src/modules/discovery/sitemap.ts#buildSitemap
+├── 2. Sitemap → the home page, the tape library, the privacy page and every post and project → apps/web/src/modules/discovery/sitemap.ts#buildSitemap
 │   ├── The inventory → everything published in the served language, following the cursor to the end → apps/web/src/modules/discovery/discovery.data.ts#inventory
 │   └── The route → `apps/web/src/pages/sitemap.xml.ts`
 ├── 3. Feeds → the latest 20 posts, with full content, linking to the study → apps/web/src/modules/discovery/feed.ts#buildFeed
@@ -39,11 +39,11 @@ Whole files, for a change outside the symbols the nodes name:
 
 ## Structured data
 
-The home page's graph holds the site and the owner only; a post adds a `BlogPosting`, a project a `CreativeWork`, each with breadcrumbs from the home page to it (there is no list page in between).
+The home page's graph holds the site and the owner only; a post adds a `BlogPosting`, a project a `CreativeWork`, each with breadcrumbs from the home page to it. The tape library's pages carry breadcrumbs too: the home page, the library, then the kind or the label.
 
 ## Sitemap
 
-The home page and the privacy page are the only pages that aren't documents: the old list pages are now rooms on it, and there are no category or tag pages. Translations of a document are grouped by id so each URL lists its siblings; with English alone served, each lists only itself.
+The home page, the tape library (`/blog`) and the privacy page are the pages that aren't documents; the library's kind and label pages are its own racks narrowed, so they are left out. The portfolio's and the contact's old list pages are rooms on the home page. Translations of a document are grouped by id so each URL lists its siblings; with English alone served, each lists only itself.
 
 ## Feeds
 

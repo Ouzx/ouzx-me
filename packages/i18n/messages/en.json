@@ -335,6 +335,40 @@
   "rack_empty_body": "The first cassettes are still being recorded. The rack fills up as they come out.",
   "rack_empty_label": "Side A · recording",
   "rack_empty_feed": "Hear the first one by RSS",
+  "archive_eyebrow": "The tape library",
+  "archive_title": "Every cassette",
+  "archive_lede": "Everything I have recorded, newest first. Each kind of post is a tape of its own: pick a kind, or a label, to see only those.",
+  "archive_description": "Every post on ouzx.me, newest first: what I learn, try and find out, by kind and by label.",
+  "archive_kinds": "Kinds of tape",
+  "archive_all": "Every kind",
+  "archive_labels": "Labels",
+  "archive_kind_lede": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One cassette of this kind, newest first.",
+        "countPlural=*": "{count} cassettes of this kind, newest first."
+      }
+    }
+  ],
+  "archive_kind_description": "{name} on ouzx.me: every post of this kind, newest first.",
+  "archive_tag_title": "Labelled “{name}”",
+  "archive_tag_lede": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One cassette carries this label.",
+        "countPlural=*": "{count} cassettes carry this label, newest first."
+      }
+    }
+  ],
+  "archive_tag_description": "Every post on ouzx.me labelled {name}, newest first.",
+  "archive_empty": "No cassette of this kind is out yet.",
+  "archive_every": "See every cassette",
+  "archive_back": "Back to the study",
+  "study_archive": "Open the tape library",
   "daynight_label": "Day or night",
   "daynight_day": "Day",
   "daynight_night": "Night",
@@ -421,7 +455,8 @@
   "radio_hint": "Lo-fi radio · press to play",
   "blog_project": "Project",
   "blog_series": "Series",
-  "blog_series_part": "Part {position} of {total}",
+  "blog_series_part": "Side {position} of {total}",
+  "blog_series_next": "Next side: {title}",
   "vcr_from_blog": "From the blog",
   "vcr_from_blog_lede": "Notes written about this project, one cassette each.",
   "nav_privacy": "Privacy",

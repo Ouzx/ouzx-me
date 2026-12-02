@@ -963,6 +963,11 @@
     letter-spacing: var(--tracking-wider);
   }
 
+  /* The mustard stripe is light: the strip's words are printed in the label's ink on it. */
+  .o-cassette[data-stripe="mustard"] .o-cassette-strip {
+    color: var(--o-paint-label-ink);
+  }
+
   .o-reel {
     transform-box: fill-box;
     transform-origin: center;
@@ -1024,6 +1029,10 @@
 
   .o-case-spine[data-band="orange"] {
     --band: var(--o-paint-orange);
+  }
+
+  .o-case-spine[data-band="leaf"] {
+    --band: var(--o-paint-leaf);
   }
 
   .o-case-spine i {

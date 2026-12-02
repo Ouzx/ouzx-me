@@ -14,7 +14,7 @@ Legend: ① must read
 ├── 3. Pages → a rendered page is cached by the web Worker the same way, under the tags of the data it shows → apps/web/src/shared/lib/cache.ts#cachePage
 │   ├── Lifetime → 5 minutes fresh, a day stale while revalidating; five minutes is the cadence of the publishing cron, which cannot purge this cache
 │   │     every deploy starts a fresh cache
-│   ├── Tags per page → the house tour under `posts`, `projects` and `site`; a post and a project each under `posts` and `projects`, since each shows the other (ADR-041) ← see [[docs/house]] → apps/web/src/pages/index.astro
+│   ├── Tags per page → the house tour under `posts`, `projects` and `site`; a post and a project each under `posts` and `projects`, since each shows the other (ADR-041); the tape library and its racks under `posts` and `taxonomy` ← see [[docs/house]] → apps/web/src/pages/index.astro
 │   │     the feeds under `posts`; the sitemap and the files for agents under `posts` and `projects`; robots.txt under none
 │   ├── A document's Markdown → served at the same URL to a client that asks for it, so the page varies on `accept` → apps/web/src/shared/lib/markdown.ts#markdownResponse
 │   ├── Redirects → the middleware's moves are cached for a day with no tag; `/en` and the old lists depend on the URL alone, a Turkish document's move on its English alternate, which no write purges → apps/web/src/middleware.ts#onRequest

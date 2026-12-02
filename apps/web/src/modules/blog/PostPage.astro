@@ -37,14 +37,31 @@ interface Props {
  * screens the deck is a column at the far left, sticky, and the sheet takes the rest, the facts
  * beside the text; on phones the deck comes first. The study's oxblood paper, its afternoon sun
  * with dust in it and the desk lamp's light after dark are on the wall behind (`blog.css`). Each
- * H2 is a track, marked with its number and start time. The category and the tags are labels.
+ * H2 is a track, marked with its number and start time. The category is a manila divider's tab
+ * and the tags are label-maker tags, each a link to its rack in the tape library.
  * A post about a project shows that project's tape among its facts, as it stands in the den, a
- * link to its page.
+ * link to its page. A part of a series shows its box set there: the parts' cases in a slipcase,
+ * the one playing drawn out, each a link; the deck's cassette says which side it is.
  */
 const { post, path, others, tape, jsonLd } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 const writingRoom = roomHref("writing", locale);
+// A part of a series: its box set among the facts, its side on the deck's cassette, the next
+// side at the end of this one.
+const { series } = post;
+const next = series?.parts.find(
+  (part) => part.position === series.position + 1
+);
+const side = series
+  ? m.blog_series_part(
+      {
+        position: series.position.toString(),
+        total: series.total.toString(),
+      },
+      options
+    )
+  : undefined;
 const { html, tracks } = sideA(post.html, post.readingTimeMinutes);
 const leadIn = tracks[0] && tracks[0].id === undefined;
 /** The cover as a link-preview image: only when it is an image (a cover can be a video). */
@@ -89,7 +106,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
       </svg>
     </div>
     <div class="o-wrap blog-post">
-      <Deck post={post} tracks={tracks} roomPath={writingRoom} />
+      <Deck post={post} tracks={tracks} roomPath={writingRoom} side={side} />
 
       <article class="blog-sheet o-paper o-sheet">
         <header class="blog-post-head">
@@ -129,7 +146,15 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
               <div>
                 <dt>{m.blog_category({}, options)}</dt>
                 <dd>
-                  <span class="blog-tab">{post.category.name}</span>
+                  <a
+                    class="blog-tab"
+                    href={localizeHref(
+                      `/blog/category/${post.category.slug}`,
+                      options
+                    )}
+                  >
+                    {post.category.name}
+                  </a>
                 </dd>
               </div>
             )}
@@ -140,10 +165,46 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
                   <ul class="o-tags">
                     {post.tags.map((tag) => (
                       <li>
-                        <LabelTag text={tag.name} colourKey={tag.slug} />
+                        <a
+                          class="blog-label"
+                          href={localizeHref(`/blog/tag/${tag.slug}`, options)}
+                        >
+                          <LabelTag text={tag.name} colourKey={tag.slug} />
+                        </a>
                       </li>
                     ))}
                   </ul>
+                </dd>
+              </div>
+            )}
+            {series && (
+              <div class="blog-series">
+                <dt>{m.blog_series({}, options)}</dt>
+                <dd>
+                  <div class="box-set">
+                    <p class="box-set-title">{series.title}</p>
+                    <ol class="box-set-tapes">
+                      {series.parts.map((part) => (
+                        <li>
+                          <a
+                            class="box-set-tape"
+                            href={localizeHref(`/blog/${part.slug}`, options)}
+                            aria-current={
+                              part.position === series.position
+                                ? "page"
+                                : undefined
+                            }
+                          >
+                            <span class="box-set-no" aria-hidden="true">
+                              {part.position}
+                            </span>
+                            <span class="box-set-name">{part.title}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                    <p class="box-set-side">{side}</p>
+                  </div>
                 </dd>
               </div>
             )}
@@ -186,7 +247,13 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
             </p>
           )}
           <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols); H2s gain ids and track marks. -->
-          <div id="side-a" class="prose-orkide" data-side-a set:html={html} />
+          <div
+            id="side-a"
+            class="prose-orkide"
+            data-side-a
+            data-play={m.doc_play_video({}, options)}
+            set:html={html}
+          />
 
           {post.attachments.length > 0 && (
             <section
@@ -218,6 +285,17 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
             <h2 id="side-end" class="o-eyebrow">
               {m.blog_end({}, options)}
             </h2>
+            {next && (
+              <p>
+                <a
+                  class="o-key o-key-lg blog-turn"
+                  href={localizeHref(`/blog/${next.slug}`, options)}
+                >
+                  <span aria-hidden="true">▶</span>
+                  {m.blog_series_next({ title: next.title }, options)}
+                </a>
+              </p>
+            )}
             {others.length > 0 && (
               <ul>
                 {others.map((other) => (
@@ -228,7 +306,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
                     >
                       <span
                         class="o-case-spine"
-                        data-band={cassetteLook(other.id).stripe}
+                        data-band={cassetteLook(other).stripe}
                         aria-hidden="true"
                       >
                         <i />
@@ -242,7 +320,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
               </ul>
             )}
             <p>
-              <a class="o-key o-key-lg" href={writingRoom}>
+              <a class="o-key o-key-lg" href={localizeHref("/blog", options)}>
                 <span aria-hidden="true">⏏</span>
                 {m.rack_more({}, options)}
               </a>
@@ -253,3 +331,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import "@/shared/media/embed.ts";
+</script>

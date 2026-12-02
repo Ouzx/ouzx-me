@@ -1,0 +1,37 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+
+import Archive from "@/modules/blog/Archive.astro";
+import { getTaxonomy, allPosts } from "@/modules/blog/blog.data.ts";
+import BaseLayout from "@/shared/layouts/BaseLayout.astro";
+import { cachePage } from "@/shared/lib/cache.ts";
+import { pageAlternates } from "@/shared/lib/i18n.ts";
+import { breadcrumbNode, graph } from "@/shared/seo/json-ld.ts";
+
+/* The tape library: every post on cassette, newest first (`Archive.astro`). */
+const { locale } = Astro.locals;
+const options = { locale };
+const [posts, taxonomy] = await Promise.all([
+  allPosts(locale),
+  getTaxonomy(locale),
+]);
+const path = localizeHref("/blog", options);
+cachePage(Astro, "posts", "taxonomy");
+---
+
+<BaseLayout
+  section="blog"
+  title={m.archive_title({}, options)}
+  description={m.archive_description({}, options)}
+  alternates={pageAlternates("/blog")}
+  jsonLd={graph(
+    locale,
+    breadcrumbNode([
+      { name: m.nav_home({}, options), path: localizeHref("/", options) },
+      { name: m.archive_eyebrow({}, options), path },
+    ])
+  )}
+>
+  <Archive posts={posts} kinds={taxonomy.categories} />
+</BaseLayout>

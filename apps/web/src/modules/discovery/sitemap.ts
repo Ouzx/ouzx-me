@@ -19,8 +19,9 @@ const escapeXml = (value: string): string =>
     .replaceAll('"', "&quot;");
 
 const collectEntries = (inventory: readonly LocaleInventory[]): Entry[] => {
-  // The home page is the house (every room is on it); the privacy note is the one page beside it.
-  const entries: Entry[] = ["/", "/privacy"].map((path) => ({
+  // The home page is the house (every room is on it); beside it, the blog's tape library and the
+  // privacy note.
+  const entries: Entry[] = ["/", "/blog", "/privacy"].map((path) => ({
     alternates: pageAlternates(path),
   }));
 

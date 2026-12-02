@@ -1,4 +1,5 @@
 import type { Locale } from "@orkide/i18n";
+import type { PostSummary } from "@orkide/validators/content";
 import type { ClientRequestOptions } from "hono/client";
 
 import { api, orNotFound, parseResponse } from "@/shared/lib/api.ts";
@@ -24,6 +25,26 @@ export const listPosts = (
       options
     )
   );
+
+/** Upper bound for one listing page (the API's maximum). */
+const PAGE_SIZE = 50;
+
+/**
+ * Every published post in `locale`, newest first, following the keyset cursor to the end: for the
+ * tape library, the sitemap and `llms.txt`.
+ */
+export const allPosts = async (locale: Locale): Promise<PostSummary[]> => {
+  const posts: PostSummary[] = [];
+  let cursor: string | undefined;
+  do {
+    // Pages depend on the previous cursor, so they are fetched in sequence.
+    // oxlint-disable-next-line no-await-in-loop
+    const page = await listPosts({ cursor, limit: PAGE_SIZE, locale });
+    posts.push(...page.items);
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return posts;
+};
 
 /**
  * `undefined` when no published post has this slug in this locale. With a `preview` token

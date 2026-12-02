@@ -1,11 +1,13 @@
 ---
+import type { Shell, Stripe } from "./cassette-look.ts";
+
 interface Props {
   /** Felt-tip words on the label; none on a blank cassette. */
   title?: string;
   /** Unique on the page: names the window's clip path. */
   id: string;
-  shell?: "smoke" | "white" | "teal" | "amber";
-  stripe?: "tomato" | "mustard" | "orange";
+  shell?: Shell;
+  stripe?: Stripe;
   /** Printed on the strip: the side and the length (`SIDE A`, `C-60`). */
   strip: readonly [string, string];
   /** Reels turning (a cassette that is recording or playing); they also turn on hover. */
@@ -39,7 +41,11 @@ const screws = [
 ] as const;
 ---
 
-<div class="o-cassette" data-rolling={rolling ? "" : undefined}>
+<div
+  class="o-cassette"
+  data-stripe={stripe}
+  data-rolling={rolling ? "" : undefined}
+>
   <svg viewBox="0 0 200 128" aria-hidden="true" focusable="false">
     <defs>
       <clipPath id={`window-${id}`}>

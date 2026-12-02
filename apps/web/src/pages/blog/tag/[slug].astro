@@ -1,0 +1,49 @@
+---
+import { m } from "@orkide/i18n/messages";
+import { localizeHref } from "@orkide/i18n/runtime";
+
+import Archive from "@/modules/blog/Archive.astro";
+import { findTerm, getTaxonomy, allPosts } from "@/modules/blog/blog.data.ts";
+import BaseLayout from "@/shared/layouts/BaseLayout.astro";
+import { cachePage } from "@/shared/lib/cache.ts";
+import { notFound } from "@/shared/lib/not-found.ts";
+import { breadcrumbNode, graph } from "@/shared/seo/json-ld.ts";
+
+/* One label: the posts that carry a tag, newest first (`Archive.astro`). */
+const { locale } = Astro.locals;
+const options = { locale };
+const [posts, taxonomy] = await Promise.all([
+  allPosts(locale),
+  getTaxonomy(locale),
+]);
+const found = findTerm(taxonomy, "tag", Astro.params.slug ?? "");
+if (!found) {
+  return notFound(Astro, locale);
+}
+const { term, alternates } = found;
+const title = m.archive_tag_title({ name: term.name }, options);
+const archive = localizeHref("/blog", options);
+const path = localizeHref(`/blog/tag/${term.slug}`, options);
+cachePage(Astro, "posts", "taxonomy");
+---
+
+<BaseLayout
+  section="blog"
+  title={`${title} · ${m.archive_eyebrow({}, options)}`}
+  description={m.archive_tag_description({ name: term.name }, options)}
+  alternates={alternates}
+  jsonLd={graph(
+    locale,
+    breadcrumbNode([
+      { name: m.nav_home({}, options), path: localizeHref("/", options) },
+      { name: m.archive_eyebrow({}, options), path: archive },
+      { name: title, path },
+    ])
+  )}
+>
+  <Archive
+    posts={posts}
+    kinds={taxonomy.categories}
+    filter={{ by: "tag", term }}
+  />
+</BaseLayout>

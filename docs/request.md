@@ -13,7 +13,7 @@ Legend: ① must read
 ├── 2. The middleware → apps/web/src/middleware.ts#onRequest
 │   ├── /en/... → moved to the same path without it, a shared-cached 301
 │   ├── A Turkish address → moved to its English page, found through the document's alternates ← see [[docs/flows/i18n]]
-│   ├── The old lists (/portfolio, /blog/tag/x, /contact) → moved to their room on the home page
+│   ├── The old lists (/portfolio, /contact) → moved to their room on the home page; /search → moved to the blog's tape library
 │   ├── `Accept: text/markdown` on a document → its Markdown variant ← see [[docs/flows/seo-discovery]] → apps/web/src/shared/lib/markdown.ts#markdownAlternate
 │   └── Anything else → the page, rendered from its path alone, its locale on `Astro.locals` → apps/web/src/env.d.ts
 ├── 3. The page → a pure function of its URL, edge-cached under its tags ← see [[docs/flows/pages]] → apps/web/src/shared/lib/cache.ts#cachePage

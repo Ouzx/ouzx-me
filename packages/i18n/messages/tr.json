@@ -335,6 +335,40 @@
   "rack_empty_body": "İlk kasetler hâlâ kaydediliyor. Çıktıkça raf dolacak.",
   "rack_empty_label": "A yüzü · kayıtta",
   "rack_empty_feed": "İlkini RSS ile duy",
+  "archive_eyebrow": "Kaset arşivi",
+  "archive_title": "Bütün kasetler",
+  "archive_lede": "Kaydettiğim her şey, en yenisi başta. Her yazı türü kendine ait bir kaset: yalnızca onları görmek için bir tür ya da bir etiket seç.",
+  "archive_description": "ouzx.me'deki bütün yazılar, en yenisi başta: öğrendiklerim, denediklerim ve keşfettiklerim, türe ve etikete göre.",
+  "archive_kinds": "Kaset türleri",
+  "archive_all": "Bütün türler",
+  "archive_labels": "Etiketler",
+  "archive_kind_lede": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Bu türden bir kaset.",
+        "countPlural=*": "Bu türden {count} kaset, en yenisi başta."
+      }
+    }
+  ],
+  "archive_kind_description": "ouzx.me'de {name}: bu türdeki bütün yazılar, en yenisi başta.",
+  "archive_tag_title": "“{name}” etiketli",
+  "archive_tag_lede": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Bu etiketi bir kaset taşıyor.",
+        "countPlural=*": "Bu etiketi {count} kaset taşıyor, en yenisi başta."
+      }
+    }
+  ],
+  "archive_tag_description": "ouzx.me'de {name} etiketli bütün yazılar, en yenisi başta.",
+  "archive_empty": "Bu türden henüz bir kaset çıkmadı.",
+  "archive_every": "Bütün kasetleri gör",
+  "archive_back": "Çalışma odasına dön",
+  "study_archive": "Kaset arşivini aç",
   "daynight_label": "Gündüz ya da gece",
   "daynight_day": "Gündüz",
   "daynight_night": "Gece",
@@ -412,7 +446,8 @@
   "radio_hint": "Lo-fi radyo · çalmak için bas",
   "blog_project": "Proje",
   "blog_series": "Seri",
-  "blog_series_part": "{total} bölümün {position}. bölümü",
+  "blog_series_part": "Taraf {position} / {total}",
+  "blog_series_next": "Sonraki taraf: {title}",
   "vcr_from_blog": "Blogdan",
   "vcr_from_blog_lede": "Bu proje üzerine yazılan notlar, her biri bir kasette.",
   "nav_privacy": "Gizlilik",
