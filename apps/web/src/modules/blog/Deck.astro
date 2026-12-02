@@ -20,9 +20,10 @@ interface Props {
  * The cassette deck on a post page: the post's cassette in the window, the tape counter with the
  * auto-reverse lamps, the keys and the J-card with the tracklist (a link to every H2). Without
  * JavaScript the tracklist and the eject key work. The deck script plays the side from the moment
- * the page opens (motion allowed): the counter runs a second a second, the reels turn and the tape
- * winds from the left reel to the right one; at the end of the side it auto-reverses, like a car
- * deck, and winds back, round and round. PLAY stops it and plays it on (`aria-pressed`); REW and FF
+ * the page opens (motion allowed): the reels turn at their own speed and the tape winds from the
+ * left reel to the right one in a watchable time, whatever the post's length (`SIDE`), the counter
+ * reading where the tape is on the post's running time; at the end of the side it auto-reverses,
+ * like a car deck, and winds back, round and round. PLAY stops it and plays it on (`aria-pressed`); REW and FF
  * wind to the track before or after the one playing and bring it into view, and a track picked
  * from the list plays from its start. The tape keeps its own time: the page's scroll never moves it.
  */
@@ -176,12 +177,16 @@ const options = { locale };
     const trackAt = (at: number) =>
       Math.max(0, starts.filter((start) => start <= at).length - 1);
 
-    // The tape: it plays from the moment the page opens, a second a second, while motion is
-    // allowed; PLAY stops it and plays it on. At either end it turns round (auto-reverse) and the
-    // counter runs the other way. The page's scroll never moves it. Its place is read from the
-    // clock (`run`: seconds of tape run, both ways, a side's length each), so the deck only writes
-    // to the page when a whole second turns, and not at all while it is off screen; the reels turn
-    // in CSS (`data-rolling`).
+    // The tape: it plays from the moment the page opens while motion is allowed; PLAY stops it and
+    // plays it on. A side winds through in `SIDE` seconds of the clock, however long the post is:
+    // the reels keep their speed (CSS, `data-rolling`) and more tape goes from one to the other,
+    // and the counter reads the place on the post's running time, so it runs faster than the
+    // clock. At either end the tape turns round (auto-reverse) and the counter runs back. The
+    // page's scroll never moves it. Its place is read from the clock (`run`: seconds of tape run,
+    // both ways, a side's length each), so the deck writes to the page only as the counter turns,
+    // at most a few times a second, and not at all while it is off screen.
+    const SIDE = 20;
+    const rate = Math.max(1, seconds / SIDE);
     let run = 0;
     let since = 0;
     let playing = false;
@@ -195,7 +200,7 @@ const options = { locale };
 
     /** Seconds of tape run until now. */
     const runNow = () =>
-      playing ? run + (performance.now() - since) / 1000 : run;
+      playing ? run + ((performance.now() - since) / 1000) * rate : run;
     /** The place on the side, and the way the tape runs, after `total` seconds of run. */
     const placeOf = (total: number) => {
       const lap = total % (2 * seconds);
@@ -236,7 +241,7 @@ const options = { locale };
         Math.sqrt(HUB * HUB + progress * AREA).toFixed(2)
       );
     };
-    /** Paints now, then again as each whole second turns, while it plays on screen. */
+    /** Paints now, then again as the counter turns (at most eight times a second) on screen. */
     const tick = () => {
       clearTimeout(timer);
       paint();
@@ -244,7 +249,7 @@ const options = { locale };
         const total = runNow();
         timer = window.setTimeout(
           tick,
-          (Math.floor(total) + 1 - total) * 1000 + 5
+          Math.max(125, ((Math.floor(total) + 1 - total) * 1000) / rate + 5)
         );
       }
     };

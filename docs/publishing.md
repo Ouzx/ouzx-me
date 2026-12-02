@@ -39,7 +39,7 @@ Publishing: the owner writes a post or a project in the admin; the API renders i
     │   └── The page → its cassette in the deck, the post on a sheet beside it, each H2 a track → apps/web/src/modules/blog/tracks.ts#sideA
     │         apps/web/src/modules/blog/PostPage.astro; the study on the home page lists it ← see [[docs/house#The study]]
     │       ├── The project it is about → its tape from the den among the facts (sleeve and colourway from its place on the shelf), a link to its page; none, nothing → apps/web/src/modules/blog/PostPage.astro
-    │       └── The deck → plays from the moment the page opens, while motion is allowed, and auto-reverses at either end of the side; the scroll never moves it → apps/web/src/modules/blog/Deck.astro
+    │       └── The deck → plays from the moment the page opens, while motion is allowed, a side in 20 seconds whatever the post's length, and auto-reverses at either end of the side; the scroll never moves it → apps/web/src/modules/blog/Deck.astro
     └── A project → its tape, played in the VCR in the den ← see [[docs/vcr]]
 ```
 
