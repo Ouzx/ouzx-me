@@ -160,6 +160,34 @@ export const renderPreviews = async ({
   }
 };
 
+/** At most this many messages go to the queue in one batch (the Queues limit). */
+const BATCH = 100;
+
+/**
+ * Queues the card of every published project. A project's sleeve takes its colourway from its
+ * place on the shelf (ouzx.me), so a change to the shelf's order (a project published,
+ * unpublished, deleted, moved or featured) can change other projects' cards; the card's digest
+ * skips every one that did not change.
+ */
+export const queueShelf = async (): Promise<void> => {
+  const ids = await repository.shelf();
+  const batches = Array.from(
+    { length: Math.ceil(ids.length / BATCH) },
+    (_, index) => ids.slice(index * BATCH, (index + 1) * BATCH)
+  );
+  await Promise.all(
+    batches.map((batch) =>
+      enqueue(
+        ...batch.map((id) => ({
+          id,
+          kind: "project" as const,
+          type: "preview.render" as const,
+        }))
+      )
+    )
+  );
+};
+
 /** Queues the preview of a document that was just saved; drafts have no page to preview. */
 export const queuePreview = (
   kind: DocumentKind,

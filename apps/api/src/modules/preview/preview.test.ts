@@ -203,6 +203,50 @@ describe("link previews", () => {
     });
   });
 
+  it("queues every published project's card when the shelf's order changes", async () => {
+    const send = vi.spyOn(env.JOBS, "sendBatch");
+    const first = await save(
+      "POST",
+      "/api/admin/projects",
+      project("First", "a", 0)
+    );
+    const second = await save(
+      "POST",
+      "/api/admin/projects",
+      project("Second", "b", 1)
+    );
+    send.mockClear();
+
+    await save("PUT", `/api/admin/projects/${first}`, project("First", "a", 2));
+
+    const queued = send.mock.calls.flatMap(([messages]) =>
+      messages.map(({ body }) => (body as { id: string }).id)
+    );
+    expect(queued.toSorted()).toStrictEqual([first, second].toSorted());
+  });
+
+  it("queues only the saved project when its place on the shelf stays", async () => {
+    const send = vi.spyOn(env.JOBS, "sendBatch");
+    const first = await save(
+      "POST",
+      "/api/admin/projects",
+      project("First", "a", 0)
+    );
+    await save("POST", "/api/admin/projects", project("Second", "b", 1));
+    send.mockClear();
+
+    await save(
+      "PUT",
+      `/api/admin/projects/${first}`,
+      project("Renamed", "a", 0)
+    );
+
+    const queued = send.mock.calls.flatMap(([messages]) =>
+      messages.map(({ body }) => (body as { id: string }).id)
+    );
+    expect(queued).toStrictEqual([first]);
+  });
+
   it("gives a project the colourway of its place on the shelf", async () => {
     const fetched = siteFiles();
     await save("POST", "/api/admin/projects", project("First", "a", 0));

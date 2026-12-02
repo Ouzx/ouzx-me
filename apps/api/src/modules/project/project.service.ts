@@ -20,7 +20,7 @@ import {
   toRecordTranslations,
   toTerms,
 } from "../../shared/documents.ts";
-import { queuePreview } from "../preview/preview.service.ts";
+import { queuePreview, queueShelf } from "../preview/preview.service.ts";
 import * as repository from "./project.repository.ts";
 
 type ListRow = Awaited<ReturnType<typeof repository.listPublished>>[number];
@@ -136,11 +136,24 @@ const toWrite = (
   websiteUrl: input.websiteUrl ?? null,
 });
 
+/** Whether a write moves projects on the den's shelf, whose order gives each sleeve its colours. */
+const movesShelf = (
+  write: repository.ProjectWrite,
+  previous?: ProjectRecord
+): boolean =>
+  previous
+    ? write.status !== previous.status ||
+      write.featured !== previous.featured ||
+      write.position !== previous.position
+    : write.status === "published";
+
 export const create = async (input: ProjectInput): Promise<ProjectRecord> => {
   const write = toWrite(input);
   const id = await repository.create(write);
   await purge("projects");
-  await queuePreview("project", id, write.status);
+  await (movesShelf(write)
+    ? queueShelf()
+    : queuePreview("project", id, write.status));
   return getById(id);
 };
 
@@ -152,7 +165,9 @@ export const update = async (
   const write = toWrite(input, previous);
   await repository.update(id, write);
   await purge("projects");
-  await queuePreview("project", id, write.status);
+  await (movesShelf(write, previous)
+    ? queueShelf()
+    : queuePreview("project", id, write.status));
   return getById(id);
 };
 
@@ -161,12 +176,15 @@ export const remove = async (id: string): Promise<void> => {
     throw new ApiError("not_found");
   }
   await purge("projects");
+  // The shelf may have lost a tape: the ones after it change places.
+  await queueShelf();
 };
 
 export const publishDue = async (now: Date): Promise<number> => {
   const published = await repository.publishDue(now);
   if (published > 0) {
     await purge("projects");
+    await queueShelf();
   }
   return published;
 };
