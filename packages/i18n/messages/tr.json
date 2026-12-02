@@ -388,5 +388,6 @@
   "outdoor_lamp": "Bahçe lambası",
   "admin_field_project": "Proje",
   "admin_editor_code_language": "Kod dili",
-  "admin_editor_plain_text": "Düz metin"
+  "admin_editor_plain_text": "Düz metin",
+  "radio_hint": "Lo-fi radyo · çalmak için bas"
 }

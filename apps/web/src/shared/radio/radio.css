@@ -86,6 +86,108 @@
   opacity: 0.35;
 }
 
+/* Never played on this browser: the dial's light swells softly once every twenty seconds. */
+.radio[data-fresh]:not([data-on]) .radio-halo {
+  animation: radio-breathe 20s ease-in-out 4s infinite;
+}
+
+@keyframes radio-breathe {
+  0%,
+  8%,
+  100% {
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 0.3;
+  }
+}
+
+/*
+ * The hint: a small paper tag on a thread under the set, its name and what it does. It shows on
+ * hover or keyboard focus, and once on a first visit by itself (`data-hint`), swinging in from its
+ * thread; with motion reduced it simply appears. Hidden while the radio plays: the credits hang
+ * there then.
+ */
+.radio-hint-at {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  width: 0;
+  height: 0;
+}
+
+.radio-hint {
+  position: absolute;
+  top: 9px;
+  right: 0;
+  width: max-content;
+  max-width: min(70vw, 260px);
+  padding: 4px 9px 5px;
+  border-top: 2px solid var(--o-paint-label-red);
+  border-radius: 2px 2px 4px 4px;
+  background: var(--o-paint-label);
+  box-shadow: 0 8px 14px -7px var(--o-shade);
+  color: var(--o-paint-label-ink);
+  font: var(--font-weight-regular) 0.75rem / 1.3 var(--o-font-mono);
+  opacity: 0;
+  pointer-events: none;
+  /* It hangs under the dial, 50 units from the set's right end. */
+  transform-origin: calc(100% - 50px) -9px;
+  visibility: hidden;
+  transition:
+    opacity var(--o-dur-quick),
+    visibility var(--o-dur-quick);
+}
+
+/* The thread it hangs from. */
+.radio-hint::before {
+  position: absolute;
+  right: 50px;
+  bottom: 100%;
+  width: 1px;
+  height: 9px;
+  content: "";
+  background: color-mix(in srgb, var(--o-paint-label) 70%, transparent);
+}
+
+.radio:not([data-on])
+  .radio-power:is(:hover, :focus-visible)
+  ~ .radio-hint-at
+  .radio-hint,
+.radio[data-hint]:not([data-on]) .radio-hint {
+  opacity: 1;
+  visibility: visible;
+}
+
+.radio[data-hint]:not([data-on]) .radio-hint {
+  pointer-events: auto;
+  animation: radio-swing 1.6s var(--o-ease-out) both;
+}
+
+@keyframes radio-swing {
+  0% {
+    rotate: -14deg;
+  }
+
+  30% {
+    rotate: 9deg;
+  }
+
+  55% {
+    rotate: -5deg;
+  }
+
+  78% {
+    rotate: 2deg;
+  }
+
+  100% {
+    rotate: 0deg;
+  }
+}
+
 /* The tuning knob: chrome, its pointer turning with the needle. */
 .radio-knob {
   justify-self: end;

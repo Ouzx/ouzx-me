@@ -615,6 +615,16 @@
     text-transform: uppercase;
   }
 
+  /* Phones: the rooms' names a step larger (12px from 400px wide, 10.8px at 360px), on their own
+     row under the brand and the radio, closer spaced so the row keeps air between the words. */
+  @media (width < 48rem) {
+    .o-nav a {
+      padding-inline: 0;
+      font-size: clamp(var(--text-2xs), 3vw, var(--text-sm));
+      letter-spacing: 0.04em;
+    }
+  }
+
   .o-nav a:hover,
   .o-nav a[aria-current] {
     opacity: 1;

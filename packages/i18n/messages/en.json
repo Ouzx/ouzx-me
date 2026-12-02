@@ -397,5 +397,6 @@
   "outdoor_lamp": "The garden lamp",
   "admin_field_project": "Project",
   "admin_editor_code_language": "Code language",
-  "admin_editor_plain_text": "Plain text"
+  "admin_editor_plain_text": "Plain text",
+  "radio_hint": "Lo-fi radio · press to play"
 }

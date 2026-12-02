@@ -4,9 +4,31 @@ import { licences, playlist } from "./playlist.ts";
  * The masthead radio. Off until the visitor switches it on: the audio element and its file are
  * only made then. The tab's session remembers it (on or off, the song, how far in) so the music
  * carries on from page to page; a new visit starts with it off. A browser that blocks the resumed
- * play leaves it off, one click from on again.
+ * play leaves it off, one click from on again. Until it has been played once on this browser its
+ * dial breathes now and then (`data-fresh`), and on a first visit only a hint tag swings in after
+ * a while and leaves again (`data-hint`); both are remembered in local storage.
  */
 const KEY = "ouzx-radio";
+const PLAYED = "ouzx-radio-played";
+const HINTED = "ouzx-radio-hint";
+const HINT_AFTER_MS = 8000;
+const HINT_FOR_MS = 6000;
+
+/** A flag in local storage, or `fallback` when storage is unavailable. */
+const flag = (key: string, fallback: boolean) => {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return fallback;
+  }
+};
+const setFlag = (key: string) => {
+  try {
+    localStorage.setItem(key, "1");
+  } catch {
+    // Without storage the hint and the breathing simply come back next time.
+  }
+};
 
 interface Saved {
   readonly on: boolean;
@@ -25,11 +47,25 @@ if (radio && power && knob && title && artist && licence) {
   let audio: HTMLAudioElement | undefined;
   let index = 0;
 
+  const hint = radio.querySelector<HTMLElement>("[data-radio-hint]");
+  let hintTimer = 0;
+  const unhint = () => {
+    clearTimeout(hintTimer);
+    delete radio.dataset.hint;
+  };
+
   /** The set shows what the audio does: lamp, dial and credits while it plays. */
   const sync = () => {
     const on = audio !== undefined && !audio.paused;
     radio.toggleAttribute("data-on", on);
     power.setAttribute("aria-pressed", String(on));
+    if (on) {
+      unhint();
+      if ("fresh" in radio.dataset) {
+        delete radio.dataset.fresh;
+        setFlag(PLAYED);
+      }
+    }
   };
 
   /** A play the browser refuses (no click on this page yet) leaves the set off. */
@@ -115,6 +151,24 @@ if (radio && power && knob && title && artist && licence) {
     }
   };
   resume();
+
+  // Never played here: the dial breathes. A first visit: the hint swings in once, a while later.
+  if (!flag(PLAYED, true)) {
+    radio.dataset.fresh = "";
+    if (!flag(HINTED, true)) {
+      hintTimer = window.setTimeout(() => {
+        if ("on" in radio.dataset) {
+          return;
+        }
+        setFlag(HINTED);
+        radio.dataset.hint = "";
+        hintTimer = window.setTimeout(unhint, HINT_FOR_MS);
+      }, HINT_AFTER_MS);
+    }
+  }
+  hint?.addEventListener("click", unhint);
+  power.addEventListener("click", unhint);
+
   // Back from the page cache, the radio picks up from the page the visitor left.
   addEventListener("pageshow", (event) => {
     if (event.persisted) {

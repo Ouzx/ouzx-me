@@ -11,6 +11,7 @@ The radio: a teak tabletop set in the masthead plays the site's own lofi station
 ├── 3. The knob → the next song → apps/web/src/shared/radio/radio.ts#tune
 │   └── A song ends → the next one follows, round and round
 ├── 4. While it plays → the pilot lamp, the dial and a tag with the song's credits → apps/web/src/shared/radio/radio.ts#sync
+│   └── Never played here → the dial breathes; a hint tag on hover or focus, and once on a first visit by itself after 8 s for 6 s; both remembered in local storage (`ouzx-radio-played`, `ouzx-radio-hint`) → apps/web/src/shared/radio/radio.ts
 ├── 5. The next page → apps/web/src/shared/radio/radio.ts
 │   ├── Changed in place → the masthead stays, so the music never stops ← see [[docs/router]]
 │   └── A full page load → on, the song and how far in, saved for the tab → resumed there → apps/web/src/shared/radio/radio.ts#resume
