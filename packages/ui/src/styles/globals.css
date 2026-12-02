@@ -327,67 +327,112 @@
       box-shadow: var(--o-shadow-cast);
     }
 
+    /*
+     * The blocks Orkide's renderer adds (docs/flows/rich-text.md), typed on the house's paper. A
+     * table is ruled like a typed ledger, in ink top and bottom with a dashed rule between rows; a
+     * wide one scrolls inside its own frame, so the sheet never scrolls sideways.
+     */
+    & .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-xs);
+    }
+
+    & .table-scroll:focus-visible {
+      outline: 3px solid var(--o-focus);
+      outline-offset: 4px;
+    }
+
+    & table {
+      width: 100%;
+      border-block: 2px solid var(--o-ink);
+      border-collapse: collapse;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    & th {
+      padding: 12px 14px 8px;
+      border-bottom: 1px solid var(--o-ink);
+      color: var(--o-ink-2);
+      font: var(--font-weight-regular) var(--text-xs) / 1.5 var(--o-font-label);
+      letter-spacing: var(--tracking-widest);
+      text-align: start;
+      text-transform: uppercase;
+      vertical-align: bottom;
+    }
+
+    & td {
+      padding: 10px 14px;
+      vertical-align: top;
+    }
+
+    & tr + tr > td {
+      border-top: 1px dashed color-mix(in srgb, var(--o-ink) 35%, transparent);
+    }
+
     & :is(td, th) > p {
       margin: 0;
     }
 
-    /* A wide table scrolls inside its own frame; the sheet never scrolls sideways. */
-    & .table-scroll {
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
     /*
-     * Callouts read as the general notes of a drawing: a ruled box with a symbol in a circle,
-     * `i` for a note and `!` in the amber of the print for a warning.
+     * A note or a warning, set apart like a slip on the sheet with a pilot lamp lit at its corner:
+     * the signal's red for a note, the amber for a warning. The lamp carries `i` or `!`.
      */
     & .callout {
+      --callout: var(--o-signal);
+      --callout-ink: var(--o-signal-ink);
       position: relative;
-      padding: 14px 16px 14px 52px;
-      border: 1px solid var(--o-line-2);
-      border-left: 2px solid var(--o-ink-2);
-      background: var(--o-paper-2);
+      padding: 16px 18px 16px 50px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--o-deep) 70%, transparent);
+      box-shadow:
+        inset 4px 0 0 var(--callout),
+        var(--o-shadow-recess);
+    }
+
+    & .callout-warning {
+      --callout: var(--o-warn);
+      --callout-ink: color-mix(in srgb, var(--o-warn) 55%, var(--o-ink));
     }
 
     & .callout::before {
       position: absolute;
-      top: 14px;
+      top: 16px;
       left: 14px;
       display: grid;
       place-items: center;
       width: 24px;
       height: 24px;
-      border: 1.5px solid currentcolor;
+      border: 2px solid var(--callout);
       border-radius: 50%;
-      content: "i";
-      font: var(--font-weight-bold) 12px / 1 var(--o-font-mono);
-    }
-
-    & .callout-warning {
-      border-left-color: var(--o-warn);
+      background: color-mix(in srgb, var(--callout) 16%, transparent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--callout) 45%, transparent);
+      color: var(--callout-ink);
+      content: "i" / "";
+      font: var(--font-weight-bold) 14px / 1 var(--o-font-display);
     }
 
     & .callout-warning::before {
-      color: var(--o-warn);
-      content: "!";
+      content: "!" / "";
     }
 
     & .callout > * + * {
       margin-top: 0.8em;
     }
 
-    /* A collapsible section: a ruled strip whose plus turns into a cross when it opens. */
+    /* A collapsible section: a folded strip, its plus turning into a cross as it opens. */
     & :is(details, [data-details]) {
-      border-block: 1px solid var(--o-line-2);
+      border-block: 1px solid var(--o-line);
     }
 
     & :is(summary, [data-details-summary]) {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
-      padding-block: 10px;
-      font: var(--font-weight-semibold) var(--text-sm) / 1.4 var(--o-font-mono);
-      letter-spacing: var(--tracking-wide);
+      padding-block: 12px;
+      font: var(--font-weight-regular) var(--text-sm) / 1.5 var(--o-font-label);
+      letter-spacing: var(--tracking-wider);
       list-style: none;
       text-transform: uppercase;
     }
@@ -402,10 +447,9 @@
 
     & :is(summary, [data-details-summary])::before {
       flex: none;
-      color: var(--o-mark);
-      content: "+";
-      font-size: 1.25em;
-      line-height: 1;
+      color: var(--o-signal-ink);
+      content: "+" / "";
+      font: var(--font-weight-semibold) 1.6em / 1 var(--o-font-display);
       transition: rotate var(--o-dur-hover) var(--o-ease-out);
     }
 
@@ -414,19 +458,32 @@
     }
 
     & summary:hover {
-      color: var(--o-mark-ink);
+      color: var(--o-signal-ink);
+    }
+
+    & summary:focus-visible {
+      outline: 3px solid var(--o-focus);
+      outline-offset: 4px;
     }
 
     & :is(details, [data-details]) > :not(summary, [data-details-summary]) {
       margin-block: 0 1em;
     }
 
-    /* An embedded video: a 16:9 frame drawn like a figure on the sheet. */
+    /*
+     * A video plays on a little television: its dark screen in the set's bezel, faint scan lines,
+     * the host's name in the corner as a channel's on-screen sign. Before it is pressed it is only
+     * that picture, a link to the video, and nothing loads from the host until the page's script
+     * puts the player in its place (`shared/media/embed.ts`).
+     */
     & .embed {
+      position: relative;
       margin-inline: 0;
-      border: 1px solid var(--o-line-2);
+      overflow: hidden;
+      border-radius: var(--radius-lg);
       aspect-ratio: 16 / 9;
-      background: var(--o-paper-2);
+      background: var(--o-screen);
+      box-shadow: var(--o-shadow-bezel);
     }
 
     & .embed iframe {
@@ -436,18 +493,21 @@
       border: 0;
     }
 
-    /* Before it is pressed, a video is its title and a play mark on the sheet: a link to it, which
-       the page's script turns into the player. Nothing loads from the video's host until then. */
     & .embed-facade {
       display: grid;
       place-content: center;
       justify-items: center;
-      gap: 12px;
+      gap: 14px;
       height: 100%;
-      padding: 24px;
-      background: none;
-      color: var(--o-ink);
+      padding: 28px;
+      background: repeating-linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--o-chalk) 4%, transparent) 0 1px,
+        transparent 1px 3px
+      );
+      color: var(--o-chalk);
       text-align: center;
+      text-decoration: none;
     }
 
     & .embed-play {
@@ -455,10 +515,11 @@
       place-items: center;
       width: 64px;
       height: 64px;
-      border: 1.5px solid var(--o-line);
+      border: 2px solid color-mix(in srgb, var(--o-chalk) 70%, transparent);
       border-radius: 50%;
       transition:
         border-color var(--o-dur-hover) var(--o-ease-out),
+        box-shadow var(--o-dur-hover) var(--o-ease-out),
         color var(--o-dur-hover) var(--o-ease-out);
     }
 
@@ -471,40 +532,53 @@
     }
 
     & .embed-facade:is(:hover, :focus-visible) .embed-play {
-      border-color: var(--o-mark);
-      color: var(--o-mark-ink);
+      border-color: var(--o-led);
+      box-shadow: 0 0 18px var(--o-led-glow);
+      color: var(--o-led);
+    }
+
+    & .embed-facade:focus-visible {
+      outline: 3px solid var(--o-led);
+      outline-offset: -8px;
     }
 
     & .embed-title {
       max-width: 36ch;
-      font: var(--font-weight-semibold) var(--text-base) / 1.35
-        var(--o-font-text);
+      font: var(--font-weight-semibold) var(--text-lg) / 1.3
+        var(--o-font-display);
       text-wrap: balance;
     }
 
     & .embed-provider {
-      color: var(--o-ink-2);
-      font: var(--font-weight-semibold) var(--text-xs) / 1 var(--o-font-mono);
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      color: var(--o-led);
+      font: var(--font-weight-regular) 1.25rem / 1 var(--o-font-led);
       letter-spacing: var(--tracking-wide);
+      text-shadow: 0 0 8px var(--o-led-glow);
       text-transform: uppercase;
     }
 
-    /* Footnotes: a callout number in the line, the notes listed under a rule at the end. */
+    /* Footnotes: a number in the line, in the signal's ink; the notes listed under a rule at the end. */
     & .footnote-ref {
       line-height: 0;
     }
 
-    & .footnote-ref a,
-    & .footnotes a {
+    & :is(.footnote-ref, .footnotes) a {
       padding: 0 2px;
-      background: none;
-      color: var(--o-mark-ink);
-      font: var(--font-weight-semibold) 0.75em var(--o-font-mono);
+      color: var(--o-signal-ink);
+      font: var(--font-weight-bold) 0.78em var(--o-font-mono);
+      text-decoration: none;
     }
 
-    & .footnote-ref a:hover,
-    & .footnotes a:hover {
+    & :is(.footnote-ref, .footnotes) a:hover {
       text-decoration: underline;
+    }
+
+    & :is(.footnote-ref, .footnotes) a:focus-visible {
+      outline: 2px solid var(--o-focus);
+      outline-offset: 2px;
     }
 
     & .footnotes {
@@ -512,7 +586,7 @@
       padding-top: 1em;
       border-top: 1px solid var(--o-line);
       color: var(--o-ink-2);
-      font-size: var(--text-sm);
+      font-size: 1rem;
     }
 
     & .footnotes li:target {
@@ -544,7 +618,7 @@
 
   .tiptap sup[data-footnote] {
     counter-increment: o-footnote;
-    color: var(--o-mark-ink);
+    color: var(--o-signal-ink);
     cursor: help;
     font: var(--font-weight-semibold) 0.75em var(--o-font-mono);
   }

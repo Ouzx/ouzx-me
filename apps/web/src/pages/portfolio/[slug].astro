@@ -221,7 +221,11 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
 
         <div class="vcr-doc" data-tape-doc>
           <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols). -->
-          <div class="prose-orkide" set:html={tape.html} />
+          <div
+            class="prose-orkide"
+            data-play={m.doc_play_video({}, options)}
+            set:html={tape.html}
+          />
         </div>
 
         <footer class="vcr-end" data-tape-end>
@@ -258,7 +262,7 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
                     <Cassette
                       id={`vcr-blog-${post.slug}`}
                       title={post.title}
-                      {...cassetteLook(post.id)}
+                      {...cassetteLook(post)}
                       strip={strip}
                     />
                     <span class="vcr-blog-title">{post.title}</span>
@@ -279,3 +283,7 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
     <script type="application/json" data-programme set:html={island} />
   </article>
 </BaseLayout>
+
+<script>
+  import "@/shared/media/embed.ts";
+</script>
