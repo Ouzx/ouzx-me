@@ -67,7 +67,7 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 │   ├── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
 │   └── ADR-050 · Presence in the house: pages hear whether someone else is here ← see [[docs/flows/live-visitors]]
 └── Big screens, from Orkide, 2026-12-02
-    └── ADR-051 · An opt-in zoom past 1440px (Orkide's ADR-048), off in ouzx.me → apps/web/src/shared/site.ts#scaleUp
+    └── ADR-051 · An opt-in zoom past 1440px, off in ouzx.me (Orkide's ADR-048) → apps/web/src/shared/site.ts#scaleUp
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
