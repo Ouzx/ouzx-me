@@ -29,17 +29,65 @@ const stable: Record<
     width: 1200,
   },
   "og-blog": { file: "og-blog.jpg", format: "jpeg", height: 630, width: 1200 },
-  /** The blank card the API draws link previews on; PNG keeps its lines crisp under the text. */
-  "og-card": { file: "og-card.png", format: "png", height: 630, width: 1200 },
   "og-default": {
     file: "og-default.jpg",
     format: "jpeg",
     height: 630,
     width: 1200,
   },
+  /** The blank cards the API letters link previews on (`preview.card.ts`); PNG keeps them crisp. */
+  "og-jcard": { file: "og-jcard.png", format: "png", height: 630, width: 1200 },
+  "og-jcard-discoveries": {
+    file: "og-jcard-discoveries.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-jcard-experiments": {
+    file: "og-jcard-experiments.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-jcard-learnings": {
+    file: "og-jcard-learnings.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-jcard-project-notes": {
+    file: "og-jcard-project-notes.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
   "og-portfolio": {
     file: "og-portfolio.jpg",
     format: "jpeg",
+    height: 630,
+    width: 1200,
+  },
+  "og-sleeve-1": {
+    file: "og-sleeve-1.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-sleeve-2": {
+    file: "og-sleeve-2.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-sleeve-3": {
+    file: "og-sleeve-3.png",
+    format: "png",
+    height: 630,
+    width: 1200,
+  },
+  "og-sleeve-4": {
+    file: "og-sleeve-4.png",
+    format: "png",
     height: 630,
     width: 1200,
   },

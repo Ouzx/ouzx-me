@@ -1,8 +1,10 @@
 /**
  * Draws the brand originals from the skin (packages/ui tokens and fonts) into `design/incoming/`:
  * the favicon and app icon (the station mark's four letters stacked on the papered wall), the
- * link-preview images (the television on the wall, showing the station ident) and the email
- * header (the mark on the masthead). `pnpm --filter @orkide/web media` then turns them into the
+ * link-preview images (the television on the wall, showing the station ident), the blank cards a
+ * post's and a project's link preview is lettered on (a cassette's J-card for each kind of post,
+ * a VHS sleeve for each colourway; `apps/api/src/modules/preview/preview.card.ts` writes on them)
+ * and the email header (the mark on the masthead). `pnpm --filter @orkide/web media` then turns them into the
  * served files. A product with its own skin edits the markup below, or drops its own originals
  * into `design/incoming/` instead.
  *
@@ -87,6 +89,147 @@ const television = `<svg viewBox="0 0 620 432" width="600">
   </g>
 </svg>`;
 
+/**
+ * A cassette (`shared/set/Cassette.astro`, 200 × 128 units) in a kind's shell and stripe, its label
+ * left blank: the card writes the title on the J-card beside it.
+ */
+const cassette = (
+  shell: string,
+  shellDark: string,
+  stripe: string,
+  width: number
+) => {
+  const reels = [
+    [70, 28],
+    [130, 19],
+  ]
+    .map(
+      ([cx, pack]) => `<g transform="translate(${cx} 58)">
+      <circle r="${pack}" fill="${paint.tape}"/>
+      <circle r="13" fill="${paint.reel}"/>
+      ${[0, 60, 120, 180, 240, 300].map((angle) => `<rect x="-1.8" y="-12.5" width="3.6" height="5.5" fill="${paint.ink}" transform="rotate(${angle})"/>`).join("")}
+      <circle r="6.5" fill="${paint.ink}"/>
+    </g>`
+    )
+    .join("");
+  const screws = [
+    [7, 7],
+    [193, 7],
+    [7, 121],
+    [193, 121],
+    [100, 103],
+  ]
+    .map(
+      ([cx, cy]) =>
+        `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${paint.screw}"/>`
+    )
+    .join("");
+  return `<svg viewBox="0 0 200 128" width="${width}">
+    <defs><clipPath id="window"><rect x="44" y="36" width="112" height="44" rx="6"/></clipPath></defs>
+    <rect width="200" height="128" rx="9" fill="${shell}"/>
+    <rect x="10" y="9" width="180" height="84" rx="5" fill="${paint.label}"/>
+    <rect x="10" y="72" width="180" height="21" fill="${stripe}"/>
+    <text x="20" y="27" fill="${paint.ink}" font-family="Jost" font-weight="800" font-size="15">A</text>
+    <g transform="translate(160 45) scale(.13)" fill="none" stroke="${paint.ink}" stroke-width="9">${LETTERS.join("")}</g>
+    <text x="172.6" y="59" fill="${paint["ink-2"]}" font-family="Michroma" font-size="3.2" text-anchor="middle" letter-spacing=".2">MAGNETIC</text>
+    <rect x="44" y="36" width="112" height="44" rx="6" fill="${paint.window}"/>
+    <g clip-path="url(#window)">${reels}</g>
+    <rect x="44" y="36" width="112" height="44" rx="6" fill="none" stroke="${paint.ink}" stroke-width="1.5"/>
+    <path d="M38 128l10-26h104l10 26z" fill="${shellDark}"/>
+    <circle cx="68" cy="116" r="4.5" fill="${paint.ink}"/><circle cx="132" cy="116" r="4.5" fill="${paint.ink}"/>
+    <rect x="92" y="110" width="16" height="10" rx="2" fill="${paint.ink}"/>
+    ${screws}
+  </svg>`;
+};
+
+/** The cassette shells' paint, face and shadow side, and the label stripes' paint. */
+const SHELLS = {
+  amber: [paint["shell-amber"], paint["shell-amber-2"]],
+  smoke: [paint["shell-smoke"], paint["shell-smoke-2"]],
+  teal: [paint["shell-teal"], paint["shell-teal-2"]],
+  white: [paint["shell-white"], paint["shell-white-2"]],
+} as const;
+
+const STRIPES = {
+  leaf: paint.leaf,
+  mustard: paint.mustard,
+  orange: paint.orange,
+  tomato: paint.tomato,
+} as const;
+
+/** Each kind of post's tape (`apps/web/src/shared/set/cassette-look.ts#KINDS`); no kind: white with red. */
+const KIND_TAPES = {
+  "": ["white", "tomato"],
+  discoveries: ["white", "orange"],
+  experiments: ["teal", "mustard"],
+  learnings: ["smoke", "tomato"],
+  "project-notes": ["amber", "leaf"],
+} as const;
+
+/**
+ * A post's blank card: the cassette's J-card on the study's oxblood paper, its band in the kind's
+ * stripe with the maker's mark, the ruled lines the title is written on, and the cassette beside
+ * it. The card leaves the title, the kind and the running time to the API (`preview.card.ts`:
+ * the J-card is 64, 64, 700 × 448).
+ */
+const jcard = (
+  shellName: keyof typeof SHELLS,
+  stripeName: keyof typeof STRIPES
+) => {
+  const [shell, shellDark] = SHELLS[shellName];
+  const stripe = STRIPES[stripeName];
+  const bandInk = stripeName === "mustard" ? paint["label-ink"] : paint.label;
+  // The title's three ruled lines, then the rule over the facts.
+  const rules = [0, 1, 2]
+    .map(
+      (line) =>
+        `<div style="position:absolute; left:40px; right:40px; top:${172 + line * 72}px; height:2px; background:${paint["label-ink"]}26"></div>`
+    )
+    .join("");
+  return page(
+    1200,
+    630,
+    `<div style="position:absolute; inset:0; background: repeating-linear-gradient(90deg, ${paint.study} 0 30px, ${paint["study-2"]} 30px 33px, ${paint.study} 33px 37px, ${paint["study-2"]} 37px 40px, ${paint.study} 40px 76px)"></div>
+    <div style="position:absolute; inset:0; background: linear-gradient(200deg, ${paint.sunlight}, transparent 60%); mix-blend-mode: screen; opacity: .55"></div>
+    <div style="position:absolute; left:64px; top:64px; width:700px; height:448px; border-radius:6px; background:${paint.paper}; box-shadow: 0 30px 40px -18px rgba(0,0,0,.6), 0 2px 0 rgba(0,0,0,.25)">
+      <div style="position:absolute; inset:0 0 auto; height:92px; border-radius:6px 6px 0 0; background:${stripe}; display:flex; align-items:center; justify-content:space-between; padding:0 32px">
+        <span style="display:flex; align-items:center; gap:16px">${mark(bandInk, 132)}<span class="label" style="font-size:15px; color:${bandInk}">Magnetic</span></span>
+        <span class="label" style="font-size:22px; color:${bandInk}">C-60</span>
+      </div>
+      ${rules}
+      <div style="position:absolute; left:40px; right:40px; top:356px; height:2px; background:${paint["label-ink"]}"></div>
+    </div>
+    <div style="position:absolute; left:792px; top:214px; filter: drop-shadow(0 24px 22px rgba(0,0,0,.55))">${cassette(shell, shellDark, stripe, 360)}</div>
+    <p class="label" style="position:absolute; right:56px; bottom:44px; font-size:18px; letter-spacing:0.12em; text-transform:none; color:${light["gold-ink"]}">ouzx.me</p>`
+  );
+};
+
+/**
+ * A project's blank card: its VHS sleeve in one of the shelf's four colourways (`Tape.astro`) on
+ * the den's avocado paper, the maker's line across its top and the paper band its logo prints on,
+ * empty; the API writes the logo, the title and the facts (`preview.card.ts`: the sleeve is
+ * 96, 48, 300 × 536, its band 120, 140, 252 × 196).
+ */
+const sleeve = (colourway: 1 | 2 | 3 | 4) => {
+  const box = paint[`sleeve-${colourway}`];
+  const ink = paint[`sleeve-${colourway}-ink`];
+  const light2 = paint[`sleeve-${colourway}-light`];
+  return page(
+    1200,
+    630,
+    `<div style="position:absolute; inset:0; background: radial-gradient(circle at 50% 50%, transparent 0 22px, ${paint["den-2"]} 22px 25px, transparent 25px) 0 0 / 96px 96px, ${paint.den}"></div>
+    <div style="position:absolute; inset:0; background: linear-gradient(160deg, ${paint.sunlight}, transparent 55%); mix-blend-mode: screen; opacity: .45"></div>
+    <div style="position:absolute; left:96px; top:48px; width:300px; height:536px; border-radius:8px; overflow:hidden; background:${box}; box-shadow: 0 30px 44px -18px rgba(0,0,0,.6)">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:30px 24px 0; color:${ink}">
+        ${mark(ink, 96)}<span class="label" style="font-size:13px">Magnetic</span>
+      </div>
+      <div style="position:absolute; left:24px; top:92px; width:252px; height:196px; border-radius:3px; background:${light2}"></div>
+      <div style="position:absolute; inset:0; background: linear-gradient(100deg, rgba(255,255,255,.18), transparent 30% 80%, rgba(0,0,0,.2))"></div>
+    </div>
+    <p class="label" style="position:absolute; left:456px; top:86px; font-size:18px; color:${light["gold-ink"]}">ouzx.me · Projects</p>`
+  );
+};
+
 /** The link preview: the television on the papered wall, and what the page is beside it. */
 const preview = (eyebrow: string, title: string, sub: string) =>
   page(
@@ -151,6 +294,19 @@ await shoot(
   1200,
   630
 );
+await Promise.all([
+  ...Object.entries(KIND_TAPES).map(([kind, [shell, stripe]]) =>
+    shoot(
+      kind ? `og-jcard-${kind}.png` : "og-jcard.png",
+      jcard(shell, stripe),
+      1200,
+      630
+    )
+  ),
+  ...([1, 2, 3, 4] as const).map((colourway) =>
+    shoot(`og-sleeve-${colourway}.png`, sleeve(colourway), 1200, 630)
+  ),
+]);
 await shoot(
   "email-header.png",
   page(
@@ -166,5 +322,5 @@ await shoot(
 );
 await browser.close();
 process.stdout.write(
-  "brand: favicon, app icon, link previews and email header drawn\n"
+  "brand: favicon, app icon, link previews, card bases and email header drawn\n"
 );

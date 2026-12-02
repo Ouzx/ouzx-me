@@ -40,6 +40,16 @@ const post = (status: string, title: string) => ({
   ],
 });
 
+/** A published project at a place on the shelf. */
+const project = (title: string, slug: string, position: number) => ({
+  ...post("published", title),
+  position,
+  translations: post("published", title).translations.map((t) => ({
+    ...t,
+    slug: `${slug}-${t.slug}`,
+  })),
+});
+
 const save = async (method: string, path: string, body: unknown) => {
   const { cookie } = await signInAs("owner");
   const response = await jsonRequest(path, method, body, { cookie });
@@ -67,8 +77,10 @@ describe("link previews", () => {
 
     await renderPreviews({ id, kind: "post", type: "preview.render" });
 
+    // A post with no kind is lettered on the plain J-card.
     expect(fetched).toHaveBeenCalledWith(
-      "http://localhost:4321/media/og-card.png"
+      "http://localhost:4321/media/og-jcard.png",
+      { headers: { accept: "image/webp" } }
     );
     const [en, tr] = await rows();
     expect([en?.locale, tr?.locale]).toStrictEqual(["en", "tr"]);
@@ -129,25 +141,87 @@ describe("link previews", () => {
     await expect(sweep()).resolves.toBe(0);
   });
 
-  it("wraps a long title, clamps it and keeps Turkish capitals", () => {
-    const card = drawCard({
-      category: null,
-      date: null,
-      image: null,
-      kind: "post",
-      locale: "tr",
-      readingTimeMinutes: 3,
-      summary: "",
-      title: "istanbul ".repeat(30),
-    });
+  const input = {
+    category: null,
+    colourway: 1,
+    date: "2026-11-26T10:00:00.000Z",
+    image: null,
+    kind: "post",
+    kindSlug: null,
+    locale: "en",
+    logo: null,
+    readingTimeMinutes: 3,
+    summary: "",
+    title: "Hello",
+  } as const;
+
+  it("writes a long title on the J-card's three lines in felt-tip, cutting the rest", () => {
+    const card = drawCard({ ...input, title: "a cassette ".repeat(30) });
     const title = card.layers.filter(
-      (layer) => "font" in layer && layer.font.includes("archivo")
+      (layer) => "font" in layer && layer.font.includes("caveat")
     );
 
-    expect(title).toHaveLength(4);
+    expect(title).toHaveLength(3);
     expect(title.at(-1)).toMatchObject({ text: expect.stringMatching(/…$/u) });
-    expect(title[0]).toMatchObject({
-      text: expect.stringMatching(/^İSTANBUL/u),
+  });
+
+  it("letters a post on its kind's J-card, and on the plain one without a kind of its own", () => {
+    expect(
+      drawCard({ ...input, category: "Learnings", kindSlug: "learnings" })
+    ).toMatchObject({ base: "/media/og-jcard-learnings.png" });
+    expect(
+      drawCard({ ...input, category: "Engineering", kindSlug: "engineering" })
+    ).toMatchObject({ base: "/media/og-jcard.png" });
+    expect(
+      drawCard({
+        ...input,
+        category: "Öğrenilenler",
+        kindSlug: "learnings",
+        locale: "tr",
+      }).layers
+    ).toContainEqual(
+      expect.objectContaining({ text: "ÖĞRENİLENLER · 3 DK OKUMA" })
+    );
+  });
+
+  it("prints a project's logo in the middle of its sleeve's band, in its colourway", () => {
+    const card = drawCard({
+      ...input,
+      colourway: 3,
+      kind: "project",
+      logo: { height: 100, url: "/api/media/logo.png", width: 400 },
     });
+
+    expect(card.base).toBe("/media/og-sleeve-3.png");
+    // 216 × 156 at most on a 252 × 196 band at 120, 140: a 4:1 logo is 216 × 54, centred.
+    expect(card.layers[0]).toStrictEqual({
+      height: 156,
+      image: "/api/media/logo.png?w=480",
+      left: 138,
+      top: 211,
+      width: 216,
+    });
+  });
+
+  it("gives a project the colourway of its place on the shelf", async () => {
+    const fetched = siteFiles();
+    await save("POST", "/api/admin/projects", project("First", "a", 0));
+    const second = await save(
+      "POST",
+      "/api/admin/projects",
+      project("Second", "b", 1)
+    );
+    fetched.mockClear();
+
+    await renderPreviews({
+      id: second,
+      kind: "project",
+      type: "preview.render",
+    });
+
+    expect(fetched).toHaveBeenCalledWith(
+      "http://localhost:4321/media/og-sleeve-2.png",
+      { headers: { accept: "image/webp" } }
+    );
   });
 });

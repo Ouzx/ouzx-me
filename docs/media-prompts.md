@@ -11,6 +11,8 @@ Media: the few files that must live outside a page, drawn from the living room's
 │   ├── `og-default` → the link preview of every page without its own → apps/web/public/media/og-default.jpg
 │   ├── `og-blog` → the link preview of the blog → apps/web/public/media/og-blog.jpg
 │   ├── `og-portfolio` → the link preview of the portfolio → apps/web/public/media/og-portfolio.jpg
+│   ├── `og-jcard`, `og-jcard-<kind>` → the blank J-card a post's own link preview is written on → apps/web/public/media/og-jcard.png
+│   ├── `og-sleeve-1` to `og-sleeve-4` → the blank sleeve a project's own link preview is printed on → apps/web/public/media/og-sleeve-1.png
 │   ├── `email-header` → the transactional email banner → apps/web/public/media/email-header.jpg
 │   └── `portrait` → JSON-LD `Person.image`, a photo of the owner → apps/web/public/media/portrait.jpg
 └── A product with its own skin → edits the brand script, or drops its own originals with these ids into `design/incoming/` and runs `media`
@@ -31,6 +33,8 @@ The living room (ADR-036) draws its imagery in code: the room, the television, t
 | `og-default` | 1200×630 | the television on the papered wall, its screen showing the station ident (the mark and ".me" in phosphor); beside it the owner's name and "Software engineer" | link preview of every page without its own |
 | `og-blog` | 1200×630 | the same set; beside it the owner's name, "Blog" and "What I learn and try" | link preview of the blog |
 | `og-portfolio` | 1200×630 | the same set; beside it the owner's name, "Portfolio" and "Selected projects" | link preview of the portfolio |
+| `og-jcard`, `og-jcard-<kind>` | 1200×630 PNG | the cassette's J-card on the study's oxblood paper, its band in the kind's stripe with the maker's mark and C-60, three ruled lines and the rule over the facts left empty; the cassette in the kind's shell beside it (no kind: white with the red stripe) | base of a post's drawn link preview; the API writes the title, the kind, the length and the year |
+| `og-sleeve-1` … `og-sleeve-4` | 1200×630 PNG | the VHS sleeve in one of the shelf's colourways on the den's avocado paper, the maker's line across its top and an empty paper band | base of a project's drawn link preview; the API prints the logo, the title and the facts |
 | `email-header` | 1200×300 | the masthead: the station mark and ".me" on the deep wall, the owner's name | transactional email banner |
 | `portrait` | 512×512 | a photo of the owner (hand-made, not drawn) | JSON-LD `Person.image` |
 

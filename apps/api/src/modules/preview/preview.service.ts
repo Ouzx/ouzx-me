@@ -19,9 +19,14 @@ const SWEEP_LIMIT = 25;
 
 const absolute = (path: string) => new URL(path, env.BETTER_AUTH_URL).href;
 
-/** Fetches a site file the card is drawn from (its base, its images). */
+/**
+ * Fetches a site file the card is drawn from (its base, its images). The media route answers by
+ * `Accept`, JPEG when there is none, so the request asks for WebP: a logo keeps its transparency.
+ */
 const site = async (path: string) => {
-  const response = await fetch(absolute(path));
+  const response = await fetch(absolute(path), {
+    headers: { accept: "image/webp" },
+  });
   if (!(response.ok && response.body)) {
     throw new Error(`Link preview: ${path} answered ${response.status}`);
   }
@@ -69,7 +74,15 @@ type Document = NonNullable<
   Awaited<ReturnType<typeof repository.findDocument>>
 >;
 
-const inputs = (kind: DocumentKind, document: Document): readonly CardInput[] =>
+/**
+ * What each translation's card is drawn from. ouzx.me adds the post's kind (its category's English
+ * slug), and the project's logo and colourway (its place on the shelf, `shelf`).
+ */
+const inputs = (
+  kind: DocumentKind,
+  document: Document,
+  colourway: number
+): readonly CardInput[] =>
   document.translations.map((translation) => ({
     category:
       ("category" in document &&
@@ -77,13 +90,27 @@ const inputs = (kind: DocumentKind, document: Document): readonly CardInput[] =>
           (each) => each.locale === translation.locale
         )?.name) ||
       null,
+    colourway,
     date: document.publishedAt?.toISOString() ?? null,
     image:
       document.cover && !isVideo(document.cover)
         ? `${mediaUrl(document.cover.key)}?w=640`
         : null,
     kind,
+    kindSlug:
+      ("category" in document &&
+        document.category?.translations.find((each) => each.locale === "en")
+          ?.slug) ||
+      null,
     locale: translation.locale,
+    logo:
+      "logo" in document && document.logo
+        ? {
+            height: document.logo.height,
+            url: mediaUrl(document.logo.key),
+            width: document.logo.width,
+          }
+        : null,
     readingTimeMinutes: translation.readingTimeMinutes,
     summary: translation.summary,
     title: translation.title,
@@ -105,8 +132,10 @@ export const renderPreviews = async ({
   const stored = new Map(
     document.previews.map((preview) => [preview.locale, preview.hash])
   );
+  const shelf = kind === "project" ? await repository.shelf() : [];
+  const colourway = (Math.max(0, shelf.indexOf(id)) % 4) + 1;
   const changed = await Promise.all(
-    inputs(kind, document).map(async (input) => {
+    inputs(kind, document, colourway).map(async (input) => {
       const card = drawCard(input);
       const hash = await sha256Hex(JSON.stringify(card));
       if (stored.get(input.locale) === hash) {

@@ -6,6 +6,8 @@ Brand assets: the favicon, the app icons, link previews and the email banner are
 ├── 1. Drawn → `pnpm --filter @orkide/web brand` renders originals into `design/incoming/` (git-ignored) with Playwright's Chromium → apps/web/scripts/brand.ts
 │   ├── The mark → the station mark's four letters folded into a square on the papered wall, for the favicon and the app icon
 │   ├── Link previews → the television on the wall, showing the station ident, one each for the site, the blog and the portfolio
+│   ├── The blank J-cards → a post's card base for each kind of tape (and one for no kind): the J-card in the kind's stripe, its ruled lines left empty, the cassette beside it, on the study's paper ← see [[docs/flows/link-previews]]
+│   ├── The blank sleeves → a project's card base for each of the shelf's four colourways: the sleeve with its maker's line and an empty paper band, on the den's avocado paper
 │   └── The email header → the mark on the masthead
 ├── 2. Processed → `pnpm --filter @orkide/web media` turns originals into web-ready outputs, idempotently → apps/web/scripts/media.ts
 │   ├── Stable URLs → link previews, the email banner and the portrait go to `public/media/`, where crawlers, email clients and structured data can reach them
@@ -38,13 +40,16 @@ Whole files, for a change outside the symbols the nodes name:
 | `apps/web/public/manifest.webmanifest` | the web manifest |
 | `apps/web/public/media/og-default.jpg`, `apps/web/public/media/og-blog.jpg`, `apps/web/public/media/og-portfolio.jpg` | link previews |
 | `apps/web/public/media/email-header.jpg` | the email banner |
-| `apps/web/public/media/og-card.png` | the blank card each document's link preview is drawn on ← see [[docs/flows/link-previews]] |
-| `apps/web/public/fonts/archivo-condensed-800.ttf`, `apps/web/public/fonts/chivo-mono-600.ttf` | the fonts the link-preview cards are lettered in |
+| `apps/web/public/media/og-jcard.png`, `og-jcard-learnings.png`, `og-jcard-experiments.png`, `og-jcard-discoveries.png`, `og-jcard-project-notes.png` | the blank J-cards a post's link preview is written on, by its kind ← see [[docs/flows/link-previews]] |
+| `apps/web/public/media/og-sleeve-1.png` to `og-sleeve-4.png` | the blank sleeves a project's link preview is printed on, by its colourway |
+| `apps/web/public/fonts/caveat-brush-400.ttf`, `jost-800.ttf`, `michroma-400.ttf`, `newsreader-400.ttf` | the house's fonts as static TrueType, which the link-preview cards are lettered in |
 | `apps/web/public/media/portrait.jpg` | the owner's portrait for structured data |
 
 ## Drawn
 
 Fonts come from Google Fonts, so the first step needs the network. The drawings take their colours from the tokens (`packages/ui/src/tokens/tokens.ts`). A product with its own skin edits the markup in the script, or drops its own originals into `design/incoming/` instead.
+
+The cards' fonts are the house's own families as static TrueType, made with fontTools from the files the site's build downloads (`apps/web/.astro/fonts`): Caveat Brush (Latin only, as the build has it), Jost at weight 800, Michroma and Newsreader at weight 400, Latin and Latin Extended merged into one file each. All four are under the SIL Open Font License, named in each file. The Images binding fetches them from the site, never from Google.
 
 ## The record room's records
 

@@ -8,11 +8,13 @@ Link previews: each published post and project gets a 1200×630 card of its own,
 │   └── ① Swept → every cron tick claims published translations without a preview row (published by the schedule, written by SQL, saved before previews existed) and queues their documents, 25 per kind ← see [[docs/flows/scheduled]] → apps/api/src/modules/preview/preview.service.ts#sweep
 │       └── Claimed → an empty row first, so a document whose drawing keeps failing is not queued on every tick → apps/api/src/modules/preview/preview.repository.ts#claimMissing
 ├── 2. ① Drawn as data → the card is a base image and layers of text and images over it, built from the document's inputs; a product replaces this one file to draw its own (ADR-048) → apps/api/src/modules/preview/preview.card.ts#drawCard
-│   ├── Inputs → kind, locale, title, summary, category, date, reading time, the cover; colours come from the skin's tokens → apps/api/src/modules/preview/preview.card.ts#CardInput
-│   └── Orkide's card → the section, category and length, the title in condensed lettering (wrapped by approximate glyph widths, four lines at most), and a title block with the date and drawing number
+│   ├── Inputs → kind, locale, title, summary, category, date, reading time, the cover; ouzx.me adds the post's kind (its category's English slug), the project's logo and its colourway on the shelf; colours come from the skin's tokens → apps/api/src/modules/preview/preview.card.ts#CardInput
+│   │     the shelf's order (apps/api/src/modules/preview/preview.repository.ts#shelf)
+│   ├── A post → its cassette's J-card in its kind's stripe, the title written on the three ruled lines in felt-tip (Caveat Brush; three sizes, then cut), its kind and length under the rule, the year at the right; the cassette beside it
+│   └── A project → its VHS sleeve in its shelf colourway, the logo centred on the sleeve's paper band (or the title's first letter), the title and the running time and year on the sleeve; beside it on the den's avocado paper, the title in Jost and the summary in Newsreader
 ├── 3. Skipped → the digest of the card's data is stored; an unchanged card is never drawn again → apps/api/src/modules/preview/preview.service.ts#renderPreviews
 ├── 4. ① Rendered → the Images binding draws the layers on the base and encodes a PNG; no renderer is bundled, and the Worker only waits → apps/api/src/modules/preview/preview.service.ts#render
-│   ├── Files → the base and the fonts are the site's own files, fetched by URL from the public origin ← see [[docs/flows/brand-assets]]
+│   ├── Files → the base and the fonts are the site's own files, fetched by URL from the public origin, asking for WebP, so a logo keeps its transparency (the media route answers JPEG to a request with no `Accept`) ← see [[docs/flows/brand-assets]]
 │   ├── ① Subrequests → the base and the cover are fetched per translation, about 4 for a two-language document; the queue delivers at most 5 messages per invocation, so a batch stays under Workers Free's 50 → apps/api/wrangler.jsonc
 │   └── Locally → Miniflare's binding resizes and encodes but draws no layers, so a local card is the blank base
 ├── 5. Stored → in R2 under `media/`, named by the SHA-256 of its bytes like an upload, and a `link_preview` row per translation → packages/db/src/schema/content.ts#linkPreview
@@ -33,6 +35,8 @@ Whole files, for a change outside the symbols the nodes name:
 A product's card keeps the signature `drawCard(input: CardInput): Card` and returns its own base path and layers. A layer is either text (`text`, `font`, `size`, `color`) or an image (`image`, `width`, `height`, `opacity`), placed by `top`/`left`/`right`/`bottom` in pixels. Paths are root-relative on the site: put the base in `apps/web/public/media/` and fonts in `apps/web/public/fonts/`. A product that needs more inputs (a logo, a colour) adds them to `CardInput` and to `inputs` in the service.
 
 Every change to the returned data draws new cards on the next save or sweep; a changed base or font file needs a new file name, since the card holds only its path.
+
+ouzx.me's card adds three inputs: the post's kind (`kindSlug`, its category's English slug, which picks the J-card base, so a Turkish card is on its kind's J-card too), the project's logo with its size (centred on the sleeve's band, `?w=480`) and its colourway (its place among the published projects in the den's order, 1 to 4, as on the shelf). A project moved on the shelf keeps its old card's colourway until it is saved again, or until `db:previews` forgets every card. Titles wrap by each face's measured glyph advances (`ADVANCES`, read from the font files); Caveat Brush is served in Latin only, so a Turkish title's ş, ğ and ı fall back on the J-card (Turkish pages are not served, ADR-038). The cards were checked by drawing their layers over the bases in Chromium (Miniflare draws no layers), not yet by the Images binding itself.
 
 ## Rendered
 

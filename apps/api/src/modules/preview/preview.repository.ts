@@ -27,11 +27,29 @@ export const findDocument = async (kind: DocumentKind, id: string) => {
         })
       : db.query.project.findFirst({
           where: { id },
-          with: { cover: true, translations: translation },
+          with: { cover: true, logo: true, translations: translation },
         }),
     db.query.linkPreview.findMany({ where: { documentId: id } }),
   ]);
   return document && { ...document, previews };
+};
+
+/**
+ * The published projects' ids in the den's order (featured first, then by position, then the
+ * newest), as the API lists them: a project's colourway on its card follows its place, as its
+ * tape's does on the shelf.
+ */
+export const shelf = async () => {
+  const projects = await db.query.project.findMany({
+    columns: { id: true },
+    orderBy: (table, { asc, desc }) => [
+      desc(table.featured),
+      asc(table.position),
+      desc(table.publishedAt),
+    ],
+    where: { status: "published" },
+  });
+  return projects.map(({ id }) => id);
 };
 
 export const save = (
