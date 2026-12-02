@@ -334,6 +334,7 @@ const navigate = async (
     enterPage();
   };
   running?.skipTransition();
+  let settled: Promise<void> | undefined;
   if ("startViewTransition" in document && motionAllowed()) {
     nameOld(from, to, back);
     try {
@@ -342,14 +343,19 @@ const navigate = async (
       // A browser without transition types takes the update alone.
       running = document.startViewTransition(update);
     }
-    void settle(running);
+    settled = settle(running);
     await running.updateCallbackDone;
   } else {
     update();
   }
   document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true });
-  runScripts(srcs);
   sendPageview(locale);
+  // Modules new to this visit load once the transition has played: their first setup (the house's
+  // rooms, about half a second on a phone) would otherwise stall it.
+  if (settled) {
+    await settled;
+  }
+  runScripts(srcs);
 };
 
 history.scrollRestoration = "manual";
