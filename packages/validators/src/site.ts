@@ -11,9 +11,11 @@ import { z } from "zod";
 const line = (max: number) => z.string().trim().min(1).max(max);
 /** A paragraph of copy. */
 const prose = (max: number) => z.string().trim().min(1).max(max);
+/** A line that may be left empty: the page leaves it out. */
+const note = (max: number) => z.string().trim().max(max);
 
 /** Every section, in the order the site shows it: the admin lists them so. */
-export const siteKeys = ["hero"] as const;
+export const siteKeys = ["hero", "now"] as const;
 
 export type SiteKey = (typeof siteKeys)[number];
 
@@ -26,6 +28,12 @@ export const siteSchemas = {
     lead: prose(400),
     title: line(160),
     workCta: line(40),
+  }),
+  /** The note pinned on the study's wall: what the owner is building, reading and listening to. */
+  now: z.object({
+    building: note(120),
+    listening: note(120),
+    reading: note(120),
   }),
 } as const satisfies Record<SiteKey, z.ZodType>;
 

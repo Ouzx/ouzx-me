@@ -48,7 +48,7 @@ describe("site content", () => {
         >
       >();
 
-    expect(Object.keys(sections)).toStrictEqual(["hero"]);
+    expect(Object.keys(sections)).toStrictEqual(["hero", "now"]);
     expect(sections.hero).toMatchObject({
       content: { workCta: "İşleri gör" },
       savedAt: null,

@@ -7,13 +7,17 @@ type Label = typeof m.admin_site_f_title;
 
 export const SECTION_LABELS: Record<SiteKey, Label> = {
   hero: m.admin_site_s_hero,
+  now: m.admin_site_s_now,
 };
 
 /** Field names of the section schemas (`@orkide/validators/site`). */
 const FIELD_LABELS: Record<string, Label> = {
+  building: m.admin_site_f_building,
   contactCta: m.admin_site_f_contact_cta,
   eyebrow: m.admin_site_f_eyebrow,
   lead: m.admin_site_f_lead,
+  listening: m.admin_site_f_listening,
+  reading: m.admin_site_f_reading,
   title: m.admin_site_f_title,
   workCta: m.admin_site_f_work_cta,
 };

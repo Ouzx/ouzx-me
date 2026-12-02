@@ -18,7 +18,8 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 ├── 5. The study → the latest posts on cassette, each kind of post a tape of its own make → apps/web/src/modules/home/rooms/WritingRoom.astro
 │   ├── A cassette → the post's page ← see [[docs/publishing#Read]]
 │   ├── Its look → the kind's shell and stripe, its name on the strip; another kind or none, a tape picked from the post's id → apps/web/src/shared/set/cassette-look.ts#cassetteLook
-│   └── Every post → the tape library, the key under the room's words ← see [[docs/publishing#The tape library]]
+│   ├── Every post → the tape library, the key under the room's words ← see [[docs/publishing#The tape library]]
+│   └── The now note → what the owner is building, reading and listening to, pinned on the wall, edited in the admin ← see [[docs/flows/site-content]]
 ├── 6. The record room → designs the owner liked and later replaced with better ones, from any project, each a sandboxed copy on a record → apps/web/src/modules/home/rooms/RecordsRoom.astro
 │     the records are listed in apps/web/src/modules/home/rooms/records.ts (Edge to Pixel first, on the turntable when the room loads, then newest first); the turntable's show in apps/web/src/modules/home/rooms/records/records-room.ts
 │   └── A new record → imported as a copy that cannot call out ← see [[docs/flows/brand-assets#The record room's records]]

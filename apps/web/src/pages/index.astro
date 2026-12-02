@@ -44,7 +44,7 @@ cachePage(Astro, "posts", "projects", "site");
   <Door from="living" to="den" />
   <ProjectsRoom projects={projects} />
   <Door from="den" to="study" />
-  <WritingRoom posts={posts.items} />
+  <WritingRoom posts={posts.items} now={site.now} />
   <Door from="study" to="records" />
   <RecordsRoom />
   <Door from="records" to="outside" />

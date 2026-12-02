@@ -19,7 +19,7 @@ Admin: a private, client-side app at /admin where the owner and editors manage c
 ├── 5. Screens
 │   ├── Dashboard → the last seven days' views and visitors, the live count, quick actions and the latest posts → apps/web/src/modules/admin/dashboard.tsx#Dashboard
 │   ├── Posts and projects → one list page, one table, a confirmed delete → apps/web/src/modules/admin/components/documents-page.tsx ← see [[docs/publishing]]
-│   ├── Site → the living room's words (`hero`, the only section), in English and Turkish → apps/web/src/modules/admin/site/site-page.tsx#SitePage ← see [[docs/flows/site-content]]
+│   ├── Site → the living room's words (`hero`) and the study's now note (`now`), in English and Turkish → apps/web/src/modules/admin/site/site-page.tsx#SitePage ← see [[docs/flows/site-content]]
 │   ├── Taxonomy → apps/web/src/modules/admin/taxonomy/taxonomy-page.tsx ← see [[docs/flows/taxonomy]]
 │   ├── Media → apps/web/src/modules/admin/media/media-page.tsx ← see [[docs/flows/media]]
 │   ├── ① Inbox → the garden's messages, for the owner only → apps/web/src/modules/admin/inbox/inbox-page.tsx ← see [[docs/contact]]
@@ -36,7 +36,7 @@ Admin: a private, client-side app at /admin where the owner and editors manage c
 │       ├── Leaving → the browser's prompt when the tab closes, a dialog for a link inside the admin; a save that moves a new document to its own URL is not leaving
 │       ├── Kept → `localStorage` under `orkide:draft:<kind>:<id or new>`, written 400 ms after the last change, removed once the draft matches what is saved
 │       ├── Offered → on the next visit, a restore or discard choice with the copy's time; restoring remounts the editors
-│       └── The site's words → the same guard over the unsaved hero, kept as one copy → apps/web/src/modules/admin/site/site-page.tsx#SitePage
+│       └── The site's words → the same guard over every unsaved section, kept as one copy → apps/web/src/modules/admin/site/site-page.tsx#SitePage
 └── 7. Shared pieces → page frames, query boundaries and stat tiles
     ├── Frames and boundaries → Suspense with a skeleton, an error boundary with a retry that also resets the query error → apps/web/src/modules/admin/components/page.tsx#QueryBoundary
     ├── Status → apps/web/src/modules/admin/components/status-badge.tsx
@@ -90,7 +90,7 @@ The traffic meter is `apps/web/src/modules/admin/stats/traffic-chart.tsx` and th
 
 ## Site
 
-The editor lists every section the API returns, in either language, and saves one section at a time; a saved section can be reset to its shipped text. ouzx.me has one section, `hero`: Orkide's `stack`, `inside` and `derive` are gone from the schema (2026-12-02). The section and field names are in `apps/web/src/modules/admin/site/labels.ts`, the form drawn from each section's JSON Schema in `apps/web/src/modules/admin/site/schema-form.tsx`.
+The editor lists every section the API returns, in either language, and saves one section at a time; a saved section can be reset to its shipped text. ouzx.me has two sections, `hero` and `now`: Orkide's `stack`, `inside` and `derive` are gone from the schema (2026-12-02). The section and field names are in `apps/web/src/modules/admin/site/labels.ts`, the form drawn from each section's JSON Schema in `apps/web/src/modules/admin/site/schema-form.tsx`.
 
 ## The editor
 

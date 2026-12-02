@@ -45,9 +45,10 @@ Components: every part of the living room's interface and every piece of the set
 │   ├── Message pad → the contact form, in the footer's garden → apps/web/src/modules/contact/contact-form.tsx ← see [[docs/contact]]
 │   ├── Test card → the station's test card, its clock ticking → apps/web/src/shared/set/TestCard.astro
 │   └── Radio → the masthead's radio, off until switched on → apps/web/src/shared/radio/Radio.astro, apps/web/src/shared/radio/radio.ts, apps/web/src/shared/radio/radio.css, apps/web/src/shared/radio/playlist.ts ← see [[docs/radio]]
-├── The den and the study → every project and every post, each room drawn like the living room → apps/web/src/modules/home/rooms/ProjectsRoom.astro, apps/web/src/modules/home/rooms/WritingRoom.astro
+├── The den and the study → every project and the latest posts, each room drawn like the living room → apps/web/src/modules/home/rooms/ProjectsRoom.astro, apps/web/src/modules/home/rooms/WritingRoom.astro
 │   ├── The den → every project's tape in a teak cabinet: five face out, the rest spine out; the VCR keeping the visitor's time, the camcorder on standby → apps/web/src/modules/home/rooms/ProjectsRoom.astro, apps/web/src/modules/home/rooms/den.css, apps/web/src/modules/home/rooms/den/Camera.astro, apps/web/src/shared/set/clock.ts
-│   ├── The study → the three newest posts face out, every older one spine out in the rack below → apps/web/src/modules/home/rooms/WritingRoom.astro
+│   ├── The study → the three newest posts face out, the next twelve spine out in the rack below, the tape library's key under the room's words → apps/web/src/modules/home/rooms/WritingRoom.astro
+│   ├── The now note → an index card pinned on the study's wall, the site's `now`: over the cabinet on wide screens, under the room's words elsewhere → apps/web/src/modules/home/rooms/study.css
 │   ├── The study's light and life → the sun, the lamps after dark, the recorder's reels, the pokes
 │   ├── Sideways → the den's cabinet scrolls sideways natively, with rewind and fast-forward keys → apps/web/src/modules/home/rooms/sideways.ts, apps/web/src/modules/home/rooms/ShelfKeys.astro
 │   └── Short and wide windows → the heading stands on the wall beside the furniture

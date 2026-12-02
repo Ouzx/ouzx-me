@@ -194,6 +194,74 @@
   text-shadow: none;
 }
 
+/*
+ * The note pinned on the wall (the site's `now`): an index card under a red pin, its red rule
+ * under the heading and the owner's words in felt-tip. On wide screens it hangs on the wall over
+ * the cabinet; on narrower ones it follows the room's words. Paint, the same in both lights.
+ */
+.st-now {
+  position: absolute;
+  top: calc(44 * var(--k));
+  right: calc(var(--gutter) + 72 * var(--kw));
+  width: max(250px, calc(300 * var(--kw)));
+  padding: 16px 18px 15px;
+  border-radius: 2px;
+  background: var(--o-paint-label);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--o-paint-ink) 18%, transparent),
+    0 16px 22px -12px var(--o-shade);
+  color: var(--o-paint-label-ink);
+  rotate: -1.4deg;
+  text-shadow: none;
+}
+
+/* The pin. */
+.st-now::before {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  content: "";
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, var(--o-paint-glint) 70%, var(--o-paint-tomato)),
+    var(--o-paint-tomato) 45%,
+    color-mix(in srgb, var(--o-paint-ink) 35%, var(--o-paint-tomato))
+  );
+  box-shadow: 2px 4px 4px -1px
+    color-mix(in srgb, var(--o-paint-ink) 45%, transparent);
+}
+
+.st-now-title {
+  margin: 0 -18px 12px;
+  padding: 0 18px 10px;
+  border-bottom: 1.5px solid var(--o-paint-tomato);
+  font: var(--font-weight-regular) var(--text-xs) / 1 var(--o-font-label);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.st-now dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.st-now dt {
+  color: var(--o-paint-ink-2);
+  font: var(--font-weight-regular) var(--text-2xs) / 1.4 var(--o-font-label);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.st-now dd {
+  margin: 2px 0 0;
+  font: var(--font-weight-regular) max(1.1rem, calc(19 * var(--k))) / 1.12
+    var(--o-font-hand);
+}
+
 /* ── The desk with the recording gear: a stage in drawing units (440 wide) ───────────── */
 .st-scene {
   --sh: 610;
@@ -1372,6 +1440,15 @@ a.st-key:is(:hover, :focus-visible) {
     grid-template-rows: auto;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: end;
+  }
+
+  .st-now {
+    position: relative;
+    top: auto;
+    right: auto;
+    justify-self: start;
+    width: min(100%, 21rem);
+    margin: 14px 0 6px 4px;
   }
 
   .st-scene {

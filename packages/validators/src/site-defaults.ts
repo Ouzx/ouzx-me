@@ -15,6 +15,11 @@ export const siteDefaults: Record<Locale, SiteContent> = {
       title: "I build software, for work and for fun.",
       workCta: "See the work",
     },
+    now: {
+      building: "treefy, review for the code my agents write",
+      listening: "",
+      reading: "",
+    },
   },
   tr: {
     hero: {
@@ -23,6 +28,11 @@ export const siteDefaults: Record<Locale, SiteContent> = {
       lead: "Teknoloji hem işim hem hobim. Yazılımı baştan sona tasarlayıp yapıyorum, ilgimi çeken her şeyi kurcalıyorum ve öğrendiklerimi burada yazıyorum.",
       title: "Yazılım yapıyorum; hem iş için hem keyif için.",
       workCta: "İşleri gör",
+    },
+    now: {
+      building: "treefy: ajanlarımın yazdığı kodu gözden geçirmek için",
+      listening: "",
+      reading: "",
     },
   },
 };
