@@ -4,8 +4,8 @@
 Site content: the living room's words are a section the owner edits, saved per language over the text the site ships (ADR-030)
 ├── 1. Shipped → each section's default text, per language, in code ← see [[docs/flows/types-contract]] → packages/validators/src/site-defaults.ts#siteDefaults
 ├── 2. Described → one schema per section is both the validator and, as JSON Schema, the admin's form → packages/validators/src/site.ts#siteSchemas
-│   ├── Keys → hero, stack, inside and derive, in the order the admin lists them → packages/validators/src/site.ts#siteKeys
-│   └── Kept for the merges → stack, inside and derive are Orkide's; ouzx.me keeps them so upstream merges stay clean, and shows none of them
+│   ├── Keys → hero, in the order the admin lists them → packages/validators/src/site.ts#siteKeys
+│   └── Orkide's others → stack, inside and derive are gone from ouzx.me (2026-12-02): a merge from Orkide that touches them keeps them out, and a stored row of theirs is skipped (step 6)
 ├── 3. Edited → the admin picks a language and a section, edits a form built from the schema, and saves it whole ← see [[docs/flows/admin]]
 │   ├── The page → every section in English and Turkish → apps/web/src/modules/admin/site/site-page.tsx#SitePage
 │   ├── The form → built from the JSON Schema with no Zod in the browser: objects, lists, fixed-length lists, text, numbers, switches, choices → apps/web/src/modules/admin/site/schema-form.tsx#blankOf
