@@ -7,7 +7,11 @@ Brand assets: the favicon, the app icons, link previews and the email banner are
 │   ├── The mark → the station mark's four letters folded into a square on the papered wall, for the favicon and the app icon
 │   ├── Link previews → the television on the wall, showing the station ident, one each for the site, the blog and the portfolio
 │   ├── The blank J-cards → a post's card base for each kind of tape (and one for no kind): the J-card in the kind's stripe, its ruled lines left empty, the cassette beside it, on the study's paper ← see [[docs/flows/link-previews]]
+│   │     apps/web/public/media/og-jcard.png, apps/web/public/media/og-jcard-learnings.png, apps/web/public/media/og-jcard-experiments.png, apps/web/public/media/og-jcard-discoveries.png, apps/web/public/media/og-jcard-project-notes.png
 │   ├── The blank sleeves → a project's card base for each of the shelf's four colourways: the sleeve with its maker's line and an empty paper band, on the den's avocado paper
+│   │     apps/web/public/media/og-sleeve-1.png, apps/web/public/media/og-sleeve-2.png, apps/web/public/media/og-sleeve-3.png, apps/web/public/media/og-sleeve-4.png
+│   ├── The cards' fonts → the house's own families as static TrueType, made once with fontTools from the build's downloads, not by the script ← see [[docs/flows/brand-assets#Drawn]]
+│   │     apps/web/public/fonts/caveat-brush-400.ttf, apps/web/public/fonts/jost-800.ttf, apps/web/public/fonts/michroma-400.ttf, apps/web/public/fonts/newsreader-400.ttf
 │   └── The email header → the mark on the masthead
 ├── 2. Processed → `pnpm --filter @orkide/web media` turns originals into web-ready outputs, idempotently → apps/web/scripts/media.ts
 │   ├── Stable URLs → link previews, the email banner and the portrait go to `public/media/`, where crawlers, email clients and structured data can reach them
