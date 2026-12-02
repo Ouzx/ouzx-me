@@ -30,7 +30,7 @@ Components: every part of the living room's interface and every piece of the set
 │   ├── Video tape → a tape in its sleeve, the cassette alone, a spine → apps/web/src/shared/set/Tape.astro, apps/web/src/shared/set/Vhs.astro
 │   ├── Cassette → and its case spine for a rack (`o-case-spine`); a post's look from its id → apps/web/src/shared/set/Cassette.astro, apps/web/src/shared/set/cassette-look.ts#cassetteLook
 │   ├── Embossed tag → a label, never a link; lists of them in `o-tags` → apps/web/src/shared/set/LabelTag.astro
-│   ├── A post → the deck beside the post, which sits on a sheet in the study → apps/web/src/modules/blog/PostPage.astro, apps/web/src/modules/blog/Deck.astro, apps/web/src/modules/blog/tracks.ts#sideA
+│   ├── A post → the deck beside the post, which sits on a sheet in the study → apps/web/src/modules/blog/PostPage.astro, apps/web/src/modules/blog/Deck.astro, apps/web/src/modules/blog/blog.css, apps/web/src/modules/blog/tracks.ts#sideA
 │   ├── Television → the picture tube, its API and the station's programmes → apps/web/src/shared/set/TvScreen.astro, apps/web/src/shared/tv/tv.ts#mountTelevision, apps/web/src/shared/tv/station.ts#programmes
 │   ├── The living room's set → the stage, the drawings, the light, the pokes, the aerial and the slider → apps/web/src/modules/home/Room.astro, apps/web/src/modules/home/room/room.ts ← see [[docs/house]]
 │   ├── Door → a passage between two rooms, scrolled through, and the corridor it is → apps/web/src/modules/home/rooms/Door.astro, apps/web/src/modules/home/rooms/DoorPaper.astro, apps/web/src/modules/home/rooms/door.css
@@ -42,9 +42,9 @@ Components: every part of the living room's interface and every piece of the set
 │   ├── Off-air set → the 404 and the 500: the test card on its little set → apps/web/src/modules/offair/OffAir.astro
 │   ├── Message pad → the contact form, in the footer's garden → apps/web/src/modules/contact/contact-form.tsx ← see [[docs/contact]]
 │   ├── Test card → the station's test card, its clock ticking → apps/web/src/shared/set/TestCard.astro
-│   └── Radio → the masthead's radio, off until switched on → apps/web/src/shared/radio/Radio.astro, apps/web/src/shared/radio/radio.ts, apps/web/src/shared/radio/playlist.ts ← see [[docs/radio]]
+│   └── Radio → the masthead's radio, off until switched on → apps/web/src/shared/radio/Radio.astro, apps/web/src/shared/radio/radio.ts, apps/web/src/shared/radio/radio.css, apps/web/src/shared/radio/playlist.ts ← see [[docs/radio]]
 ├── The den and the study → every project and every post, each room drawn like the living room → apps/web/src/modules/home/rooms/ProjectsRoom.astro, apps/web/src/modules/home/rooms/WritingRoom.astro
-│   ├── The den → every project's tape in a teak cabinet: five face out, the rest spine out → apps/web/src/modules/home/rooms/ProjectsRoom.astro
+│   ├── The den → every project's tape in a teak cabinet: five face out, the rest spine out; the VCR keeping the visitor's time, the camcorder on standby → apps/web/src/modules/home/rooms/ProjectsRoom.astro, apps/web/src/modules/home/rooms/den.css, apps/web/src/modules/home/rooms/den/Camera.astro, apps/web/src/shared/set/clock.ts
 │   ├── The study → the three newest posts face out, every older one spine out in the rack below → apps/web/src/modules/home/rooms/WritingRoom.astro
 │   ├── The study's light and life → the sun, the lamps after dark, the recorder's reels, the pokes
 │   ├── Sideways → the den's cabinet scrolls sideways natively, with rewind and fast-forward keys → apps/web/src/modules/home/rooms/sideways.ts, apps/web/src/modules/home/rooms/ShelfKeys.astro
