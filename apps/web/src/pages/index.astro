@@ -38,6 +38,7 @@ cachePage(Astro, "posts", "projects", "site");
   description={m.home_description({}, options)}
   alternates={pageAlternates("/")}
   jsonLd={graph(locale)}
+  frontDoor
 >
   <Room hero={site.hero} projects={tapes} posts={posts.items.slice(0, 3)} />
   <Door from="living" to="den" />

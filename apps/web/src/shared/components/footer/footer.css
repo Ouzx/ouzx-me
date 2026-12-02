@@ -34,6 +34,11 @@
   --o-focus: var(--o-paint-ink);
   --o-line: color-mix(in srgb, var(--o-paint-ink) 40%, transparent);
   position: relative;
+  /* The scene, then the kerb; where the garden is given more height (the home page's walk out of
+     the front door, `door.css`) the sky takes it. A grid on every page, so a page change from or
+     to the house never rebuilds the garden's boxes. */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   isolation: isolate;
   overflow: clip;
   color: var(--o-ink);
@@ -65,6 +70,7 @@
     [content-end] var(--od-gutter)
     [full-end];
   grid-template-rows: auto auto auto;
+  align-content: end;
   padding-top: clamp(72px, 9vw, 120px);
   background: linear-gradient(
     var(--od-sky),

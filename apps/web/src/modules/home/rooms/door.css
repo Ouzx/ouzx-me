@@ -667,7 +667,7 @@
      * Above the passage it has no transform, so a link to it lands on it, past its door.
      */
     :root:not(.calm) .door + *,
-    :root:not(.calm) #main:has(> .door:last-child) + .od {
+    :root:not(.calm) #main[data-front-door] + .od {
       margin-top: calc(var(--o-header) - 100lvh);
       animation-name: door-hold;
       animation-timing-function: linear;
@@ -693,16 +693,9 @@
      * The garden is at least a screen tall here, its sky taking what is left above the house: the
      * page must reach the end of the walk out of the front door, or the garden stays held there.
      */
-    :root:not(.calm) #main:has(> .door-out:last-child) + .od {
-      display: flex;
-      flex-direction: column;
+    :root:not(.calm) #main[data-front-door] + .od {
       min-height: calc(100lvh - var(--o-header));
       animation-timeline: --door-out;
-    }
-
-    :root:not(.calm) #main:has(> .door-out:last-child) + .od > .od-scene {
-      flex: 1;
-      align-content: end;
     }
 
     :root:not(.calm)
