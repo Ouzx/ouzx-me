@@ -685,8 +685,20 @@
       animation-timeline: --door-records;
     }
 
+    /*
+     * The garden is at least a screen tall here, its sky taking what is left above the house: the
+     * page must reach the end of the walk out of the front door, or the garden stays held there.
+     */
     :root:not(.calm) #main:has(> .door-out:last-child) + .od {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100lvh - var(--o-header));
       animation-timeline: --door-out;
+    }
+
+    :root:not(.calm) #main:has(> .door-out:last-child) + .od > .od-scene {
+      flex: 1;
+      align-content: end;
     }
 
     :root:not(.calm)
