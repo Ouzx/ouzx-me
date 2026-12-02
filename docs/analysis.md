@@ -5,6 +5,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 ├── How to run
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
+├── 2026-12-02 · The doors as masks: the room held still, page changes and a door scroll
 ├── 2026-12-02 · Page changes once the doors open onto the rooms, without content-visibility
 ├── 2026-12-02 · Lighthouse before shipping wt/house
 ├── 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
@@ -25,6 +26,29 @@ How to run (after `pnpm build` and `pnpm e2e:prepare`):
 - `pnpm lighthouse`: Lighthouse CI, default mobile profile, 3 runs per URL against `scripts/preview-stack.ts`; `apps/web/lighthouserc.json` holds the reference thresholds (ADR-024).
 
 Blind spot of both: they run in headless Chromium and never move the pointer, so tilt, typing and other motion is measured only as it starts. Check frame rates in headless Firefox too (software compositing, like many Linux browsers).
+
+## 2026-12-02 · The doors as masks: the room held still, page changes and a door scroll
+
+- **Asked by:** the owner, with the doors' rework (ADR-036, update of 2026-12-02): the room behind a door must not move while the door opens, at any width, without page changes or scrolling getting much slower (home → project about 1.19 s and project → home about 1.16 s at 6× CPU in the entry below).
+- **Code:** `wt/house` at cfca152 against `wt/doors` at 5a52c39, local `pnpm build` previews with the same content (the production snapshot and both content rounds), taken in turn on the same ports with nothing else running. Scripts, strips and summaries in the workspace's `worktrees/.prototypes/doors-max-2026-12-02/` (`strips/final/` per width, scheme, motion and browser; `hold/`, `jiggle/`, `perf/`, `perf-hover/`).
+- **The room holds still, as laid out** (`hold.cjs`): the room's heading (`getBoundingClientRect`) at 48 scroll steps from the line where its passage starts to the end of the dwell, for each of the four doors at 375, 768, 1440 and 2560 px: one value at every step past the line (a spread of 0 px) in Chrome 153, and the same in Firefox 155 with scroll-driven animations switched on (`layout.css.scroll-driven-animations.enabled`); at the line itself the room's sub-pixel offset moves it less than half a pixel. A link to each room lands with its heading where it rests, from the top of the page and from inside its passage; `#contact` from inside the front door's own passage lands at the page's end.
+- **And as drawn**, a patch inside the doorway matched against the room at rest in every frame the browser composites while the page scrolls:
+  - Chrome (`jiggle.cjs`, the screencast of every compositor frame with its scroll offset): 0 px off in every frame from 42 % of each passage to the end of its dwell, for all four doors at 1440 × 900 with the wheel (106 to 112 frames a door), with the main thread blocked 120 ms in every 200 ms (128 frames), and with a finger dragging a 375 px phone at 6× CPU (the first door and the front door, 298 and 286 frames). The baseline held too in headless Chrome (within 1 px): the shake does not show there.
+  - Firefox 155 in a real window (`ffx11.sh`: Xvfb, never on the desktop, the display recorded by ffmpeg; scroll-driven animations on; 960 × 600; the wheel through the first door), three runs each, taken in turn: the baseline's room sat a wheel step (27 px) off its place while the page scrolled and jumped back and forth by whole steps, up to 60 px (5 and 7 reversals in two of the runs): the shake the owner saw. The new room was at its place in every frame of every run (90, 92 and 106 frames). Firefox's own headless video paints this layout flat teal during async scrolling while its screenshots are right: an artefact of that capture, not what a window shows.
+- **Page changes** (the audit's `flows.cjs` in `throttled` mode, 412 × 839, 6× CPU, traced; click to transition ready, median of 3). As the audit runs it, the router's hover prefetch is warm only where the pointer happens to rest on the link after the scroll, which the new layout changes for two flows; a second run rests the pointer on each link first (`flows-hover.cjs`), so both builds start warm:
+
+| Flow | `wt/house` cfca152 | `wt/doors` 5a52c39 | pointer resting first: `wt/house` | `wt/doors` |
+| --- | --- | --- | --- | --- |
+| home → project | 950 ms | 996 ms | 798 ms | 716 ms |
+| project → home | 995 ms | 1056 ms | 891 ms | 817 ms |
+| home → post | 757 ms | 961 ms (cold prefetch) | 779 ms | 711 ms |
+| post → post | 273 ms | 344 ms (cold prefetch) | 256 ms | 233 ms |
+| post → home (brand) | 946 ms | 943 ms | 930 ms | 1012 ms |
+| home → project, again | 841 ms | 862 ms | 609 ms | 721 ms |
+
+- **The swap itself** (the router's update callback, the first run): leaving or entering the house takes 20 to 50 ms more at 6× CPU (home → project 344 → 392 ms, project → home 554 → 604 ms), the post pages the same or less (post → post 127 → 112 ms, post → home 698 → 688 ms); with the pointer resting first the update moved both ways (370 → 375, 625 → 548, 251 → 318 ms). Run to run, the same flow and build moves by up to about 240 ms.
+- **A door scroll** (`doorperf.cjs`: a finger dragging the 412 × 839 phone through the first two doors at 6× CPU, about 12 s each; the main thread's frames, median of 3): frame intervals unchanged (median 33.3 ms, longest 117 ms; 150 ms through the second door), frames over 50 ms 12 → 14 and 13 → 16, long-animation-frame blocking 239 → 334 ms and 235 → 396 ms over the whole drag. What the reader sees no longer depends on the main thread: the room is held by `sticky`, in the same step as the scroll.
+- **Left, recorded only:** the hover prefetch fires 80 ms after a pointer rests on a link, and a press that follows sooner fetches the page once more after the change (the second fetch of `post → post` above); not changed here. WebKit could not be run here (no Playwright WebKit); Safari 26 has scroll-driven animations and `sticky`, so it takes the passage as Chrome does.
 
 ## 2026-12-02 · Page changes once the doors open onto the rooms, without content-visibility
 

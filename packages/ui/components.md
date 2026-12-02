@@ -36,7 +36,7 @@ Components: every part of the living room's interface and every piece of the set
 │   ├── Television → the picture tube, its API and the station's programmes → apps/web/src/shared/set/TvScreen.astro, apps/web/src/shared/tv/tv.ts#mountTelevision, apps/web/src/shared/tv/station.ts#programmes
 │   ├── The living room's set → the stage, the drawings, the light, the pokes, the aerial and the slider → apps/web/src/modules/home/Room.astro, apps/web/src/modules/home/room/room.ts ← see [[docs/house]]
 │   ├── Door → a mask over the room behind it, scrolled through, and the corridor it is → apps/web/src/modules/home/rooms/Door.astro, apps/web/src/modules/home/rooms/DoorPaper.astro, apps/web/src/modules/home/rooms/door.css
-│   │     the corridors: apps/web/src/modules/home/rooms/corridor/Corridor.astro
+│   │     the corridors and their hall light, the stage's alone: apps/web/src/modules/home/rooms/corridor/Corridor.astro, apps/web/src/modules/home/rooms/corridor/corridor.css
 │   ├── Pendant lamps → a lamp hanging from the ceiling, its shade its switch → apps/web/src/shared/set/Pendant.astro
 │   ├── Lamplight → what a lamp that is on casts, the same in every room → apps/web/src/shared/set/light.css
 │   ├── Things the pointer pushes → one small physics for the whole house; now and then one thing stirs by itself → apps/web/src/shared/set/near.ts, apps/web/src/shared/set/poke.ts
