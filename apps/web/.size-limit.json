@@ -29,6 +29,16 @@
     "limit": "13 kB"
   },
   {
+    "name": "Every page: the layout's module (the beacon, presence and the router)",
+    "path": "dist/client/_astro/BaseLayout.astro_*.js",
+    "limit": "3.8 kB"
+  },
+  {
+    "name": "The chunks named page: the rooms' page registry (shared/router/page.ts, every page) and the admin's page frame (admin only)",
+    "path": "dist/client/_astro/page.*.js",
+    "limit": "10.5 kB"
+  },
+  {
     "name": "React runtime (shared by every island)",
     "path": "dist/client/_astro/client.*.js",
     "limit": "60 kB"
