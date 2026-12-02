@@ -1,8 +1,9 @@
 /**
  * Joins the live presence room (a hibernatable WebSocket on the API's Durable Object), so the
  * dashboard can show how many people are on the site right now. The room tells the page only
- * whether someone else is on the site too: the root carries `data-company` while they are, and
- * the house shows it (a figure in the garden house's window). Idle sockets cost nothing; the
+ * whether someone else is on the site too, a few random minutes after that changes (the delay is
+ * the room's, so no page can learn when someone came): the root carries `data-company` while they
+ * are, and the house shows it (a figure in the garden house's window). Idle sockets cost nothing; the
  * connection closes with the page. Disabled by the `live-visitors` flag server-side.
  */
 export const joinPresence = (): void => {

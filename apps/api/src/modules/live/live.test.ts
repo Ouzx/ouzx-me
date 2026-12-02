@@ -1,8 +1,9 @@
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ORIGIN, request, signInAs } from "../../../test/helpers.ts";
-import { MAX_SOCKETS_PER_VISITOR } from "./live-visitors.ts";
+import { COMPANY_DELAY, MAX_SOCKETS_PER_VISITOR } from "./live-visitors.ts";
 
 /** Without the abort, a stream that never yields bytes would hang the suite instead of failing. */
 const FIRST_CHUNK_TIMEOUT_MS = 3000;
@@ -14,6 +15,17 @@ const wsHeaders = (ip: string) => ({
   origin: ORIGIN,
   upgrade: "websocket",
 });
+
+/** When the room's alarm will tell a change of company, or `null` when none is pending. */
+const alarmAt = () =>
+  runInDurableObject(room(), (_instance, state) => state.storage.getAlarm());
+
+/** Every message a socket hears from now on. */
+const listen = (socket: WebSocket) => {
+  const heard: unknown[] = [];
+  socket.addEventListener("message", (event) => heard.push(event.data));
+  return heard;
+};
 
 /** Opens a presence socket as the visitor at `ip`. */
 const join = async (ip: string) => {
@@ -27,6 +39,17 @@ const join = async (ip: string) => {
 };
 
 describe("live feed", () => {
+  // Every test closes its sockets: let those closes land, then tell what they changed, so the next
+  // test starts in an empty room that has told its pages nothing.
+  beforeEach(async () => {
+    await vi.waitFor(async () => {
+      if ((await room().count()) > 0) {
+        throw new Error("Sockets from the last test are still open");
+      }
+    });
+    await runDurableObjectAlarm(room());
+  });
+
   it("streams a presence event to signed-in admins", async () => {
     const { cookie } = await signInAs("viewer");
 
@@ -71,36 +94,85 @@ describe("live feed", () => {
     expect(response.webSocket).toBeNull();
   });
 
-  it("tells pages when someone else is here, and when they have gone", async () => {
+  it("tells company only after a random wait, from an alarm", async () => {
     const first = await join("192.0.2.10");
-    const heard: unknown[] = [];
-    first.socket.addEventListener("message", (event) => heard.push(event.data));
+    const heard = listen(first.socket);
+    const before = Date.now();
 
     const second = await join("192.0.2.11");
-    const secondHeard: unknown[] = [];
-    second.socket.addEventListener("message", (event) =>
-      secondHeard.push(event.data)
-    );
+    const alarm = await alarmAt();
+    expect(alarm).toBeGreaterThanOrEqual(before + COMPANY_DELAY.min);
+    expect(alarm).toBeLessThanOrEqual(Date.now() + COMPANY_DELAY.max);
+    expect(heard).toStrictEqual([]);
+
+    await expect(runDurableObjectAlarm(room())).resolves.toBeTruthy();
+    await vi.waitFor(() => {
+      expect(heard).toStrictEqual(['{"company":true}']);
+    });
+    for (const { socket } of [first, second]) {
+      socket.close();
+    }
+  });
+
+  it("tells the last other visitor's leaving late too", async () => {
+    const first = await join("192.0.2.18");
+    const heard = listen(first.socket);
+    const second = await join("192.0.2.19");
+    await runDurableObjectAlarm(room());
     await vi.waitFor(() => {
       expect(heard).toStrictEqual(['{"company":true}']);
     });
 
     second.socket.close();
+    await vi.waitFor(async () => {
+      await expect(alarmAt()).resolves.not.toBeNull();
+    });
+    expect(heard).toStrictEqual(['{"company":true}']);
+    await runDurableObjectAlarm(room());
     await vi.waitFor(() => {
       expect(heard).toStrictEqual(['{"company":true}', '{"company":false}']);
     });
     first.socket.close();
   });
 
-  it("tells a page nothing more when a second tab of the same visitor opens", async () => {
+  it("never tells a change that reverses before its alarm", async () => {
     const first = await join("192.0.2.12");
-    const heard: unknown[] = [];
-    first.socket.addEventListener("message", (event) => heard.push(event.data));
+    const heard = listen(first.socket);
+    const second = await join("192.0.2.13");
+    await expect(alarmAt()).resolves.not.toBeNull();
 
-    const sameVisitor = await join("192.0.2.12");
-    await expect(room().count()).resolves.toBeGreaterThanOrEqual(2);
+    second.socket.close();
+    await vi.waitFor(async () => {
+      await expect(alarmAt()).resolves.toBeNull();
+    });
 
+    await expect(runDurableObjectAlarm(room())).resolves.toBeFalsy();
     expect(heard).toStrictEqual([]);
+    first.socket.close();
+  });
+
+  it("tells a newcomer at once while company is already told", async () => {
+    const first = await join("192.0.2.14");
+    const second = await join("192.0.2.15");
+    await runDurableObjectAlarm(room());
+
+    const third = await join("192.0.2.16");
+    const heard = listen(third.socket);
+
+    await vi.waitFor(() => {
+      expect(heard).toStrictEqual(['{"company":true}']);
+    });
+    for (const { socket } of [first, second, third]) {
+      socket.close();
+    }
+  });
+
+  it("sets no alarm for a second tab of the same visitor", async () => {
+    const first = await join("192.0.2.17");
+    const sameVisitor = await join("192.0.2.17");
+
+    await expect(room().count()).resolves.toBeGreaterThanOrEqual(2);
+    await expect(alarmAt()).resolves.toBeNull();
     for (const { socket } of [first, sameVisitor]) {
       socket.close();
     }

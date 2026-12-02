@@ -17,7 +17,8 @@ Legend: ① must read
 │   ├── A limit per visitor → ten sockets per address, then 429, so a script cannot inflate the count → apps/api/src/modules/live/live-visitors.ts#MAX_SOCKETS_PER_VISITOR
 │   ├── Tagged by hash → each socket carries a tag made from its address, never the address ← see [[docs/flows/visitor-privacy]]
 │   │   └── No address → no tag, and no limit
-│   ├── ① Company told → visitors are counted by their tags; a page joining while another visitor is here hears `{"company":true}`, and every page hears when that changes, as a second visitor arrives or the last other one leaves; a second tab of the same visitor changes nothing → apps/web/src/shared/components/SiteFooter.astro
+│   ├── ① Company told, late → visitors are counted by their tags; when company changes (a second visitor arrives, the last other one leaves) an alarm tells every page after a random two to five minutes, and a change that reverses first cancels it; a page joining while company is already told hears `{"company":true}` at once; a second tab of the same visitor changes nothing → apps/api/src/modules/live/live-visitors.ts#COMPANY_DELAY
+│   │     what was last told is kept in the object's storage across hibernation (apps/web/src/shared/components/SiteFooter.astro shows it)
 │   │     so a busy site sends nothing as people come and go; who is here is never sent
 │   └── A socket closed → it leaves the count; a close without a code is answered with a normal close, an error with 1011
 ├── 4. Fed → `GET /api/live/feed`, a server-sent stream: one `presence` event with the count every five seconds while the reader stays, guarded by the `stats` permission → apps/api/src/modules/live/live.routes.ts#liveRoutes ← see [[docs/flows/auth]]
