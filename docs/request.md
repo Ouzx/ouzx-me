@@ -12,7 +12,7 @@ Legend: ① must read
 │   └── Bindings → the API Service Binding, assets, the public origin and the workers.dev host → apps/web/wrangler.jsonc
 ├── 2. The middleware → apps/web/src/middleware.ts#onRequest
 │   ├── /en/... → moved to the same path without it, a shared-cached 301
-│   ├── A Turkish address → moved to its English page, found through the document's alternates ← see [[docs/flows/i18n]]
+│   ├── A Turkish address → moved to its English page, found through the document's or the kind's and the label's alternates ← see [[docs/flows/i18n]]
 │   ├── The old lists (/portfolio, /contact) → moved to their room on the home page; /search → moved to the blog's tape library
 │   ├── `Accept: text/markdown` on a document → its Markdown variant ← see [[docs/flows/seo-discovery]] → apps/web/src/shared/lib/markdown.ts#markdownAlternate
 │   └── Anything else → the page, rendered from its path alone, its locale on `Astro.locals` → apps/web/src/env.d.ts
@@ -77,7 +77,7 @@ The workers.dev address is kept only for old links: a 301 for GET and HEAD, a 30
 
 ## The middleware
 
-Turkish stays in the content and the messages but is not served (ADR-038). Every move is a 301 cached for a day, with no cache tag. The `/en` and old-list moves depend on the URL alone. A Turkish document's move depends on its English alternate, looked up through the API (`english()`), and no write purges it: a changed English slug or a deleted document leaves the old 301 for up to a day, and a lookup that finds nothing caches a 301 to a page that will 404.
+Turkish stays in the content and the messages but is not served (ADR-038). Every move is a 301 cached for a day, with no cache tag. The `/en` and old-list moves depend on the URL alone. A Turkish document's move depends on its English alternate, looked up through the API (`english()`), and no write purges it: a changed English slug or a deleted document leaves the old 301 for up to a day, and a lookup that finds nothing caches a 301 to a page that will 404. A Turkish kind's or label's move (`/tr/blog/category/muhendislik`, `/tr/blog/tag/acik-kaynak`, in the sitemaps before ADR-038) looks up the Turkish taxonomy the same way and goes to the term's English rack, or to the library when the term is gone (`englishRack`).
 
 ## The strict policy
 

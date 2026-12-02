@@ -5,6 +5,8 @@ import type { ClientRequestOptions } from "hono/client";
 import { api, orNotFound, parseResponse } from "@/shared/lib/api.ts";
 import { documentAlternates } from "@/shared/lib/i18n.ts";
 
+import type { TermKind } from "./terms.ts";
+
 export interface PostListQuery {
   readonly locale: Locale;
   readonly cursor?: string | undefined;
@@ -79,8 +81,6 @@ export const getPost = async (
 
 export const getTaxonomy = (locale: Locale) =>
   parseResponse(api.api.taxonomy.$get({ query: { locale } }));
-
-export type TermKind = "category" | "tag";
 
 /** Finds a term by its localized slug, plus the paths of the same term's page in every locale. */
 export const findTerm = (

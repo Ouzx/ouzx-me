@@ -54,8 +54,9 @@ Publishing: the owner writes a post or a project in the admin; the API renders i
     ├── A project → its tape, played in the VCR in the den ← see [[docs/vcr]]
     └── ① The tape library → every post on cassette at `/blog`, a shelf a year; its kinds and its labels narrow it → apps/web/src/modules/blog/Archive.astro
         ├── Every post → the API's pages followed to the end, so nothing is capped → apps/web/src/modules/blog/blog.data.ts#allPosts
-        ├── A kind → `/blog/category/<slug>`, an unknown one the off-air 404 → `apps/web/src/pages/blog/category/[slug].astro`
-        └── A label → `/blog/tag/<slug>` → `apps/web/src/pages/blog/tag/[slug].astro`
+        ├── A kind → `/blog/category/<slug>`; one that is gone moves to the library (301, cached under `taxonomy`) → `apps/web/src/pages/blog/category/[slug].astro`
+        ├── A label → `/blog/tag/<slug>`, the same → `apps/web/src/pages/blog/tag/[slug].astro`
+        └── An old Turkish kind or label → `/tr/blog/category/<Turkish slug>` moves to the same term's English rack, through its alternates ← see [[docs/request#The middleware]] → apps/web/src/modules/blog/terms.ts#englishRack
 ```
 
 Whole files, for a change outside the symbols the nodes name:

@@ -3,7 +3,8 @@ import { localizeHref } from "@orkide/i18n/runtime";
 import { paraglideMiddleware } from "@orkide/i18n/server";
 import { defineMiddleware } from "astro:middleware";
 
-import { getPost } from "@/modules/blog/blog.data.ts";
+import { getPost, getTaxonomy } from "@/modules/blog/blog.data.ts";
+import { englishRack } from "@/modules/blog/terms.ts";
 import { getProject } from "@/modules/portfolio/portfolio.data.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
 import { roomHref } from "@/shared/lib/i18n.ts";
@@ -23,6 +24,8 @@ const MOVED: readonly (readonly [RegExp, Room])[] = [
 const ENGLISH = /^\/en(?=\/|$)/u;
 /** A Turkish document's de-localized path: its section and its Turkish slug. */
 const DOCUMENT = /^\/(?<section>blog|portfolio)\/(?<slug>[^/]+)$/u;
+/** A Turkish kind's or label's de-localized path, in the sitemaps before ADR-038. */
+const TERM = /^\/blog\/(?<kind>category|tag)\/(?<slug>[^/]+)$/u;
 
 /** A move for good: it depends on the URL alone, so it may be shared-cached. */
 const moved = (location: string) =>
@@ -31,8 +34,15 @@ const moved = (location: string) =>
     status: 301,
   });
 
-/** The English page of a Turkish address: a post or a project by its English slug. */
+/**
+ * The English page of a Turkish address: a post or a project by its English slug, a kind or a
+ * label by its English slug (or the library, when it is gone).
+ */
 const english = async (pathname: string, request: Request) => {
+  const term = TERM.exec(pathname)?.groups;
+  if (term?.kind === "category" || term?.kind === "tag") {
+    return englishRack(term.kind, term.slug ?? "", await getTaxonomy("tr"));
+  }
   const { section, slug } = DOCUMENT.exec(pathname)?.groups ?? {};
   if (section && slug) {
     const get = section === "blog" ? getPost : getProject;
@@ -52,8 +62,9 @@ const english = async (pathname: string, request: Request) => {
 /**
  * Routing (Paraglide), English only and unprefixed (ADR-038):
  * - An address under the old `/en` prefix moves to the same path without it.
- * - A Turkish address (`/tr`, `/tr/portfolyo/x`, `/tr/blog/<Turkish slug>`) moves to its English
- *   page; Turkish stays in the content and the messages but is not served.
+ * - A Turkish address (`/tr`, `/tr/portfolyo/x`, `/tr/blog/<Turkish slug>`,
+ *   `/tr/blog/category/<Turkish slug>`) moves to its English page; Turkish stays in the content
+ *   and the messages but is not served.
  * - The old list pages (`/portfolio`, `/contact`) move to their room on the home page, and
  *   `/search` to the blog's archive.
  * - Every other page renders from its de-localized path, a pure function of its URL.

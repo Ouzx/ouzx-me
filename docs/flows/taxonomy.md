@@ -22,7 +22,8 @@ Taxonomy: categories (one per post, nestable), tags (many, on posts and projects
 │   ├── A label → white capitals punched into coloured tape, the colour picked from the term's slug, the same everywhere → apps/web/src/shared/set/LabelTag.astro
 │   ├── Feeds and structured data → a post's tags as its feed categories; a post's and a project's tags as their JSON-LD keywords → apps/web/src/modules/discovery/feed.ts
 │   │     apps/web/src/shared/seo/json-ld.ts#blogPostingNode, apps/web/src/shared/seo/json-ld.ts#projectNode
-│   └── An unknown kind or label → the off-air 404 → `apps/web/src/pages/blog/category/[slug].astro`
+│   ├── A kind or a label that is gone → the library, a 301 cached under `taxonomy`, so a term that takes the slug again is reached → `apps/web/src/pages/blog/category/[slug].astro`
+│   └── An old Turkish address → the same term's English rack, by its alternates; gone, the library → apps/web/src/modules/blog/terms.ts#englishRack
 └── 5. Stored → category, tag and series tables, each with a translation table unique per language and slug ← see [[docs/flows/database]] → packages/db/src/schema/taxonomy.ts
 ```
 
