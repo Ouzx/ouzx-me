@@ -18,6 +18,7 @@ Operations: how ouzx.me runs in production, what is still set up by hand, and th
 │   ├── ① Deploys → from `main` through Workers Builds, one build per Worker, watch paths per app → apps/api/package.json, apps/web/package.json
 │   │     by hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`
 │   ├── ① Remote migrations → the API's Workers Builds command runs them before every deploy (ADR-020); `package.json`'s `build` and `deploy` don't, so before a manual deploy run `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json ← see [[docs/flows/database]]
+│   ├── Re-rendering stored bodies → after a renderer change, derive every post's and project's HTML again from its JSON ← see [[docs/flows/rich-text]] → apps/api/scripts/rerender-documents.ts
 │   ├── ① Secrets → `wrangler secret put <NAME>` inside `apps/api`, never in git → apps/api/.dev.vars.example
 │   │     required: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ANALYTICS_API_TOKEN`
 │   └── Turborepo Remote Cache in CI → the repo secret `TURBO_TOKEN` and the variable `TURBO_TEAM` → .github/workflows/ci.yml
@@ -45,6 +46,10 @@ Cloud sessions start from the `orkide-solutions` workspace; see `agent-setup.md`
    Both are placeholders until then, so nobody can sign in yet. The first sign-in with an `ADMIN_EMAILS` address creates the `owner` account (sign-up is otherwise closed); add a passkey afterwards.
 2. **`RESEND_API_KEY`** is a placeholder: contact messages are stored, but the owner notification is not sent. `pnpm exec wrangler secret put RESEND_API_KEY` with a key from the Resend account (ADR-027).
 3. **`ANALYTICS_API_TOKEN`** is a placeholder: create an API token with _Account Analytics: Read_, then `pnpm exec wrangler secret put ANALYTICS_API_TOKEN` (stats and vitals are empty until then).
+
+## Re-rendering stored bodies
+
+Bodies are stored as HTML, so a renderer change (syntax highlighting, ADR-040) reaches existing documents only when they are derived again. After the change is deployed, from `apps/api` with production credentials: `pnpm db:rerender --remote`. It reads every translation, re-renders it locally from its JSON and writes back only the rows whose output changed and that were not saved again meanwhile (`updated_at` unchanged), then prints how many it wrote and skipped. Then purge the caches: save any post and any project in the admin, or redeploy the web Worker.
 
 ## Rate limiting is approximate
 

@@ -38,3 +38,11 @@ Content is stored as JSON (`content`), with `html` and `markdown` derived column
 ## Rendered on save
 
 `renderDocument` is platform-agnostic, so it runs in Workers, Node and browsers. The Markdown also feeds the `.md` alternate of every document page and `llms-full.txt` ([[docs/flows/seo-discovery]]).
+
+## Code blocks
+
+highlight.js with only the bundled grammars: TypeScript (also `tsx`), JavaScript (also `jsx`), JSON, Bash (also `shell`, `sh`), CSS, HTML (XML), SQL, Rust, Python, YAML, TOML (INI), diff and Markdown. A known block becomes `<pre><code class="language-<id>">` with tokens as `<span class="hljs-…">`; the house colours them on its dark code sheet (`packages/ui/src/styles/globals.css`, under `.prose-orkide pre`). The Markdown keeps the fence and its language.
+
+## Re-rendered
+
+The HTML is stored, so a renderer change reaches old documents only when they are derived again: `pnpm --filter @orkide/api db:rerender --local` (or `--remote`) re-renders every translation of every post and project from its JSON, writes only the rows whose output changed and that were not saved again after it read them (`updated_at` unchanged), and prints how many it wrote and skipped. Purge `posts` and `projects` afterwards ([[docs/operations]]).
