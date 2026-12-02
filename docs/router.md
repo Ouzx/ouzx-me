@@ -8,7 +8,9 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │   ├── /api, /admin, /records, /_astro → a normal page load → apps/web/src/shared/router/router.ts#swappable
 │   └── The same page → a fragment scrolls; without one, back to the top
 ├── 2. Fetch the page → apps/web/src/shared/router/router.ts#navigate
-│   ├── Asked ahead → a pointer resting on a link or pressing it, a finger touching it, starts the request; the click takes the same one (Astro's prefetch is off) → apps/web/src/shared/router/router.ts#fetchPage
+│   ├── Asked ahead → a mouse resting on a link or a pointer pressing it starts the request; the click takes the same one (Astro's prefetch is off) → apps/web/src/shared/router/router.ts#fetchPage
+│   │   ├── A press that becomes a pan or a swipe → `pointercancel` aborts its request and forgets it
+│   │   └── Kept → 30 seconds at most, and out of the map once a page change takes it
 │   ├── Not HTML, an error, another language, no #main → a normal page load
 │   └── ① Its styles kept aside → only the rules this document lacks, added as one constructed style sheet, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
 │         a page's inlined CSS is mostly the house's own; adopting it whole restyled every element of the house (about a second on a phone)
@@ -22,11 +24,12 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │     apps/web/src/shared/analytics/beacon.ts#sendPageview
 ├── 5. Back and forward → popstate swaps the page in the other direction, its scroll restored
 └── 6. Opened at a fragment → once the page has loaded it lands on it again, since rooms off screen first have estimated heights (`content-visibility`) ← see [[docs/house]] → apps/web/src/shared/router/router.ts
+    └── Not when the reader moved first → a wheel, a touch move or a key before `load`, another page, or no element with that id leave the page where it is
 ```
 
 ## Fetch the page
 
-Astro's own client router does this too but doesn't support the hashed CSP. Here a page's CSS goes in through the CSSOM, which the CSP doesn't govern, and its scripts are imported from `/_astro`, which it allows. The new page's sheets are parsed off the document and compared rule by rule (top-level `cssText`) with what the document already has; only the missing rules are adopted, after everything else. A page asked for ahead is kept for 30 seconds. Anything the router can't swap is a normal page load, with the cross-document transition of `apps/web/src/shared/transitions/transition-script.ts`.
+Astro's own client router does this too but doesn't support the hashed CSP. Here a page's CSS goes in through the CSSOM, which the CSP doesn't govern, and its scripts are imported from `/_astro`, which it allows. The new page's sheets are parsed off the document and compared rule by rule (top-level `cssText`) with what the document already has; only the missing rules are adopted, after everything else. A page asked for ahead is kept for 30 seconds at most; stale entries go at the next lookup, and a page change takes its entry out of the map, so no page is held after use. On a touch screen a press on a tape that turns into a swipe along a shelf fires `pointercancel`, which aborts that request. Anything the router can't swap is a normal page load, with the cross-document transition of `apps/web/src/shared/transitions/transition-script.ts`.
 
 ## The page's scripts run again
 

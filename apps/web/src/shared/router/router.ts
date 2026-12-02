@@ -57,16 +57,31 @@ interface Fetched {
   readonly html: string;
 }
 
+interface Ahead {
+  readonly at: number;
+  readonly controller: AbortController;
+  readonly page: Promise<Fetched>;
+}
+
 /**
- * Pages asked for ahead of a click (a pointer over a link or pressing it, a finger touching it),
- * by address without the fragment, for a short while; the click then takes the same request.
+ * Pages asked for ahead of a click (a pointer resting on a link or pressing it), by address
+ * without the fragment, for a short while; the click then takes the same request. An entry leaves
+ * the map when the page change takes it, when it is stale, or when a press turns into a swipe.
  */
-const ahead = new Map<string, { at: number; page: Promise<Fetched> }>();
+const ahead = new Map<string, Ahead>();
 const AHEAD_MS = 30_000;
 
-const request = async (key: string): Promise<Fetched> => {
+const keyOf = (url: URL) => url.href.split("#")[0] ?? url.href;
+
+const request = async (
+  key: string,
+  controller: AbortController
+): Promise<Fetched> => {
   try {
-    const response = await fetch(key, { headers: { accept: "text/html" } });
+    const response = await fetch(key, {
+      headers: { accept: "text/html" },
+      signal: controller.signal,
+    });
     return {
       html: await response.text(),
       ok: response.ok,
@@ -75,26 +90,35 @@ const request = async (key: string): Promise<Fetched> => {
     };
   } catch (error) {
     // A failed request is not kept: the click asks again.
-    ahead.delete(key);
+    if (ahead.get(key)?.controller === controller) {
+      ahead.delete(key);
+    }
     throw error;
   }
 };
 
-const fetchPage = (url: URL) => {
-  const key = url.href.split("#")[0] ?? url.href;
-  const kept = ahead.get(key);
-  if (kept && performance.now() - kept.at < AHEAD_MS) {
-    return kept.page;
+/** The page at `url`: the request asked ahead while it is fresh, or a new one. */
+const fetchPage = (url: URL): Ahead => {
+  const now = performance.now();
+  for (const [key, entry] of ahead) {
+    if (now - entry.at >= AHEAD_MS) {
+      ahead.delete(key);
+    }
   }
-  const page = request(key);
-  ahead.set(key, { at: performance.now(), page });
-  return page;
+  const key = keyOf(url);
+  const kept = ahead.get(key);
+  if (kept) {
+    return kept;
+  }
+  const controller = new AbortController();
+  const entry = { at: now, controller, page: request(key, controller) };
+  ahead.set(key, entry);
+  return entry;
 };
 
-/** Asks ahead; a failure here is the click's to handle. */
-const prefetch = async (url: URL) => {
+const quietly = async (page: Promise<Fetched>) => {
   try {
-    await fetchPage(url);
+    await page;
   } catch {
     // Nothing to do until the click.
   }
@@ -181,7 +205,7 @@ const swap = (doc: Document) => {
 };
 
 /** Back or forward: where the reader was; otherwise the link's target, or the top. */
-const place = (url: URL, scroll?: number) => {
+const place = (url: URL, scroll: number | undefined) => {
   const target = url.hash
     ? document.querySelector(
         `#${CSS.escape(decodeURIComponent(url.hash.slice(1)))}`
@@ -253,7 +277,10 @@ const navigate = async (
   let css: string[];
   let to: URL;
   try {
-    const response = await fetchPage(url);
+    const { page } = fetchPage(url);
+    // Taken: the page change holds the request now, and the map lets it go.
+    ahead.delete(keyOf(url));
+    const response = await page;
     if (mine !== latest) {
       return;
     }
@@ -339,12 +366,33 @@ if (entry?.type !== "navigate" && saved !== undefined && !location.hash) {
   scrollTo({ behavior: "instant", left: 0, top: saved });
 }
 // A page opened at a fragment: the browser lands on it while the rooms off screen still have their
-// estimated heights (`content-visibility`); once the page has loaded, land on it again.
+// estimated heights (`content-visibility`); once the page has loaded, land on it again, unless the
+// reader has moved on meanwhile (scrolled, pressed a key, gone to another page) or nothing has
+// that id.
 if (location.hash) {
+  const opened = location.href;
+  let moved = false;
+  const MOVES = ["wheel", "touchmove", "keydown"] as const;
+  const move = () => {
+    moved = true;
+  };
+  for (const type of MOVES) {
+    addEventListener(type, move, { once: true, passive: true });
+  }
   addEventListener(
     "load",
     () => {
-      requestAnimationFrame(() => place(new URL(location.href)));
+      requestAnimationFrame(() => {
+        for (const type of MOVES) {
+          removeEventListener(type, move);
+        }
+        const target = document.querySelector(
+          `#${CSS.escape(decodeURIComponent(location.hash.slice(1)))}`
+        );
+        if (!moved && target && location.href === opened) {
+          target.scrollIntoView({ behavior: "instant" });
+        }
+      });
     },
     { once: true }
   );
@@ -367,31 +415,46 @@ const pageLink = (target: EventTarget | null) => {
     : undefined;
 };
 
-// Ask for the page as soon as a pointer rests on its link or presses it, or a finger touches it:
-// by the click it is often here. Astro's own prefetch is off (it never fires on touch, and its
-// copy varies on `accept`, so the router could not use it).
+// Ask for the page as soon as a mouse rests on its link or a pointer presses it: by the click it is
+// often here. A press by a finger or a pen that turns into a pan or a swipe (a shelf scrolled
+// sideways) is cancelled, and so is its request. Astro's own prefetch is off (it never fires on
+// touch, and its copy varies on `accept`, so the router could not use it).
 let hover = 0;
 document.addEventListener("pointerover", (event) => {
   clearTimeout(hover);
   const url = pageLink(event.target);
   if (url && event.pointerType === "mouse") {
     hover = window.setTimeout(() => {
-      void prefetch(url);
+      void quietly(fetchPage(url).page);
     }, 80);
   }
 });
-for (const type of ["pointerdown", "touchstart"] as const) {
-  document.addEventListener(
-    type,
-    (event) => {
-      const url = pageLink(event.target);
-      if (url) {
-        void prefetch(url);
-      }
-    },
-    { passive: true }
-  );
-}
+let pressed: { readonly key: string; readonly entry: Ahead } | undefined;
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    pressed = undefined;
+    const url = pageLink(event.target);
+    if (!url) {
+      return;
+    }
+    const key = keyOf(url);
+    const fresh = !ahead.has(key);
+    const asked = fetchPage(url);
+    void quietly(asked.page);
+    if (fresh && event.pointerType !== "mouse") {
+      pressed = { entry: asked, key };
+    }
+  },
+  { passive: true }
+);
+document.addEventListener("pointercancel", () => {
+  if (pressed && ahead.get(pressed.key) === pressed.entry) {
+    pressed.entry.controller.abort();
+    ahead.delete(pressed.key);
+  }
+  pressed = undefined;
+});
 
 document.addEventListener("click", (event) => {
   const link = (event.target as Element | null)?.closest("a[href]");
