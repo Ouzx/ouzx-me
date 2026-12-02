@@ -63,8 +63,9 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 ├── Search and link previews, from Orkide, 2026-12-02
 │   ├── ADR-047 · ① Search with D1's FTS5, kept by triggers, cached per query (Orkide's ADR-046) → packages/db/migrations/20261202015933_search/migration.sql
 │   └── ADR-048 · ① Link previews drawn by the Images binding in a queue job (Orkide's ADR-047) → apps/api/src/modules/preview/preview.card.ts#drawCard
-└── The tape library, 2026-12-02
-    └── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
+└── The house's second round, 2026-12-02
+    ├── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
+    └── ADR-050 · Presence in the house: pages hear whether someone else is here ← see [[docs/flows/live-visitors]]
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
@@ -378,3 +379,9 @@ Orkide's ADR-047, renumbered.
 - **Context:** the house's first round (ADR-036) replaced the blog's index and its category and tag pages with the study on the home page, which racked every post up to the API's page of 50, and moved their addresses there. As posts accumulate, the home page carries more cassettes and stops at 50; and the owner wanted the blog's kinds (learnings, experiments, discoveries, project notes) and its labels to be places a reader can go and link to.
 - **Decision:** `/blog` is the tape library: every post on cassette, newest first, a shelf a year, in the study's look; `/blog/category/<slug>` and `/blog/tag/<slug>` are the same rack narrowed to a kind or a label, and a post's category tab and label tags link there. The page loads every post through the cursor (no cap) and the public taxonomy, and narrows in the page, so every kind shows its count; each page is a pure function of its URL, cached under `posts` and `taxonomy`. The study keeps the latest fifteen (three face out, twelve spines) and opens the library with a key under its words. Each kind is a tape of its own make (`cassette-look.ts#KINDS`, by the category's English slug), so a rack reads by colour; another category or none keeps the tape picked from the post's id. The middleware no longer moves `/blog` and its kind and label pages; `/search` moves to the library.
 - **Consequences:** a reader can browse everything and share a kind or a label; the home page renders at most fifteen posts whatever the blog's size. A kind's look lives in code: a new kind gets an entry in `KINDS`, or wears the id's tape. Only the library is in the sitemap; its kind and label pages are its own rack narrowed. Turkish category slugs don't match `KINDS`, which matters only if Turkish is served again (ADR-038).
+
+## ADR-050 · Presence in the house: pages hear whether someone else is here
+
+- **Context:** the presence room counted open pages for the admin and sent visitors nothing (Orkide's design: joins and leaves cost O(1) with nothing to broadcast). The owner wanted the house to feel inhabited: when other people are on the site, something in the house should show it, subtly, without making pages per-visitor (they are edge-cached).
+- **Decision:** the room tells a page one boolean, `{"company":true|false}`: whether another visitor (another address tag) is on the site. A page joining while someone else is here hears it at once; every page hears it only when it changes (a second visitor arrives, the last other one leaves), so a busy site sends nothing as people come and go, and a second tab of the same visitor changes nothing. The page sets `data-company` on the root, and the garden house's picture window, at the foot of every page, shows a figure in the armchair watching the set while it is there (it fades in and out slowly; calm shows it at once). Who is here is never sent. The privacy page says so.
+- **Consequences:** pages stay a pure function of their URL: the figure is client-side, on the root's attribute. Visitors are told apart by their address tag, so people behind one address count as one and a visitor without an address as their own. Joins and leaves now list the room's sockets to count visitors (they already did for the per-visitor limit). With the `live-visitors` flag off, no socket opens and the house stays as it is.

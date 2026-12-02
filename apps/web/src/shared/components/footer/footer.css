@@ -992,3 +992,32 @@
 .od-blue {
   fill: var(--o-paint-sleeve-1);
 }
+
+/*
+ * Company: while someone else is on the site (`html[data-company]`, from the presence socket), a
+ * figure sits in the armchair inside the picture window, a silhouette against the room by day and
+ * against its lamplight after dark, so it lies over the window's glow. It fades in and out slowly;
+ * calm makes it appear at once (the kit's `.calm` rule). Placed in the facade's units, as the glows.
+ */
+.od-company {
+  position: absolute;
+  z-index: 4;
+  top: 59.667%;
+  left: 49.4%;
+  width: 4.6%;
+  height: 14%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.6s var(--o-ease-out);
+}
+
+.od-company svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--o-paint-ink);
+}
+
+:root[data-company] .od-company {
+  opacity: 0.8;
+}

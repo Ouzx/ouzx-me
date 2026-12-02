@@ -17,13 +17,18 @@ const visitorTag = async (ip: string): Promise<string> => {
   return `v:${hex.slice(0, 32)}`;
 };
 
+/** What the room tells a page: only whether someone else is on the site too, never who. */
+const company = (here: boolean) => JSON.stringify({ company: here });
+
 /**
  * Counts concurrent visitors across the whole site.
  *
- * Visitors only need to be counted, so the room never sends them anything: the admin dashboard
- * reads `count()` over RPC on its own schedule. With nothing to broadcast, joins and leaves cost
- * O(1) however many visitors are connected, and the hibernatable WebSocket API keeps the object
- * evicted from memory while connections stay open, so an idle audience costs nothing.
+ * The admin dashboard reads `count()` over RPC on its own schedule. A page hears one thing: whether
+ * another visitor (another address) is here too, so the house can show it. The room says it to a
+ * page as it joins while someone else is here, and to every page only when that changes (a second
+ * visitor arrives, the last other one leaves), so a busy site sends nothing as people come and go.
+ * The hibernatable WebSocket API keeps the object evicted from memory while connections stay
+ * open, so an idle audience costs nothing.
  */
 export class LiveVisitors extends DurableObject<Env> {
   override async fetch(request: Request): Promise<Response> {
@@ -39,7 +44,14 @@ export class LiveVisitors extends DurableObject<Env> {
       return new Response("Too many connections", { status: 429 });
     }
     const { 0: client, 1: server } = new WebSocketPair();
+    const before = this.visitors().size;
     this.ctx.acceptWebSocket(server, tags);
+    const after = this.visitors().size;
+    if (before < 2 && after >= 2) {
+      this.tell(company(true));
+    } else if (after >= 2) {
+      server.send(company(true));
+    }
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -48,8 +60,6 @@ export class LiveVisitors extends DurableObject<Env> {
     return this.openSockets().length;
   }
 
-  // The runtime dispatches socket events to instance methods; nothing here needs `this`.
-  // oxlint-disable-next-line class-methods-use-this
   override webSocketClose(
     socket: WebSocket,
     code: number,
@@ -57,12 +67,42 @@ export class LiveVisitors extends DurableObject<Env> {
   ): void {
     // 1005 ("no status") is reserved: it is reported when a peer closes without a code and may not
     // be sent back, so echoing it would throw.
-    socket.close(code === NO_STATUS_CODE ? NORMAL_CLOSE_CODE : code, reason);
+    this.leave(socket, () =>
+      socket.close(code === NO_STATUS_CODE ? NORMAL_CLOSE_CODE : code, reason)
+    );
   }
 
-  // oxlint-disable-next-line class-methods-use-this
   override webSocketError(socket: WebSocket): void {
-    socket.close(1011, "error");
+    this.leave(socket, () => socket.close(1011, "error"));
+  }
+
+  /** Closes a socket; when it took the last other visitor away, the pages left hear it. */
+  private leave(socket: WebSocket, close: () => void): void {
+    const visitor = this.ctx.getTags(socket)[0] ?? socket;
+    close();
+    const after = this.visitors(socket);
+    const before = new Set(after).add(visitor);
+    if (before.size >= 2 && after.size < 2) {
+      this.tell(company(false));
+    }
+  }
+
+  /** Every open socket hears `message`. */
+  private tell(message: string): void {
+    for (const socket of this.openSockets()) {
+      socket.send(message);
+    }
+  }
+
+  /** The visitors here, one per address (a socket without one counts as its own), `leaving` aside. */
+  private visitors(leaving?: WebSocket): Set<string | WebSocket> {
+    const here = new Set<string | WebSocket>();
+    for (const socket of this.openSockets()) {
+      if (socket !== leaving) {
+        here.add(this.ctx.getTags(socket)[0] ?? socket);
+      }
+    }
+    return here;
   }
 
   private openSockets(tag?: string): WebSocket[] {

@@ -22,7 +22,7 @@ Components: every part of the living room's interface and every piece of the set
 │   ├── Field → `aria-invalid` rings the well in `danger`
 │   ├── Section head → a numbered head over a rule
 │   ├── Admin bay, table, tabs, menus → paper and ink, Jost text
-│   └── Footer → the outdoors' `od-*` classes → apps/web/src/shared/components/footer/footer.css
+│   └── Footer → the outdoors' `od-*` classes; a figure in the house's window while someone else is on the site (`od-company`, `html[data-company]`) → apps/web/src/shared/components/footer/footer.css
 ├── The set's pieces → server-rendered drawings coloured by paint classes, extended in the tokens and the paint, never with `fill` attributes
 │   ├── Drawings → paint classes, each drawing's own units, ids unique on the page → packages/ui/src/styles/paint.css
 │   ├── Station mark → the four monoline letters of "ouzx" → apps/web/src/shared/set/Logo.astro

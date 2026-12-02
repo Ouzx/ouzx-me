@@ -71,6 +71,41 @@ describe("live feed", () => {
     expect(response.webSocket).toBeNull();
   });
 
+  it("tells pages when someone else is here, and when they have gone", async () => {
+    const first = await join("192.0.2.10");
+    const heard: unknown[] = [];
+    first.socket.addEventListener("message", (event) => heard.push(event.data));
+
+    const second = await join("192.0.2.11");
+    const secondHeard: unknown[] = [];
+    second.socket.addEventListener("message", (event) =>
+      secondHeard.push(event.data)
+    );
+    await vi.waitFor(() => {
+      expect(heard).toStrictEqual(['{"company":true}']);
+    });
+
+    second.socket.close();
+    await vi.waitFor(() => {
+      expect(heard).toStrictEqual(['{"company":true}', '{"company":false}']);
+    });
+    first.socket.close();
+  });
+
+  it("tells a page nothing more when a second tab of the same visitor opens", async () => {
+    const first = await join("192.0.2.12");
+    const heard: unknown[] = [];
+    first.socket.addEventListener("message", (event) => heard.push(event.data));
+
+    const sameVisitor = await join("192.0.2.12");
+    await expect(room().count()).resolves.toBeGreaterThanOrEqual(2);
+
+    expect(heard).toStrictEqual([]);
+    for (const { socket } of [first, sameVisitor]) {
+      socket.close();
+    }
+  });
+
   it("counts an open socket without sending it anything", async () => {
     const before = await room().count();
     const { socket } = await join("192.0.2.1");

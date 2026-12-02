@@ -2,10 +2,11 @@
 
 ```tree
 Legend: ① must read
-① Live visitors: each open page holds a WebSocket to one Durable Object, which only counts them; the admin reads the count every five seconds, and no public page shows it
-├── 1. Joined → every public page opens a socket and never sends or reads a message → apps/web/src/shared/analytics/presence.ts#joinPresence
+① Live visitors: each open page holds a WebSocket to one Durable Object, which counts them; the admin reads the count every five seconds, and a page hears only whether someone else is here, which the house shows as a figure in a window
+├── 1. Joined → every public page opens a socket and never sends a message → apps/web/src/shared/analytics/presence.ts#joinPresence
 │     started once per page load from apps/web/src/shared/layouts/BaseLayout.astro; a page changed in place keeps its socket ← see [[docs/router]]
 │   ├── Skipped → where WebSockets are missing or the browser is automated
+│   ├── Company → the room's one word, whether another visitor is here, sets `data-company` on the root while true; a closed socket takes it off
 │   └── Closed → with the page; an error closes it too
 ├── 2. Upgraded → `GET /api/live`, through the web Worker's binding with the visitor's IP, behind the `live-visitors` flag → apps/api/src/modules/live/live.routes.ts#liveRoutes ← see [[docs/flows/feature-flags]]
 │   ├── Origin → only the site's own pages may join, else 403; browsers always send `Origin` on a handshake, and the CSRF check skips GET ← see [[docs/request]]
@@ -16,10 +17,11 @@ Legend: ① must read
 │   ├── A limit per visitor → ten sockets per address, then 429, so a script cannot inflate the count → apps/api/src/modules/live/live-visitors.ts#MAX_SOCKETS_PER_VISITOR
 │   ├── Tagged by hash → each socket carries a tag made from its address, never the address ← see [[docs/flows/visitor-privacy]]
 │   │   └── No address → no tag, and no limit
-│   ├── Nothing to send → joins and leaves cost the same however many visitors are connected
+│   ├── ① Company told → visitors are counted by their tags; a page joining while another visitor is here hears `{"company":true}`, and every page hears when that changes, as a second visitor arrives or the last other one leaves; a second tab of the same visitor changes nothing → apps/web/src/shared/components/SiteFooter.astro
+│   │     so a busy site sends nothing as people come and go; who is here is never sent
 │   └── A socket closed → it leaves the count; a close without a code is answered with a normal close, an error with 1011
 ├── 4. Fed → `GET /api/live/feed`, a server-sent stream: one `presence` event with the count every five seconds while the reader stays, guarded by the `stats` permission → apps/api/src/modules/live/live.routes.ts#liveRoutes ← see [[docs/flows/auth]]
-├── 5. Shown → only in the admin: a tile on the dashboard and on the stats page, reconnecting by itself after a network blip → apps/web/src/modules/admin/stats/live-visitors.tsx#LiveVisitors
+├── 5. Shown → the count only in the admin: a tile on the dashboard and on the stats page, reconnecting by itself after a network blip → apps/web/src/modules/admin/stats/live-visitors.tsx#LiveVisitors
 │     apps/web/src/modules/admin/dashboard.tsx#Dashboard, apps/web/src/modules/admin/stats/stats-page.tsx#StatsPage ← see [[docs/flows/admin]]
 └── 6. What is kept → an open socket and its tag, only while the page is open; nothing is written anywhere
 ```
