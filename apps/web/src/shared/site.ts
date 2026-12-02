@@ -12,6 +12,12 @@ export const owner = {
 /** Public origin, from `site` in `astro.config.ts`. */
 export const siteUrl = new URL(import.meta.env.SITE);
 
+/**
+ * Orkide's opt-in zoom for big screens (`html.o-scale`, ADR-051): off in ouzx.me. The house is
+ * drawn to its own scale at every width, and the skin carries no `o-scale` rules.
+ */
+export const scaleUp = false;
+
 export const absoluteUrl = (path: string): string =>
   new URL(path, siteUrl).href;
 

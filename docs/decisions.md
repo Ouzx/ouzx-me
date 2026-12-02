@@ -63,9 +63,11 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 ├── Search and link previews, from Orkide, 2026-12-02
 │   ├── ADR-047 · ① Search with D1's FTS5, kept by triggers, cached per query (Orkide's ADR-046) → packages/db/migrations/20261202015933_search/migration.sql
 │   └── ADR-048 · ① Link previews drawn by the Images binding in a queue job (Orkide's ADR-047) → apps/api/src/modules/preview/preview.card.ts#drawCard
-└── The house's second round, 2026-12-02
-    ├── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
-    └── ADR-050 · Presence in the house: pages hear whether someone else is here ← see [[docs/flows/live-visitors]]
+├── The house's second round, 2026-12-02
+│   ├── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
+│   └── ADR-050 · Presence in the house: pages hear whether someone else is here ← see [[docs/flows/live-visitors]]
+└── Big screens, from Orkide, 2026-12-02
+    └── ADR-051 · An opt-in zoom past 1440px (Orkide's ADR-048), off in ouzx.me → apps/web/src/shared/site.ts#scaleUp
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
@@ -387,3 +389,12 @@ Orkide's ADR-047, renumbered.
 - **Context:** the presence room counted open pages for the admin and sent visitors nothing (Orkide's design: joins and leaves cost O(1) with nothing to broadcast). The owner wanted the house to feel inhabited: when other people are on the site, something in the house should show it, subtly, without making pages per-visitor (they are edge-cached).
 - **Decision:** the room tells a page one boolean, `{"company":true|false}`: whether another visitor (another address tag) is on the site. Told at once, it would be a read receipt: an observer with a page open would learn the minute someone else opened one. So a change (a second visitor arrives, the last other one leaves) is told to every page only after a random two to five minutes, by the Durable Object's alarm, server-side, where an observer reading their own socket cannot undo it; a change that reverses before its alarm is cancelled and never told. A page that joins while company is already told hears it at once, which reveals nothing about timing. A busy site sends nothing as people come and go, and a second tab of the same visitor changes nothing. The page sets `data-company` on the root, and the garden house's picture window, at the foot of every page, shows a figure in the armchair watching the set while it is there (it fades in and out slowly; calm shows it at once). Who is here is never sent. The privacy page says so, and that the address hash decides who counts as someone else.
 - **Consequences:** pages stay a pure function of their URL: the figure is client-side, on the root's attribute. Visitors are told apart by their address tag, so people behind one address count as one and a visitor without an address as their own. Joins and leaves now list the room's sockets to count visitors (they already did for the per-visitor limit), and the object keeps what it last told (`company`) in its storage across hibernation, with at most one alarm pending. The figure appears two to five minutes after company arrives, and stays as long after it leaves. With the `live-visitors` flag off, no socket opens and the house stays as it is.
+
+## ADR-051 · An opt-in zoom past 1440px, off in ouzx.me
+
+Orkide's ADR-048, renumbered.
+
+- **Context:** on a 27-inch 2K screen the sheet reads small: the skin is drawn in pixels for 1440px and only gets wider past it. treefy's site solved the same thing by setting every length in rem and growing the root font size with the window (`clamp(1rem, 0.4857rem + 0.5714vw, 1.6rem)`: 1 at 1440px, 1.4 at 2560px, at most 1.6). Orkide's skin has about 700 pixel lengths, so a root font size would grow the type and leave the frame, rules and spacing behind. Products derived from Orkide have their own skins and must not change when they merge.
+- **Decision:** the same curve, applied with CSS `zoom` on the root, which scales pixel lengths as the browser's own zoom does: `html.o-scale` takes `1 + (width − 1440) / 2800` in steps of 160px from 1600px (`zoom` takes no viewport units), up to 1.6 (`globals.css`). The class is set by `BaseLayout` from one switch, `scaleUp` in `apps/web/src/shared/site.ts`, which is true only when the site's origin is `https://orkide.ouzx.me`; a product sets it to `true` to opt in. Scripts that place an element at the pointer divide by the root's zoom (`view.zoom` in `shared/motion/frame.ts`), since pointer and box coordinates are in screen pixels and CSS lengths are not. The admin keeps its own size: its popovers position themselves from box coordinates.
+- **Consequences:** a product that merges gets the CSS and the switch, off. Media queries still read the real width, so a zoomed 2560px window lays out as a 1828px one with its 2560px rules. Firefox supports `zoom` from version 126; older browsers show the page at its normal size.
+- **In ouzx.me:** off. `scaleUp` is `false` (`apps/web/src/shared/site.ts`), and the house's skin takes none of the `o-scale` zoom rules, so nothing scales the house: its rooms already draw themselves to the window, in their own units, at every width.

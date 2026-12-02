@@ -246,6 +246,15 @@
     }
 
     /*
+     * A code block takes focus, so a keyboard can scroll a line wider than the sheet: the ring
+     * stands off the set's bezel, as round the tables' frame.
+     */
+    & pre:focus-visible {
+      outline: 3px solid var(--o-focus);
+      outline-offset: 4px;
+    }
+
+    /*
      * Highlighted code (highlight.js classes, rendered on the server), on the house's dark code
      * sheet in both lights: keywords in the radio dial's amber, values in the VFD's cyan, strings
      * a faded leaf, attributes a faded orange, comments dimmed chalk. Each reads at 6.7:1 or more

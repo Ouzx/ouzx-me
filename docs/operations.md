@@ -71,7 +71,7 @@ A refusal is always the same "Setup is not available". Check, in order: the secr
 
 ## Re-rendering stored bodies
 
-Bodies are stored as HTML, so a renderer change (syntax highlighting, ADR-040) reaches existing documents only when they are derived again. After the change is deployed, from `apps/api` with production credentials: `pnpm db:rerender --remote`. It reads every translation, re-renders it locally from its JSON and writes back only the rows whose output changed and that were not saved again meanwhile (`updated_at` unchanged), then prints how many it wrote and skipped. Then purge the caches: save any post and any project in the admin, or redeploy the web Worker.
+Bodies are stored as HTML, so a renderer change (syntax highlighting, ADR-040; focusable code blocks; the video facade) reaches existing documents only when they are derived again. After the change is deployed, from `apps/api` with production credentials: `pnpm db:rerender --remote`. It reads every translation, re-renders it locally from its JSON and writes back only the rows whose output changed and that were not saved again meanwhile (`updated_at` unchanged), then prints how many it wrote and skipped. Then purge the caches: save any post and any project in the admin, or redeploy the web Worker.
 
 ## Save-time CPU
 
