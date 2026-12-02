@@ -46,8 +46,59 @@ const styles = new Set(
 const positions = new Map<number, number>();
 let index = (history.state as State | null)?.index ?? 0;
 let shown = new URL(location.href);
-let controller: AbortController | undefined;
+/** The latest page change: an earlier one that is still loading gives way to it. */
+let latest = 0;
 let running: ViewTransition | undefined;
+
+interface Fetched {
+  readonly url: string;
+  readonly ok: boolean;
+  readonly type: string;
+  readonly html: string;
+}
+
+/**
+ * Pages asked for ahead of a click (a pointer over a link or pressing it, a finger touching it),
+ * by address without the fragment, for a short while; the click then takes the same request.
+ */
+const ahead = new Map<string, { at: number; page: Promise<Fetched> }>();
+const AHEAD_MS = 30_000;
+
+const request = async (key: string): Promise<Fetched> => {
+  try {
+    const response = await fetch(key, { headers: { accept: "text/html" } });
+    return {
+      html: await response.text(),
+      ok: response.ok,
+      type: response.headers.get("content-type") ?? "",
+      url: response.url,
+    };
+  } catch (error) {
+    // A failed request is not kept: the click asks again.
+    ahead.delete(key);
+    throw error;
+  }
+};
+
+const fetchPage = (url: URL) => {
+  const key = url.href.split("#")[0] ?? url.href;
+  const kept = ahead.get(key);
+  if (kept && performance.now() - kept.at < AHEAD_MS) {
+    return kept.page;
+  }
+  const page = request(key);
+  ahead.set(key, { at: performance.now(), page });
+  return page;
+};
+
+/** Asks ahead; a failure here is the click's to handle. */
+const prefetch = async (url: URL) => {
+  try {
+    await fetchPage(url);
+  } catch {
+    // Nothing to do until the click.
+  }
+};
 
 /** A page of the site: not a file, a feed or another app. */
 const swappable = (url: URL) =>
@@ -69,18 +120,45 @@ const kind = (doc: Document, url: URL) =>
  */
 const STYLE = /<style\b[^>]*>(?<css>[\s\S]*?)<\/style>/giu;
 
+/** The text of a sheet's top-level rules (a sheet from another origin has none to read). */
+const rulesOf = (sheet: CSSStyleSheet) => {
+  try {
+    return [...sheet.cssRules].map((rule) => rule.cssText);
+  } catch {
+    return [];
+  }
+};
+/** Every top-level rule this document already has, read on the first page change. */
+let known: Set<string> | undefined;
+
+/**
+ * Adds only the rules this document lacks: a page's inlined CSS is mostly the house's own, and
+ * adopting it whole would restyle every element (its keyframes and properties included) for
+ * nothing. Parsing a sheet that is not adopted costs no style work.
+ */
 const addStyles = (css: string[]) => {
-  const sheets: CSSStyleSheet[] = [];
+  known ??= new Set(
+    [...document.styleSheets, ...document.adoptedStyleSheets].flatMap(rulesOf)
+  );
+  const fresh: string[] = [];
   for (const text of css) {
-    if (!styles.has(text)) {
-      styles.add(text);
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(text);
-      sheets.push(sheet);
+    if (styles.has(text)) {
+      continue;
+    }
+    styles.add(text);
+    const parsed = new CSSStyleSheet();
+    parsed.replaceSync(text);
+    for (const rule of rulesOf(parsed)) {
+      if (!known.has(rule)) {
+        known.add(rule);
+        fresh.push(rule);
+      }
     }
   }
-  if (sheets.length > 0) {
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, ...sheets];
+  if (fresh.length > 0) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(fresh.join("\n"));
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   }
 };
 
@@ -168,34 +246,35 @@ const navigate = async (
   url: URL,
   { back = false, pop = false, scroll }: Options
 ) => {
-  controller?.abort();
-  controller = new AbortController();
+  latest += 1;
+  const mine = latest;
   const fallback = () => (pop ? location.reload() : location.assign(url));
   let doc: Document;
   let css: string[];
   let to: URL;
   try {
-    const response = await fetch(url, {
-      headers: { accept: "text/html" },
-      signal: controller.signal,
-    });
+    const response = await fetchPage(url);
+    if (mine !== latest) {
+      return;
+    }
     to = new URL(response.url);
     to.hash = url.hash;
     if (
       !(response.ok && swappable(to)) ||
-      !response.headers.get("content-type")?.includes("text/html")
+      !response.type.includes("text/html")
     ) {
       fallback();
       return;
     }
-    const html = await response.text();
-    css = [...html.matchAll(STYLE)].map((match) => match.groups?.css ?? "");
+    css = [...response.html.matchAll(STYLE)].map(
+      (match) => match.groups?.css ?? ""
+    );
     doc = new DOMParser().parseFromString(
-      html.replaceAll(STYLE, ""),
+      response.html.replaceAll(STYLE, ""),
       "text/html"
     );
-  } catch (error) {
-    if (!(error instanceof DOMException && error.name === "AbortError")) {
+  } catch {
+    if (mine === latest) {
       fallback();
     }
     return;
@@ -258,6 +337,49 @@ const [entry] = performance.getEntriesByType(
 const saved = (history.state as State | null)?.scroll;
 if (entry?.type !== "navigate" && saved !== undefined && !location.hash) {
   scrollTo({ behavior: "instant", left: 0, top: saved });
+}
+
+/** A link the router would take: same origin, a page, not the one shown. */
+const pageLink = (target: EventTarget | null) => {
+  const link = (target as Element | null)?.closest?.("a[href]");
+  if (
+    !(link instanceof HTMLAnchorElement) ||
+    (link.target && link.target !== "_self") ||
+    link.hasAttribute("download")
+  ) {
+    return;
+  }
+  const url = new URL(link.href);
+  return swappable(url) &&
+    !(url.pathname === location.pathname && url.search === location.search)
+    ? url
+    : undefined;
+};
+
+// Ask for the page as soon as a pointer rests on its link or presses it, or a finger touches it:
+// by the click it is often here. Astro's own prefetch is off (it never fires on touch, and its
+// copy varies on `accept`, so the router could not use it).
+let hover = 0;
+document.addEventListener("pointerover", (event) => {
+  clearTimeout(hover);
+  const url = pageLink(event.target);
+  if (url && event.pointerType === "mouse") {
+    hover = window.setTimeout(() => {
+      void prefetch(url);
+    }, 80);
+  }
+});
+for (const type of ["pointerdown", "touchstart"] as const) {
+  document.addEventListener(
+    type,
+    (event) => {
+      const url = pageLink(event.target);
+      if (url) {
+        void prefetch(url);
+      }
+    },
+    { passive: true }
+  );
 }
 
 document.addEventListener("click", (event) => {

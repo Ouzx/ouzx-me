@@ -25,7 +25,8 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 │   └── The switches → day or night, motion or calm
 ├── 8. A poke or a brush → lamps light, the pothos and the cat answer → apps/web/src/shared/set/poke.ts
 │     what moves when a pointer passes (apps/web/src/shared/set/near.ts); every room's script runs again on each page swapped in ← see [[docs/router]]
-└── 9. ① Budgets → the room at rest 2.2 kB, the shelves' keys 1 kB, the television 10.5 kB after first paint → apps/web/.size-limit.json
+├── 9. ① Off screen, skipped → every room, door and the garden is `content-visibility: auto`, so a page change from the house and a scroll through a door restyle only what is near (home → project, click to transition, phone at 6× slower CPU: 2.9 s on production before, 0.9 s on the local build after) → apps/web/src/modules/home/rooms/rooms.css
+└── 10. ① Budgets → the room at rest 2.2 kB, the shelves' keys 1 kB, the television 10.5 kB after first paint → apps/web/.size-limit.json
 ```
 
 ## The page

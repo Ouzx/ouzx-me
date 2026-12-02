@@ -577,6 +577,11 @@
   background: color-mix(in srgb, var(--o-paint-tomato) 14%, transparent);
 }
 
+/* On the playing row's tinted ground the red goes a shade deeper (4.5:1 at 12px). */
+.deck-tracks a[aria-current] .deck-track-no {
+  color: color-mix(in srgb, var(--o-paint-label-red) 85%, var(--o-paint-ink));
+}
+
 .deck-tracks a:focus-visible {
   outline: 3px solid var(--o-focus);
   outline-offset: 1px;

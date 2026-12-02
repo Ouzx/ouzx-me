@@ -4,6 +4,19 @@
  * of a tape's width.
  */
 
+/*
+ * A room off screen costs nothing: the browser skips its style, layout and paint (and its
+ * endless animations) until it comes near, which keeps a page change from the house and a scroll
+ * through a door smooth on phones. Its height is remembered once it has been drawn.
+ */
+#main > section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100lvh;
+  /* A room lands flush under the masthead, where a passage leaves it (the page's scroll padding
+     keeps 20px for headings in running text). */
+  scroll-margin-top: -20px;
+}
+
 /* ── A shelf that scrolls sideways: native overflow, snapping to each piece ─────────────────── */
 .sideways {
   --fade-start: 0px;

@@ -92,7 +92,6 @@ export default defineConfig({
   // No Markdown pages are rendered by Astro; Shiki is incompatible with the hashed CSP anyway.
   markdown: { syntaxHighlight: false },
   output: "server",
-  prefetch: { defaultStrategy: "hover", prefetchAll: true },
   security: {
     csp: {
       directives: [

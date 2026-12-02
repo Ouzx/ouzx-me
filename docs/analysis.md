@@ -5,6 +5,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 ├── How to run
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
+├── 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
 ├── 2026-10-18 · Spec-font preloads scoped to the blog listings
 ├── 2026-10-18 · After the two fixes from the entry below
 ├── 2026-10-18 · After the security and performance review (725c8ab)
@@ -21,6 +22,21 @@ How to run (after `pnpm build` and `pnpm e2e:prepare`):
 - `pnpm lighthouse`: Lighthouse CI, default mobile profile, 3 runs per URL against `scripts/preview-stack.ts`; `apps/web/lighthouserc.json` holds the reference thresholds (ADR-024).
 
 Blind spot of both: they run in headless Chromium and never move the pointer, so tilt, typing and other motion is measured only as it starts. Check frame rates in headless Firefox too (software compositing, like many Linux browsers).
+
+## 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
+
+- **Asked by:** the owner, after a ~1 s freeze on page changes in Chrome on Android. The audit (its traces and scripts in `worktrees/.prototypes/audit-2026-12-02/`) found the house restyled whole three times per change: about 8,800 nodes, 276 KB of inlined CSS and 318 never-ending animations, plus each page's whole stylesheet adopted again.
+- **Fixes (wt/house):** every room, door and the garden is `content-visibility: auto`; the router adopts only the CSS rules the document lacks; the router asks for a page on pointer or touch and the click reuses it (Astro's prefetch off); the passage's stage is hidden once passed.
+- **How:** the audit's `flows.cjs` in `throttled` mode (412 × 839, 6× CPU) against `pnpm build` previews on localhost, so the network is local; the "before" numbers are the audit's, against production.
+
+| Flow | Click to ready, before (prod) | After (local build) | Update callback after | Longest frame gap after |
+| --- | --- | --- | --- | --- |
+| home → project | 2939 ms | 920 ms | 369 ms | 733 ms |
+| project → home | 1973 ms | 897 ms | 498 ms | 783 ms |
+| home → post | 2870 ms | 821 ms | 441 ms | 50 ms |
+| post → post | 654 ms | 339 ms | 151 ms | 33 ms |
+
+- **Left:** the transition's own restyle at `startViewTransition` still costs a 700 ms frame on the slowed phone from or to the house; not measured on a real phone.
 
 ## 2026-10-18 · Spec-font preloads scoped to the blog listings
 

@@ -241,9 +241,7 @@ const cloud =
           {m.footer_feeds({}, options)}
         </span>
         {feeds.map((feed) => (
-          <a href={feed.href} data-astro-prefetch="false">
-            {feed.label}
-          </a>
+          <a href={feed.href}>{feed.label}</a>
         ))}
       </nav>
       <nav class="od-links" aria-labelledby="footer-agents">
@@ -251,9 +249,7 @@ const cloud =
           {m.footer_for_agents({}, options)}
         </span>
         {agents.map((link) => (
-          <a href={link.href} data-astro-prefetch="false">
-            {link.label}
-          </a>
+          <a href={link.href}>{link.label}</a>
         ))}
       </nav>
     </div>

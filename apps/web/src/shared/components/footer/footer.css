@@ -23,7 +23,10 @@
   initial-value: transparent;
 }
 
+/* Off screen, the garden is skipped like the house's rooms (`rooms.css`). */
 .od {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100lvh;
   --shade-on: 0;
   --od-gutter: max(var(--o-gutter), env(safe-area-inset-left, 0px));
   --od-lawn: clamp(56px, 7vw, 104px);
@@ -71,7 +74,8 @@
     var(--od-sky-low) 62%,
     var(--od-sky-low)
   );
-  scroll-margin-top: var(--o-header);
+  /* Flush under the masthead, like the house's rooms (`rooms.css`). */
+  scroll-margin-top: -20px;
   transition:
     --od-sky var(--o-dur-light) var(--o-ease-out),
     --od-sky-low var(--o-dur-light) var(--o-ease-out);
@@ -272,6 +276,17 @@
   height: 14.3%;
   border-radius: 6px 6px 2px 2px;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Its hit area reaches past the drawing on narrow gardens: at least 28px square. */
+.od-birdhouse::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 28px);
+  height: max(100%, 28px);
+  content: "";
+  translate: -50% -50%;
 }
 
 .od-birdhouse:focus-visible {

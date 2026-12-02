@@ -173,11 +173,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
               <ul>
                 {post.attachments.map((attachment) => (
                   <li>
-                    <a
-                      href={attachment.url}
-                      class="o-key"
-                      data-astro-prefetch="false"
-                    >
+                    <a href={attachment.url} class="o-key">
                       <Paperclip aria-hidden="true" />
                       <span class="max-w-60 truncate normal-case">
                         {attachment.alt}

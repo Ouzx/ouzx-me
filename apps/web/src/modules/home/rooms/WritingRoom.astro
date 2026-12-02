@@ -263,11 +263,7 @@ const motes = Array.from({ length: 34 }, (_, index) => ({
               </p>
               <h3 class="st-title">{m.rack_empty_title({}, options)}</h3>
               <p class="st-summary">{m.rack_empty_body({}, options)}</p>
-              <a
-                class="st-key"
-                href={localizeHref("/rss.xml", { locale })}
-                data-astro-prefetch="false"
-              >
+              <a class="st-key" href={localizeHref("/rss.xml", { locale })}>
                 {m.rack_empty_feed({}, options)}
               </a>
             </div>

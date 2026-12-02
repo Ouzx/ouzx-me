@@ -8,8 +8,10 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │   ├── /api, /admin, /records, /_astro → a normal page load → apps/web/src/shared/router/router.ts#swappable
 │   └── The same page → a fragment scrolls; without one, back to the top
 ├── 2. Fetch the page → apps/web/src/shared/router/router.ts#navigate
+│   ├── Asked ahead → a pointer resting on a link or pressing it, a finger touching it, starts the request; the click takes the same one (Astro's prefetch is off) → apps/web/src/shared/router/router.ts#fetchPage
 │   ├── Not HTML, an error, another language, no #main → a normal page load
-│   └── ① Its styles kept aside → added as constructed style sheets, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
+│   └── ① Its styles kept aside → only the rules this document lacks, added as one constructed style sheet, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
+│         a page's inlined CSS is mostly the house's own; adopting it whole restyled every element of the house (about a second on a phone)
 ├── 3. The swap → inside a view transition while motion is allowed → apps/web/src/shared/router/router.ts#navigate
 │   ├── The old page's scripts clean up → apps/web/src/shared/router/page.ts#leavePage
 │   ├── #main and the masthead's navigation replaced, the head's title and meta too → apps/web/src/shared/router/router.ts#swap
@@ -23,7 +25,7 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 
 ## Fetch the page
 
-Astro's own client router does this too but doesn't support the hashed CSP. Here a page's CSS goes in through the CSSOM, which the CSP doesn't govern, and its scripts are imported from `/_astro`, which it allows. Anything the router can't swap is a normal page load, with the cross-document transition of `apps/web/src/shared/transitions/transition-script.ts`.
+Astro's own client router does this too but doesn't support the hashed CSP. Here a page's CSS goes in through the CSSOM, which the CSP doesn't govern, and its scripts are imported from `/_astro`, which it allows. The new page's sheets are parsed off the document and compared rule by rule (top-level `cssText`) with what the document already has; only the missing rules are adopted, after everything else. A page asked for ahead is kept for 30 seconds. Anything the router can't swap is a normal page load, with the cross-document transition of `apps/web/src/shared/transitions/transition-script.ts`.
 
 ## The page's scripts run again
 
