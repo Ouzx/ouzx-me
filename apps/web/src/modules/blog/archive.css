@@ -101,11 +101,12 @@
   outline-offset: 3px;
 }
 
-/* On a phone the dividers stand two to a row. */
+/* On a phone the dividers are smaller, and stand side by side where two fit. */
 @media (width < 30rem) {
   .ar-kind {
-    gap: 7px;
-    padding: 9px 9px 8px;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px 7px;
     font-size: var(--text-2xs);
     letter-spacing: var(--tracking-wide);
   }
