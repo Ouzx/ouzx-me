@@ -13,7 +13,7 @@
  * units, so only descendants of the frame that are not containers themselves may use them.
  */
 /* The two lamps are switches (`[aria-pressed]` on their pokes): 1 lit, 0 off; they fade. */
-@property --lamp {
+@property --room-lamp {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
@@ -27,7 +27,7 @@
 
 .room {
   --shade-on: 0;
-  --lamp: 1;
+  --room-lamp: 1;
   --tv-glow: color-mix(
     in srgb,
     var(--o-picture-trace-glow) 40%,
@@ -38,7 +38,7 @@
   position: relative;
   background: var(--o-wall);
   transition:
-    --lamp var(--o-dur-quick) var(--o-ease-out),
+    --room-lamp var(--o-dur-quick) var(--o-ease-out),
     --reading var(--o-dur-quick) var(--o-ease-out);
 }
 
@@ -47,7 +47,7 @@
 }
 
 .room:has(.room-poke-lamp[aria-pressed="false"]) {
-  --lamp: 0;
+  --room-lamp: 0;
 }
 
 .room:has(.room-poke-reading[aria-pressed="false"]) {
@@ -219,13 +219,13 @@
         calc(var(--oy) + var(--pool-y) * var(--u)),
       color-mix(
           in srgb,
-          var(--o-paint-lamplight) calc(var(--lamp) * 100%),
+          var(--o-paint-lamplight) calc(var(--room-lamp) * 100%),
           transparent
         )
         0%,
       color-mix(
           in srgb,
-          var(--o-paint-bulb-2) calc(var(--lamp) * 80%),
+          var(--o-paint-bulb-2) calc(var(--room-lamp) * 80%),
           transparent
         )
         40%,
@@ -306,7 +306,7 @@
  * after dark, a hint of it by day; each follows its switch.
  */
 .room-lamp {
-  --lamp-on: var(--lamp);
+  --lamp-on: var(--room-lamp);
 }
 
 .room-read {
@@ -800,7 +800,7 @@
   );
   clip-path: polygon(10.6% 0, 87.2% 0, 98% 100%, 0 100%);
   filter: drop-shadow(0 0 calc(18 * var(--u)) var(--o-paint-bulb-2));
-  opacity: calc(var(--lamp) * (0.62 + 0.38 * var(--shade-on)));
+  opacity: calc(var(--room-lamp) * (0.62 + 0.38 * var(--shade-on)));
   transition: opacity var(--o-dur-light);
 }
 
@@ -867,7 +867,7 @@
 }
 
 .room-dust-lamp {
-  opacity: calc(var(--lamp) * var(--shade-on));
+  opacity: calc(var(--room-lamp) * var(--shade-on));
   transition: opacity var(--o-dur-light);
 }
 
@@ -1113,7 +1113,7 @@
  * ── Pokes: the lamp, the pothos, the cat (`shared/set/poke.ts`) ──────────────────────────
  * Clear buttons over their drawings, above the light, so their focus rings read after dark. A poke
  * plays the drawing's answer through `:has()`; the button's own piece (a falling leaf, the cat's
- * snore) runs longest, and its end clears `data-poked`. The lamp is a switch (`--lamp`).
+ * snore) runs longest, and its end clears `data-poked`. The lamp is a switch (`--room-lamp`).
  */
 .room-poke {
   padding: 0;
