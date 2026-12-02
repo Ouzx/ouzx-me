@@ -44,6 +44,11 @@
   color: var(--o-ink);
 }
 
+/* What holds the garden behind the house's front door (`door.css`); nothing on other pages. */
+.od-after {
+  display: none;
+}
+
 .dark .od {
   --shade-on: 1;
   --o-ink: var(--o-chalk);

@@ -18,15 +18,13 @@
   initial-value: 0;
 }
 
+/* The hall light is the stage's alone: the room behind the door keeps its own lamps. */
 .door-stage {
   --u: calc(var(--dh) / 100);
-}
-
-.door {
   --lit: 1;
 }
 
-.door:has(.door-switch[aria-pressed="false"]) {
+.door-stage:has(.door-switch[aria-pressed="false"]) {
   --lit: 0;
 }
 

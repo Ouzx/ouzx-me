@@ -10,8 +10,8 @@ The house tour: the home page is one scroll through a house drawn flat, each roo
 │   │     its keys, the arrow keys, a swipe or a drag; while motion is allowed it moves on by itself
 │   └── The live picture → after first paint, while motion is allowed → apps/web/src/modules/home/room/room-tv.ts#switchOn
 │         drawn on a canvas from the station's JSON island (apps/web/src/shared/tv/station.ts#programmes, apps/web/src/shared/tv/tv.ts#mountTelevision)
-├── 3. A door → a passage the visitor scrolls through, on a CSS view timeline: the door swings open onto the next room itself, held in its place behind it, and we pass through → apps/web/src/modules/home/rooms/Door.astro
-│     the room lies under the passage's last screen, its scroll undone while the stage is held (apps/web/src/modules/home/rooms/door.css); without scroll-driven animations or without motion, a short band with the door standing open
+├── 3. ① A door → a mask over the room behind it: both stay on screen while the door swings open on a CSS view timeline and we pass through; the room never moves, then stays a while before the page scrolls on → apps/web/src/modules/home/rooms/Door.astro
+│     the room is the door's slot, held by `position: sticky` and a spacer after it, never by an animation (apps/web/src/modules/home/rooms/door.css); without scroll-driven animations or without motion, a short band with the door standing open
 ├── 4. The den → every project on a tape in a teak cabinet → apps/web/src/modules/home/rooms/ProjectsRoom.astro
 │   ├── A shelf longer than the room → scrolls sideways; its keys page through it → apps/web/src/modules/home/rooms/sideways.ts
 │   └── A tape → its project's page, played in the VCR ← see [[docs/vcr]]
@@ -38,6 +38,10 @@ One render for the whole tour, cached under `posts`, `projects` and `site`: a wr
 ## The living room
 
 The living room renders only the `hero` section of the site content. The television is a native scroll-snap list of stills, so it swipes without JavaScript; `room.ts` adds the keys, dragging and the lamps, and the aerial tunes the set to the test card for a while.
+
+## A door
+
+A door holds the room behind it, its slot. In the passage the door's stage and the room both stick under the masthead, the stage over the room, for as long as a spacer after the room lasts: `--door-pass` while the door opens and we walk through it, then `--door-dwell` more, with the room all there and still, so the reader lands in it before the page scrolls on. Only the door moves, on its own view timeline; the room is placed by `sticky`, in the same step as the scroll in every engine, so it cannot drift or shake under the door, which a scroll-driven `translate` undoing the scroll could. The front door holds the garden, the page's footer, the same way: it lies under the passage from its top and sticks while `.od-after` (after the footer, shown only on the home page) lasts. A sticky box is scrolled to wherever it is stuck, so the rooms' addresses (`#projects`, `#writing`, `#records`) are on the box that holds each room in its door, which never moves itself, and land past the door, halfway through the dwell; `#contact` lands past the front door the same way from above it; it is inside the garden, itself the sticky box, so from inside the front door's passage it lands at the page's end, at the message pad. Keyboard focus inside a room puts its stage away. At rest the door is a band standing open, a scene of its own between the rooms, and the room follows it.
 
 ## The switches
 
