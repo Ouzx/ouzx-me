@@ -195,15 +195,21 @@ export const ContactForm = ({ labels, locale, siteKey }: ContactFormProps) => {
           ) : null}
         </div>
 
-        <div ref={turnstileContainer} />
-
-        <button
-          type="submit"
-          disabled={pending || !token}
-          className="o-key o-key-lg o-key-signal justify-self-start"
-        >
-          {submitLabel}
-        </button>
+        <div className="relative">
+          <button
+            type="submit"
+            disabled={pending || !token}
+            className="o-key o-key-lg o-key-signal"
+          >
+            {submitLabel}
+          </button>
+          {/* A challenge, when Turnstile shows one, lies over the send key (disabled until it is
+              solved) instead of pushing the garden down; it hides once there is a token. */}
+          <div
+            ref={turnstileContainer}
+            className={`absolute inset-x-0 top-1/2 -translate-y-1/2${token ? " hidden" : ""}`}
+          />
+        </div>
       </form>
     </div>
   );

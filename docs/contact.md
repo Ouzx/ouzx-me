@@ -8,6 +8,7 @@ Legend: ① must read
 │   ├── Cached for everyone → the footer is part of every page, a pure function of its URL; the site key and the labels are props ← see [[docs/flows/http-cache]]
 │   ├── Labels → every string rendered on the server and passed down, so no message catalog ships to the client → apps/web/src/modules/contact/labels.ts#contactLabels
 │   ├── Turnstile's challenge → a token; the send key waits for it; a token is single-use, so every failed send needs a fresh one → apps/web/src/modules/contact/turnstile.ts#useTurnstile
+│   │   └── A challenge, when one is shown, lies over the disabled send key instead of pushing the garden down, and hides once solved, so it shifts nothing → apps/web/src/modules/contact/contact-form.tsx#ContactForm
 │   └── The browser validates first: the fields' limits mirror the API's schema
 ├── 2. Send → `onSubmit`, not a form action, which would need an inline script the CSP blocks; POST /api/contact → apps/api/src/modules/contact/contact.routes.ts#contactRoutes
 │   ├── The flag off → 503 → apps/api/src/modules/contact/contact.routes.ts#submit
