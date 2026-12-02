@@ -5,7 +5,7 @@ Legend: ① must read
 To do: the open items for ouzx.me, in order
 ├── ① Sign-in, email and stats secrets → the first owner through `SETUP_TOKEN` (or the GitHub OAuth app), `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` ← see [[docs/operations#Pending production setup]]
 └── Later upstream merges from Orkide → an integration branch as usual; a file Orkide's Blueprint redesign rewrote is ported by hand
-    └── Last merged → Orkide's `wt/home-content` at 69899dd, 2026-12-02, with what was left out
+    └── Last merged → Orkide's `wt/home-content` at c4b106f, 2026-12-02, with what was left out
 ```
 
 Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Orkide moved to a blueprint skin; it wears its own living-room skin (ADR-036). Live at https://ouzx.me since 2026-10-20.
@@ -26,3 +26,5 @@ Orkide's `wt/home-content` at 69899dd (its whole round: rich-text blocks, series
 - **Not taken:** `LICENSE` and `README.md`; the derive script with its `pnpm derive`, flow and ADR (Orkide's ADR-045): ouzx.me is private and already derived; Orkide's search page and header link (the API stays, `/search` moves to the blog's archive); the site sections the house never showed (`stack`, `inside`, `derive`) and their messages.
 - **Messages:** ours kept, Orkide's new keys added, the search page's dropped.
 - **Decisions:** Orkide's ADR-040 to 044 are ours 042 to 046, its 046 and 047 ours 047 and 048.
+
+Merged again the same day at c4b106f: code blocks take focus (the house draws the ring), and Orkide's opt-in zoom for big screens stays off here (`scaleUp` is `false`, no `o-scale` rules in the skin; Orkide's ADR-048 is ours ADR-051). The Blueprint-only fixes that came with it (the plate's side dimension, the cut section's panel, the featured plate's link) and the home page's ADR meter are Orkide's own: the house's files stay, and the files the house deleted stay deleted.
