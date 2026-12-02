@@ -178,45 +178,43 @@ const options = { locale };
 
     // The tape: it plays from the moment the page opens, a second a second, while motion is
     // allowed; PLAY stops it and plays it on. At either end it turns round (auto-reverse) and the
-    // counter runs the other way. The page's scroll never moves it.
-    let at = 0;
-    let way = 1;
+    // counter runs the other way. The page's scroll never moves it. Its place is read from the
+    // clock (`run`: seconds of tape run, both ways, a side's length each), so the deck only writes
+    // to the page when a whole second turns, and not at all while it is off screen; the reels turn
+    // in CSS (`data-rolling`).
+    let run = 0;
+    let since = 0;
     let playing = false;
-    let last = performance.now();
+    let seen = true;
+    let timer = 0;
 
     // A C-60 side wound from the left reel (full pack 28, hub 13) to the right one.
     const HUB = 13;
     const FULL = 28;
     const AREA = FULL * FULL - HUB * HUB;
-    let frame = 0;
-    const sync = () => {
+
+    /** Seconds of tape run until now. */
+    const runNow = () =>
+      playing ? run + (performance.now() - since) / 1000 : run;
+    /** The place on the side, and the way the tape runs, after `total` seconds of run. */
+    const placeOf = (total: number) => {
+      const lap = total % (2 * seconds);
+      return lap < seconds
+        ? { at: lap, way: 1 }
+        : { at: 2 * seconds - lap, way: -1 };
+    };
+
+    const paint = () => {
+      const { at, way } = placeOf(runNow());
       playKey?.setAttribute("aria-pressed", String(playing));
       deck.dataset.way = way > 0 ? "fwd" : "back";
-      if (!cassette) {
-        return;
-      }
-      if (playing) {
-        cassette.dataset.rolling = way > 0 ? "" : "back";
-      } else {
-        delete cassette.dataset.rolling;
-      }
-    };
-    const play = (on: boolean) => {
-      playing = on;
-      sync();
-    };
-    const paint = (now: number) => {
-      frame = 0;
-      if (playing) {
-        // A frame's time can precede the moment the tape started: never run it backwards.
-        at += way * Math.min(0.25, Math.max(0, (now - last) / 1000));
-        if (way > 0 ? at >= seconds : at <= 0) {
-          at = Math.max(0, Math.min(seconds, at));
-          way = -way;
-          sync();
+      if (cassette) {
+        if (playing && seen) {
+          cassette.dataset.rolling = way > 0 ? "" : "back";
+        } else {
+          delete cassette.dataset.rolling;
         }
       }
-      last = now;
       const current = trackAt(at);
       for (const [index, link] of links.entries()) {
         if (index === current) {
@@ -237,27 +235,44 @@ const options = { locale };
         "r",
         Math.sqrt(HUB * HUB + progress * AREA).toFixed(2)
       );
-      if (playing) {
-        frame = requestAnimationFrame(paint);
+    };
+    /** Paints now, then again as each whole second turns, while it plays on screen. */
+    const tick = () => {
+      clearTimeout(timer);
+      paint();
+      if (playing && seen) {
+        const total = runNow();
+        timer = window.setTimeout(
+          tick,
+          (Math.floor(total) + 1 - total) * 1000 + 5
+        );
       }
     };
-    const schedule = () => {
-      if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(paint);
-      }
+    const play = (on: boolean) => {
+      run = runNow();
+      since = performance.now();
+      playing = on;
+      tick();
     };
-    /** Puts the tape at `start` seconds (a track's start), playing on if it was. */
+    /** Puts the tape at `start` seconds (a track's start), running the way it runs. */
     const cue = (start: number) => {
-      at = Math.max(0, Math.min(seconds, start));
-      schedule();
+      const at = Math.max(0, Math.min(seconds, start));
+      const { way } = placeOf(runNow());
+      run = way > 0 ? at : 2 * seconds - at;
+      since = performance.now();
+      tick();
     };
+    // Off screen the deck does nothing; its time carries on, read again when it comes back.
+    const watch = new IntersectionObserver(([entry]) => {
+      seen = entry?.isIntersecting ?? true;
+      tick();
+    });
+    watch.observe(deck);
 
     if (playKey) {
       playKey.hidden = false;
       playKey.addEventListener("click", () => {
         play(!playing);
-        schedule();
       });
     }
     // REW and FF wind to the track before or after the one playing and bring it into view.
@@ -265,7 +280,7 @@ const options = { locale };
       const step = Number((event.currentTarget as HTMLElement).dataset.skip);
       const target = Math.min(
         marks.length - 1,
-        Math.max(0, trackAt(at) + step)
+        Math.max(0, trackAt(placeOf(runNow()).at) + step)
       );
       cue(starts[target] ?? 0);
       marks[target]?.scrollIntoView({
@@ -285,13 +300,12 @@ const options = { locale };
     }
     const motion = () => {
       play(motionAllowed());
-      schedule();
     };
     document.addEventListener("motionchange", motion);
     play(motionAllowed());
-    schedule();
     return () => {
-      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      watch.disconnect();
       document.removeEventListener("motionchange", motion);
     };
   });
