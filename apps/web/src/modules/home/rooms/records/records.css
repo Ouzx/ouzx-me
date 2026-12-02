@@ -529,9 +529,11 @@
   margin-right: calc(0.075 * var(--lp));
 }
 
+/* Spines stand a little apart, so each is a target of its own: a 24px circle centred on one
+   never meets the next (WCAG 2.5.8). */
 .rr-rec:not([data-face]) {
   width: max(20px, 0.14 * var(--lp));
-  margin-right: 1px;
+  margin-right: 5px;
 }
 
 /* The radio button is the record's whole face, invisible, above the evening shade. */

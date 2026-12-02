@@ -5,6 +5,7 @@ Analysis log: accessibility and performance runs on request, newest first, each 
 ├── How to run
 │   ├── Accessibility → `pnpm test:a11y`: axe at four widths, in the light and the dark scheme → apps/web/e2e/accessibility.test.ts
 │   └── Performance → `pnpm lighthouse`: Lighthouse CI against the local build → apps/web/lighthouserc.json
+├── 2026-12-02 · Lighthouse before shipping wt/house
 ├── 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
 ├── 2026-12-02 · On the owner's phone
 ├── 2026-10-18 · Spec-font preloads scoped to the blog listings
@@ -23,6 +24,23 @@ How to run (after `pnpm build` and `pnpm e2e:prepare`):
 - `pnpm lighthouse`: Lighthouse CI, default mobile profile, 3 runs per URL against `scripts/preview-stack.ts`; `apps/web/lighthouserc.json` holds the reference thresholds (ADR-024).
 
 Blind spot of both: they run in headless Chromium and never move the pointer, so tilt, typing and other motion is measured only as it starts. Check frame rates in headless Firefox too (software compositing, like many Linux browsers).
+
+## 2026-12-02 · Lighthouse before shipping wt/house
+
+- **Asked by:** the owner, before shipping.
+- **Code:** `main` 6f71f7f against `wt/house` 39d3d8f.
+- **How:** `pnpm lighthouse` in throwaway detached worktrees, production build, e2e fixture data, Lighthouse CI's default mobile profile (throttled), 3 runs per URL; axe not run.
+
+| URL | Performance (3 runs) | Accessibility | Best practices | SEO | Best run (`wt/house`) |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 0.89, 0.85, 0.86 → 0.87 ×3 | 1 → 0.96 | 1 → 1 | 0.92 → 0.92 | FCP 2.7 s, LCP 3.3 s, TBT 80 ms, CLS 0.001 |
+| `/blog/edge-first-architecture` | 0.92 ×3 → 0.92 ×3 | 1 → 1 | 1 → 1 | 0.92 → 0.92 | FCP 2.3 s, LCP 2.9 s, TBT 0 ms, CLS 0.001 |
+
+- **Findings:**
+  1. Accessibility falls on the record room's spines: `target-size` on `input#rr-playback` and `input#rr-instrument` (`.rr-pick`), 20 × 105 px with too little clear space between them. The fifth record (Instrument) put two spines side by side; on `main` the one spine has room around it. The owner approved a fix that keeps the look: the spines now stand 5 px apart (`.rr-rec:not([data-face])`, `records.css`), so a 24 px circle centred on one meets neither its neighbour nor its neighbour's circle. axe's `target-size` passes on `/` at 375, 768, 1440 and 2560 px, day and night; before, it failed on both spines from 375 to 1440 px (`wt/house` at 5bcc46b, local build). Before and after: `worktrees/.prototypes/house-max-2026-12-02/rooms/spines-before-after.png`.
+  2. Performance holds: main-thread work 9.6 s → 6.5 s, script evaluation 2.2 s → 2.0 s, LCP `h1#room-title` 3.1–3.6 s → 3.3 s, 4,258 elements against 4,147.
+  3. The post page is unchanged; its CLS went 0.021 → 0.001.
+  4. Not scored: `label-content-name-mismatch` on `a.st-bay-link`, on both sides. SEO 0.92 is the `robots-txt` audit rejecting the deliberate Content-Signal directive.
 
 ## 2026-12-02 · Page changes from the house on a slowed phone, after the audit's fixes
 
