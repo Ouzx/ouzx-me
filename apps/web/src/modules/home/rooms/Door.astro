@@ -28,7 +28,8 @@ interface Props {
  * garden, and opens onto the garden, which is the page's footer and is held the same way. Each
  * passage is a corridor with its own lamp, things and light switch (`Corridor.astro`). The
  * drawings are decorative (every room has its own heading); the corridor's switch and the few
- * things that answer are named buttons and links.
+ * things that answer are named buttons and links. What CSS cannot do alone is `door.ts`: keyboard
+ * focus kept on screen past the holds, and a turned phone kept in its room.
  */
 const { from, to, id } = Astro.props;
 const front = to === "outside";
@@ -282,3 +283,7 @@ const stars = [
     </div>
   )}
 </div>
+
+<script>
+  import "./door.ts";
+</script>

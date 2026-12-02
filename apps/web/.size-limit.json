@@ -10,6 +10,11 @@
     "limit": "1 kB"
   },
   {
+    "name": "The doors: focus kept in view past the holds, a turned phone kept in its room (home page)",
+    "path": "dist/client/_astro/Door.astro_*.js",
+    "limit": "1.1 kB"
+  },
+  {
     "name": "The television (after first paint, only where a set is shown)",
     "path": [
       "dist/client/_astro/room-tv.*.js",

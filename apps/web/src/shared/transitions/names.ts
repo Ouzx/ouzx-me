@@ -107,13 +107,23 @@ export const nameNew = (from: URL, to: URL, _back: boolean): void => {
         )
       : null;
     // Back into its own room it is brought into view along its shelf; a link to another room
-    // leaves it where it is.
+    // leaves it where it is. A room held by its door does not follow the page's scroll, so the
+    // piece is still off the screen: the page goes back to where it was, and the house scrolls
+    // it to where the piece shows (`house:reveal`, `modules/home/rooms/door.ts`).
     if (found && room?.contains(found[0])) {
+      const top = scrollY;
       found[0].scrollIntoView({
         behavior: "instant",
         block: "nearest",
         inline: "center",
       });
+      const box = found[0].getBoundingClientRect();
+      if (box.top < 0 || box.bottom > innerHeight + 1) {
+        scrollTo({ behavior: "instant", top });
+        document.dispatchEvent(
+          new CustomEvent("house:reveal", { detail: found[0] })
+        );
+      }
       name(found);
     } else if (!room) {
       name(found);
