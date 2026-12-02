@@ -21,6 +21,7 @@ Legend: ① must read
 │   │     `/en/...`, a Turkish address, the old lists ← see [[docs/request]]
 │   ├── The workers.dev move → never cached: the cache keys by path alone, so a cached redirect would loop the domain → apps/web/src/worker.ts
 │   ├── A page is a pure function of its URL → no cookies or per-visitor data in the HTML; preferences live in the browser ← see [[docs/flows/pages]]
+│   ├── ① A preview → `?preview=` skips `cachePage` and answers `private, no-store`, `noindex`; the cache keys on the query string, so it never stands in for the published page (ADR-046) ← see [[docs/publishing#Previewed]] → apps/web/src/shared/lib/cache.ts#previewPage
 │   └── Provider → Astro's route cache over Workers Cache → apps/web/astro.config.ts
 ├── 4. A write → the service calls `purge` with the tags or paths it changed ← see [[docs/publishing]] → apps/api/src/core/cache.ts#purge
 │   ├── The API's own cache → purged in every data center; a failure throws, so a write never reports success over a stale cache

@@ -5,8 +5,8 @@ Legend: ① must read
 Local stack: both Workers run on Miniflare with local D1, R2 and queues, joined by the same Service Binding as production
 ├── 1. Installed → `pnpm install`, which also installs the git hooks → ./package.json ← see [[docs/flows/workspace]]
 ├── 2. ① Secrets → the API's `.dev.vars` file, from the example file → apps/api/.dev.vars.example ← see [[docs/flows/auth]]
-│   ├── Required → a secret of 32 or more characters, the origin (`http://localhost:4321`), and the GitHub client id and secret
-│   ├── Placeholders → GitHub, Resend and Turnstile values may be placeholders unless you try those flows; Turnstile's test secret always passes
+│   ├── Required → a secret of 32 or more characters and the origin (`http://localhost:4321`)
+│   ├── Placeholders → GitHub may stay empty, and `SETUP_TOKEN` creates the first local owner without it (ADR-045); Resend and Turnstile values may be placeholders unless you try those flows; Turnstile's test secret always passes
 │   ├── Checked before start → a missing or incomplete file stops `dev` and `preview` with what to do; otherwise the Worker dies at boot with an opaque ZodError → apps/api/scripts/require-dev-vars.ts
 │   └── Development mode → `ENVIRONMENT=development` switches the per-IP rate limits off
 ├── 3. Run → `pnpm dev` starts every app
@@ -15,7 +15,7 @@ Local stack: both Workers run on Miniflare with local D1, R2 and queues, joined 
 │   └── The config → bindings, queues, cron, the Durable Object, rate limits → apps/api/wrangler.jsonc
 ├── 4. Database → migrate the local D1 and seed it for the end-to-end run → apps/api/package.json ← see [[docs/flows/database]]
 ├── 5. Production build → `pnpm build`, then `pnpm e2e:prepare`, then `pnpm test:e2e` or `pnpm lighthouse` ← see [[docs/flows/testing]]
-└── 6. Types for bindings → `cf-typegen` writes `worker-configuration.d.ts` from the Wrangler files; it is generated and not committed → apps/api/tsconfig.json ← see [[docs/flows/ci-deploy]]
+└── 6. Types for bindings → `cf-typegen` writes `worker-configuration.d.ts` from the Wrangler files and the API's `.dev.vars.example`; it is generated and not committed, and Turborepo reruns it when either changes → apps/api/tsconfig.json ← see [[docs/flows/ci-deploy]]
     └── The API's declaration types → emitted for the client package → apps/api/tsconfig.types.json
 ```
 

@@ -38,6 +38,8 @@ Whole files, for a change outside the symbols the nodes name:
 | `apps/web/public/manifest.webmanifest` | the web manifest |
 | `apps/web/public/media/og-default.jpg`, `apps/web/public/media/og-blog.jpg`, `apps/web/public/media/og-portfolio.jpg` | link previews |
 | `apps/web/public/media/email-header.jpg` | the email banner |
+| `apps/web/public/media/og-card.png` | the blank card each document's link preview is drawn on ← see [[docs/flows/link-previews]] |
+| `apps/web/public/fonts/archivo-condensed-800.ttf`, `apps/web/public/fonts/chivo-mono-600.ttf` | the fonts the link-preview cards are lettered in |
 | `apps/web/public/media/portrait.jpg` | the owner's portrait for structured data |
 
 ## Drawn

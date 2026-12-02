@@ -9,6 +9,7 @@ const unlocalized = [
   "/_astro/:path(.*)?",
   "/_server-islands/:path(.*)?",
   "/media/:path(.*)?",
+  "/fonts/:path(.*)?",
   "/og/:path(.*)?",
   "/.well-known/:path(.*)?",
   "/robots.txt",

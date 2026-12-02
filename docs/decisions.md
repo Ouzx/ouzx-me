@@ -50,9 +50,19 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 │   └── ADR-038 · One language, no prefix ← see [[docs/request]]
 ├── Every doc a tree doc, 2026-11-30
 │   └── ADR-039 · Every doc a tree doc, Orkide's flows adapted ← see [[docs/index]]
-└── Code and cross-references, from Orkide, 2026-12-02
-    ├── ADR-040 · Code highlighted on the server with highlight.js (Orkide's ADR-038) → packages/content/src/render.ts#renderDocument
-    └── ADR-041 · A post can reference one project (Orkide's ADR-039) → packages/db/src/schema/content.ts
+├── Code and cross-references, from Orkide, 2026-12-02
+│   ├── ADR-040 · Code highlighted on the server with highlight.js (Orkide's ADR-038) → packages/content/src/render.ts#renderDocument
+│   └── ADR-041 · A post can reference one project (Orkide's ADR-039) → packages/db/src/schema/content.ts
+├── The content model, from Orkide, 2026-12-02
+│   ├── ADR-042 · Tables, callouts, collapsible sections, footnotes and videos, with Markdown both ways (Orkide's ADR-040) → packages/content/src/extensions.ts#contentExtensions
+│   ├── ADR-043 · A post can be a part of a series (Orkide's ADR-041) → packages/db/src/schema/taxonomy.ts
+│   └── ADR-044 · Content in and out as Markdown files (Orkide's ADR-042) → apps/api/scripts/content.ts
+├── Access, from Orkide, 2026-12-02
+│   ├── ADR-045 · ① The first owner from a one-time setup token (Orkide's ADR-043) → packages/auth/src/setup-owner.ts#setupOwner
+│   └── ADR-046 · ① Draft preview through a signed, short-lived token (Orkide's ADR-044) → apps/api/src/shared/preview.ts#verifyPreview
+└── Search and link previews, from Orkide, 2026-12-02
+    ├── ADR-047 · ① Search with D1's FTS5, kept by triggers, cached per query (Orkide's ADR-046) → packages/db/migrations/20261202015933_search/migration.sql
+    └── ADR-048 · ① Link previews drawn by the Images binding in a queue job (Orkide's ADR-047) → apps/api/src/modules/preview/preview.card.ts#drawCard
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
@@ -302,3 +312,60 @@ Orkide's ADR-039, renumbered.
 - **Context:** a post often writes about one of the portfolio's projects, and the two pages could not link to each other except by hand in the body.
 - **Decision:** `post.project_id` is a nullable reference to `project`, set to null when the project is deleted. The post's detail carries the project's card (`project`: slug, title, summary, cover) only when that project is published in the same language. The posts about a project come from the existing list endpoint with `?project=<slug>`, so they share its pagination and its cache, and only a published project matches. Caching stays coarse: a response is tagged with the data it shows, so a post's API response and page carry `projects` as well as `posts`, and a project's page carries `posts`. Any post write, cron publication or deletion therefore purges every project page, and any project write every post page, whatever the old or new reference.
 - **Consequences:** no per-document tags were needed, and a reference that changes purges both the old and the new project's page. The cost is broader purges, cheap at a portfolio's size. The admin's post editor has a project picker (none by default). One project per post; several would need a join table. In ouzx.me a post shows the project as its tape from the den among its facts, and a project's page ends with the posts about it on cassettes; the card's `cover` is not used (the tape comes from the shelf's list, which has the logo).
+
+## ADR-042 · Tables, callouts, collapsible sections, footnotes and videos, with Markdown both ways
+
+Orkide's ADR-040, renumbered.
+
+- **Context:** documents could hold headings, lists, quotes, code and images. Long technical posts also need tables, notes and warnings set apart, asides a reader can fold away, sources and a video now and then. Bodies are rendered on save under a hashed CSP (no inline styles, no frames but Turnstile), and the stored Markdown feeds the `.md` alternates and `llms-full.txt`. Tiptap's static Markdown renderer was a sketch: it escaped nothing, flattened nested lists and could not be read back.
+- **Decision:** five blocks join the one extension set: Tiptap's table (no resizing), and four nodes of our own: a callout (`note` or `warning`), a collapsible section (a plain-text summary, then blocks), an inline footnote (plain text) and a video embed. An embed stores a host (`youtube` or `vimeo`) and an id that matches the host's pattern, never a URL; the player address is built from them (`youtube-nocookie.com`, Vimeo with `dnt=1`), the validators reject anything else, and `frame-src` names exactly those two players. The iframe is sandboxed (scripts, its own origin, presentation, pop-ups), lazy and titled. The HTML render maps tables and cells (no widths or alignment, since those are inline styles), numbers footnotes in reading order and lists them at the end, and turns the section into a native `<details>`. Markdown is now written and read by `@tiptap/markdown`, from each extension's own rules: tables as GFM, callouts as GitHub's alerts, sections as `<details>` HTML, footnotes as Pandoc's `^[note]`, videos as an image of the video's page. Reading a document's Markdown back gives the same document, which the content import relies on (ADR-044).
+- **Consequences:** the Markdown of existing documents changes (escaping, nested lists, blank lines between blocks), so every body is re-rendered once with `db:rerender` and `posts` and `projects` are purged. A skin styles the class contract in `docs/flows/rich-text.md`. Footnotes hold plain text, a summary holds no marks, and a table cell's alignment is kept in the JSON and the Markdown but not shown. Another video host is an entry in `EMBED_PROVIDERS` and one in `frame-src`.
+
+## ADR-043 · A post can be a part of a series
+
+Orkide's ADR-041, renumbered.
+
+- **Context:** a tutorial or a long story runs over several posts, and a reader on one part had no way to see the others or where they stand.
+- **Decision:** a `series` is a taxonomy term (managed beside categories and tags, under the same permissions) with a title and a slug per language. `post.series_id` is a nullable reference, set to null when the series is deleted, and `post.series_position` orders the parts (1 is the first; gaps are fine). A post's detail carries `series: { slug, title, position, total, parts: [{ slug, title, position }] }`: only the parts published in the request's language, in position order (then publication date), numbered from 1, so a draft or an untranslated part leaves no hole; `null` when the post has no series or the series has no title in that language. The post page shows it in the side column as a list of the parts, with the one being read marked. Caching stays coarse (ADR-041): every part's response and page carry `posts`, which every post write, cron publication or deletion purges, so a part that changes reaches all the others; a series write purges `taxonomy`, `posts` and `projects`.
+- **Consequences:** no per-series tags or queries were needed. The series' slug is served for a future series page; none is built. A post belongs to one series at most. Two parts may share a position; the earlier publication comes first.
+
+## ADR-044 · Content in and out as Markdown files
+
+Orkide's ADR-042, renumbered.
+
+- **Context:** writing long posts in an editor of one's own, moving content between a local database and production, and keeping a backup all asked for the same thing: content as plain files. The admin was the only way in, and nothing came out but the `.md` alternates, which lose the document's fields.
+- **Decision:** `pnpm content:import <dir>` and `pnpm content:export <dir>` (`apps/api/scripts/content.ts`, run through Wrangler like `db:rerender`, local unless `--remote`) read and write one Markdown file per translation: front matter with the document's fields (references by slug, in the file's language) and the body as Markdown, read and written by the same extensions as the editor (ADR-042). Import validates each document with the API's own input schemas and renders it with `renderDocument`, so a file can hold nothing the admin could not; it is a draft unless it says otherwise. It is idempotent by slug and language. It never overwrites a translation saved after the last import or export: a `.content-state.json` beside the files keeps the `updated_at` each translation had then, per database, and every write is guarded on it in SQL. Export writes every field, so its files import back to the same documents.
+- **Consequences:** no migration or API change was needed: the script writes rows as the API would, through one SQL file. It does not purge caches (a deployed site needs a save of any post and any project, as after a re-render). Front matter is a flat subset of YAML (no nesting, no multi-line values), parsed without a dependency. A post imported this way has no author. Deleting is left to the admin.
+
+## ADR-045 · The first owner from a one-time setup token
+
+Orkide's ADR-043, renumbered.
+
+- **Context:** sign-up is closed to `ADMIN_EMAILS`, and the only way to create the first account was GitHub OAuth, so a fresh deployment (a newly derived product, a new domain) had no way into its admin until an OAuth app and its two secrets existed. A passkey could only be added by someone already signed in.
+- **Decision:** GitHub becomes optional (`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` may be absent) and a Better Auth endpoint, `POST /api/auth/setup/owner`, takes `{ email, token }` in the body. It creates the user and signs them in only when `SETUP_TOKEN` is set, the token matches it (compared in constant time, through SHA-256 digests), the email is in `ADMIN_EMAILS`, no user has that email, and one SQL statement manages to record the token's hash in `verification` while no owner exists and that hash was never recorded. The closed sign-up hook then makes the user an owner, as for any allow-listed address; the token stands in for the provider's proof that the email is owned. The sign-in screen offers it under a collapsed "First sign-in", and asks for a passkey right after. Every refusal is the same 403 with the same words. It sits under `/api/auth/*`, so the strict rate limit applies; the token travels in a POST body and is never logged.
+- **Consequences:** no migration: Better Auth's `verification` table holds the spent marker. A token works once, and never again once any owner exists, even if that owner is later deleted; a new token is needed to bootstrap again. Someone who learns the token before the owner uses it can become the owner only with an allow-listed address, so the owner sets it just before signing in and deletes it right after (`operations.md`). Better Auth's body validation still answers malformed requests with its own 400, which says nothing about the setup's state.
+
+## ADR-046 · Draft preview through a signed, short-lived token
+
+Orkide's ADR-044, renumbered.
+
+- **Context:** editors could not see a draft, a scheduled or an archived document as readers will, and the reader pages are edge-cached by URL, so anything served from them must never land in that cache.
+- **Decision:** `POST /api/admin/{posts,projects}/{id}/preview` (the `update` permission: editors and owners) mints a token for one document and one locale it is saved in: `base64url("kind.id.locale.expiresAt")` `.` `base64url(HMAC-SHA256)`, ten minutes long, signed with a key derived from `BETTER_AUTH_SECRET` (an HMAC of a fixed label), so no new secret and no table. The editor's Preview button opens the real page, `/<locale>/blog/<slug>?preview=<token>`. The page asks `GET /api/preview/{posts,projects}` with the token in a header; the API checks the signature in constant time (`crypto.subtle.verify`), the kind and the expiry, and reads by id at any status through the same repository and service functions as the published page (`findDetail`, `getDetail`). The page keeps its own code path and only swaps `cachePage` for `previewPage`: `private, no-store` and `noindex`; the API answer is `private, no-store` and `noindex` too.
+- **Consequences:** Workers Cache keys include the query string and the response says `no-store`, so a preview never stands in for, or replaces, the published page. A token opens only its document in its locale: a changed id or locale breaks the signature, and a page whose slug or locale differs from the token's answers 404. The token is in the page URL, so it can appear in the web Worker's logs and in same-origin `Referer` headers for its ten minutes; it reads one document and changes nothing. A preview shows the last save: in this model a save of a published document publishes it, so there is no separate "unpublished edit" of a published document to preview.
+
+## ADR-047 · Search with D1's FTS5, kept by triggers, cached per query
+
+Orkide's ADR-046, renumbered.
+
+- **Context:** readers needed to search posts and projects in their language. D1 ships SQLite's FTS5; Drizzle cannot model a virtual table. Translations are written by the services (as a delete and an insert on every save), by the scheduling cron, by SQL imports and by the re-render script.
+- **Decision:** one FTS5 table over every translation's title, summary and Markdown body, created in a custom migration (`db:generate --custom`, hand-written SQL in a generated folder) and kept in step by `AFTER INSERT/UPDATE/DELETE` triggers on both translation tables, not by the services' batches: a trigger cannot be forgotten by a new writer. Drafts are indexed and filtered by status at query time, so publishing touches no index. `GET /api/search` quotes each word (the last as a prefix) so no FTS5 syntax reaches the database, ranks title over summary over body with `bm25`, and returns snippets as text-and-match segments, never markup. The response and the `/search` page are cached per URL under `posts` and `projects`, like a listing's cursor: a query is part of a pure URL, and misses are bounded by the visitor's API rate limit.
+- **Consequences:** the standard `wrangler d1 export` refuses a database with a virtual table ([[docs/operations]] says what to do instead). Tests empty every table but the index's shadow tables. A product's own writers keep the index for free; a product with a third searchable kind adds its triggers and a join.
+- **In ouzx.me:** the API's search stays, for agents and any other client, but no page shows it: `/search` moves to the blog's archive (301, `middleware.ts`), and the masthead has no search link.
+
+## ADR-048 · Link previews drawn by the Images binding in a queue job
+
+Orkide's ADR-047, renumbered.
+
+- **Context:** pages shared fixed section artwork. A card per post and project must not slow saving, and the account is on the Workers Free plan: 10 ms of CPU per invocation, queue consumers included. Satori with resvg-wasm (or any WebAssembly rasterizer) would add megabytes to the API Worker and needs far more than 10 ms to draw 1200×630; the 64 MiB size limit allows it, the CPU limit does not. Browser Rendering costs ten minutes a day on the Free plan. The Images binding, already bound for media variants, draws image overlays and, since September 2026, text in a given font.
+- **Decision:** a `preview.render` job draws the card of each translation of a published document with the Images binding: the work happens in Cloudflare's image service and the Worker only waits, so no renderer is bundled (the API Worker grew from 6405.99 KiB to 6427.75 KiB uncompressed, 1446.71 to 1453.57 KiB gzip). The card is data (a base image and text or image layers) returned by one file, `preview.card.ts`, which a product replaces; its fonts and base are the site's own files, fetched by URL. The PNG is stored in R2 under `media/`, named by the SHA-256 of its bytes like an upload, and served by the media route; a `link_preview` row per translation records it with the digest of the card's data, so an unchanged card is never drawn again. Saves queue the job; the cron queues what is missing, which is also the backfill.
+- **Consequences:** Miniflare's Images binding draws no layers, so a local card is the blank base; the real lettering is seen only after deploy. Positions are set in pixels and titles wrap by approximate glyph widths. The web Worker's page cache shows a new card within five minutes, as after the cron. Superseded cards stay in R2, unlinked.

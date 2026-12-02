@@ -5,7 +5,7 @@ import { localizeHref } from "@orkide/i18n/runtime";
 import { getPost, listPosts } from "@/modules/blog/blog.data.ts";
 import PostPage from "@/modules/blog/PostPage.astro";
 import { listProjects } from "@/modules/portfolio/portfolio.data.ts";
-import { cachePage } from "@/shared/lib/cache.ts";
+import { cachePage, previewPage } from "@/shared/lib/cache.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
 import { parseDocumentParam, markdownResponse } from "@/shared/lib/markdown.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
@@ -19,16 +19,22 @@ import { absoluteUrl } from "@/shared/site.ts";
 const { locale } = Astro.locals;
 const options = { locale };
 const { slug, markdown } = parseDocumentParam(Astro.params.slug);
-const post = await getPost(slug, locale, asVisitor(Astro.request));
+// A preview token (ADR-046) opens the saved post at any status, outside every cache.
+const preview = Astro.url.searchParams.get("preview");
+const post = await getPost(slug, locale, asVisitor(Astro.request), preview);
 if (!post) {
   return notFound(Astro, locale);
 }
 
 const path = localizeHref(`/blog/${post.slug}`, options);
-// The page shows the project the post is about, so a project write purges it too.
-cachePage(Astro, "posts", "projects");
+if (preview) {
+  previewPage(Astro);
+} else {
+  // The page shows the project the post is about, so a project write purges it too.
+  cachePage(Astro, "posts", "projects");
+}
 // `<url>.md` and `Accept: text/markdown` (rewritten by the middleware) get the Markdown variant.
-if (markdown) {
+if (markdown && !preview) {
   return markdownResponse(post, absoluteUrl(path));
 }
 // The latest posts, for the end of the side; and the shelf, for the tape of the post's project

@@ -8,22 +8,23 @@ import type {
 
 import { purge } from "../../core/cache.ts";
 import { ApiError } from "../../core/errors.ts";
+import type { DetailMatch } from "../../shared/documents.ts";
 import {
   pickTranslation,
   renderTranslations,
   toAlternates,
   toIso,
   toMedia,
+  toPreview,
   toPublication,
   toRecordTranslations,
   toTerms,
 } from "../../shared/documents.ts";
+import { queuePreview } from "../preview/preview.service.ts";
 import * as repository from "./project.repository.ts";
 
 type ListRow = Awaited<ReturnType<typeof repository.listPublished>>[number];
-type DetailRow = NonNullable<
-  Awaited<ReturnType<typeof repository.findPublishedBySlug>>
->;
+type DetailRow = NonNullable<Awaited<ReturnType<typeof repository.findDetail>>>;
 type AdminRow = NonNullable<Awaited<ReturnType<typeof repository.findById>>>;
 
 const toSummary = (
@@ -79,11 +80,12 @@ export const listPublished = async (locale: Locale) => {
     .filter((item) => item !== null);
 };
 
-export const getPublished = async (
+/** A reader page's project: published by slug, or any status by id for a preview (ADR-046). */
+export const getDetail = async (
   locale: Locale,
-  slug: string
+  match: DetailMatch
 ): Promise<ProjectDetail> => {
-  const row = await repository.findPublishedBySlug(locale, slug);
+  const row = await repository.findDetail(locale, match);
   const summary = row ? toSummary(row, locale) : null;
   const translation = row
     ? pickTranslation(row.translations, locale)
@@ -96,6 +98,7 @@ export const getPublished = async (
     completedAt: toIso(row.completedAt),
     html: row.body.html,
     markdown: row.body.markdown,
+    preview: toPreview(row.previews),
     seoDescription: translation.seoDescription,
     seoTitle: translation.seoTitle,
     startedAt: toIso(row.startedAt),
@@ -134,8 +137,10 @@ const toWrite = (
 });
 
 export const create = async (input: ProjectInput): Promise<ProjectRecord> => {
-  const id = await repository.create(toWrite(input));
+  const write = toWrite(input);
+  const id = await repository.create(write);
   await purge("projects");
+  await queuePreview("project", id, write.status);
   return getById(id);
 };
 
@@ -144,8 +149,10 @@ export const update = async (
   input: ProjectInput
 ): Promise<ProjectRecord> => {
   const previous = await getById(id);
-  await repository.update(id, toWrite(input, previous));
+  const write = toWrite(input, previous);
+  await repository.update(id, write);
   await purge("projects");
+  await queuePreview("project", id, write.status);
   return getById(id);
 };
 

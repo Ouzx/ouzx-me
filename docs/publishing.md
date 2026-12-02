@@ -4,7 +4,7 @@
 Legend: ① must read
 Publishing: the owner writes a post or a project in the admin; the API renders it, stores it in one batch and purges what showed the old one; readers find it in the study or the den (apps/api/src/modules/post/post.service.ts, apps/api/src/modules/project/project.service.ts)
 ├── 1. The editor → each language's title, slug, summary and rich text, a cover and tags, a status and a schedule ← see [[docs/flows/admin]] → apps/web/src/modules/admin/components/document-form.tsx#DocumentForm
-│   ├── A post → also a category → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
+│   ├── A post → also a category, the project it is about and a series with its part number → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
 │   ├── A project → also its dates, two links, a logo, featured and a position → apps/web/src/modules/admin/projects/project-editor-page.tsx#ProjectEditor
 │   ├── A new one → starts from an empty draft in one language → apps/web/src/modules/admin/components/document-form.tsx#newDraft
 │   └── Save → a new document is created, one that exists replaced; a field the API refuses → its message beside it
@@ -26,12 +26,20 @@ Publishing: the owner writes a post or a project in the admin; the API renders i
 │   └── Read back → the saved record returns, so the editor shows what the server stored → apps/api/src/modules/post/post.service.ts#getById
 ├── 5. ① The caches purged → the posts tag, or projects → apps/api/src/core/cache.ts#purge
 │   ├── The API's answers under it, in every data center
-│   └── The tag reported back, so the web Worker purges its pages ← see [[docs/request#The web Worker]]
+│   ├── The tag reported back, so the web Worker purges its pages ← see [[docs/request#The web Worker]]
+│   └── Then queued → a published document's link preview is drawn by a job, never on the request ← see [[docs/flows/link-previews]] → apps/api/src/modules/preview/preview.service.ts#queuePreview
 ├── 6. Scheduled → the cron publishes what came due, every five minutes ← see [[docs/flows/scheduled]] → apps/api/src/scheduled.ts#scheduled
 │     apps/api/src/modules/post/post.service.ts#publishDue; the cron can't purge the web Worker's pages, which catch up within their 5 fresh minutes
 ├── 7. Deleted → the row goes, its translations and tag links cascade, the cache is purged → apps/api/src/modules/post/post.service.ts#remove
 │     a project the same way (apps/api/src/modules/project/project.service.ts#remove)
-└── 8. Read
+├── 8. ① Previewed → the editor's Preview opens the saved document's real page through a ten-minute token, never cached (ADR-046) ← see [[docs/security]]
+│   ├── The button → for a saved translation; it opens the tab first, then asks for the token → apps/web/src/modules/admin/components/document-form.tsx#openPreview
+│   ├── Minted → `POST /api/admin/posts/{id}/preview` with a locale, for those who may `update`; the same for projects → apps/api/src/modules/post/post.routes.ts#postRoutes
+│   ├── The token → one kind, one id, one locale and an expiry, signed with HMAC-SHA256 under a key derived from the auth secret → apps/api/src/shared/preview.ts#signPreview
+│   ├── Checked → a bad signature, another kind or an expired token is a 404 → apps/api/src/shared/preview.ts#verifyPreview
+│   ├── Read → `GET /api/preview/posts` with the token in a header, through the published page's own query by id, at any status ← see [[docs/flows/reading-content]] → apps/api/src/modules/post/post.service.ts#getDetail
+│   └── Shown → the public page itself, with `?preview=`: the deck or the VCR as for readers; it skips `cachePage` and answers `private, no-store`, `noindex` ← see [[docs/flows/pages]] → apps/web/src/shared/lib/cache.ts#previewPage
+└── 9. Read
     ├── A post → `apps/web/src/pages/blog/[slug].astro`
     │   ├── The post by its slug → apps/web/src/modules/blog/blog.data.ts#getPost
     │   │   └── None → the off-air 404 ← see [[docs/offair]]
@@ -89,3 +97,7 @@ A project also keeps `featured`, `position`, `startedAt`, `completedAt`, two lin
 ## Read
 
 The page caches under `posts`, so any write to a post purges it. The same URL serves Markdown to a client that asks for it, so it varies on `accept`.
+
+## Previewed
+
+A preview shows the last save. Saving a published document publishes it at once, so a preview is for drafts, scheduled and archived documents, and for a translation before its document is published. The page's slug and locale must match the token's, or it answers 404; the token itself carries the id, so it cannot open another document. The site serves English only (ADR-038), so a Turkish translation has no page to preview: its `/tr/` address moves to the English page, which refuses the Turkish token with the off-air 404. Tests: `apps/api/test/preview.test.ts`.

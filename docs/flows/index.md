@@ -27,6 +27,8 @@ Orkide's flows, as ouzx.me keeps them: every process the template brought, rewri
 ├── Visitors
 │   ├── The public pages → [[docs/flows/pages]]
 │   ├── Search, feeds and agents → [[docs/flows/seo-discovery]]
+│   ├── ① Searching the site, an API with no page here → [[docs/flows/search]]
+│   ├── Link previews drawn per document → [[docs/flows/link-previews]]
 │   ├── The message pad ← see [[docs/contact]]
 │   ├── ① Traffic analytics → [[docs/flows/analytics]]
 │   └── ① Live visitors → [[docs/flows/live-visitors]]

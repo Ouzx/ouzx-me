@@ -7,7 +7,7 @@ Discovery: the same published content is offered to search engines, feed readers
 │   ├── Structured data → one JSON-LD graph per page: the site and the owner, then the post or project and its breadcrumbs → apps/web/src/shared/seo/json-ld.ts#graph
 │   ├── The owner → the one identity the schema, the feeds, the footer and the living room read → apps/web/src/shared/site.ts#owner
 │   ├── Languages → only the served one is an alternate; a document's Turkish translation is left out → apps/web/src/shared/lib/i18n.ts#documentAlternates
-│   └── Link previews → a document's cover, else the section's artwork ← see [[docs/flows/brand-assets]]
+│   └── Link previews → a document's drawn card, else its cover, else the section's artwork, in `og:image` and `twitter:image` ← see [[docs/flows/link-previews]], [[docs/flows/brand-assets]]
 ├── 2. Sitemap → the home page, the privacy page and every post and project → apps/web/src/modules/discovery/sitemap.ts#buildSitemap
 │   ├── The inventory → everything published in the served language, following the cursor to the end → apps/web/src/modules/discovery/discovery.data.ts#inventory
 │   └── The route → `apps/web/src/pages/sitemap.xml.ts`

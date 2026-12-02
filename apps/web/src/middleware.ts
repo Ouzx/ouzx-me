@@ -53,7 +53,7 @@ const english = async (pathname: string, request: Request) => {
  * - A Turkish address (`/tr`, `/tr/portfolyo/x`, `/tr/blog/<Turkish slug>`) moves to its English
  *   page; Turkish stays in the content and the messages but is not served.
  * - The old list pages (`/portfolio`, `/blog/tag/x`, `/contact`) move to their room on the home
- *   page.
+ *   page, and `/search` to the blog.
  * - Every other page renders from its de-localized path, a pure function of its URL.
  *
  * Agents that ask for `text/markdown` get the Markdown alternate of a document page.
@@ -74,6 +74,10 @@ export const onRequest = defineMiddleware((context, next) => {
       const { pathname, search } = new URL(delocalized.url);
       if (locale !== baseLocale) {
         return moved(`${await english(pathname, request)}${search}`);
+      }
+      // Search is an API for agents here; people browse the blog's archive.
+      if (pathname === "/search") {
+        return moved(localizeHref("/blog", { locale }));
       }
       const room = MOVED.find(([path]) => path.test(pathname))?.[1];
       if (room) {

@@ -12,7 +12,7 @@ import {
 import type { Programme } from "@/modules/portfolio/programme.ts";
 import { counter, toTape } from "@/modules/portfolio/tape.ts";
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
-import { cachePage } from "@/shared/lib/cache.ts";
+import { cachePage, previewPage } from "@/shared/lib/cache.ts";
 import { asVisitor } from "@/shared/lib/forward.ts";
 import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import { markdownResponse, parseDocumentParam } from "@/shared/lib/markdown.ts";
@@ -35,8 +35,11 @@ import "@/modules/portfolio/portfolio.css";
 const { locale } = Astro.locals;
 const options = { locale };
 const { slug, markdown } = parseDocumentParam(Astro.params.slug);
+const visitor = asVisitor(Astro.request);
+// A preview token (ADR-046) opens the saved project at any status, outside every cache.
+const preview = Astro.url.searchParams.get("preview");
 const [project, projects] = await Promise.all([
-  getProject(slug, locale, asVisitor(Astro.request)),
+  getProject(slug, locale, visitor, preview),
   listProjects(locale),
 ]);
 if (!project) {
@@ -44,16 +47,20 @@ if (!project) {
 }
 
 const path = localizeHref(`/portfolio/${project.slug}`, options);
-// The page ends with the posts about the project, so a post write purges it too.
-cachePage(Astro, "projects", "posts");
+if (preview) {
+  previewPage(Astro);
+} else {
+  // The page ends with the posts about the project, so a post write purges it too.
+  cachePage(Astro, "projects", "posts");
+}
 // `<url>.md` and `Accept: text/markdown` (rewritten by the middleware) get the Markdown variant.
-if (markdown) {
+if (markdown && !preview) {
   return markdownResponse(project, absoluteUrl(path));
 }
 // The posts about this project, for the cassettes after the end of the tape.
 const posts = await listPosts(
   { limit: 12, locale, project: project.slug },
-  asVisitor(Astro.request)
+  visitor
 );
 const strip = [m.tv_side_a({}, options), "C-60"] as const;
 Astro.response.headers.set("vary", "accept");
@@ -117,6 +124,7 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
   description={project.seoDescription ?? project.summary}
   alternates={documentAlternates("/portfolio", project.alternates)}
   type="article"
+  card={project.preview && `${project.preview}?w=1280`}
   image={cover ? `${cover.url}?w=1280` : undefined}
   imageAlt={cover?.alt}
   publishedTime={project.publishedAt}

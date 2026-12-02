@@ -11,13 +11,14 @@ Pages: every public page is a room of the house or a piece played in one, render
 │   ├── A picture from the media library → a cover or a still, sized by the API's Images pipeline ← see [[docs/flows/media]] → apps/web/src/shared/media/MediaImage.astro
 │   └── Every page's scripts → the beacon, the presence socket and the router ← see [[docs/flows/analytics]], [[docs/flows/live-visitors]]
 ├── 2. Home → the house tour: every post, every project and the site's words in one scroll ← see [[docs/house]] → apps/web/src/pages/index.astro
-├── 3. A post → its cassette in the deck ← see [[docs/publishing#Read]] → `apps/web/src/pages/blog/[slug].astro`
-├── 4. A project → its tape in the VCR ← see [[docs/vcr]] → `apps/web/src/pages/portfolio/[slug].astro`
+├── 3. A post → its cassette in the deck; with `?preview=`, the saved draft, uncached ← see [[docs/publishing#Read]], [[docs/publishing#Previewed]] → `apps/web/src/pages/blog/[slug].astro`
+├── 4. A project → its tape in the VCR; previewed the same way ← see [[docs/vcr]] → `apps/web/src/pages/portfolio/[slug].astro`
 ├── 5. Privacy → a quiet sheet of paper on the hall's wall, not a room: what the site keeps about a visit, every word a message; linked from the garden's copyright line ← see [[docs/flows/visitor-privacy]] → apps/web/src/pages/privacy.astro
 ├── 6. Not found and errors → the off-air test card ← see [[docs/offair]] → apps/web/src/pages/404.astro
-├── 7. The old lists → no blog index, category, tag, portfolio or contact page: their addresses move to their room ← see [[docs/request#The middleware]]
+├── 7. The old lists → no blog index, category, tag, portfolio or contact page: their addresses move to their room, and `/search` to the blog ← see [[docs/request#The middleware]]
 ├── 8. ① Cached → each page declares its tags, so a write purges exactly the pages that show it ← see [[docs/flows/http-cache]] → apps/web/src/shared/lib/cache.ts#cachePage
-│   └── A pure function of its URL → no cookies or per-visitor data in the HTML; preferences live in the browser
+│   ├── A pure function of its URL → no cookies or per-visitor data in the HTML; preferences live in the browser
+│   └── A preview → `?preview=` calls `previewPage` instead: `private, no-store`, `noindex` ← see [[docs/publishing#Previewed]] → apps/web/src/shared/lib/cache.ts#previewPage
 └── 9. Changed in place → a click on a link swaps the page's content; the masthead and its radio stay ← see [[docs/router]]
 ```
 

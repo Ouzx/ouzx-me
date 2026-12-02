@@ -65,6 +65,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
   description={post.seoDescription ?? post.summary}
   alternates={documentAlternates("/blog", post.alternates)}
   type="article"
+  card={post.preview && `${post.preview}?w=1280`}
   image={cover ? `${cover.url}?w=1280` : undefined}
   imageAlt={cover?.alt}
   publishedTime={post.publishedAt}

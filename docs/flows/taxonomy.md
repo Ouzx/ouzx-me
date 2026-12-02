@@ -1,12 +1,13 @@
 # Categories and tags
 
 ```tree
-Taxonomy: categories (one per post, nestable) and tags (many, on posts and projects), each translated and managed in the admin; ouzx.me shows them as labels, never as filters
+Taxonomy: categories (one per post, nestable), tags (many, on posts and projects) and series (ordered runs of posts), each translated and managed in the admin; ouzx.me shows categories and tags as labels, never as filters
 ├── 1. Managed → the admin lists every term with all its translations; a name and a slug per language, the slug following the name until edited ← see [[docs/flows/admin]] → apps/web/src/modules/admin/taxonomy/taxonomy-page.tsx
 ├── 2. Saved → create, replace and delete, each guarded by its permission ← see [[docs/request]] → apps/api/src/modules/taxonomy/taxonomy.routes.ts#taxonomyRoutes
 │   ├── Validated → names, slugs and unique locales; a category may have a parent and a position → packages/validators/src/taxonomy.ts#categoryInputSchema
 │   ├── Written → the term and its translations in one batch → apps/api/src/modules/taxonomy/taxonomy.repository.ts#createCategory
 │   ├── A tag → apps/api/src/modules/taxonomy/taxonomy.repository.ts#createTag
+│   ├── A series → a title and a slug per language; a post picks one and its part number in the post editor (ADR-043) → apps/api/src/modules/taxonomy/taxonomy.repository.ts#createSeries
 │   └── Purged → terms are embedded in post and project payloads, so a change purges `taxonomy`, `posts` and `projects` ← see [[docs/flows/http-cache]] → apps/api/src/modules/taxonomy/taxonomy.service.ts
 ├── 3. Listed → `GET /api/taxonomy`, in the asked language, with each term's slug in every language → apps/api/src/modules/taxonomy/taxonomy.service.ts#listPublic
 │   ├── No page of ouzx.me calls it; the admin reads its own list
@@ -19,7 +20,7 @@ Taxonomy: categories (one per post, nestable) and tags (many, on posts and proje
 │   ├── Feeds and structured data → a post's tags as its feed categories; a post's and a project's tags as their JSON-LD keywords → apps/web/src/modules/discovery/feed.ts
 │   │     apps/web/src/shared/seo/json-ld.ts#blogPostingNode, apps/web/src/shared/seo/json-ld.ts#projectNode
 │   └── The old filter pages → `/blog/category/<slug>` and `/blog/tag/<slug>` move for good to the study on the home page ← see [[docs/request]] → apps/web/src/middleware.ts#onRequest
-└── 5. Stored → category and tag tables, each with a translation table unique per language and slug ← see [[docs/flows/database]] → packages/db/src/schema/taxonomy.ts
+└── 5. Stored → category, tag and series tables, each with a translation table unique per language and slug ← see [[docs/flows/database]] → packages/db/src/schema/taxonomy.ts
 ```
 
 Whole files, for a change outside the symbols the nodes name:
