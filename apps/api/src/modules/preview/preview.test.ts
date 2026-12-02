@@ -220,7 +220,7 @@ describe("link previews", () => {
     await save("PUT", `/api/admin/projects/${first}`, project("First", "a", 2));
 
     const queued = send.mock.calls.flatMap(([messages]) =>
-      messages.map(({ body }) => (body as { id: string }).id)
+      [...messages].map(({ body }) => (body as { id: string }).id)
     );
     expect(queued.toSorted()).toStrictEqual([first, second].toSorted());
   });
@@ -242,7 +242,7 @@ describe("link previews", () => {
     );
 
     const queued = send.mock.calls.flatMap(([messages]) =>
-      messages.map(({ body }) => (body as { id: string }).id)
+      [...messages].map(({ body }) => (body as { id: string }).id)
     );
     expect(queued).toStrictEqual([first]);
   });
