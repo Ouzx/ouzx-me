@@ -5,8 +5,10 @@
  * the leaving room's wall with the door standing open onto the next room. With motion it is a
  * passage: a tall section whose stage stays on screen (sticky) while a view timeline runs over the
  * section's pinned stretch (`contain`, the masthead inset): the wall comes closer until the door
- * fills the screen (0–38 %), the door opens and the next room's light spills out (38–62 %), and we
- * pass through into the next room's colour (62–100 %), which the room itself then continues.
+ * fills the screen (0–38 %), the door opens and the next room's light spills out (38–62 %), and as
+ * we pass through the stage fades (66–92 %) onto the next room itself: the room lies under the
+ * passage's last screen (a negative margin), so it is in place, heading and all, as the passage
+ * ends, and never a screen of empty wall.
  * Only `scale`, `translate` and `opacity` move, so the compositor runs it; the page scrolls as it
  * always does.
  *
@@ -15,7 +17,7 @@
  *
  * Colours: the leaving room's paper is its `DoorPaper` (`.door-paper-<room>`); the next room is
  * set by the door's `door-to-<room>` class (`door-out` for the front door): `--door-flood` (its
- * wall as the room begins), `--door-light` (its light through the doorway). A room that changes its
+ * wall above the room's top, in the passage), `--door-light` (its light through the doorway). A room that changes its
  * colours overrides them on the same classes.
  */
 .door {
@@ -477,35 +479,29 @@
   translate: -50% 0;
 }
 
-/* The next room's wall at its own scale, all over the screen as we come through. */
-.door-flood {
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  background: var(--door-flood);
-  opacity: 0;
-}
-
-.door-flood::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: var(--o-paint-dusk);
-  mix-blend-mode: multiply;
-  opacity: calc(var(--shade-on) * 0.88);
-}
-
-.door-out .door-flood::after {
-  content: none;
-}
-
 /* ── The passage ───────────────────────────────────────────────────────────────────────── */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /*
+     * The next room (or the garden) slides in under the passage's last screen, so as the door
+     * stands open the stage fades and the room itself is there, its heading coming up into place;
+     * above the room's top the passage is its wall's colour.
+     */
     :root:not(.calm) .door {
-      height: calc(100lvh + 150svh);
+      z-index: 1;
+      height: calc(100lvh + 100svh);
+      background: linear-gradient(
+        to top,
+        transparent calc(100lvh - var(--o-header)),
+        var(--door-flood) 0
+      );
       view-timeline: --door block;
       view-timeline-inset: var(--o-header) 0px;
+    }
+
+    :root:not(.calm) .door + *,
+    :root:not(.calm) #main:has(> .door-out:last-child) + .od {
+      margin-top: calc(var(--o-header) - 100lvh);
     }
 
     :root:not(.calm) .door-stage {
@@ -518,12 +514,12 @@
 
     :root:not(.calm)
       :is(
+        .door-stage,
         .door-scene,
         .door-leaf,
         .door-turn,
         .door-glow,
-        .door-spill,
-        .door-flood
+        .door-spill
       ) {
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -552,9 +548,24 @@
       animation-name: door-spill;
     }
 
-    :root:not(.calm) .door-flood {
-      animation-name: door-flood;
+    :root:not(.calm) .door-stage {
+      animation-name: door-through;
     }
+  }
+}
+
+/* Through the open door the passage fades, and the room under it is all there is. */
+@keyframes door-through {
+  0%,
+  66% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  92%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -658,18 +669,6 @@
   100% {
     opacity: 1;
     scale: 1;
-  }
-}
-
-@keyframes door-flood {
-  0%,
-  85% {
-    opacity: 0;
-  }
-
-  97%,
-  100% {
-    opacity: 1;
   }
 }
 
