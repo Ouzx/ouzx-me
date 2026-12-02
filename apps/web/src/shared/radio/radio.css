@@ -104,25 +104,17 @@
 }
 
 /*
- * The hint: a small paper tag on a thread under the set, its name and what it does. It shows on
- * hover or keyboard focus, and once on a first visit by itself (`data-hint`), swinging in from its
- * thread; with motion reduced it simply appears. Hidden while the radio plays: the credits hang
- * there then.
+ * The hint: a small paper tag on a thread, its name and what it does. It hangs under the masthead
+ * where the credits hang (`.radio-hang`), so on phones it is clear of the rooms' names on the
+ * second row. It shows on hover or keyboard focus, and once on a first visit by itself
+ * (`data-hint`), swinging in from its thread; with motion reduced it simply appears. Hidden while
+ * the radio plays: the credits hang there then.
  */
-.radio-hint-at {
+.radio-hint {
   position: relative;
   grid-area: 1 / 1;
-  align-self: end;
-  justify-self: end;
-  width: 0;
-  height: 0;
-}
-
-.radio-hint {
-  position: absolute;
-  top: 9px;
-  right: 0;
   width: max-content;
+  margin-top: 9px;
   max-width: min(70vw, 260px);
   padding: 4px 9px 5px;
   border-top: 2px solid var(--o-paint-label-red);
@@ -152,10 +144,7 @@
   background: color-mix(in srgb, var(--o-paint-label) 70%, transparent);
 }
 
-.radio:not([data-on])
-  .radio-power:is(:hover, :focus-visible)
-  ~ .radio-hint-at
-  .radio-hint,
+.radio:not([data-on]):has(.radio-power:is(:hover, :focus-visible)) .radio-hint,
 .radio[data-hint]:not([data-on]) .radio-hint {
   opacity: 1;
   visibility: visible;
@@ -227,14 +216,17 @@
   pointer-events: none;
 }
 
+/* The credits and the hint hang in the same place, one at a time. */
 .radio-hang-row {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  align-items: start;
+  justify-items: end;
 }
 
 .radio-tag {
   --o-focus: var(--o-paint-biro);
   position: relative;
+  grid-area: 1 / 1;
   max-width: min(100%, 300px);
   margin: 10px 0 0;
   padding: 6px 12px 7px;

@@ -11,8 +11,9 @@ import "./radio.css";
  * power key, the knob on its right tunes to the next song; while it plays, the dial and the pilot
  * lamp glow and a paper tag hangs under the masthead with the song's credits (`radio.ts`). It
  * never plays by itself and fetches nothing until it is switched on. Until it is first played its
- * dial breathes now and then, and a small hint tag on a thread names it: on hover or focus, and once
- * on a first visit, when it swings in by itself for a few seconds.
+ * dial breathes now and then, and a small hint tag on a thread names it, hanging under the
+ * masthead where the credits hang (under both rows on phones, clear of the rooms' names): on
+ * hover or focus, and once on a first visit, when it swings in by itself for a few seconds.
  */
 interface Props {
   /** The track credited until the script tunes in: the playlist's first. */
@@ -77,13 +78,11 @@ const ticks = Array.from(
     aria-label={m.radio_next({}, options)}
     data-radio-next
   ></button>
-  <span class="radio-hint-at" aria-hidden="true">
-    <span class="radio-hint" data-radio-hint>
-      {m.radio_hint({}, options)}
-    </span>
-  </span>
   <div class="radio-hang">
     <div class="o-wrap radio-hang-row">
+      <span class="radio-hint" aria-hidden="true" data-radio-hint>
+        {m.radio_hint({}, options)}
+      </span>
       <p class="radio-tag" aria-live="polite">
         <span class="radio-tag-eyebrow">
           {m.radio_now_playing({}, options)}
