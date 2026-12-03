@@ -38,7 +38,7 @@ One render for the whole tour, cached under `posts`, `projects` and `site`: a wr
 
 ## The living room
 
-The living room renders only the `hero` section of the site content. The television is a native scroll-snap list of stills, so it swipes without JavaScript; `room.ts` adds the keys, dragging and the lamps, and the aerial tunes the set to the test card for a while.
+The living room renders only the `hero` section of the site content. The television is a native scroll-snap list of stills, so it swipes without JavaScript, and nothing on it or around it is a link; `room.ts` adds the keys, dragging and the lamps, and the aerial tunes the set to the test card for a while.
 
 ## A door
 

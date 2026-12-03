@@ -56,6 +56,11 @@ test("a seeded post renders its article", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("nothing on or around the television links anywhere", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-room] .room-stage a")).toHaveCount(0);
+});
+
 test("the motion switch turns motion off before the next paint", async ({
   page,
 }) => {

@@ -85,7 +85,6 @@ onPage(() => {
   let settle: ReturnType<typeof setTimeout> | undefined;
   let ticking: ReturnType<typeof setInterval> | undefined;
   let drag: { id: number; left: number; moved: boolean; x: number } | undefined;
-  let dragged = false;
   let set: LiveSet | undefined;
 
   /** The programme the list is scrolled to. */
@@ -330,10 +329,6 @@ onPage(() => {
     if (!moved) {
       return;
     }
-    dragged = true;
-    setTimeout(() => {
-      dragged = false;
-    }, 0);
     take();
     const dx = event.clientX - x;
     const by = Math.abs(dx) > list.clientWidth / 8 ? -Math.sign(dx) : 0;
@@ -347,16 +342,6 @@ onPage(() => {
   };
   list.addEventListener("pointerup", release);
   list.addEventListener("pointercancel", release);
-  list.addEventListener(
-    "click",
-    (event) => {
-      if (dragged) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    },
-    true
-  );
 
   screen?.addEventListener("pointerenter", () => {
     hovered = true;

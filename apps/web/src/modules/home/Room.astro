@@ -1,6 +1,5 @@
 ---
 import { m } from "@orkide/i18n/messages";
-import { localizeHref } from "@orkide/i18n/runtime";
 import type { PostSummary, ProjectSummary } from "@orkide/validators/content";
 import type { SiteContent } from "@orkide/validators/site";
 
@@ -29,10 +28,10 @@ interface Props {
 /*
  * The living room: the set drawn straight on, on a 1600 × 1000 stage that fits the hero, and the
  * programme note with the hero's words (site content, ADR-030). The television is a slider of
- * programmes: the station, one per project (a link to it) and the latest posts' J-card. Each is a
- * still in a native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the set's
- * keys, arrow keys, dragging and the lamps, and after first paint, while motion is allowed, the
- * live picture. The two lamps, the pothos and the cat answer a poke (`shared/set/poke.ts`); the
+ * programmes: the station, one per project and the latest posts' J-card, none of them a link.
+ * Each is a still in a native scroll-snap list, so it swipes without JavaScript; `room.ts` adds the
+ * set's keys, arrow keys, dragging and the lamps, and after first paint, while motion is allowed,
+ * the live picture. The two lamps, the pothos and the cat answer a poke (`shared/set/poke.ts`); the
  * aerial tunes the set to the test card for a while (`room.ts`); the pothos, the cat's tail, the
  * curtains, the aerial's rods and the reading lamp's chain move when a pointer brushes them
  * (`shared/set/near.ts`, loaded by the page).
@@ -44,7 +43,6 @@ const options = { locale };
 const firstLine = (text: string) => text.split(/(?<=[.!?])\s/u)[0] ?? text;
 const tapes = projects.map((project, index) => ({
   colourway: (index % 4) + 1,
-  href: localizeHref(`/portfolio/${project.slug}`, options),
   line: firstLine(project.summary),
   logo: project.logo,
   onTape: m.tv_on_tape(
@@ -124,10 +122,8 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
           </li>
           {tapes.map((tape) => (
             <li class="room-slide" data-label={tape.title}>
-              <a
+              <div
                 class="room-still room-preview"
-                href={tape.href}
-                draggable="false"
                 data-colourway={tape.colourway}
               >
                 <span class="room-preview-art">
@@ -150,16 +146,12 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
                   <span class="room-preview-title">{tape.title}</span>
                   <span class="room-preview-line">{tape.line}</span>
                 </span>
-              </a>
+              </div>
             </li>
           ))}
           {posts.length > 0 && (
             <li class="room-slide" data-label={m.tv_writing({}, options)}>
-              <a
-                class="room-still room-jcard"
-                href="#writing"
-                draggable="false"
-              >
+              <div class="room-still room-jcard">
                 <span class="room-jcard-card">
                   <span class="room-jcard-head">
                     <span>{m.tv_writing_head({}, options)}</span>
@@ -172,7 +164,7 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
                     </span>
                   ))}
                 </span>
-              </a>
+              </div>
             </li>
           )}
         </ol>
@@ -305,18 +297,6 @@ const readingMotes = spread(14).map(({ a, b, r }) => ({
           <path d="M5 5h14L5 19h14"></path>
         </svg>
       </button>
-      <a
-        class="room-at room-hot room-hot-tapes"
-        href="#projects"
-        tabindex="-1"
-        aria-hidden="true"
-      ></a>
-      <a
-        class="room-at room-hot room-hot-cassettes"
-        href="#writing"
-        tabindex="-1"
-        aria-hidden="true"
-      ></a>
     </div>
   </div>
   <div class="room-programme">
