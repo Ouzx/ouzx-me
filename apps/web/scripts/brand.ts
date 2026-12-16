@@ -18,7 +18,9 @@ import { tokens } from "@orkide/ui/tokens/tokens";
 import { chromium } from "@playwright/test";
 
 const incoming = path.resolve(import.meta.dirname, "../../../design/incoming");
-const { light } = tokens.color;
+const { dark, light } = tokens.color;
+/** A time of day's palette: afternoon (`light`, the default) or evening (`dark`). */
+type Palette = Record<keyof typeof light, string>;
 const { paint, picture } = tokens;
 
 /** The station mark's strokes (`shared/set/Logo.astro`), 196 × 62 units. */
@@ -48,11 +50,16 @@ const icon = (size: number, radius: number) => {
 const fonts =
   "https://fonts.googleapis.com/css2?family=Jost:wght@800&family=Michroma&family=Newsreader:wght@400&display=block";
 
-const page = (width: number, height: number, body: string) => `<!doctype html>
+const page = (
+  width: number,
+  height: number,
+  body: string,
+  c: Palette = light
+) => `<!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="${fonts}"><style>
   * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; color: ${light.chalk}; font-family: Newsreader, serif;
-    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 46px, rgba(255, 255, 255, 0.03) 46px 50px, transparent 50px 96px), linear-gradient(180deg, ${light.wall}, ${light["wall-deep"]}); }
+  body { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; color: ${c.chalk}; font-family: Newsreader, serif;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 46px, rgba(255, 255, 255, 0.03) 46px 50px, transparent 50px 96px), linear-gradient(180deg, ${c.wall}, ${c["wall-deep"]}); }
   .label { font-family: Michroma, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
   .title { font-family: Jost, sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
 </style></head><body>${body}</body></html>`;
@@ -243,6 +250,21 @@ const preview = (eyebrow: string, title: string, sub: string) =>
     </div>`
   );
 
+/** The README's banner: the mark, the owner and the hero's line on the papered wall, the television beside them. */
+const banner = (c: Palette) =>
+  page(
+    2560,
+    640,
+    `<div style="position:absolute; left:150px; top:46%; transform:translateY(-50%)">
+      <p class="label" style="font-size:24px; color:${c["gold-ink"]}">Oğuzhan Kandakoğlu · Software engineer</p>
+      <div style="display:flex; align-items:baseline; gap:18px; margin-top:44px">${mark(c.chalk, 520)}<span class="label" style="font-size:66px; letter-spacing:0.04em; text-transform:none; color:${c["gold-ink"]}; transform:translateY(-30px)">.me</span></div>
+      <p style="font-size:48px; margin-top:40px; color:${c["chalk-2"]}">I build software, for work and for fun.</p>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:0; height:72px; border-top:10px solid ${paint.wood}; background:${paint["wood-2"]}; box-shadow: inset 0 0 0 999px ${c === dark ? "rgba(0, 0, 0, 0.5)" : "transparent"}"></div>
+    <div style="position:absolute; right:170px; top:128px; transform:scale(1.12); transform-origin:top right; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.45))">${television}</div>`,
+    c
+  );
+
 const browser = await chromium.launch();
 const shoot = async (
   file: string,
@@ -320,7 +342,10 @@ await shoot(
   1200,
   300
 );
+await mkdir(path.join(incoming, "readme"), { recursive: true });
+await shoot("readme/banner-light.png", banner(light), 2560, 640);
+await shoot("readme/banner-dark.png", banner(dark), 2560, 640);
 await browser.close();
 process.stdout.write(
-  "brand: favicon, app icon, link previews, card bases and email header drawn\n"
+  "brand: favicon, app icon, link previews, card bases, email header and README banner drawn\n"
 );

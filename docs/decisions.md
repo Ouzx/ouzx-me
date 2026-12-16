@@ -66,8 +66,10 @@ Architecture decision log: short dated records of what shapes ouzx.me, numbered 
 ├── The house's second round, 2026-12-02
 │   ├── ADR-049 · The blog's archive comes back as the tape library ← see [[docs/publishing#The tape library]]
 │   └── ADR-050 · Presence in the house: pages hear whether someone else is here ← see [[docs/flows/live-visitors]]
-└── Big screens, from Orkide, 2026-12-02
-    └── ADR-051 · An opt-in zoom past 1440px, off in ouzx.me (Orkide's ADR-048) → apps/web/src/shared/site.ts#scaleUp
+├── Big screens, from Orkide, 2026-12-02
+│   └── ADR-051 · An opt-in zoom past 1440px, off in ouzx.me (Orkide's ADR-048) → apps/web/src/shared/site.ts#scaleUp
+└── In the open, 2026-12-17
+    └── ADR-052 · The repository goes public under MIT, with its own README → ./README.md, ./LICENSE
 ```
 
 Short, dated records of decisions that shape the codebase, numbered in order. Each entry: **context → decision → consequences**.
@@ -399,3 +401,9 @@ Orkide's ADR-048, renumbered.
 - **Decision:** the same curve, applied with CSS `zoom` on the root, which scales pixel lengths as the browser's own zoom does: `html.o-scale` takes `1 + (width − 1440) / 2800` in steps of 160px from 1600px (`zoom` takes no viewport units), up to 1.6 (`globals.css`). The class is set by `BaseLayout` from one switch, `scaleUp` in `apps/web/src/shared/site.ts`, which is true only when the site's origin is `https://orkide.ouzx.me`; a product sets it to `true` to opt in. Scripts that place an element at the pointer divide by the root's zoom (`view.zoom` in Orkide's motion frame, which ouzx.me does not have), since pointer and box coordinates are in screen pixels and CSS lengths are not. The admin keeps its own size: its popovers position themselves from box coordinates.
 - **Consequences:** a product that merges gets the CSS and the switch, off. Media queries still read the real width, so a zoomed 2560px window lays out as a 1828px one with its 2560px rules. Firefox supports `zoom` from version 126; older browsers show the page at its normal size.
 - **In ouzx.me:** off. `scaleUp` is `false` (`apps/web/src/shared/site.ts`), and the house's skin takes none of the `o-scale` zoom rules, so nothing scales the house: its rooms already draw themselves to the window, in their own units, at every width.
+
+## ADR-052 · The repository goes public under MIT, with its own README
+
+- **Context:** ouzx.me was derived from Orkide as a private repository and left out Orkide's MIT `LICENSE` and its README, as private products do. Everything it serves is already public: the site, the records in `public/records/`, the drawn house. Orkide and treefy are public with a README that shows what they are.
+- **Decision:** the repository is public, under the MIT license Orkide uses, with the same holder. Its README follows treefy's layout: a banner drawn by `brand` in the afternoon and the evening, the badges, the house photographed from the live site by Orkide's `capture` script (`apps/web/scripts/capture.ts`, its page list ouzx.me's rooms and pages), then the rooms, posts and projects, what Orkide gives, running it, questions, docs and the license. Before going public, the whole history was searched for keys, tokens, passwords and the owner's work projects: only test placeholders came up.
+- **Consequences:** a merge from Orkide now meets ouzx.me's own README (ours wins) and `LICENSE` (the same text). The public/private boundary of the workspace applies here too: no client data, private notes or credentials. The bundled fonts keep their SIL Open Font License; the radio's tracks are CC0 and live in R2, not in the repository.

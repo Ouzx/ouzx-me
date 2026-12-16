@@ -4,7 +4,8 @@
 Media: the few files that must live outside a page, drawn from the living room's tokens, then served at stable URLs
 ├── The pipeline ← see [[docs/flows/brand-assets]]
 │   ├── 1. `brand` → draws the brand originals from the skin's tokens into `design/incoming/` → apps/web/scripts/brand.ts
-│   └── 2. `media` → turns `design/incoming/` into the served files → apps/web/scripts/media.ts
+│   ├── 2. `capture` → photographs the live site for the README into `design/incoming/readme/` → apps/web/scripts/capture.ts
+│   └── 3. `media` → turns `design/incoming/` into the served files → apps/web/scripts/media.ts
 ├── The assets
 │   ├── `favicon` → the browser tab → apps/web/public/favicon.svg, apps/web/public/favicon.ico
 │   ├── `app-icon` → the Apple touch icon and the installable app icons → apps/web/public/apple-touch-icon.png, apps/web/public/icon-192.png, apps/web/public/icon-512.png
@@ -14,7 +15,9 @@ Media: the few files that must live outside a page, drawn from the living room's
 │   ├── `og-jcard`, `og-jcard-<kind>` → the blank J-card a post's own link preview is written on → apps/web/public/media/og-jcard.png
 │   ├── `og-sleeve-1` to `og-sleeve-4` → the blank sleeve a project's own link preview is printed on → apps/web/public/media/og-sleeve-1.png
 │   ├── `email-header` → the transactional email banner → apps/web/public/media/email-header.jpg
-│   └── `portrait` → JSON-LD `Person.image`, a photo of the owner → apps/web/public/media/portrait.jpg
+│   ├── `portrait` → JSON-LD `Person.image`, a photo of the owner → apps/web/public/media/portrait.jpg
+│   ├── `readme/banner-<theme>` → the README's banner → apps/web/public/media/readme/banner-light.webp, apps/web/public/media/readme/banner-dark.webp
+│   └── `readme/<page>-<theme>` → the README's pictures of the house → apps/web/public/media/readme/home-light.webp, apps/web/public/media/readme/home-dark.webp, apps/web/public/media/readme/den-light.webp, apps/web/public/media/readme/den-dark.webp, apps/web/public/media/readme/study-light.webp, apps/web/public/media/readme/study-dark.webp, apps/web/public/media/readme/records-light.webp, apps/web/public/media/readme/records-dark.webp, apps/web/public/media/readme/garden-light.webp, apps/web/public/media/readme/garden-dark.webp, apps/web/public/media/readme/archive-light.webp, apps/web/public/media/readme/archive-dark.webp, apps/web/public/media/readme/post-light.webp, apps/web/public/media/readme/post-dark.webp, apps/web/public/media/readme/project-light.webp, apps/web/public/media/readme/project-dark.webp
 └── A product with its own skin → edits the brand script, or drops its own originals with these ids into `design/incoming/` and runs `media`
 ```
 
@@ -22,7 +25,7 @@ The living room (ADR-036) draws its imagery in code: the room, the television, t
 
 ## The pipeline
 
-**Pipeline:** `pnpm --filter @orkide/web brand` draws the brand originals from the skin's tokens into `design/incoming/` (git-ignored; Playwright's Chromium, fonts from Google Fonts). `pnpm --filter @orkide/web media` (scripts/media.ts) turns `design/incoming/` into the served files. The `add-media-asset` skill describes adding one.
+**Pipeline:** `pnpm --filter @orkide/web brand` draws the brand originals from the skin's tokens into `design/incoming/` (git-ignored; Playwright's Chromium, fonts from Google Fonts). `pnpm --filter @orkide/web capture` photographs the live site (the origin in `astro.config.ts`, or `CAPTURE_URL`) for the README: each page in its list, afternoon and evening, with motion reduced. `pnpm --filter @orkide/web media` (scripts/media.ts) turns `design/incoming/` into the served files. The `add-media-asset` skill describes adding one.
 
 ## The assets
 
@@ -37,6 +40,8 @@ The living room (ADR-036) draws its imagery in code: the room, the television, t
 | `og-sleeve-1` … `og-sleeve-4` | 1200×630 PNG | the VHS sleeve in one of the shelf's colourways on the den's avocado paper, the maker's line across its top and an empty paper band | base of a project's drawn link preview; the API prints the logo, the title and the facts |
 | `email-header` | 1200×300 | the masthead: the station mark and ".me" on the deep wall, the owner's name | transactional email banner |
 | `portrait` | 512×512 | a photo of the owner (hand-made, not drawn) | JSON-LD `Person.image` |
+| `readme/banner-<theme>` | 2560×640, `light` and `dark` | the papered wall in the afternoon (`light`) and the evening (`dark`): the owner's name and "Software engineer", the station mark and ".me", the hero's line, the television on the floor beside them | the README's banner (in `apps/web/public/media/readme/`, 1760 wide) |
+| `readme/<page>-<theme>` | 2560×1600, `light` and `dark` | the live site at 1280×800, twice as dense, photographed by `capture`: `home`, `den`, `study`, `records`, `garden`, `archive`, `post`, `project` | the README's pictures (in `apps/web/public/media/readme/`, 1760 wide) |
 
 ## A product with its own skin
 
