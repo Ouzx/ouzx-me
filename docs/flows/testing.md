@@ -13,7 +13,7 @@ Tests: unit tests next to the code, API tests inside the Workers runtime, end-to
 │   ├── Secrets → throwaway values in the config; Turnstile's always-pass test secret
 │   └── A runtime quirk → the file-system module cache is off, or a reused worker's warm request exceeds workerd's message limit
 ├── 3. End to end → the production build of both Workers, served locally with the same Service Binding, driven by Playwright at 375, 768, 1440 and 2560 px → apps/web/playwright.config.ts ← see [[docs/flows/ci-deploy]]
-│   ├── Smoke → the old addresses move for good, a post's tape plays, nothing on or around the television is a link, the feed, the 404, the switches keep their choice, no console errors or CSP violations → apps/web/e2e/smoke.test.ts
+│   ├── Smoke → the old addresses move for good, /blog is the tape library, a post's tape plays, nothing on or around the television is a link, the feed, the 404, the switches keep their choice, no console errors or CSP violations → apps/web/e2e/smoke.test.ts
 │   ├── The admin → signed in, the console runs without console errors or CSP violations → apps/web/e2e/admin.test.ts
 │   ├── Signed in → a signed session cookie for the seeded owner, with no OAuth → apps/web/e2e/session.ts#signInAsOwner
 │   ├── The data → fixture content and the owner, idempotent → apps/api/seed/e2e.sql

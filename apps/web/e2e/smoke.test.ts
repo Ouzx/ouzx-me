@@ -8,12 +8,8 @@ const moved = [
   ["/tr", "/"],
   ["/tr/blog/uc-oncelikli-mimari", "/blog/edge-first-architecture"],
   ["/tr/portfolyo", "/portfolio"],
-  // The home page is the house: the list pages moved to its rooms.
+  // The home page is the house: the portfolio and contact moved to its rooms.
   ["/portfolio", "/#projects"],
-  ["/blog", "/#writing"],
-  ["/blog?cursor=x", "/#writing"],
-  ["/blog/category/engineering", "/#writing"],
-  ["/blog/tag/x", "/#writing"],
   ["/contact", "/#contact"],
 ] as const;
 
@@ -25,6 +21,15 @@ for (const [from, to] of moved) {
     expect(response.headers()["cache-control"]).toContain("public");
   });
 }
+
+// The blog's list stays at /blog as the tape library (ADR-049), not a move to the study.
+test("/blog is the tape library", async ({ page }) => {
+  const response = await page.goto("/blog");
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Every cassette" })
+  ).toBeVisible();
+});
 
 test("a post's tape plays from the moment the page opens", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
