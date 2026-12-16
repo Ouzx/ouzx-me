@@ -13,17 +13,17 @@ Brand assets: the favicon, the app icons, link previews, the email banner and th
 │   ├── The cards' fonts → the house's own families as static TrueType, made once with fontTools from the build's downloads, not by the script ← see [[docs/flows/brand-assets#Drawn]]
 │   │     apps/web/public/fonts/caveat-brush-400.ttf, apps/web/public/fonts/jost-800.ttf, apps/web/public/fonts/michroma-400.ttf, apps/web/public/fonts/newsreader-400.ttf
 │   ├── The email header → the mark on the masthead
-│   └── The README's banner → the mark, the owner and the hero's line on the wall, the television beside them, afternoon and evening
-├── 2. Photographed → `pnpm --filter @orkide/web capture` photographs the live site's rooms and pages, afternoon and evening, for the README → apps/web/scripts/capture.ts
-├── 3. Processed → `pnpm --filter @orkide/web media` turns originals into web-ready outputs, idempotently → apps/web/scripts/media.ts
+│   ├── The README's banner → the mark, the owner and the hero's line on the wall, the television beside them, afternoon and evening
+│   └── Photographed for the README → `pnpm --filter @orkide/web capture` photographs the live site's rooms and pages, afternoon and evening, for the README; a product lists its own pages → apps/web/scripts/capture.ts
+├── 2. Processed → `pnpm --filter @orkide/web media` turns originals into web-ready outputs, idempotently → apps/web/scripts/media.ts
 │   ├── Stable URLs → link previews, the email banner and the portrait go to `public/media/`, where crawlers, email clients and structured data can reach them
 │   ├── Icons → favicon, apple-touch icon and PWA icons go to `public/`
 │   └── The README's pictures → `public/media/readme/` as WebP, which the README shows from the repository
-├── 4. Served → by the web Worker as static assets, outside the locale routing ← see [[docs/flows/i18n]] → apps/web/wrangler.jsonc
-├── 5. Used → the SEO tags pick a section's preview when a page has no image of its own, the JSON-LD names the portrait, the email layout loads its banner ← see [[docs/flows/seo-discovery]], [[docs/flows/jobs]]
+├── 3. Served → by the web Worker as static assets, outside the locale routing ← see [[docs/flows/i18n]] → apps/web/wrangler.jsonc
+├── 4. Used → the SEO tags pick a section's preview when a page has no image of its own, the JSON-LD names the portrait, the email layout loads its banner ← see [[docs/flows/seo-discovery]], [[docs/flows/jobs]]
 │     apps/web/src/shared/seo/Seo.astro, apps/web/src/shared/seo/json-ld.ts#personNode, packages/email/src/layout.tsx
-├── 6. Replaced → new artwork goes into `design/incoming/`, then the third step runs; the `add-media-asset` skill does it ← see [[docs/media-prompts]]
-└── 7. The record room's records → each a design prototype copied as a single-file page into `public/records/<slug>/`, served sandboxed → apps/web/scripts/records.ts
+├── 5. Replaced → new artwork goes into `design/incoming/`, then the second step runs; the `add-media-asset` skill does it ← see [[docs/media-prompts]]
+└── 6. The record room's records → each a design prototype copied as a single-file page into `public/records/<slug>/`, served sandboxed → apps/web/scripts/records.ts
     ├── Imported → `pnpm --filter @orkide/web records <slug> <prototype.html>`; re-running replaces the copy
     ├── Fonts → the subsets the page needs are downloaded next to the copy, so Google never sees a visitor's address
     ├── Anything else from another host → the import stops: the copy must not call out
@@ -37,7 +37,7 @@ Whole files, for a change outside the symbols the nodes name:
 - `apps/web/scripts/media.ts`
 - `apps/web/scripts/records.ts`
 
-## Photographed
+## Photographed for the README
 
 The script photographs the origin in `astro.config.ts` (`CAPTURE_URL` names another) in Playwright's Chromium, headless: each page in its list at 1280×800, twice as dense, once with the stored theme `light` (afternoon) and once `dark` (evening), with motion reduced and scrollbars hidden, so each picture is the house at rest, edge to edge. A room is a page with its anchor (`/#projects`, `/#writing`, `/#records`, `/#contact`). It waits for the page's load and a moment more, not for the network to idle: the garden's bot check never does. Hiding the scrollbars takes a stylesheet the site's hashed CSP would refuse, so the capture's own browser skips the CSP. Run it after the house changes, then `media`.
 
@@ -55,7 +55,6 @@ The script photographs the origin in `astro.config.ts` (`CAPTURE_URL` names anot
 | `apps/web/public/media/og-sleeve-1.png` to `og-sleeve-4.png` | the blank sleeves a project's link preview is printed on, by its colourway |
 | `apps/web/public/fonts/caveat-brush-400.ttf`, `jost-800.ttf`, `michroma-400.ttf`, `newsreader-400.ttf` | the house's fonts as static TrueType, which the link-preview cards are lettered in |
 | `apps/web/public/media/portrait.jpg` | the owner's portrait for structured data |
-| `apps/web/public/media/readme/` | the README's banner and pictures of the house, afternoon and evening |
 
 ## Drawn
 

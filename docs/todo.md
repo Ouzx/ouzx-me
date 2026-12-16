@@ -5,7 +5,7 @@ Legend: ① must read
 To do: the open items for ouzx.me, in order
 ├── ① Sign-in, email and stats secrets → the first owner through `SETUP_TOKEN` (or the GitHub OAuth app), `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` ← see [[docs/operations#Pending production setup]]
 └── Later upstream merges from Orkide → an integration branch as usual; a file Orkide's Blueprint redesign rewrote is ported by hand
-    └── Last merged → Orkide's README round at 47d0039, 2026-12-17, after `wt/home-content` at c4b106f; with what was left out
+    └── Last merged → Orkide's README round at 47d0039, 2026-12-17, after `wt/home-content` at c4b106f; with what was left out → apps/web/scripts/capture.ts
 ```
 
 Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Orkide moved to a blueprint skin; it wears its own living-room skin (ADR-036). Live at https://ouzx.me since 2026-10-20.
