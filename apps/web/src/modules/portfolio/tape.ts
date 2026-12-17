@@ -39,8 +39,8 @@ export interface Tape {
 /** Plain text of an HTML fragment. */
 const textOf = (html: string): string =>
   html
-    .replace(TAG, " ")
-    .replace(ENTITY, (_, name: string) => ENTITIES[name] ?? "")
+    .replaceAll(TAG, " ")
+    .replaceAll(ENTITY, (_, name: string) => ENTITIES[name] ?? "")
     .replaceAll(/\s+/gu, " ")
     .trim();
 

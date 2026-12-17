@@ -67,6 +67,9 @@ const fileName = (face: string, subset: string) => {
 /** The stylesheet's faces that the page needs, each with the font file it points to. */
 const facesOf = async (href: string) => {
   const response = await fetch(href.replaceAll("&amp;", "&"), { headers });
+  if (!response.ok) {
+    throw new Error(`${href}: ${response.status}`);
+  }
   const css = await response.text();
   return [
     ...css.matchAll(
@@ -109,6 +112,9 @@ await mkdir(path.join(out, "fonts"), { recursive: true });
 await Promise.all(
   [...files].map(async ([url, file]) => {
     const font = await fetch(url, { headers });
+    if (!font.ok) {
+      throw new Error(`${url}: ${font.status}`);
+    }
     await writeFile(
       path.join(out, "fonts", file),
       Buffer.from(await font.arrayBuffer())

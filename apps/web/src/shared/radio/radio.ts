@@ -156,6 +156,7 @@ if (radio && power && knob && title && artist && licence) {
   if (!flag(PLAYED, true)) {
     radio.dataset.fresh = "";
     if (!flag(HINTED, true)) {
+      // oxlint-disable-next-line react-doctor/no-unguarded-browser-global-at-module-scope -- a client script.
       hintTimer = window.setTimeout(() => {
         if ("on" in radio.dataset) {
           return;

@@ -26,8 +26,8 @@ const NAMED: Readonly<Record<string, string>> = {
 /** The text of some HTML; `gap` stands in for every tag (a space keeps blocks' words apart). */
 const text = (html: string, gap = ""): string =>
   html
-    .replace(TAG, gap)
-    .replace(ENTITY, (_, entity: string) => {
+    .replaceAll(TAG, gap)
+    .replaceAll(ENTITY, (_, entity: string) => {
       if (entity.startsWith("#")) {
         return String.fromCodePoint(
           entity[1]?.toLowerCase() === "x"

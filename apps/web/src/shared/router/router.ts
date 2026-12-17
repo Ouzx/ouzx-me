@@ -78,6 +78,7 @@ const request = async (
   controller: AbortController
 ): Promise<Fetched> => {
   try {
+    // oxlint-disable-next-line react-doctor/no-fetch-response-used-without-status-check -- the status travels on as `ok`.
     const response = await fetch(key, {
       headers: { accept: "text/html" },
       signal: controller.signal,

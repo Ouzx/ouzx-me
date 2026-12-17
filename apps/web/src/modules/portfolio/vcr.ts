@@ -111,7 +111,7 @@ const deck = (
       end?.scrollIntoView({ behavior, block: "start" });
       return;
     }
-    const mark = target < 0 ? undefined : marks[target];
+    const mark = marks[target];
     at = target < 0 ? 0 : (chapters[target]?.start ?? 0);
     if (mark) {
       mark.scrollIntoView({ behavior, block: "start" });
