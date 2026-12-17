@@ -18,7 +18,7 @@ Legend: ① must read
 │   ├── The API → `ouzx-me-api`, with no public address: no workers.dev, no preview URLs; only the web Worker's binding reaches it → apps/api/wrangler.jsonc
 │   ├── The web Worker → `ouzx-me-web`, the apex ouzx.me as its custom domain; its workers.dev address moves to the site → apps/web/wrangler.jsonc ← see [[docs/request]]
 │   └── Secrets → put in Cloudflare with `wrangler secret put` inside apps/api, never in git; a build needs none → apps/api/.dev.vars.example
-├── 4. Dependencies → Renovate groups the catalog into one pull request, and keeps TypeScript and Vitest majors back until their blockers clear → ./renovate.json
+├── 4. Dependencies → Renovate groups the catalog into one pull request, and keeps TypeScript, Vitest, Cloudflare Vite plugin and Astro adapter majors back until their blockers clear (the last two wait for the `cf` move, Orkide roadmap #9) → ./renovate.json
 ├── 5. Contributing → the issue forms and the pull request checklist
 │   ├── Bug → .github/ISSUE_TEMPLATE/bug.yml
 │   ├── Feature → .github/ISSUE_TEMPLATE/feature.yml
