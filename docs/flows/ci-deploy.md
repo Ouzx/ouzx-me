@@ -10,15 +10,16 @@ Legend: ① must read
 │   ├── Test → every package ← see [[docs/flows/testing]]
 │   ├── Build → both Workers
 │   ├── e2e → after the build, against a local stack, with Playwright's Chromium; a failure uploads its report
-│   │   └── The local stack → throwaway secrets, a forced rebuild so a cached build's missing `.dev.vars` cannot fail it, then migrate and seed → .github/actions/local-stack/action.yml
+│   │   └── The local stack → throwaway secrets, both Workers built, then migrate and seed; the API's `preview` rebuilds it in the `e2e` mode, which reads them → .github/actions/local-stack/action.yml
 │   └── Size → after the build, the bundle budgets ← see [[docs/flows/testing]]
-├── 3. Deploy → a push to `main` builds each Worker, with watch paths per app; the API's build command, set in the Workers Builds dashboard (ADR-020), runs the remote migrations first ← see [[docs/flows/database]]
+├── 3. Deploy → a push to `main` builds each Worker, with watch paths per app; the API's build command, set in the Workers Builds dashboard (ADR-020), runs the remote migrations first, and each deploy command runs the app's `deploy` ← see [[docs/flows/database]]
 │   ├── Manually → build, then `deploy` in the app; the API's `deploy` does not migrate, so run `db:migrate:remote` first → ./turbo.json
+│   ├── ① Production builds only → `deploy` is `cf deploy --prebuilt --mode production`, which refuses a build recorded in another mode, such as the `e2e` build a local preview leaves (ADR-053) → apps/api/package.json
 │   ├── Remote migrations by hand → `pnpm --filter @orkide/api db:migrate:remote` → apps/api/package.json
-│   ├── The API → `ouzx-me-api`, with no public address: no workers.dev, no preview URLs; only the web Worker's binding reaches it → apps/api/wrangler.jsonc
-│   ├── The web Worker → `ouzx-me-web`, the apex ouzx.me as its custom domain; its workers.dev address moves to the site → apps/web/wrangler.jsonc ← see [[docs/request]]
-│   └── Secrets → put in Cloudflare with `wrangler secret put` inside apps/api, never in git; a build needs none → apps/api/.dev.vars.example
-├── 4. Dependencies → Renovate groups the catalog into one pull request, and keeps TypeScript, Vitest, Cloudflare Vite plugin and Astro adapter majors back until their blockers clear (the last two wait for the `cf` move, Orkide roadmap #9) → ./renovate.json
+│   ├── The API → `ouzx-me-api`, with no public address: no workers.dev, no preview URLs; only the web Worker's binding reaches it → apps/api/cloudflare.config.ts
+│   ├── The web Worker → `ouzx-me-web`, the apex ouzx.me as its custom domain; its workers.dev address moves to the site → apps/web/cloudflare.config.ts ← see [[docs/request]]
+│   └── Secrets → put in Cloudflare with `cf workers secrets update` inside apps/api, never in git; a build needs none, and production declares only `BETTER_AUTH_SECRET` → apps/api/.dev.vars.example
+├── 4. Dependencies → Renovate groups the catalog into one pull request, and keeps TypeScript and Vitest majors back until their blockers clear → ./renovate.json
 ├── 5. Contributing → the issue forms and the pull request checklist
 │   ├── Bug → .github/ISSUE_TEMPLATE/bug.yml
 │   ├── Feature → .github/ISSUE_TEMPLATE/feature.yml
@@ -42,8 +43,10 @@ The remote cache needs the repository secret `TURBO_TOKEN` and the variable `TUR
 
 ## Deploy
 
-Task dependencies are in `turbo.json`: a build, typecheck and test first run the dependencies' builds, `cf-typegen` and the declaration types; `deploy` waits for build, typecheck and test. By hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> deploy`. The ADR log (`docs/decisions.md`) records why the setup is so: one Workers Build per Worker (ADR-020), and the API only behind the web Worker (ADR-035).
+Task dependencies are in `turbo.json`: a build, typecheck and test first run the dependencies' builds, `cf-typegen` and the declaration types; `deploy` waits for build, typecheck and test. By hand: `pnpm turbo run build`, then `pnpm --filter @orkide/<app> run deploy`. The ADR log (`docs/decisions.md`) records why the setup is so: one Workers Build per Worker (ADR-020), and the API only behind the web Worker (ADR-035).
+
+The commands live in the Workers Builds dashboard, not in the repository. Each Worker's deploy command is its app's script, run from the repository root: `pnpm --filter @orkide/api run deploy` and `pnpm --filter @orkide/web run deploy` (`run`, since `pnpm deploy` is a pnpm command of its own). Never a bare `cf deploy --prebuilt`: without `--mode` cf skips the check that keeps another mode's build from shipping. The first deploy after the move from Wrangler checks that the Durable Object kept its storage (ADR-053, `docs/todo.md`).
 
 ## Secrets
 
-The API needs `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ANALYTICS_API_TOKEN`; the rest of its settings are plain `vars` in `apps/api/wrangler.jsonc`. Which of them are still placeholders in production is in `docs/operations.md`.
+The API needs `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ANALYTICS_API_TOKEN`; the rest of its settings are text values in `apps/api/cloudflare.config.ts`. Production declares only `BETTER_AUTH_SECRET` there, so a deploy refuses to run without it; the others are typed by hand in `apps/api/src/secrets.d.ts` and put with `cf workers secrets update <NAME> --type secret_text` (ADR-053). Which of them are still placeholders in production is in `docs/operations.md`.

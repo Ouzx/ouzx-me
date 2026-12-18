@@ -40,7 +40,7 @@ The site's origin is the one in `BETTER_AUTH_URL` (`https://ouzx.me` in producti
 
 ## Counted
 
-The object is the one named `site`, so every page in every data center joins the same room. `count()` is read over RPC by the feed. The Durable Object class is declared in `apps/api/wrangler.jsonc` (`LIVE_VISITORS`, migration `v1`).
+The object is the one named `site`, so every page in every data center joins the same room. `count()` is read over RPC by the feed. A close with the reserved code 1005 is answered with a normal close, as echoing it would throw. The Durable Object class is declared in `apps/api/cloudflare.config.ts`: the `LiveVisitors` export with SQLite storage, and the `LIVE_VISITORS` binding to it, which cf leaves untyped (`live.routes.ts` names its class). Wrangler's migration `v1` created it.
 
 ## Tagged by hash
 

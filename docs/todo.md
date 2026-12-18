@@ -4,8 +4,9 @@
 Legend: ① must read
 To do: the open items for ouzx.me, in order
 ├── ① Sign-in, email and stats secrets → the first owner through `SETUP_TOKEN` (or the GitHub OAuth app), `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` ← see [[docs/operations#Pending production setup]]
+├── ① The cf move's first deploy → the Workers Builds deploy commands change before it, `BETTER_AUTH_SECRET` must be set on the API (it should be already), and the live-visitors object must keep its storage ← see [[docs/flows/ci-deploy#Deploy]] → apps/api/cloudflare.config.ts
 └── Later upstream merges from Orkide → an integration branch as usual; a file Orkide's Blueprint redesign rewrote is ported by hand
-    └── Last merged → Orkide's README round at 47d0039, 2026-12-17, after `wt/home-content` at c4b106f; with what was left out → apps/web/scripts/capture.ts
+    └── Last merged → Orkide's `main` at d5d50b4, 2026-12-18 (the cf CLI), after the README round at 47d0039; with what was left out → apps/web/scripts/capture.ts
 ```
 
 Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Orkide moved to a blueprint skin; it wears its own living-room skin (ADR-036). Live at https://ouzx.me since 2026-10-20.
@@ -13,6 +14,10 @@ Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Ork
 ## Sign-in, email and stats secrets
 
 - [ ] **Sign-in, email and stats secrets:** nobody has signed in yet: the first owner signs in once with `SETUP_TOKEN` (or the GitHub OAuth app, now optional), and `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` are placeholders (see `docs/operations.md`, "Pending production setup" and "First owner without GitHub").
+
+## The cf move's first deploy
+
+- [ ] **The cf move's first deploy:** Orkide's move to the cf CLI (ADR-053) deletes the `wrangler.jsonc` files, so the deploy after it needs, before the merge reaches `main`: each Worker's Workers Builds deploy command set to `pnpm --filter @orkide/api run deploy` and `pnpm --filter @orkide/web run deploy` (the API's build command keeps `db:migrate:remote` first; other branches' command `pnpm --filter @orkide/<app> exec cf workers versions create --prebuilt --mode production`); `BETTER_AUTH_SECRET` set on `ouzx-me-api`, the one secret production declares, since `cf deploy` refuses without it (the live API cannot start without it either, so it should already be there; the other secrets stay as they are). After the deploy, check that the `LiveVisitors` object kept its storage (it is declared through `exports` now, no longer Wrangler's migration `v1`) and that the API deployed before the web Worker cached pages ([[docs/flows/ci-deploy#Deploy]]). A checkout from before the move keeps its local data by moving `apps/api/.wrangler/state` to `apps/api/.cloudflare/state` once.
 
 ## Later upstream merges from Orkide
 
@@ -36,3 +41,11 @@ Merged again on 2026-12-17 at 47d0039, Orkide's README round: the README's banne
 - **Ours outright:** `README.md` (ADR-052) and the README's pictures, so a later merge that changes Orkide's README or pictures keeps ouzx.me's.
 
 Merged again on 2026-12-18: Orkide's `wt/remote-import` at `9ba5165`, a fix cut from `c4b106f` so it came alone, taken whole: content import, export and `db:rerender` read Wrangler's JSON past the upload progress a `--remote --file` run prints first. Orkide's `7041b75`..`fbe5568` (the README photograph, its dependency update) are not merged yet.
+
+Merged again on 2026-12-18: Orkide's `main` at `d5d50b4`, everything left: the dependency update (ours already, `481ed56`), the bundle budget raise, the move to the cf CLI (Orkide's ADR-049, ours ADR-053) and its remote-import merge (ours already, `cae68b9`). Who won where:
+
+- **Taken:** the cf move whole: `cloudflare.config.ts` per app (the `wrangler.jsonc` files deleted), `scripts/d1.ts`, `secrets.d.ts`, the e2e-mode API preview, the `.cloudflare` output, state and types; Orkide's catalog and `renovate.json`, with the lockfile rebuilt from scratch.
+- **Ours, with Orkide's facts carried:** every value in the two configs (names, D1, R2, queues, dataset, Flagship, rate-limit namespaces, the apex domain, vars, emails, the account id); `.size-limit.json`'s budgets, at the adapter's new output path; the flows, operations and security docs.
+- **Ours outright:** `README.md`, and Orkide's README photograph (`7041b75`) with it.
+- **Left out, staying deleted:** the derive script, its flow and its knip binary; the roadmap; the `Derive` section and the blueprint motion; the flows ouzx.me rewrote (`api-request`, `web-request`).
+- **New rule:** a config value is never taken from Orkide's `cloudflare.config.ts`; a binding Orkide adds there gets an ouzx.me-named resource, created before the merge deploys.

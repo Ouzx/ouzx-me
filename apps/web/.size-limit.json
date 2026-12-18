@@ -1,66 +1,66 @@
 [
   {
     "name": "The room at rest: the clock, the television's slider and its aerial's test card (home page only)",
-    "path": "dist/client/_astro/Room.astro_*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/Room.astro_*.js",
     "limit": "2.2 kB"
   },
   {
     "name": "The rooms' shelves: rewind and fast-forward (home page)",
-    "path": "dist/client/_astro/ShelfKeys.astro_*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/ShelfKeys.astro_*.js",
     "limit": "1 kB"
   },
   {
     "name": "The doors: focus kept in view past the holds, a turned phone kept in its room (home page)",
-    "path": "dist/client/_astro/Door.astro_*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/Door.astro_*.js",
     "limit": "1.1 kB"
   },
   {
     "name": "The television (after first paint, only where a set is shown)",
     "path": [
-      "dist/client/_astro/room-tv.*.js",
-      "dist/client/_astro/station.*.js",
-      "dist/client/_astro/tv.*.js"
+      ".cloudflare/output/v1/workers/default/assets/_astro/room-tv.*.js",
+      ".cloudflare/output/v1/workers/default/assets/_astro/station.*.js",
+      ".cloudflare/output/v1/workers/default/assets/_astro/tv.*.js"
     ],
     "limit": "10.5 kB"
   },
   {
     "name": "The VCR: the deck, then its set and hyper-sync's strip after first paint (project pages)",
     "path": [
-      "dist/client/_astro/Player.astro_*.js",
-      "dist/client/_astro/vcr-tv.*.js",
-      "dist/client/_astro/hyper-sync.*.js",
-      "dist/client/_astro/tv.*.js"
+      ".cloudflare/output/v1/workers/default/assets/_astro/Player.astro_*.js",
+      ".cloudflare/output/v1/workers/default/assets/_astro/vcr-tv.*.js",
+      ".cloudflare/output/v1/workers/default/assets/_astro/hyper-sync.*.js",
+      ".cloudflare/output/v1/workers/default/assets/_astro/tv.*.js"
     ],
     "limit": "13 kB"
   },
   {
     "name": "Every page: the layout's module (the beacon, presence and the router)",
-    "path": "dist/client/_astro/BaseLayout.astro_*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/BaseLayout.astro_*.js",
     "limit": "3.8 kB"
   },
   {
     "name": "The chunks named page: the rooms' page registry (shared/router/page.ts, every page) and the admin's page frame (admin only)",
-    "path": "dist/client/_astro/page.*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/page.*.js",
     "limit": "10.5 kB"
   },
   {
     "name": "React runtime (shared by every island)",
-    "path": "dist/client/_astro/client.*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/client.*.js",
     "limit": "60 kB"
   },
   {
     "name": "Admin editor (Tiptap, admin only)",
-    "path": "dist/client/_astro/document-form.*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/document-form.*.js",
     "limit": "140 kB"
   },
   {
     "name": "Admin app shell",
-    "path": "dist/client/_astro/admin-app.*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/admin-app.*.js",
     "limit": "55 kB"
   },
   {
     "name": "All client JavaScript",
-    "path": "dist/client/_astro/*.js",
+    "path": ".cloudflare/output/v1/workers/default/assets/_astro/*.js",
     "limit": "400 kB"
   }
 ]

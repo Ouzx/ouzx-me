@@ -9,7 +9,7 @@ Legend: ① must read
 │   │   └── The answer names the cache tags a write touched → this Worker's pages under them purged ← see [[docs/flows/http-cache]]
 │   ├── A page → secure headers, no trailing slash, then Astro
 │   │     strict transport, frame denial, a locked-down permissions policy; the CSP is Astro's, hashed per page
-│   └── Bindings → the API Service Binding, assets, the public origin and the workers.dev host → apps/web/wrangler.jsonc
+│   └── Bindings → the API Service Binding, assets, the public origin and the workers.dev host → apps/web/cloudflare.config.ts
 ├── 2. The middleware → apps/web/src/middleware.ts#onRequest
 │   ├── /en/... → moved to the same path without it, a shared-cached 301
 │   ├── A Turkish address → moved to its English page, found through the document's or the kind's and the label's alternates ← see [[docs/flows/i18n]]
@@ -111,7 +111,7 @@ The order matters: the request id comes first (an incoming `x-request-id` is kep
 
 ## A rate limit per IP and scope
 
-`rateLimit(binding, scope)` keys a Workers Rate Limiting binding by client IP and scope. Two bindings exist (`apps/api/wrangler.jsonc`): `RATE_LIMIT_API`, 120 a minute for all traffic, and `RATE_LIMIT_STRICT`, 10 a minute for all of `/api/auth/*` (sign-in, sign-out, passkeys, sessions), uploads and the message pad.
+`rateLimit(binding, scope)` keys a Workers Rate Limiting binding by client IP and scope. Two bindings exist (`apps/api/cloudflare.config.ts`): `RATE_LIMIT_API`, 120 a minute for all traffic, and `RATE_LIMIT_STRICT`, 10 a minute for all of `/api/auth/*` (sign-in, sign-out, passkeys, sessions), uploads and the message pad.
 
 | Request | Counted? |
 | --- | --- |

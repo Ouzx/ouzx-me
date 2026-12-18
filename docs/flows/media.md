@@ -60,4 +60,4 @@ The allowed types are PDF, AVIF, GIF, JPEG, PNG, WebP, MP4 and WebM. Images the 
 
 `IMAGE_WIDTHS` (320 to 2560) bounds the number of billable transformations. A request without `w` gets 1280.
 
-A file that isn't an image answers a request for a range with a 206; a whole-file read stays a cacheable 200, so Workers Cache serves byte ranges from it. Safari plays audio only from a server that does, which is why the radio's songs live in R2 behind this route rather than in the web Worker's static assets. They went in with `wrangler r2 object put`, as `audio/mpeg` with the same immutable cache header.
+A file that isn't an image answers a request for a range with a 206; a whole-file read stays a cacheable 200, so Workers Cache serves byte ranges from it. Safari plays audio only from a server that does, which is why the radio's songs live in R2 behind this route rather than in the web Worker's static assets. They went in with Wrangler's `r2 object put` (since the cf move, `cf r2 objects put`), as `audio/mpeg` with the same immutable cache header.

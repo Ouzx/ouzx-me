@@ -8,10 +8,10 @@ Legend: ① must read
 │   ├── 2. Web Worker → workers.dev redirect first, security headers, hashed CSP → apps/web/src/worker.ts
 │   └── 3. API Worker, through the Service Binding → no public address: RBAC, CSRF, body cap, rate limits, Turnstile → apps/api/src/app.ts
 ├── In code
-│   ├── The API has no public address → apps/api/wrangler.jsonc
+│   ├── The API has no public address → apps/api/cloudflare.config.ts
 │   ├── The workers.dev redirect runs first → apps/web/src/worker.ts ← see [[docs/request]]
 │   │   └── The target is built on the public origin → apps/web/src/shared/site.ts#onSite
-│   ├── No preview URLs for the web Worker → apps/web/wrangler.jsonc
+│   ├── No preview URLs for the web Worker → apps/web/cloudflare.config.ts
 │   ├── Security headers → apps/web/src/worker.ts, apps/api/src/core/middleware/security.ts#security
 │   ├── Hashed CSP → apps/web/astro.config.ts#security
 │   ├── Auth and roles → packages/auth/src/server.ts#auth, packages/auth/src/permissions.ts, apps/api/src/core/middleware/auth.ts#requirePermission ← see [[docs/flows/auth]]
@@ -53,9 +53,9 @@ The gates that protect Orkide and every product derived from it: what lives in c
 
 | Gate | Where | Notes |
 | --- | --- | --- |
-| The API has no public address | `apps/api/wrangler.jsonc` (`workers_dev: false`, `preview_urls: false`) | The Service Binding is its only door, so nothing reaches it around the zone's rules. ADR-035. |
+| The API has no public address | `apps/api/cloudflare.config.ts` (`workersDev: false`, `previewUrls: false`) | The Service Binding is its only door, so nothing reaches it around the zone's rules. ADR-035. |
 | workers.dev redirect runs first | `apps/web/src/worker.ts`, `onSite()` in `shared/site.ts` | Every request on the web Worker's workers.dev address moves to the public origin (301 for GET/HEAD, 308 otherwise). The path is set, not resolved, so `//evil.example/x` can't become another host. |
-| No preview URLs for the web Worker | `apps/web/wrangler.jsonc` (`preview_urls: false`) | Branch builds upload versions without a reachable URL; they would run with production bindings. Protect previews with Cloudflare Access if a product needs them. |
+| No preview URLs for the web Worker | `apps/web/cloudflare.config.ts` (`previewUrls: false`) | Branch builds upload versions without a reachable URL; they would run with production bindings. Protect previews with Cloudflare Access if a product needs them. |
 | Security headers | `apps/web/src/worker.ts` (`secureHeaders`), `apps/api/src/core/middleware/security.ts` | HSTS (2 years, `includeSubDomains`, `preload`), `X-Frame-Options: DENY`, COOP/CORP, `nosniff`, Permissions-Policy; the API sends `default-src 'none'`. |
 | Hashed CSP | Astro `security.csp` (ADR-015) | No inline `style` attributes, no `define:vars` scripts; scripts only from the origin and `challenges.cloudflare.com`; frames only Turnstile and the two video players a document may embed (`www.youtube-nocookie.com`, `player.vimeo.com`, ADR-042), each sandboxed. |
 | Auth and roles | `packages/auth` (Better Auth), `requirePermission` on every admin route | GitHub OAuth (optional) and passkeys, sign-up closed to `ADMIN_EMAILS`, roles `owner` / `editor` / `viewer`. A product with password sign-in limits attempts in D1 (`rateLimit.customRules`). |
@@ -66,7 +66,7 @@ The gates that protect Orkide and every product derived from it: what lives in c
 | Turnstile | `apps/api/src/shared/turnstile.ts` | Verified on the server, with a hostname check. Widgets list only the custom domain. |
 | Uploads | `apps/api/src/modules/media` | Type from the file's bytes, size limits, images re-encoded, private R2 bucket. |
 | Caching | `shareable()` / `purge()` (rule 8), `cachePage` | `private, no-store` by default; shared caching only for responses identical for every visitor. |
-| Sandboxed prototypes | `apps/web/public/_headers`, `scripts/records.ts` | The record room's pages under `/records/` are served with `Content-Security-Policy: sandbox …`: an opaque origin, so their scripts reach neither the site's cookies and storage nor its API; they load only their own fonts and images and send nothing (`default-src 'none'`, `form-action 'none'`). Their fonts are copied next to them, never fetched from Google. Workers Static Assets applies the file; `astro dev` does not, so check it on the build (`wrangler dev -c dist/server/wrangler.json`). |
+| Sandboxed prototypes | `apps/web/public/_headers`, `scripts/records.ts` | The record room's pages under `/records/` are served with `Content-Security-Policy: sandbox …`: an opaque origin, so their scripts reach neither the site's cookies and storage nor its API; they load only their own fonts and images and send nothing (`default-src 'none'`, `form-action 'none'`). Their fonts are copied next to them, never fetched from Google. Workers Static Assets applies the file; `astro dev` does not, so check it on the build (`pnpm --filter @orkide/web preview` after `pnpm build`). |
 
 ## At the edge
 
