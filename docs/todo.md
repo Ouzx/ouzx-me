@@ -34,3 +34,5 @@ Merged again on 2026-12-17 at 47d0039, Orkide's README round: the README's banne
 - **Taken:** `capture.ts`, with ouzx.me's own page list (the living room, the four rooms by their anchors, the tape library, a post, a project); the `media` step as it came; `LICENSE`, now ours too (ADR-052).
 - **Ours, with Orkide's facts ported:** `brand.ts` (the banner redrawn on the papered wall), the brand-assets flow, the media brief and the design system.
 - **Ours outright:** `README.md` (ADR-052) and the README's pictures, so a later merge that changes Orkide's README or pictures keeps ouzx.me's.
+
+Merged again on 2026-12-18: Orkide's `wt/remote-import` at `9ba5165`, a fix cut from `c4b106f` so it came alone, taken whole: content import, export and `db:rerender` read Wrangler's JSON past the upload progress a `--remote --file` run prints first. Orkide's `7041b75`..`fbe5568` (the README photograph, its dependency update) are not merged yet.
