@@ -19,7 +19,7 @@ Brand assets: the favicon, the app icons, link previews, the email banner and th
 │   ├── Stable URLs → link previews, the email banner and the portrait go to `public/media/`, where crawlers, email clients and structured data can reach them
 │   ├── Icons → favicon, apple-touch icon and PWA icons go to `public/`
 │   └── The README's pictures → `public/media/readme/` as WebP, which the README shows from the repository
-├── 3. Served → by the web Worker as static assets, outside the locale routing ← see [[docs/flows/i18n]] → apps/web/wrangler.jsonc
+├── 3. Served → by the web Worker as static assets, outside the locale routing ← see [[docs/flows/i18n]] → apps/web/cloudflare.config.ts
 ├── 4. Used → the SEO tags pick a section's preview when a page has no image of its own, the JSON-LD names the portrait, the email layout loads its banner ← see [[docs/flows/seo-discovery]], [[docs/flows/jobs]]
 │     apps/web/src/shared/seo/Seo.astro, apps/web/src/shared/seo/json-ld.ts#personNode, packages/email/src/layout.tsx
 ├── 5. Replaced → new artwork goes into `design/incoming/`, then the second step runs; the `add-media-asset` skill does it ← see [[docs/media-prompts]]

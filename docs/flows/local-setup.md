@@ -6,23 +6,31 @@ Local stack: both Workers run on Miniflare with local D1, R2 and queues, joined 
 ├── 1. Installed → `pnpm install`, which also installs the git hooks → ./package.json ← see [[docs/flows/workspace]]
 ├── 2. ① Secrets → the API's `.dev.vars` file, from the example file → apps/api/.dev.vars.example ← see [[docs/flows/auth]]
 │   ├── Required → a secret of 32 or more characters and the origin (`http://localhost:4321`)
+│   ├── Declared → outside production the config declares every secret and the three local values (`ENVIRONMENT`, `LOG_LEVEL`, `BETTER_AUTH_URL`), the only bindings the Vite plugin fills from `.dev.vars` → apps/api/cloudflare.config.ts
 │   ├── Placeholders → GitHub may stay empty, and `SETUP_TOKEN` creates the first local owner without it (ADR-045); Resend and Turnstile values may be placeholders unless you try those flows; Turnstile's test secret always passes
 │   ├── Checked before start → a missing or incomplete file stops `dev` and `preview` with what to do; otherwise the Worker dies at boot with an opaque ZodError → apps/api/scripts/require-dev-vars.ts
 │   └── Development mode → `ENVIRONMENT=development` switches the per-IP rate limits off
 ├── 3. Run → `pnpm dev` starts every app
-│   ├── The API → on 8787, through the Cloudflare Vite plugin → apps/api/vite.config.ts
+│   ├── The API → on 8787, through the Cloudflare Vite plugin, in the `development` mode → apps/api/vite.config.ts
 │   ├── The web app → Astro on 4321, which reaches the API through the dev registry → apps/web/package.json
-│   └── The config → bindings, queues, cron, the Durable Object, rate limits → apps/api/wrangler.jsonc
-├── 4. Database → migrate the local D1 and seed it for the end-to-end run → apps/api/package.json ← see [[docs/flows/database]]
-├── 5. Production build → `pnpm build`, then `pnpm e2e:prepare`, then `pnpm test:e2e` or `pnpm lighthouse` ← see [[docs/flows/testing]]
-└── 6. Types for bindings → `cf-typegen` writes `worker-configuration.d.ts` from the Wrangler files and the API's `.dev.vars.example`; it is generated and not committed, and Turborepo reruns it when either changes → apps/api/tsconfig.json ← see [[docs/flows/ci-deploy]]
+│   └── The config → bindings, queues, cron, the Durable Object, rate limits, as a function of the mode → apps/api/cloudflare.config.ts
+├── 4. Database → migrate the local D1 and seed it for the end-to-end run; cf keeps each app's local state in its `.cloudflare/state` → apps/api/package.json ← see [[docs/flows/database]]
+├── 5. Built and served → `pnpm build`, then `pnpm e2e:prepare`, then `pnpm test:e2e` or `pnpm lighthouse`; the API's `preview` first rebuilds it in the `e2e` mode, since a production build takes no local values → apps/api/package.json ← see [[docs/flows/testing]]
+└── 6. Types for bindings → the Vite plugin and `cf-typegen` (`cf workers types`) write them into the app's `.cloudflare` folder, inferred from the config's types; they are generated and not committed, and Turborepo regenerates them when the config changes → apps/api/tsconfig.json ← see [[docs/flows/ci-deploy]]
+    ├── The secrets production leaves undeclared → typed by hand → apps/api/src/secrets.d.ts
     └── The API's declaration types → emitted for the client package → apps/api/tsconfig.types.json
 ```
 
 ## Secrets
 
-Production secrets live in Cloudflare (`wrangler secret put`), never in git. Locally, `BETTER_AUTH_SECRET` may be any value of 32 or more characters, and Turnstile's test secret, which always passes, is `1x0000000000000000000000000000000AA`. The Vite plugin copies `.dev.vars` into the API's build output, so a build never needs secrets but the preview does.
+Production secrets live in Cloudflare (`cf workers secrets update <NAME> --type secret_text`), never in git. When `dev` or `preview` starts, the Vite plugin reads `.dev.vars` (`.dev.vars.<mode>` first, if there is one) into the secrets the config declares; it never overrides a text value, which is why the config declares the local values as secrets outside production (ADR-053). A build never needs secrets, but the preview does.
+
+`BETTER_AUTH_SECRET` needs 32 or more characters (any value locally) and `BETTER_AUTH_URL` is `http://localhost:4321`. GitHub may stay empty (sign in with a local `SETUP_TOKEN`, [[docs/flows/auth]]); Resend and Turnstile values may be placeholders unless you exercise those flows; Turnstile's test secret `1x0000000000000000000000000000000AA` always passes. A secret the file leaves out is only warned about at start; leave it empty instead, as the example file does.
 
 ## Run
 
-The web Worker's own bindings (the API service, assets, the public origin) are in `apps/web/wrangler.jsonc`; its TypeScript config is `apps/web/tsconfig.json`. `docs/operations.md` has the day-to-day notes.
+The web Worker's own bindings (the API service, assets, the public origin) are in `apps/web/cloudflare.config.ts`; its TypeScript config is `apps/web/tsconfig.json`. `docs/operations.md` has the day-to-day notes.
+
+## Database
+
+A checkout from before the cf move kept its local data in Wrangler's `.wrangler/state`, in the same layout: move it once, before the first `dev`, to keep it (`mv apps/api/.wrangler/state apps/api/.cloudflare/state`).
