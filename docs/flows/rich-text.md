@@ -24,6 +24,7 @@ Rich text: a Tiptap document is the one source of truth, and everything readers 
 ├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/publishing]] → packages/content/src/render.ts#renderDocument
 │   ├── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
 │   ├── Code blocks → highlighted on the server as `hljs-*` classes, so no highlighter reaches the browser; an unknown language is a plain block (ADR-040) → packages/content/src/highlight.ts#renderCodeBlock
+│   ├── Trees → a `tree` block (a plain-text tree as treefy writes one) becomes nested lists the house draws with rails and dots; text that isn't a tree stays a plain block → packages/content/src/tree.ts#renderTree
 │   ├── Orkide's blocks → native `<details>`, numbered footnotes listed at the end, tables in a scrolling frame, no inline style anywhere (ADR-042)
 │   ├── Markdown → each extension's own Markdown rules, so a document read back from its Markdown is the same document → packages/content/src/render.ts#toMarkdown
 │   ├── Read from Markdown → the content import's way in; validated like any other input → packages/content/src/render.ts#fromMarkdown
@@ -55,6 +56,10 @@ Content is stored as JSON (`content`), with `html` and `markdown` derived column
 ## Code blocks
 
 highlight.js with only the bundled grammars: TypeScript (also `tsx`), JavaScript (also `jsx`), JSON, Bash (also `shell`, `sh`), CSS, HTML (XML), SQL, Rust, Python, YAML, TOML (INI), diff and Markdown. A known block becomes `<pre tabindex="0"><code class="language-<id>">` with tokens as `<span class="hljs-…">`; the house colours them on its dark code sheet (`packages/ui/src/styles/globals.css`, under `.prose-orkide pre`). Every block, known or not, is focusable (`tabindex="0"`, like `.table-scroll`), so a keyboard can scroll a line wider than the sheet (axe `scrollable-region-focusable`); the house draws its ring off the set's bezel (`pre:focus-visible`). The Markdown keeps the fence and its language.
+
+## Trees
+
+A block whose language is `tree` holds a plain-text tree as treefy writes one: a root line, then a line a node, its rails `│   ` (or four spaces) a level and `├── ` or `└── ` before its text. It becomes `<ul class="tree">`, each node an `<li>` with `<div class="tree-node">`: its name (`tree-name`), what it says after ` → ` (`tree-desc`, after a `·` screen readers skip), the lines with no branch that run on under it (`tree-note`), `code` spans kept, then its children in a nested `<ul>`. Plain nested lists read as a tree without CSS, in a feed too; the house draws them as treefy does, in ink on the paper (`packages/ui/src/styles/globals.css`, under `.prose-orkide .tree`). A tree wraps under its own text instead of scrolling sideways. Text that isn't a tree (no root line, or a level skipped) stays a plain code block, and the Markdown keeps the `tree` fence either way.
 
 ## Orkide's blocks
 

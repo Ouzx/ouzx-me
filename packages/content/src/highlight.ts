@@ -14,6 +14,7 @@ import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 
 import { escapeHtml } from "./extensions.ts";
+import { renderTree } from "./tree.ts";
 
 /**
  * Server-side highlighting for code blocks. Only these grammars are bundled, which keeps the
@@ -47,10 +48,12 @@ export const isHighlightable = (language: unknown): language is string =>
   highlighter.getLanguage(language) !== undefined;
 
 /**
- * A code block as HTML: highlighted when its language is known, otherwise plain escaped text.
- * Focusable, so a keyboard can scroll a line wider than the sheet (like `.table-scroll`).
+ * A code block as HTML: a `tree` block drawn as a tree, highlighted when its language is known,
+ * otherwise plain escaped text. Focusable, so a keyboard can scroll a line wider than the sheet
+ * (like `.table-scroll`).
  */
 export const renderCodeBlock = (code: string, language: unknown): string =>
-  isHighlightable(language)
+  (language === "tree" ? renderTree(code) : undefined) ??
+  (isHighlightable(language)
     ? `<pre tabindex="0"><code class="language-${language}">${highlighter.highlight(code, { ignoreIllegals: true, language }).value}</code></pre>`
-    : `<pre tabindex="0"><code>${escapeHtml(code)}</code></pre>`;
+    : `<pre tabindex="0"><code>${escapeHtml(code)}</code></pre>`);

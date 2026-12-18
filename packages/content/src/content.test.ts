@@ -147,10 +147,64 @@ describe("code blocks", () => {
     expect(html).not.toContain("<script>");
   });
 
-  it("has a grammar for every language the editor offers", () => {
+  it("has a grammar, or the tree renderer, for every language the editor offers", () => {
     expect(
-      Object.keys(CODE_LANGUAGES).filter((id) => !isHighlightable(id))
+      Object.keys(CODE_LANGUAGES).filter(
+        (id) => id !== "tree" && !isHighlightable(id)
+      )
     ).toStrictEqual([]);
+  });
+});
+
+describe("tree blocks", () => {
+  it("draws a tree as nested lists: names, what each says after an arrow, notes and code", () => {
+    const tree = [
+      "A ticket",
+      "├── The plan → discussed until it's right",
+      "├── The work → `pnpm test` in a loop",
+      "│   ├── Git hooks",
+      "│   │     they refuse a red run",
+      "│   └── The check",
+      "│",
+      "└── The notes → for the next agent",
+    ].join("\n");
+    const { html, markdown } = codeBlock(tree, "tree");
+
+    expect(html).toBe(
+      [
+        '<ul class="tree"><li><div class="tree-node"><span class="tree-name">A ticket</span></div><ul>',
+        '<li><div class="tree-node"><span class="tree-name">The plan</span> <span class="tree-desc"><span aria-hidden="true">· </span>discussed until it\'s right</span></div></li>',
+        '<li><div class="tree-node"><span class="tree-name">The work</span> <span class="tree-desc"><span aria-hidden="true">· </span><code>pnpm test</code> in a loop</span></div><ul>',
+        '<li><div class="tree-node"><span class="tree-name">Git hooks</span><span class="tree-note">they refuse a red run</span></div></li>',
+        '<li><div class="tree-node"><span class="tree-name">The check</span></div></li></ul></li>',
+        '<li><div class="tree-node"><span class="tree-name">The notes</span> <span class="tree-desc"><span aria-hidden="true">· </span>for the next agent</span></div></li>',
+        "</ul></li></ul>",
+      ].join("")
+    );
+    // The Markdown keeps the fence, so the tree reads back as the same block.
+    expect(markdown).toBe(`\`\`\`tree\n${tree}\n\`\`\``);
+  });
+
+  it("draws more than one root", () => {
+    expect(codeBlock("One\n└── a\nTwo", "tree").html).toBe(
+      '<ul class="tree"><li><div class="tree-node"><span class="tree-name">One</span></div><ul><li><div class="tree-node"><span class="tree-name">a</span></div></li></ul></li><li><div class="tree-node"><span class="tree-name">Two</span></div></li></ul>'
+    );
+  });
+
+  it("escapes what a tree says", () => {
+    const { html } = codeBlock("<script>x</script>\n└── a → <b>", "tree");
+
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<b>");
+  });
+
+  it.each([
+    ["a branch with no root", "├── a\n└── b"],
+    ["a level skipped", "Root\n│   └── too deep"],
+    ["text before its root", "  a lead-in\nRoot\n└── a"],
+    ["no text at all", "\n│\n"],
+  ])("leaves %s as a plain block", (_, text) => {
+    expect(codeBlock(text, "tree").html).toMatch(/^<pre tabindex="0"><code>/u);
   });
 });
 
