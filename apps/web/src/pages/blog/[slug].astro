@@ -30,22 +30,25 @@ const path = localizeHref(`/blog/${post.slug}`, options);
 if (preview) {
   previewPage(Astro);
 } else {
-  // The page shows the project the post is about, so a project write purges it too.
+  // The page shows the projects the post is about, so a project write purges it too.
   cachePage(Astro, "posts", "projects");
 }
 // `<url>.md` and `Accept: text/markdown` (rewritten by the middleware) get the Markdown variant.
 if (markdown && !preview) {
   return markdownResponse(post, absoluteUrl(path));
 }
-// The latest posts, for the end of the side; and the shelf, for the tape of the post's project
-// (its sleeve and its colourway, from its place on the shelf as in the den).
+// None from an API that isn't deployed yet: the two Workers go live minutes apart.
+const { projects = [] } = post;
+// The latest posts, for the end of the side; and the shelf, for the tapes of the post's projects
+// (each one's sleeve and its colourway, from its place on the shelf as in the den).
 const [latest, shelf] = await Promise.all([
   listPosts({ limit: 3, locale }, asVisitor(Astro.request)),
-  post.project ? listProjects(locale) : [],
+  projects.length > 0 ? listProjects(locale) : [],
 ]);
-const at = shelf.findIndex((project) => project.slug === post.project?.slug);
-const onShelf = shelf[at];
-const tape = onShelf && { colourway: (at % 4) + 1, project: onShelf };
+const about = new Set(projects.map((project) => project.slug));
+const tapes = shelf.flatMap((project, at) =>
+  about.has(project.slug) ? [{ colourway: (at % 4) + 1, project }] : []
+);
 // The same URL also serves Markdown to clients that ask for it.
 Astro.response.headers.set("vary", "accept");
 ---
@@ -54,7 +57,7 @@ Astro.response.headers.set("vary", "accept");
   post={post}
   path={path}
   others={latest.items.filter((other) => other.id !== post.id).slice(0, 2)}
-  tape={tape}
+  tapes={tapes}
   jsonLd={graph(
     locale,
     blogPostingNode(post, path),

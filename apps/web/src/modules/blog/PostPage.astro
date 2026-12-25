@@ -27,8 +27,8 @@ interface Props {
   path: string;
   /** Other posts for the end of the side (the latest ones). */
   others: readonly PostSummary[];
-  /** The project the post is about, as its tape from the den's shelf. */
-  tape?: { project: ProjectSummary; colourway: number } | undefined;
+  /** The projects the post is about, as their tapes from the den's shelf. */
+  tapes: readonly { project: ProjectSummary; colourway: number }[];
   jsonLd: Graph;
 }
 
@@ -39,11 +39,11 @@ interface Props {
  * with dust in it and the desk lamp's light after dark are on the wall behind (`blog.css`). Each
  * H2 is a track, marked with its number and start time. The category is a manila divider's tab
  * and the tags are label-maker tags, each a link to its rack in the tape library.
- * A post about a project shows that project's tape among its facts, as it stands in the den, a
- * link to its page. A part of a series shows its box set there: the parts' cases in a slipcase,
+ * A post about projects shows their tapes among its facts, as they stand in the den, each a link
+ * to its page. A part of a series shows its box set there: the parts' cases in a slipcase,
  * the one playing drawn out, each a link; the deck's cassette says which side it is.
  */
-const { post, path, others, tape, jsonLd } = Astro.props;
+const { post, path, others, tapes, jsonLd } = Astro.props;
 const { locale } = Astro.locals;
 const options = { locale };
 const writingRoom = roomHref("writing", locale);
@@ -208,19 +208,22 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
                 </dd>
               </div>
             )}
-            {tape && (
-              <div class="blog-project">
-                <dt>{m.blog_project({}, options)}</dt>
+            {tapes.length > 0 && (
+              <div class="blog-projects">
+                <dt>
+                  {tapes.length > 1
+                    ? m.blog_projects({}, options)
+                    : m.blog_project({}, options)}
+                </dt>
                 <dd>
-                  <Tape
-                    project={tape.project}
-                    href={localizeHref(
-                      `/portfolio/${tape.project.slug}`,
-                      options
-                    )}
-                    colourway={tape.colourway}
-                    titleTag="p"
-                  />
+                  {tapes.map(({ project, colourway }) => (
+                    <Tape
+                      project={project}
+                      href={localizeHref(`/portfolio/${project.slug}`, options)}
+                      colourway={colourway}
+                      titleTag="p"
+                    />
+                  ))}
                 </dd>
               </div>
             )}

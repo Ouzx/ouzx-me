@@ -245,27 +245,38 @@
   }
 }
 
-/* The project's tape, as it stands in the den: a sleeve small enough to sit among the facts. */
-.blog-project .o-tape {
+/* The projects' tapes, as they stand in the den: sleeves small enough to sit among the facts. */
+.blog-projects dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.blog-projects .o-tape {
   grid-template-columns: minmax(0, 1fr);
   width: min(100%, 10rem);
   padding-top: 6px;
 }
 
+/* Several stand side by side, two to the notes' column, so the facts stay within the screen. */
+.blog-projects .o-tape:not(:only-child) {
+  width: 7.5rem;
+}
+
 /* On a phone, a smaller sleeve, so the post starts soon after the facts; its title as the den's
    narrow sleeves letter theirs. */
 @media (width < 34rem) {
-  .blog-project .o-tape {
+  .blog-projects .o-tape {
     width: 7.5rem;
   }
 }
 
 @container (width < 160px) {
-  .blog-project .o-sleeve-title {
+  .blog-projects .o-sleeve-title {
     color: var(--box-ink);
   }
 
-  .blog-project .o-sleeve-title[data-long] {
+  .blog-projects .o-sleeve-title[data-long] {
     font-size: 12cqw;
   }
 }
