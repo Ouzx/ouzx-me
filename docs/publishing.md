@@ -4,7 +4,7 @@
 Legend: ① must read
 Publishing: the owner writes a post or a project in the admin; the API renders it, stores it in one batch and purges what showed the old one; readers find it in the study or the den (apps/api/src/modules/post/post.service.ts, apps/api/src/modules/project/project.service.ts)
 ├── 1. The editor → each language's title, slug, summary and rich text, a cover and tags, a status and a schedule ← see [[docs/flows/admin]] → apps/web/src/modules/admin/components/document-form.tsx#DocumentForm
-│   ├── A post → also a category, the project it is about and a series with its part number → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
+│   ├── A post → also a category, the projects it is about and a series with its part number → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
 │   ├── A project → also its dates, two links, a logo, featured and a position → apps/web/src/modules/admin/projects/project-editor-page.tsx#ProjectEditor
 │   ├── A new one → starts from an empty draft in one language → apps/web/src/modules/admin/components/document-form.tsx#newDraft
 │   └── Save → a new document is created, one that exists replaced; a field the API refuses → its message beside it
@@ -46,7 +46,7 @@ Publishing: the owner writes a post or a project in the admin; the API renders i
     │   ├── .md, or `Accept: text/markdown` → the Markdown, with where it came from → apps/web/src/shared/lib/markdown.ts#markdownResponse
     │   └── The page → its cassette in the deck, the post on a sheet beside it, each H2 a track → apps/web/src/modules/blog/tracks.ts#sideA
     │         apps/web/src/modules/blog/PostPage.astro; the study on the home page lists it ← see [[docs/house#The study]]
-    │       ├── The project it is about → its tape from the den among the facts (sleeve and colourway from its place on the shelf), a link to its page; none, nothing → apps/web/src/modules/blog/PostPage.astro
+    │       ├── The projects it is about → their tapes from the den among the facts (sleeve and colourway from each one's place on the shelf), each a link to its page; none, nothing → apps/web/src/modules/blog/PostPage.astro
     │       ├── Its kind and its labels → the manila tab and the label-maker tags among the facts, each a link to its rack in the tape library
     │       ├── A part of a series → its box set among the facts, the parts' cases in a slipcase, the one playing drawn out, each a link; the deck's strip says `SIDE 2 OF 4`, and the next side leads the end of this one (ADR-043)
     │       ├── Its body's blocks → tables, callouts, folded sections, footnotes and videos in the house's look; a video loads its player only when pressed ← see [[docs/flows/rich-text#Orkide's blocks]] → apps/web/src/shared/media/embed.ts

@@ -17,8 +17,8 @@ Reading: a page asks the API for published documents in English, the one languag
 │   ├── Order → publication date then id, both descending, so no two rows tie → apps/api/src/modules/post/post.repository.ts#listPublished
 │   ├── Page → one more row than asked tells whether another page exists, with no COUNT → apps/api/src/shared/cursor.ts#paginate
 │   ├── Cursor → an opaque URL-safe token of the last row's date and id; a bad one is a 400 → apps/api/src/shared/cursor.ts#decodeCursor
-│   ├── One document → its body is read in the same round trip, and a post's project and series with it; a preview reads by id at any status through the same query → apps/api/src/modules/post/post.repository.ts#findDetail
-│   ├── About a project → `?project=` keeps the posts that reference that published project, by its slug in this language (ADR-041)
+│   ├── One document → its body is read in the same round trip, and a post's projects and series with it; a preview reads by id at any status through the same query → apps/api/src/modules/post/post.repository.ts#findDetail
+│   ├── About a project → `?project=` keeps the posts that reference that published project, by its slug in this language (ADR-041, ADR-054)
 │   └── Projects → featured first, then by hand, then newest; cover, logo and tags in the same query → apps/api/src/modules/project/project.repository.ts#listPublished
 ├── 4. Shaped → one translation is picked; a document without one is not served in that language
 │   ├── Translation → apps/api/src/shared/documents.ts#pickTranslation
@@ -26,7 +26,7 @@ Reading: a page asks the API for published documents in English, the one languag
 │   ├── Alternates → every language it exists in → apps/api/src/shared/documents.ts#toAlternates
 │   │     the pages keep only English ones for `hreflang` (apps/web/src/shared/lib/i18n.ts#documentAlternates); the middleware follows a Turkish one to English
 │   ├── Terms and media → in the same language; a media URL points at the media route → apps/api/src/shared/documents.ts#toMedia
-│   ├── A post's project → its card (slug, title, summary, cover, logo) when it is published in this language, else `null` → apps/api/src/modules/post/post.service.ts#getDetail
+│   ├── A post's projects → a card each (slug, title, summary, cover, logo), the ones published in this language, in the portfolio's order → apps/api/src/modules/post/post.service.ts#getDetail
 │   ├── A post's series → its slug and title, the post's place and every published part in this language, numbered in reading order, else `null` (ADR-043) → apps/api/src/modules/post/post.service.ts#toSeries
 │   └── The service → apps/api/src/modules/post/post.service.ts#listPublished
 ├── 5. Only with an explicit language → a request with `?locale=` is shared-cacheable; one that leaves it to negotiation stays private ← see [[docs/flows/i18n]] → apps/api/src/core/cache.ts#shareable

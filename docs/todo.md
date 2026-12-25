@@ -6,7 +6,7 @@ To do: the open items for ouzx.me, in order
 ├── ① Sign-in, email and stats secrets → the first owner through `SETUP_TOKEN` (or the GitHub OAuth app), `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` ← see [[docs/operations#Pending production setup]]
 ├── ① The cf move's first deploy → the Workers Builds deploy commands change before it, `BETTER_AUTH_SECRET` must be set on the API (it should be already), and the live-visitors object must keep its storage ← see [[docs/flows/ci-deploy#Deploy]] → apps/api/cloudflare.config.ts
 └── Later upstream merges from Orkide → an integration branch as usual; a file Orkide's Blueprint redesign rewrote is ported by hand
-    └── Last merged → Orkide's `main` at d5d50b4, 2026-12-18 (the cf CLI), after the README round at 47d0039; with what was left out → apps/web/scripts/capture.ts
+    └── Last merged → Orkide's `main` at 02c76a9, 2026-12-25 (several projects per post), after the cf CLI at d5d50b4; with what was left out → apps/web/scripts/capture.ts
 ```
 
 Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Orkide moved to a blueprint skin; it wears its own living-room skin (ADR-036). Live at https://ouzx.me since 2026-10-20.
@@ -49,3 +49,5 @@ Merged again on 2026-12-18: Orkide's `main` at `d5d50b4`, everything left: the d
 - **Ours outright:** `README.md`, and Orkide's README photograph (`7041b75`) with it.
 - **Left out, staying deleted:** the derive script, its flow and its knip binary; the roadmap; the `Derive` section and the blueprint motion; the flows ouzx.me rewrote (`api-request`, `web-request`).
 - **New rule:** a config value is never taken from Orkide's `cloudflare.config.ts`; a binding Orkide adds there gets an ouzx.me-named resource, created before the merge deploys.
+
+Merged again on 2026-12-25: Orkide's `main` at `02c76a9`, one feature, several projects per post (Orkide's ADR-050, ours ADR-054). The schema, both migrations (as they are, under their own names), the validators, the API, the import and the admin came over whole; the post page is ours by hand (the projects' tapes among the facts), and Orkide's `.o-docref` rule was left out with the kit it styles.

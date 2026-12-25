@@ -29,7 +29,7 @@ Admin: a private, client-side app at /admin where the owner and editors manage c
 │   ├── Saved → the wire body is inferred from the API's own route types → apps/web/src/modules/admin/posts/post-editor-page.tsx
 │   ├── Field problems → the API's issues keyed by path, shown beside the field → apps/web/src/modules/admin/components/document-form.tsx#issuesFrom
 │   ├── A project's logo → a second media slot under the cover, images only: what stands for the project on its tape and on the television → apps/web/src/modules/admin/projects/project-editor-page.tsx#ProjectEditorPage
-│   ├── A post's sidebar → its category, the project it is about and its series with a part number, each a select with none by default → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
+│   ├── A post's sidebar → its category and its series with a part number, each a select with none by default, and the projects it is about, checked in a list as tags are (ADR-054) → apps/web/src/modules/admin/posts/post-editor-page.tsx#PostEditor
 │   ├── Preview → under Save, for the open tab's saved translation, opens the public page in a new tab (ADR-046) → apps/web/src/modules/admin/components/document-form.tsx#PreviewButton ← see [[docs/publishing]]
 │   ├── The body → the Tiptap editor; inside a code block the toolbar adds a language select, inside a table its row and column tools → apps/web/src/modules/admin/editor/rich-text-editor.tsx
 │   └── Unsaved work → never lost: leaving asks first and a copy is kept in this browser until it is saved, then offered back → apps/web/src/modules/admin/components/kept-draft.tsx#useKeptDraft
