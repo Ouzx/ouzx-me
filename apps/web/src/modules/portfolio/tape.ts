@@ -36,10 +36,10 @@ export interface Tape {
   readonly runtime: number;
 }
 
-/** Plain text of an HTML fragment. */
 /** A chart is looked at, not read: its labels and its table don't move the tape on. */
 const CHART = /<figure class="chart [\s\S]*?<\/figure>/gu;
 
+/** Plain text of an HTML fragment. */
 const textOf = (html: string): string =>
   html
     .replaceAll(TAG, " ")

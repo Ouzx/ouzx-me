@@ -7,7 +7,9 @@ const start = async (charts: HTMLElement) => {
 
 /** Charts answer to pointing on the pages that have one; the others never load the code. */
 onPage(() => {
-  const body = document.querySelector("figure.chart")?.parentElement;
+  const body = document
+    .querySelector("figure.chart")
+    ?.closest<HTMLElement>(".prose-orkide");
   if (body) {
     void start(body);
   }

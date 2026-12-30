@@ -257,7 +257,9 @@ const linkedStyles = (doc: Document, base: URL) =>
       ...doc.querySelectorAll<HTMLLinkElement>('#main link[rel="stylesheet"]'),
     ].map(async (link) => {
       const response = await fetch(
-        new URL(link.getAttribute("href") ?? "", base)
+        new URL(link.getAttribute("href") ?? "", base),
+        // The dev server answers with a script unless asked for CSS.
+        { headers: { accept: "text/css" } }
       );
       if (!response.ok) {
         return "";
