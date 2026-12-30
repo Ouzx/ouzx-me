@@ -15,7 +15,7 @@ A chart: data an author writes in a post or a project, drawn as SVG when the doc
 │   └── Colour and shape → four of each, so no series is told by colour alone → packages/content/src/chart/draw.ts#SHAPES
 ├── 3. On the page → only a post or a project with a chart asks for the skin's `chart.css` and the script → apps/web/src/shared/media/ChartStyles.astro, apps/web/src/shared/media/charts.ts
 │   ├── Reached in place → the router fetches the linked styles before the swap, so a chart is never shown bare ← see [[docs/router]] → apps/web/src/shared/router/router.ts#linkedStyles
-│   ├── The tape → a chart's labels and table don't count as reading time in the tracks or the chapters → apps/web/src/modules/blog/tracks.ts#sideA, apps/web/src/modules/portfolio/tape.ts#toTape
+│   ├── The tape → a chart's labels and table don't count as reading time in the tracks or the chapters → apps/web/src/modules/blog/tracks.ts, apps/web/src/modules/portfolio/tape.ts
 │   ├── The skin → the series' colours are tokens, `series-1` to `series-4`; a figure measures its own column → packages/ui/src/styles/chart.css
 │   ├── Pointing → a row's or a column's values under a mouse, a finger or the keyboard; the legend lights a series and hides it when pressed → apps/web/src/shared/media/chart.ts#enhanceCharts
 │   └── Drawing in → a chart below the fold draws once as it comes into view, never under reduced motion → apps/web/src/shared/media/chart.ts#drawIn
