@@ -6,7 +6,7 @@ To do: the open items for ouzx.me, in order
 ├── ① Sign-in, email and stats secrets → the first owner through `SETUP_TOKEN` (or the GitHub OAuth app), `RESEND_API_KEY` and `ANALYTICS_API_TOKEN` ← see [[docs/operations#Pending production setup]]
 ├── ① The cf move's first deploy → the Workers Builds deploy commands change before it, `BETTER_AUTH_SECRET` must be set on the API (it should be already), and the live-visitors object must keep its storage ← see [[docs/flows/ci-deploy#Deploy]] → apps/api/cloudflare.config.ts
 └── Later upstream merges from Orkide → an integration branch as usual; a file Orkide's Blueprint redesign rewrote is ported by hand
-    └── Last merged → Orkide's `main` at 02c76a9, 2026-12-25 (several projects per post), after the cf CLI at d5d50b4; with what was left out → apps/web/scripts/capture.ts
+    └── Last merged → Orkide's `main` at efe73d1, 2026-12-30 (charts), after several projects per post at 02c76a9; with what was left out → apps/web/scripts/capture.ts
 ```
 
 Open items for ouzx.me, in order. ouzx.me was copied from Orkide just before Orkide moved to a blueprint skin; it wears its own living-room skin (ADR-036). Live at https://ouzx.me since 2026-10-20.
@@ -51,3 +51,8 @@ Merged again on 2026-12-18: Orkide's `main` at `d5d50b4`, everything left: the d
 - **New rule:** a config value is never taken from Orkide's `cloudflare.config.ts`; a binding Orkide adds there gets an ouzx.me-named resource, created before the merge deploys.
 
 Merged again on 2026-12-25: Orkide's `main` at `02c76a9`, one feature, several projects per post (Orkide's ADR-050, ours ADR-054). The schema, both migrations (as they are, under their own names), the validators, the API, the import and the admin came over whole; the post page is ours by hand (the projects' tapes among the facts), and Orkide's `.o-docref` rule was left out with the kit it styles.
+
+Merged again on 2026-12-30: Orkide's `main` at `efe73d1`, one feature, charts in posts and projects (Orkide's ADR-051, ours ADR-055). Who won where:
+
+- **Taken whole:** the parser and the renderer (`packages/content/src/chart/`), the script `chart.ts`, the callers' locale, the e2e seed's chart post and its tests (at our addresses).
+- **Ours:** `chart.css` and the four `series` tokens; `ChartStyles.astro` and `charts.ts` in place of the lines in Orkide's `DocumentArticle`, which stays deleted; the router's linked styles; charts left out of the tracks' and chapters' reading time.

@@ -36,6 +36,9 @@ export interface Tape {
   readonly runtime: number;
 }
 
+/** A chart is looked at, not read: its labels and its table don't move the tape on. */
+const CHART = /<figure class="chart [\s\S]*?<\/figure>/gu;
+
 /** Plain text of an HTML fragment. */
 const textOf = (html: string): string =>
   html
@@ -45,7 +48,9 @@ const textOf = (html: string): string =>
     .trim();
 
 const secondsOf = (html: string): number =>
-  ((textOf(html).match(WORD)?.length ?? 0) / WORDS_PER_MINUTE) * 60;
+  ((textOf(html.replaceAll(CHART, "")).match(WORD)?.length ?? 0) /
+    WORDS_PER_MINUTE) *
+  60;
 
 /** A tape counter: `h:mm:ss`. */
 export const counter = (seconds: number): string => {

@@ -247,6 +247,10 @@ const pairs: [fg: string, bg: string, use: string, min: number][] = [
   ["focus", "case", "Focus ring on paper (non-text, 3:1)", 3],
   ["focus", "panel", "Focus ring on raised paper (non-text, 3:1)", 3],
   ["ink", "case", "Rules and key outlines on paper (non-text, 3:1)", 3],
+  ["series-1", "case", "A chart's marks on paper (non-text, 3:1)", 3],
+  ["series-2", "case", "A chart's marks on paper (non-text, 3:1)", 3],
+  ["series-3", "case", "A chart's marks on paper (non-text, 3:1)", 3],
+  ["series-4", "case", "A chart's marks on paper (non-text, 3:1)", 3],
 ];
 
 const palette = { dark: typed.color.dark, light: typed.color.light } as Record<

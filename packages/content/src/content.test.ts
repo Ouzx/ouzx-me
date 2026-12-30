@@ -147,10 +147,10 @@ describe("code blocks", () => {
     expect(html).not.toContain("<script>");
   });
 
-  it("has a grammar, or the tree renderer, for every language the editor offers", () => {
+  it("has a grammar, or a drawing, for every language the editor offers", () => {
     expect(
       Object.keys(CODE_LANGUAGES).filter(
-        (id) => id !== "tree" && !isHighlightable(id)
+        (id) => id !== "chart" && id !== "tree" && !isHighlightable(id)
       )
     ).toStrictEqual([]);
   });

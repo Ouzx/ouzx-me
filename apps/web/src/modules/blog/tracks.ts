@@ -12,6 +12,8 @@ export interface Track {
 
 const HEADING = /<h2(?<attributes>\s[^>]*)?>(?<inner>[\s\S]*?)<\/h2>/gu;
 const TAG = /<[^>]+>/gu;
+/** A chart is looked at, not read: its labels and its table don't move the tape on. */
+const CHART = /<figure class="chart [\s\S]*?<\/figure>/gu;
 const WORD = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
 const ENTITY = /&(?<entity>#\d+|#x[\da-f]+|amp|lt|gt|quot|apos|nbsp);/giu;
 const NAMED: Readonly<Record<string, string>> = {
@@ -40,7 +42,7 @@ const text = (html: string, gap = ""): string =>
     .trim();
 
 const words = (html: string): number =>
-  text(html, " ").match(WORD)?.length ?? 0;
+  text(html.replaceAll(CHART, ""), " ").match(WORD)?.length ?? 0;
 
 /** `m:ss`, as printed on a J-card. */
 export const timecode = (seconds: number): string =>

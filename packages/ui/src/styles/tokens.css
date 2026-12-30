@@ -41,6 +41,10 @@
   --o-sh: rgba(40, 26, 12, 0.3);
   --o-shade: rgba(0, 0, 0, 0.6);
   --o-glint: rgba(255, 255, 255, 0.5);
+  --o-series-1: #b53914;
+  --o-series-2: #15519c;
+  --o-series-3: #af812a;
+  --o-series-4: #2f7f78;
   --o-font-text: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --o-font-display: var(--font-jost), Futura, "Century Gothic", sans-serif;
   --o-font-label: var(--font-michroma), Eurostile, "Arial Black", sans-serif;
@@ -290,6 +294,10 @@
   --o-sh: rgba(0, 0, 0, 0.6);
   --o-shade: rgba(0, 0, 0, 0.7);
   --o-glint: rgba(255, 255, 255, 0.35);
+  --o-series-1: #e95727;
+  --o-series-2: #8cc6e0;
+  --o-series-3: #fcc757;
+  --o-series-4: #4fc07a;
 }
 
 @theme inline {
@@ -332,6 +340,10 @@
   --color-sh: var(--o-sh);
   --color-shade: var(--o-shade);
   --color-glint: var(--o-glint);
+  --color-series-1: var(--o-series-1);
+  --color-series-2: var(--o-series-2);
+  --color-series-3: var(--o-series-3);
+  --color-series-4: var(--o-series-4);
   --font-text: var(--o-font-text);
   --font-display: var(--o-font-display);
   --font-label: var(--o-font-label);

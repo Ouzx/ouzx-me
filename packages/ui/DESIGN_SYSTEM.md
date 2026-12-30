@@ -146,7 +146,6 @@ The two lights are the two themes, and the day/night switch in the footer picks 
 Ratios are computed by `scripts/tokens.ts` from the tokens (WCAG 2.2; translucent colours composited over their background). ⚠️ marks a pair below its minimum.
 
 <!-- contrast:start -->
-
 | Pair | Used for | Needs | Light | Dark |
 | --- | --- | --- | --- | --- |
 | `chalk` on `wall` | Text on the set (public pages) | 4.5:1 | 5.81 | 13.57 |
@@ -178,7 +177,10 @@ Ratios are computed by `scripts/tokens.ts` from the tokens (WCAG 2.2; translucen
 | `focus` on `case` | Focus ring on paper (non-text, 3:1) | 3:1 | 5.61 | 10.43 |
 | `focus` on `panel` | Focus ring on raised paper (non-text, 3:1) | 3:1 | 4.95 | 9.54 |
 | `ink` on `case` | Rules and key outlines on paper (non-text, 3:1) | 3:1 | 14.19 | 14.07 |
-
+| `series-1` on `case` | A chart's marks on paper (non-text, 3:1) | 3:1 | 5.18 | 5.02 |
+| `series-2` on `case` | A chart's marks on paper (non-text, 3:1) | 3:1 | 6.85 | 9.66 |
+| `series-3` on `case` | A chart's marks on paper (non-text, 3:1) | 3:1 | 3.07 | 11.53 |
+| `series-4` on `case` | A chart's marks on paper (non-text, 3:1) | 3:1 | 4.16 | 7.85 |
 <!-- contrast:end -->
 
 ## Replacing the skin

@@ -12,6 +12,7 @@ import type { Graph } from "schema-dts";
 
 import BaseLayout from "@/shared/layouts/BaseLayout.astro";
 import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
+import ChartStyles from "@/shared/media/ChartStyles.astro";
 import MediaImage from "@/shared/media/MediaImage.astro";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
 import LabelTag from "@/shared/set/LabelTag.astro";
@@ -249,6 +250,7 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
               {`${trackName(0)} · ${timecode(0)}`}
             </p>
           )}
+          <ChartStyles html={html} />
           <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols); H2s gain ids and track marks. -->
           <div
             id="side-a"
@@ -336,5 +338,6 @@ const motes = Array.from({ length: 24 }, (_, index) => ({
 </BaseLayout>
 
 <script>
+  import "@/shared/media/charts.ts";
   import "@/shared/media/embed.ts";
 </script>
