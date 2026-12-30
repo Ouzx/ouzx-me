@@ -22,7 +22,7 @@ Rich text: a Tiptap document is the one source of truth, and everything readers 
 │   ├── Blocks → a table with its row and column tools, a callout and its kind, a collapsible section, a footnote and a video, the last two from a small dialog
 │   └── No injected style → Tiptap's own `<style>` is off (`injectCSS: false`), since the hashed CSP refuses it; the editor's look comes from `prose-orkide` ← see [[docs/security]]
 ├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/publishing]] → packages/content/src/render.ts#renderDocument
-│   ├── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
+│   ├── Reading time → words per 220 per minute, rounded up, never below one, charts left out → packages/content/src/render.ts#readingTime
 │   ├── Code blocks → highlighted on the server as `hljs-*` classes, so no highlighter reaches the browser; an unknown language is a plain block (ADR-040) → packages/content/src/highlight.ts#renderCodeBlock
 │   ├── Charts → a `chart` block drawn as SVG with its data as a table (ADR-055) ← see [[docs/flows/charts]] → packages/content/src/chart/render.ts#renderChart
 │   ├── Trees → a `tree` block (a plain-text tree as treefy writes one) becomes nested lists the house draws with rails and dots; text that isn't a tree stays a plain block → packages/content/src/tree.ts#renderTree
