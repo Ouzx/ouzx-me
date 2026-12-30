@@ -247,6 +247,26 @@ const addStyles = (css: string[]) => {
   }
 };
 
+/**
+ * The styles only some pages link to (the charts'), as text for `addStyles`: left as a link, they
+ * would arrive after the page is shown.
+ */
+const linkedStyles = (doc: Document, base: URL) =>
+  Promise.all(
+    [
+      ...doc.querySelectorAll<HTMLLinkElement>('#main link[rel="stylesheet"]'),
+    ].map(async (link) => {
+      const response = await fetch(
+        new URL(link.getAttribute("href") ?? "", base)
+      );
+      if (!response.ok) {
+        return "";
+      }
+      link.remove();
+      return response.text();
+    })
+  );
+
 const swap = (doc: Document) => {
   document.title = doc.title;
   for (const old of document.head.querySelectorAll(HEAD)) {
@@ -361,6 +381,10 @@ const navigate = async (
       response.html.replaceAll(STYLE, ""),
       "text/html"
     );
+    css.push(...(await linkedStyles(doc, to)));
+    if (mine !== latest) {
+      return;
+    }
   } catch {
     if (mine === latest) {
       fallback();

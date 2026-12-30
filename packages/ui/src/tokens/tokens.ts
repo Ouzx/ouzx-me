@@ -43,6 +43,10 @@ export const tokens = {
       sh: "rgba(0, 0, 0, 0.6)",
       shade: "rgba(0, 0, 0, 0.7)",
       glint: "rgba(255, 255, 255, 0.35)",
+      "series-1": "#E95727",
+      "series-2": "#8CC6E0",
+      "series-3": "#FCC757",
+      "series-4": "#4FC07A",
     },
     light: {
       wall: "#2D6A62",
@@ -84,6 +88,10 @@ export const tokens = {
       sh: "rgba(40, 26, 12, 0.3)",
       shade: "rgba(0, 0, 0, 0.6)",
       glint: "rgba(255, 255, 255, 0.5)",
+      "series-1": "#B53914",
+      "series-2": "#15519C",
+      "series-3": "#AF812A",
+      "series-4": "#2F7F78",
     },
   },
   duration: {

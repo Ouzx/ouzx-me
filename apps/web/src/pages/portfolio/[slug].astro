@@ -17,6 +17,7 @@ import { asVisitor } from "@/shared/lib/forward.ts";
 import { documentAlternates, formatDate, roomHref } from "@/shared/lib/i18n.ts";
 import { markdownResponse, parseDocumentParam } from "@/shared/lib/markdown.ts";
 import { notFound } from "@/shared/lib/not-found.ts";
+import ChartStyles from "@/shared/media/ChartStyles.astro";
 import { breadcrumbNode, graph, projectNode } from "@/shared/seo/json-ld.ts";
 import { cassetteLook } from "@/shared/set/cassette-look.ts";
 import Cassette from "@/shared/set/Cassette.astro";
@@ -220,6 +221,7 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
         </header>
 
         <div class="vcr-doc" data-tape-doc>
+          <ChartStyles html={tape.html} />
           <!-- Server-rendered from validated Tiptap JSON (allow-listed nodes, marks and link protocols). -->
           <div
             class="prose-orkide"
@@ -285,5 +287,6 @@ const motes = Array.from({ length: 26 }, (_, at) => ({
 </BaseLayout>
 
 <script>
+  import "@/shared/media/charts.ts";
   import "@/shared/media/embed.ts";
 </script>

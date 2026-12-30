@@ -1,0 +1,17 @@
+---
+import chartStyles from "@orkide/ui/chart.css?url";
+
+/**
+ * The charts' styles, for a body that has a chart and no other: put it right before the body, so
+ * they are there when it is drawn. The router takes them along when it changes pages in place.
+ */
+interface Props {
+  readonly html: string;
+}
+
+const { html } = Astro.props;
+---
+
+{html.includes('<figure class="chart ') && (
+  <link rel="stylesheet" href={chartStyles} />
+)}

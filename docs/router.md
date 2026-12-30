@@ -12,9 +12,10 @@ Pages in place: a click on a link of the site swaps the page's content inside a 
 │   │   ├── A press that becomes a pan or a swipe → `pointercancel` aborts its request and forgets it
 │   │   └── Kept → 30 seconds at most, and out of the map once a page change takes it
 │   ├── Not HTML, an error, another language, no #main → a normal page load
-│   └── ① Its styles kept aside → only the rules this document lacks, as written, added as one constructed style sheet, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
-│         a page's inlined CSS is mostly the house's own; adopting it whole restyled every element of the house (about a second on a phone)
-│         rules are split from the source text and compared as text (a named @layer rule by rule), never re-serialized: the CSSOM writes a shorthand with var() that a longhand overrides as empty longhands (apps/web/src/shared/router/router.ts#rulesIn)
+│   ├── ① Its styles kept aside → only the rules this document lacks, as written, added as one constructed style sheet, which the hashed CSP allows → apps/web/src/shared/router/router.ts#addStyles
+│   │     a page's inlined CSS is mostly the house's own; adopting it whole restyled every element of the house (about a second on a phone)
+│   │     rules are split from the source text and compared as text (a named @layer rule by rule), never re-serialized: the CSSOM writes a shorthand with var() that a longhand overrides as empty longhands (apps/web/src/shared/router/router.ts#rulesIn)
+│   └── Styles only that page links to → fetched with it and added the same way, since a link would arrive after the page is shown → apps/web/src/shared/router/router.ts#linkedStyles
 ├── 3. The swap → inside a view transition while motion is allowed → apps/web/src/shared/router/router.ts#navigate
 │   ├── The old page's scripts clean up → apps/web/src/shared/router/page.ts#leavePage
 │   ├── #main and the masthead's navigation replaced, the head's title and meta too → apps/web/src/shared/router/router.ts#swap

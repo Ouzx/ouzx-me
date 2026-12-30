@@ -110,7 +110,11 @@ test("the admin sign-in page is reachable without a session", async ({
   ).toBeVisible();
 });
 
-const consolePaths = ["/", "/blog/edge-first-architecture"] as const;
+const consolePaths = [
+  "/",
+  "/blog/edge-first-architecture",
+  "/blog/every-chart",
+] as const;
 
 for (const path of consolePaths) {
   test(`${path} loads without console errors or CSP violations`, async ({

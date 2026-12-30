@@ -24,6 +24,7 @@ Rich text: a Tiptap document is the one source of truth, and everything readers 
 ├── 4. Rendered on save → HTML, Markdown and a reading time, pure and DOM-free ← see [[docs/publishing]] → packages/content/src/render.ts#renderDocument
 │   ├── Reading time → words per 220 per minute, rounded up, never below one → packages/content/src/render.ts#readingTime
 │   ├── Code blocks → highlighted on the server as `hljs-*` classes, so no highlighter reaches the browser; an unknown language is a plain block (ADR-040) → packages/content/src/highlight.ts#renderCodeBlock
+│   ├── Charts → a `chart` block drawn as SVG with its data as a table (ADR-055) ← see [[docs/flows/charts]] → packages/content/src/chart/render.ts#renderChart
 │   ├── Trees → a `tree` block (a plain-text tree as treefy writes one) becomes nested lists the house draws with rails and dots; text that isn't a tree stays a plain block → packages/content/src/tree.ts#renderTree
 │   ├── Orkide's blocks → native `<details>`, numbered footnotes listed at the end, tables in a scrolling frame, no inline style anywhere (ADR-042)
 │   ├── Markdown → each extension's own Markdown rules, so a document read back from its Markdown is the same document → packages/content/src/render.ts#toMarkdown
@@ -53,6 +54,8 @@ Content is stored as JSON (`content`), with `html` and `markdown` derived column
 
 `renderDocument` is platform-agnostic, so it runs in Workers, Node and browsers. The Markdown also feeds the `.md` alternate of every document page and `llms-full.txt` ([[docs/flows/seo-discovery]]).
 
+A chart's number format and its table's name are in the translation's locale, which `renderDocument` takes; without one it writes the base locale.
+
 ## Code blocks
 
 highlight.js with only the bundled grammars: TypeScript (also `tsx`), JavaScript (also `jsx`), JSON, Bash (also `shell`, `sh`), CSS, HTML (XML), SQL, Rust, Python, YAML, TOML (INI), diff and Markdown. A known block becomes `<pre tabindex="0"><code class="language-<id>">` with tokens as `<span class="hljs-…">`; the house colours them on its dark code sheet (`packages/ui/src/styles/globals.css`, under `.prose-orkide pre`). Every block, known or not, is focusable (`tabindex="0"`, like `.table-scroll`), so a keyboard can scroll a line wider than the sheet (axe `scrollable-region-focusable`); the house draws its ring off the set's bezel (`pre:focus-visible`). The Markdown keeps the fence and its language.
@@ -66,6 +69,7 @@ A block whose language is `tree` holds a plain-text tree as treefy writes one: a
 | Block | Stored as | HTML (the class contract a skin styles) | Markdown |
 | --- | --- | --- | --- |
 | Code block | `codeBlock` with `language` | `<pre tabindex="0"><code class="language-<id>">` with `hljs-*` spans, focusable to scroll by keyboard, with a `:focus-visible` ring | a fence one backtick longer than the longest backtick run inside, three at least, so a fence in the code reads back as code |
+| Chart | `codeBlock` with `language: chart` | `<figure class="chart chart-<type>">` ([[docs/flows/charts]]) | the same fence |
 | Table | `table` › `tableRow` › `tableHeader` / `tableCell` › blocks | `<div class="table-scroll" tabindex="0"><table><tbody>…`, `colspan`/`rowspan` kept, widths and alignment dropped | a GFM table; merged cells come out split, so content export leaves such a document out |
 | Callout | `callout` with `kind: note \| warning`, around blocks | `<div class="callout callout-note" data-callout="note" role="note">` | GitHub's alert, `> [!NOTE]` or `> [!WARNING]` |
 | Collapsible section | `details` › `detailsSummary` (plain text) + blocks | `<details class="details"><summary>…</summary>…</details>`, closed | the same HTML, with Markdown inside |
